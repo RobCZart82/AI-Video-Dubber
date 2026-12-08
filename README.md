@@ -2,7 +2,7 @@
 
 RobCZart · 0.1.0-dev · GPL-3.0-or-later
 
-Create an English/Hungarian MP4 with selectable audio tracks. The command-line
+Create an English/Hungarian MP4 with selectable audio tracks. The desktop and command-line
 prototype runs locally after setup. Review the translation before rendering.
 
 [Magyar útmutató](HU.md) · [Dependencies and distribution](DEPENDENCIES.md)
@@ -26,6 +26,19 @@ Use --group imre, opus, whisper or sources for a subset. Run
 Keep a backup. Regenerated upstream ZIPs can differ even at the same commit.
 Investigate mismatches before changing the manifest.
 
+## Desktop interface
+
+After setup, run `python -m pip install -r requirements-desktop.txt` and
+`python desktop.py`. Select a stage to start from an existing file or work
+through the four steps. Each successful stage fills the next input. Review
+Hungarian subtitles in a text editor before generating speech. Use a new
+filename for every render. Recheck input paths when switching projects.
+
+The UI is constructed in Python with Qt widgets and code-defined styling.
+Keep the interface scalable and free of bitmap skins, generated UI files and
+external layout templates. About is text-only until the author supplies SVG artwork.
+Review Qt module licenses and platform plugins before packaging.
+
 ## Dub an English MP4
 
 ```sh
@@ -46,11 +59,11 @@ AAC as default. Other streams and subtitles are omitted. Use MP4-compatible
 inputs starting at zero. The Hungarian track contains narration only unless
 you pass `--bed background.wav` with an aligned dialogue-free mix. The original
 English track retains all sounds. Automatic separation, embedded subtitles,
-a desktop interface and installers are future work.
+and installers are future work.
 
 ## Verification
 
-Run `python -m unittest -v` with FFmpeg available. Tests cover timing, phrase
+Run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase
 matching, checksum rejection, stream identity, track selection and overwrite
 protection. The first manual smoke test used Linux x86-64, Python 3.12,
 CPU PyTorch 2.8, Piper 1.9 and two synthetic English guitar sentences.
