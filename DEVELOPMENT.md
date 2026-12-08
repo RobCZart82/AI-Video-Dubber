@@ -14,6 +14,9 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - A videó és az első eredeti hangsáv másolása újrakódolás nélkül ellenőrzött.
 - A külső források és modellek egy részét archiváltuk, SHA-256 integritásellenőrzéssel. A pontos továbbterjesztési jogok és az összes futtatási függőség még kiadás előtti feladat.
 
+### 2026-12-08 — felhasználói teszt
+- Robert kipróbálta az első, 12 másodperces demóvideót. A magyar hangsáv alapértelmezésben megszólalt, és az eredeti angol hangsávra is sikeresen át tudott váltani. Ezzel a kétnyelvű MP4 használhatósága felhasználói oldalról is igazolódott. A háttérhang-megőrzés és a hosszú videó feldolgozása még külön tesztelendő.
+
 ### 2026-12-08 — grafikus felület
 - [PR #1](https://github.com/RobCZart82/AI-Video-Dubber/pull/1) beolvasztva.
 - Qt/PySide6 kezelőfelület teljes egészében programkódból, négy munkafázissal, nem blokkoló QProcess futtatással.
@@ -34,7 +37,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P0 | A fejlesztési napló és műszaki célok vezetése | Aktív | PR-ek és fontos döntések követhetők |
 | P0 | Beszédmentes szakaszok megőrzése | Tervezve | Eredeti PCM a maszkon kívül, mintapontos időzítés |
 | P0 | Beszéd + zene + környezeti hang szétválasztás | Tervezve | Külön dialógus és háttér; valós gitáros teszt |
-| P0 | Magyar narráció illesztése és keverése | Tervezve | Nincs levágott mondat, túlvezérlés vagy bemutatóhang nélküli rés |
+| P0 | Magyar narráció illesztése és keverése | Tervezve | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
 | P1 | Jobb szövegfordítás, műszaki szótár | Folyamatban | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
 | P1 | Hosszú videó, folytatható feldolgozás | Tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
