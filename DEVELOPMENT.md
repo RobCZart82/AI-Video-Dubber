@@ -30,17 +30,35 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Részletes tervezés és elfogadási kritériumok: [AUDIO_PRESERVATION.md](AUDIO_PRESERVATION.md).
 - Döntés: a funkció az alap szinkronizálási mód része legyen. A tisztán narrációs export opcionális maradhat. Ne ígérjünk tökéletes hangszétválasztást valós bemutatókon végzett mérés előtt.
 
+### 2026-12-08 — első valós oktatóvideó: sikeres felhasználói teszt
+- Teszt: Vital szintetizátoros trance szubbasszus oktatóvideó (12:44, 1920×1080, 30 fps), macOS Apple M1, helyi Whisper.cpp base.en, Silero VAD, OPUS-MT, Piper Imre és FFmpeg.
+- Kísérleti feldolgozás: külön beszédintervallumok, az eredeti hang megőrzése a kijelölt beszédablakokon kívül, átmeneti fades és időzített magyar narráció. A fordítás zenei szakkifejezéseit kézzel átnéztük és javítottuk; a jelenlegi gépi fordítás önmagában még nem megfelelő.
+- Kimenet: két választható hangsáv, alapértelmezett magyar AAC és eredeti angol AAC. A kódolt eredeti videó- és hangsáv SHA-256 egyezése, valamint a magyar sáv teljes dekódolása ellenőrzött.
+- Robert megtekintette a kész videót, és megerősítette, hogy a közölt teszteredmények megfelelnek a valóságnak.
+- Korlátok: a beszéddel egyidejű háttérhang még nincs leválasztva; a rövidebb mondatok tempója helyenként túl gyors. A kísérleti szkriptek még nem részei a main alkalmazáskódjának. A teljes automatikus folyamat és a natív grafikus felület tesztje hátravan.
+- Következő célok: természetesebb magyar hang, kontextus- és szakterületfüggő fordítás, beszéd/háttér szeparáció, finomabb időzítés, teljes GUI-integráció, natív macOS/Windows telepítők és tesztek.
+
+### 2026-12-08 — több beszélő és következetes szinkronhangok
+- Felhasználói észrevétel: két vagy több hangszerész párbeszédében a jelenlegi egyhangos Piper-megoldás minden megszólalást ugyanazzal a hanggal generálna, ami nehezíti a követhetőséget.
+- Tervezési irány: helyi beszélő-diarizáció (ki mikor beszél), névtelen stabil beszélőazonosítók, külön magyar TTS-hang hozzárendelése minden beszélőhöz, ugyanaz a hang a teljes videóban. Nem szükséges a személyazonosság meghatározása vagy az eredeti hang klónozása.
+- A felületen legyen beszélőlista, hangválasztás és próbahallgatás, kézi azonosító-korrekció, egy beszélőre történő összevonás vagy téves szétválasztás javítása. Az egyhangos mód maradjon elérhető.
+- Külön kezelendő az egymás szavába vágás, párhuzamos beszéd, bizonytalan beszélőváltások és a háttérzene/ének téves beszélőként felismerése. Az átfedést jelezni kell, nem szabad önkényesen elveszíteni mondatot vagy prezentált hangot.
+- Nyitott döntés: ingyenesen, helyben futtatható diarizációs modell és több, elkülöníthető magyar TTS-hang kiválasztása; modell-, hang- és függőséglicencek auditja. Hangklónozás nem alapkövetelmény, csak későbbi, külön engedélyezett lehetőség.
+- Elfogadási teszt: két, majd három beszélős saját felvétel, visszatérő beszélők, rövid váltások, közbeszólás, hangszerbemutató; stabil hang-hozzárendelés, időzítés, javíthatóság és eredeti hangsáv megőrzése.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
 |---|---|---|---|
 | P0 | A fejlesztési napló és műszaki célok vezetése | Aktív | PR-ek és fontos döntések követhetők |
-| P0 | Beszédmentes szakaszok megőrzése | Tervezve | Eredeti PCM a maszkon kívül, mintapontos időzítés |
+| P0 | Beszédmentes szakaszok megőrzése | Kísérleti teszt igazolt; integráció hátravan | Eredeti PCM a maszkon kívül, mintapontos időzítés |
 | P0 | Beszéd + zene + környezeti hang szétválasztás | Tervezve | Külön dialógus és háttér; valós gitáros teszt |
-| P0 | Magyar narráció illesztése és keverése | Tervezve | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
+| P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
 | P1 | Jobb szövegfordítás, műszaki szótár | Folyamatban | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
-| P1 | Hosszú videó, folytatható feldolgozás | Tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
+| P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
+| P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |
+| P1 | Több beszélő diarizációja és külön hangok | Tervezve | Stabil beszélő-hang megfeleltetés, kézi korrekció, átfedés jelzése |
 | P1 | Kódból épített GUI, hangellenőrzés, folyamatjelzés | Folyamatban | Minden fontos lépés elérhető, natív platformtesztek |
 | P2 | Szerzői SVG-logó és About | Várakozik | A szerző által átadott vektoros grafika |
 | P1 | macOS Apple Silicon, Windows x64 csomagolás | Tervezve | Telepítés, offline működés, natív teszt |
