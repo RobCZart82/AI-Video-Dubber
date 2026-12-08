@@ -1,8 +1,22 @@
 # AI Video Dubber · első fejlesztői változat
 
 A README parancsait a projekt mappájában futtasd, aktivált Python-környezetben.
-A programhoz még nincs grafikus felület vagy telepítő. Az első kipróbáláshoz
+A grafikus felület már elindítható forrásból. Telepítő még nincs. Az első kipróbáláshoz
 elegendő a Piper, az FFmpeg és az Imre modell.
+
+## Grafikus felület
+
+Az alapfüggőségek telepítése után futtasd a következő két parancsot.
+
+```sh
+python -m pip install -r requirements-desktop.txt
+python desktop.py
+```
+
+A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét
+átadja a következő lépésnek. A magyar feliratot a beszéd előállítása előtt
+ellenőrizd szövegszerkesztőben. Új videónál ellenőrizd a korábbi fájlútvonalakat.
+Minden mentéshez új fájlnevet válassz. Az About ablak egyelőre szöveges.
 
 ## Rövid próba
 

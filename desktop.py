@@ -1,0 +1,260 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Code-only Qt desktop frontend for the existing offline commands."""
+
+import sys
+from pathlib import Path
+
+from PySide6.QtCore import QProcess, QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QFileDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+ROOT = Path(__file__).resolve().parent
+STEPS = [
+    ("1    Transcribe English", "video", "English subtitles (*.srt)", "en.srt"),
+    ("2    Translate to Hungarian", "english", "Hungarian subtitles (*.srt)", "hu.srt"),
+    ("3    Generate narration", "hungarian", "Wave audio (*.wav)", "hu.wav"),
+    ("4    Export bilingual MP4", "video", "Video (*.mp4)", "bilingual.mp4"),
+]
+FIELDS = {
+    "video": ("English video", "Video (*.mp4 *.mov *.mkv)"),
+    "assets": ("Models folder", ""),
+    "english": ("English subtitles", "Subtitles (*.srt)"),
+    "phrases": ("Reviewed phrases (optional)", "JSON (*.json)"),
+    "hungarian": ("Hungarian subtitles", "Subtitles (*.srt)"),
+    "voice": ("Hungarian narration", "Audio (*.wav)"),
+    "bed": ("Background (optional)", "Audio (*.wav *.flac)"),
+}
+VISIBLE = [
+    ["video", "assets"],
+    ["english", "assets", "phrases"],
+    ["hungarian", "assets"],
+    ["video", "voice", "bed"],
+]
+
+
+def command(step, values, out):
+    def need(k):
+        if not values[k] or not Path(values[k]).exists():
+            raise ValueError("Select " + FIELDS[k][0])
+        return Path(values[k]).resolve()
+
+    src = need(STEPS[step][1])
+    script = ROOT / "dub.py"
+    if step == 0:
+        args = ["transcribe", src, need("assets") / "whisper/ggml-base.en.bin", out]
+    elif step == 1:
+        script = ROOT / "translate.py"
+        args = [src, need("assets") / "opus", out]
+        if values["phrases"]:
+            args += ["--phrases", need("phrases")]
+    elif step == 2:
+        args = ["speak", src, need("assets") / "imre/hu_HU-imre-medium.onnx", out]
+    else:
+        args = ["export", src, need("voice"), out]
+        if values["bed"]:
+            args += ["--bed", need("bed")]
+    return [str(x) for x in [script, *args]]
+
+
+class Window(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("AI Video Dubber")
+        self.resize(760, 515)
+        self.setStyleSheet("""
+        QWidget {background:#14212c;color:#f0f5fa;font-size:14px}
+        QLabel#title {font-size:26px;font-weight:bold}
+        QPushButton,QLineEdit,QComboBox,QPlainTextEdit {background:#213442;border:1px solid #536a7b;border-radius:5px;padding:8px}
+        QPushButton:hover {border-color:#64e1c4}
+        QPushButton#run {background:#64e1c4;color:#102332;font-weight:bold}
+        QWidget:disabled {color:#96a4ad}
+        """)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 22, 24, 22)
+        layout.setSpacing(14)
+        header = QHBoxLayout()
+        title = QLabel("AI Video Dubber")
+        title.setObjectName("title")
+        header.addWidget(title, 1)
+        about = QPushButton("About")
+        about.clicked.connect(
+            lambda: QMessageBox.about(
+                self,
+                "About AI Video Dubber",
+                "AI Video Dubber  0.1.0-dev\nRobCZart\n\nLocal English to Hungarian dubbing\nGPL-3.0-or-later",
+            )
+        )
+        header.addWidget(about)
+        layout.addLayout(header)
+        self.panel = QWidget()
+        layout.addWidget(self.panel)
+        self.form = QFormLayout(self.panel)
+        self.form.setContentsMargins(0, 0, 0, 0)
+        self.step = QComboBox()
+        self.step.addItems([s[0] for s in STEPS])
+        self.form.addRow("Workflow", self.step)
+        self.fields = {}
+        for k, (label, _) in FIELDS.items():
+            row = QWidget()
+            h = QHBoxLayout(row)
+            h.setContentsMargins(0, 0, 0, 0)
+            field = QLineEdit()
+            field.setAccessibleName(label)
+            self.fields[k] = field
+            h.addWidget(field)
+            browse = QPushButton("Browse")
+            browse.clicked.connect(lambda checked=False, key=k: self.pick(key))
+            h.addWidget(browse)
+            self.form.addRow(label, row)
+        self.fields["assets"].setText(str(ROOT / "assets"))
+        self.open = QPushButton("Open Hungarian subtitles for review")
+        self.open.clicked.connect(lambda: self.launch(self.fields["hungarian"].text()))
+        self.form.addRow(self.open)
+        self.run = QPushButton()
+        self.run.setObjectName("run")
+        self.run.clicked.connect(self.start)
+        self.form.addRow(self.run)
+        self.status = QLabel("Ready   ·   Local processing")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMaximumBlockCount(400)
+        self.log.setPlaceholderText("Processing details appear here.")
+        layout.addWidget(self.log)
+        self.process = QProcess(self)
+        self.process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        self.process.readyReadStandardOutput.connect(self.read)
+        self.process.finished.connect(self.done)
+        self.process.errorOccurred.connect(self.error)
+        self.step.currentIndexChanged.connect(self.refresh)
+        self.refresh()
+
+    def refresh(self):
+        i = self.step.currentIndex()
+        for k, f in self.fields.items():
+            self.form.setRowVisible(f.parentWidget(), k in VISIBLE[i])
+        self.form.setRowVisible(self.open, i == 2)
+        self.run.setText(
+            [
+                "Save English transcript…",
+                "Save Hungarian draft…",
+                "Save narration…",
+                "Save bilingual MP4…",
+            ][i]
+        )
+
+    def pick(self, k):
+        label, pattern = FIELDS[k]
+        path = (
+            QFileDialog.getOpenFileName(self, label, "", pattern)[0]
+            if pattern
+            else QFileDialog.getExistingDirectory(self, label)
+        )
+        if path:
+            self.fields[k].setText(path)
+
+    def launch(self, path):
+        if (
+            Path(path).suffix.lower() != ".srt"
+            or not Path(path).is_file()
+            or not QDesktopServices.openUrl(
+                QUrl.fromLocalFile(str(Path(path).resolve()))
+            )
+        ):
+            self.status.setText(
+                "Select a Hungarian SRT file and open it in a text editor."
+            )
+
+    def start(self):
+        i = self.step.currentIndex()
+        values = {k: f.text().strip() for k, f in self.fields.items()}
+        _, key, pattern, name = STEPS[i]
+        try:
+            command(i, values, name)
+        except ValueError as exc:
+            self.status.setText(str(exc))
+            return
+        path = QFileDialog.getSaveFileName(
+            self,
+            "Choose a new output file",
+            str(Path(values[key]).with_name(name)),
+            pattern,
+        )[0]
+        if not path:
+            return
+        out = Path(path)
+        if not out.suffix:
+            out = out.with_suffix(Path(name).suffix)
+        if out.exists() or out.suffix.lower() != Path(name).suffix:
+            self.status.setText(
+                "Choose an unused filename ending in " + Path(name).suffix
+            )
+            return
+        self.output = out
+        self.panel.setEnabled(False)
+        self.log.clear()
+        self.status.setText("Processing locally…")
+        self.process.start(sys.executable, ["-u", *command(i, values, out)])
+
+    def read(self):
+        self.log.appendPlainText(
+            bytes(self.process.readAllStandardOutput())
+            .decode("utf-8", "replace")
+            .rstrip()
+        )
+
+    def error(self, kind):
+        if kind == QProcess.ProcessError.FailedToStart:
+            self.panel.setEnabled(True)
+            self.status.setText(self.process.errorString())
+
+    def done(self, code, status):
+        self.read()
+        self.panel.setEnabled(True)
+        if (
+            code
+            or status != QProcess.ExitStatus.NormalExit
+            or not self.output.is_file()
+        ):
+            self.status.setText("Processing failed. See details below.")
+            return
+        i = self.step.currentIndex()
+        if i < 3:
+            self.fields[["english", "hungarian", "voice"][i]].setText(str(self.output))
+            self.step.setCurrentIndex(i + 1)
+        self.status.setText(
+            (
+                "Review the translation and timing before narration. "
+                if i == 1
+                else "Saved "
+            )
+            + str(self.output)
+        )
+
+    def closeEvent(self, event):
+        if self.process.state() != QProcess.ProcessState.NotRunning:
+            self.status.setText("Wait for processing to finish before closing.")
+            event.ignore()
+        else:
+            event.accept()
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = Window()
+    window.show()
+    sys.exit(app.exec())
