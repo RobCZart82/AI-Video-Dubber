@@ -61,6 +61,19 @@ you pass `--bed background.wav` with an aligned dialogue-free mix. The original
 English track retains all sounds. Automatic separation, embedded subtitles,
 and installers are future work.
 
+### Automatically detect candidate speech windows (optional)
+
+Build the additional target from the pinned whisper.cpp source:
+```sh
+cmake --build build --config Release --target whisper-vad-speech-segments
+python assets.py fetch assets --group vad
+python dub.py detect-speech input.mp4 assets/vad/ggml-silero-v5.1.2.bin speech.srt
+```
+Put the executable on PATH. The desktop workflow also offers an optional
+mask-detection step; after detection it returns to export with the mask filled.
+Review `speech.srt` before using it as `--speech-mask`. This is not a transcript,
+language detector, singer classifier or separation model. A zero-cue mask is valid.
+
 ### Preserve original demonstrations (experimental)
 
 Use a reviewed **source speech** SRT, with only the intervals to be replaced:

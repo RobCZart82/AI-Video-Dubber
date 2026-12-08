@@ -27,6 +27,7 @@ STEPS = [
     ("2    Translate to Hungarian", "english", "Hungarian subtitles (*.srt)", "hu.srt"),
     ("3    Generate narration", "hungarian", "Wave audio (*.wav)", "hu.wav"),
     ("4    Export bilingual MP4", "video", "Video (*.mp4)", "bilingual.mp4"),
+    ("Optional: Detect source speech mask", "video", "Subtitles (*.srt)", "speech.srt"),
 ]
 FIELDS = {
     "video": ("English video", "Video (*.mp4 *.mov *.mkv)"),
@@ -43,6 +44,7 @@ VISIBLE = [
     ["english", "assets", "phrases"],
     ["hungarian", "assets"],
     ["video", "voice", "speech_mask", "bed"],
+    ["video", "assets"],
 ]
 
 
@@ -63,6 +65,8 @@ def command(step, values, out):
             args += ["--phrases", need("phrases")]
     elif step == 2:
         args = ["speak", src, need("assets") / "imre/hu_HU-imre-medium.onnx", out]
+    elif step == 4:
+        args = ["detect-speech", src, need("assets") / "vad/ggml-silero-v5.1.2.bin", out]
     else:
         args = ["export", src, need("voice"), out]
         if values.get("speech_mask"):
@@ -157,6 +161,7 @@ class Window(QWidget):
                 "Save Hungarian draft…",
                 "Save narration…",
                 "Save bilingual MP4…",
+                "Save source speech mask…",
             ][i]
         )
 
@@ -239,6 +244,9 @@ class Window(QWidget):
         if i < 3:
             self.fields[["english", "hungarian", "voice"][i]].setText(str(self.output))
             self.step.setCurrentIndex(i + 1)
+        if i == 4:
+            self.fields["speech_mask"].setText(str(self.output))
+            self.step.setCurrentIndex(3)
         self.status.setText(
             (
                 "Review the translation and timing before narration. "

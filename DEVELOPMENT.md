@@ -52,6 +52,12 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Négy determinisztikus helyi PCM teszt sikeres; MP4 és GUI regressziós teszt a CI-ben ellenőrizendő. Automatikus VAD és szeparáció még nincs integrálva.
 - Korlát: nulla kezdőidő, mono/sztereó, 16 bites PCM munkasáv; az AAC és a végső limiter módosíthat mintákat.
 
+### 2026-12-08 — automatikus beszédaktivitás-maszk
+- A rögzített whisper.cpp forrás VAD segédprogramja és a Silero 5.1.2 GGML modell külön, ellenőrizhető SRT beszédmaszkot készít. A modell revíziója, mérete és SHA-256 rögzítve.
+- CLI és opcionális GUI lépés; nem kötelező a meglévő munkafolyamathoz. Az export előtt a maszkot ellenőrizni kell, különösen zenei ének és rövid közbeszólások esetén.
+- Mac M1: a valódi 12:44 Vital videó 16 kHz-es PCM-jén 58 intervallum készült; a pontosság kézi referenciával még nem mért. Nyolc helyi VAD/PCM egységteszt sikeres.
+- A szeparáció (beszéddel egyidejű hangszer és zene megőrzése) továbbra is külön nyitott mérföldkő. A detektor nem beszélőazonosító.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -60,6 +66,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P0 | Beszédmentes szakaszok megőrzése | Kísérleti PCM-integráció; CI és valós retest hátravan | Eredeti PCM a maszkon kívül, mintapontos időzítés |
 | P0 | Beszéd + zene + környezeti hang szétválasztás | Tervezve | Külön dialógus és háttér; valós gitáros teszt |
 | P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
+| P0 | Automatikus beszédaktivitás-maszk | Integrálva, kísérleti | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
 | P1 | Jobb szövegfordítás, műszaki szótár | Folyamatban | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |

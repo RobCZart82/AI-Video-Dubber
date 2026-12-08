@@ -10,6 +10,7 @@ import wave
 from pathlib import Path
 
 from audio_preserve import build_background
+from speech_mask import detect
 
 
 def probe(path):
@@ -186,6 +187,7 @@ def main():
         ("export", ["video", "voice"]),
         ("speak", ["srt", "model"]),
         ("transcribe", ["video", "model"]),
+        ("detect-speech", ["video", "model"]),
     ]:
         p = sub.add_parser(name)
         for arg in args + ["output"]:
@@ -197,7 +199,7 @@ def main():
             p.add_argument("--speech-mask", type=Path,
                            help="Reviewed source speech SRT; preserve original outside these intervals")
     a = parser.parse_args()
-    suffix = {"export": ".mp4", "speak": ".wav", "transcribe": ".srt"}[a.action]
+    suffix = {"export": ".mp4", "speak": ".wav", "transcribe": ".srt", "detect-speech": ".srt"}[a.action]
     if a.output.exists() or a.output.suffix.lower() != suffix:
         parser.error("Choose an unused " + suffix + " filename")
     try:
@@ -213,6 +215,10 @@ def main():
             elif a.action == "speak":
                 narrate(a.srt, a.model, out, tmp)
             else:
+                if a.action == "detect-speech":
+                    track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
+                    if not track or abs(float(track.get("start_time", 0))) > 0.001:
+                        raise ValueError("Detection requires zero-start source audio")
                 ff(
                     "-i",
                     a.video.resolve(),
@@ -226,22 +232,25 @@ def main():
                     "pcm_s16le",
                     tmp / "input.wav",
                 )
-                sp.run(
-                    [
-                        "whisper-cli",
-                        "-m",
-                        str(a.model.resolve()),
-                        "-l",
-                        "en",
-                        "-osrt",
-                        "-of",
-                        str(tmp / "result"),
-                        "-f",
-                        str(tmp / "input.wav"),
-                    ],
-                    check=True,
-                )
-                cues(out.read_text(encoding="utf-8-sig"))
+                if a.action == "detect-speech":
+                    detect(tmp / "input.wav", a.model, out)
+                else:
+                    sp.run(
+                        [
+                            "whisper-cli",
+                            "-m",
+                            str(a.model.resolve()),
+                            "-l",
+                            "en",
+                            "-osrt",
+                            "-of",
+                            str(tmp / "result"),
+                            "-f",
+                            str(tmp / "input.wav"),
+                        ],
+                        check=True,
+                    )
+                    cues(out.read_text(encoding="utf-8-sig"))
             import shutil
 
             with out.open("rb") as src, a.output.open("xb") as dst:

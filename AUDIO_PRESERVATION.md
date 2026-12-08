@@ -35,7 +35,7 @@ flowchart TD
 
 ## Első implementációs mérföldkövek
 
-A kézzel ellenőrzött forrás SRT maszkolása elérhető a kísérleti CLI/GUI
+A Silero VAD külön ellenőrizhető SRT-jelölést készít; a kézzel ellenőrzött forrás SRT maszkolása elérhető a kísérleti CLI/GUI
 exportban. Szeparált háttér nélkül a beszédablakok némítódnak; a teljes
 automatikus munkafolyamat még fejlesztendő.
 

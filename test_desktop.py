@@ -68,3 +68,14 @@ class DesktopTests(unittest.TestCase):
                 w.start()
                 self.assertIn("unused", w.status.text())
             w.close()
+
+
+    def test_detect_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            video = root / "in.mp4"
+            video.touch()
+            values = {"video": str(video), "assets": str(root)}
+            args = self.ui.command(4, values, root / "mask.srt")
+            self.assertEqual(args[1], "detect-speech")
+            self.assertTrue(args[3].endswith("ggml-silero-v5.1.2.bin"))

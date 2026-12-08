@@ -55,3 +55,14 @@ rövid átmenettel némítás történik. A beszéd alatti zenéhez külön, pon
 igazított háttér adható meg `--bed background.wav` kapcsolóval.
 Automatikus szeparáció még nincs. A grafikus exportban is választható a
 beszédmaszk. A magyar AAC export nem veszteségmentes.
+
+
+### Automatikus beszédmaszk
+
+A rögzített whisper.cpp forrásból fordítsd le a
+`whisper-vad-speech-segments` célt és tedd PATH-ra.
+`python assets.py fetch assets --group vad`, majd
+`python dub.py detect-speech input.mp4 assets/vad/ggml-silero-v5.1.2.bin speech.srt`.
+A grafikus felületen is van külön választható lépés. Az eredmény ellenőrizendő:
+a detektor nem különbözteti meg biztosan a zenében szereplő éneket a beszédtől.
+A kész maszk az export beszédmaszk mezőjében használható.

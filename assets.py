@@ -22,7 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["fetch", "verify"])
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--group", choices=["imre", "opus", "whisper", "sources"])
+    parser.add_argument("--group", choices=["imre", "opus", "whisper", "vad", "sources"])
     args = parser.parse_args()
     entries = json.loads(Path(__file__).with_name("assets.json").read_text())
     for name, e in entries.items():
