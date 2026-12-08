@@ -44,3 +44,14 @@ fordító és magyar beszédmodelleket. Kicsomagolás után a közös assets map
 a python assets.py verify assets paranccsal ellenőrizheted. A mentés még nem
 tartalmazza a teljes fordítókörnyezetet és az összes futtatási függőséget.
 A modellcsomagot egyelőre saját mentésként kezeld.
+
+
+### Eredeti bemutatóhangok megőrzése (kísérleti)
+
+A forrásbeszéd ellenőrzött SRT-jével:
+`python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask en.srt`.
+A maszkon kívüli eredeti PCM háttér változatlan, a beszédablakokon belül
+rövid átmenettel némítás történik. A beszéd alatti zenéhez külön, pontosan
+igazított háttér adható meg `--bed background.wav` kapcsolóval.
+Automatikus szeparáció még nincs. A grafikus exportban is választható a
+beszédmaszk. A magyar AAC export nem veszteségmentes.

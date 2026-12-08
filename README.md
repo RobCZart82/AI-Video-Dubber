@@ -61,6 +61,23 @@ you pass `--bed background.wav` with an aligned dialogue-free mix. The original
 English track retains all sounds. Automatic separation, embedded subtitles,
 and installers are future work.
 
+### Preserve original demonstrations (experimental)
+
+Use a reviewed **source speech** SRT, with only the intervals to be replaced:
+
+```sh
+python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask en.srt
+```
+
+Outside these intervals, the original decoded mono/stereo PCM background is
+copied unchanged. Inside, it fades to silence (35 ms edge crossfades), so music
+under speech is not retained yet. Optionally add `--bed background.wav` for an
+already separated, fully aligned dialogue-free background of matching decoded
+length. Without a speech mask, the previous bed/narration-only modes still work.
+The desktop export has an optional source speech mask field. Review timing and
+keep the narration within the same intervals; the mask is not automatic speech
+separation. AAC encoding and the export limiter can change the final samples.
+
 ## Verification
 
 Run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase

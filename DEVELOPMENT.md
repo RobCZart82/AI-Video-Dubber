@@ -46,12 +46,18 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Nyitott döntés: ingyenesen, helyben futtatható diarizációs modell és több, elkülöníthető magyar TTS-hang kiválasztása; modell-, hang- és függőséglicencek auditja. Hangklónozás nem alapkövetelmény, csak későbbi, külön engedélyezett lehetőség.
 - Elfogadási teszt: két, majd három beszélős saját felvétel, visszatérő beszélők, rövid váltások, közbeszólás, hangszerbemutató; stabil hang-hozzárendelés, időzítés, javíthatóság és eredeti hangsáv megőrzése.
 
+### 2026-12-08 — eredeti hang megőrzése, első integráció
+- PCM háttérmaszk külön, blokkos feldolgozással, forrás SRT alapján: eredeti minták a beszédablakon kívül, sztereó megőrzés, rövid átmenetek; opcionális külön háttér a beszéd alatt.
+- CLI: `--speech-mask`, GUI: opcionális ellenőrzött forrás SRT. A korábbi exportmódok megmaradnak.
+- Négy determinisztikus helyi PCM teszt sikeres; MP4 és GUI regressziós teszt a CI-ben ellenőrizendő. Automatikus VAD és szeparáció még nincs integrálva.
+- Korlát: nulla kezdőidő, mono/sztereó, 16 bites PCM munkasáv; az AAC és a végső limiter módosíthat mintákat.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
 |---|---|---|---|
 | P0 | A fejlesztési napló és műszaki célok vezetése | Aktív | PR-ek és fontos döntések követhetők |
-| P0 | Beszédmentes szakaszok megőrzése | Kísérleti teszt igazolt; integráció hátravan | Eredeti PCM a maszkon kívül, mintapontos időzítés |
+| P0 | Beszédmentes szakaszok megőrzése | Kísérleti PCM-integráció; CI és valós retest hátravan | Eredeti PCM a maszkon kívül, mintapontos időzítés |
 | P0 | Beszéd + zene + környezeti hang szétválasztás | Tervezve | Külön dialógus és háttér; valós gitáros teszt |
 | P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |

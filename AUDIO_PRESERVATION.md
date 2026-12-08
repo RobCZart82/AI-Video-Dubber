@@ -1,6 +1,6 @@
 # Eredeti hangok megőrzése szinkronizáláskor
 
-Állapot: elfogadott termékkövetelmény, implementáció tervezve (2026-12-08).
+Állapot: elfogadott termékkövetelmény, első PCM-maszk integráció kísérleti (2026-12-08).
 
 ## Cél
 
@@ -34,6 +34,10 @@ flowchart TD
 7. A videósáv és az eredeti hang változatlan kódolt streamként kerüljön a kimenetbe, ha a konténer engedi. A magyar hangsáv exportálható WAV-ként és MP4-ben AAC-ként. AAC újrakódolás miatt a magyar sávban a beszédmentes részek dekódolt mintái nem feltétlenül bitazonosak; a veszteségmentes munkasávon ellenőrizzük a mintapontosságot.
 
 ## Első implementációs mérföldkövek
+
+A kézzel ellenőrzött forrás SRT maszkolása elérhető a kísérleti CLI/GUI
+exportban. Szeparált háttér nélkül a beszédablakok némítódnak; a teljes
+automatikus munkafolyamat még fejlesztendő.
 
 - A beszédmaszk és a két háttérforrás PCM-alapú, determinisztikus összekeverése kézzel megadott SRT-vel és külön háttérrel. A jelenlegi export kompatibilitásának megtartása.
 - Szintetikus, ismert referenciájú tesztek zene/effektus/beszéd szakaszokkal. Üres maszk, határok, átfedés, sztereó, időeltolás, végpont, clipping, hiányzó háttér.
