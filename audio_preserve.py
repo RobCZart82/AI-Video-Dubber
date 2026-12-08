@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Build a PCM background using reviewed speech windows, without AI separation."""
+import array
+import sys
+import wave
+
+BLOCK = 8192
+
+
+def build_background(original, destination, windows, separated=None, fade_ms=35):
+    """Keep original samples outside windows; use separated PCM or silence inside.
+
+    Inputs are aligned 16-bit PCM WAVs, with identical parameters and length.
+    Windows are ordered, non-overlapping (start_ms, end_ms) pairs.
+    """
+    if fade_ms < 0:
+        raise ValueError("Negative fade")
+    with wave.open(str(original), "rb") as src:
+        rate, channels, frames = src.getframerate(), src.getnchannels(), src.getnframes()
+        if src.getsampwidth() != 2 or channels not in (1, 2):
+            raise ValueError("Expected mono or stereo 16-bit PCM")
+        intervals = []
+        last = 0
+        for start, end in windows:
+            if not 0 <= start < end or end * rate > frames * 1000 + 500:
+                raise ValueError("Speech interval outside audio duration")
+            a, b = round(start * rate / 1000), round(end * rate / 1000)
+            if a < last or b <= a or b > frames:
+                raise ValueError("Invalid or overlapping speech interval")
+            if intervals and a == last:
+                intervals[-1] = (intervals[-1][0], b)
+            else:
+                intervals.append((a, b))
+            last = b
+        other = wave.open(str(separated), "rb") if separated else None
+        try:
+            if other and (other.getparams()[:4] != src.getparams()[:4]):
+                raise ValueError("Separated background must match original PCM format and duration")
+            with wave.open(str(destination), "wb") as dst:
+                dst.setparams(src.getparams())
+                pos = 0
+
+                def copy_to(end):
+                    nonlocal pos
+                    while pos < end:
+                        count = min(BLOCK, end - pos)
+                        dst.writeframesraw(src.readframes(count))
+                        if other:
+                            other.readframes(count)
+                        pos += count
+
+                for a, b in intervals:
+                    copy_to(a)
+                    fade = min(round(fade_ms * rate / 1000), (b - a) // 2)
+                    while pos < b:
+                        count = min(BLOCK, b - pos)
+                        raw = array.array("h", src.readframes(count))
+                        bg = array.array("h", other.readframes(count)) if other else array.array("h", [0]) * len(raw)
+                        if sys.byteorder != "little":
+                            raw.byteswap()
+                            bg.byteswap()
+                        for i in range(count):
+                            distance = min(pos + i - a, b - 1 - pos - i)
+                            weight = min(1.0, distance / fade) if fade else 1.0
+                            for ch in range(channels):
+                                j = i * channels + ch
+                                raw[j] = round(raw[j] * (1 - weight) + bg[j] * weight)
+                        if sys.byteorder != "little":
+                            raw.byteswap()
+                        dst.writeframesraw(raw.tobytes())
+                        pos += count
+                copy_to(frames)
+        finally:
+            if other:
+                other.close()

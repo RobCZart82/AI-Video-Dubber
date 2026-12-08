@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from assets import check
-from dub import cues, export, ff, probe
+from dub import cues, export, ff, probe, preserved_bed
 from translate import key, stamp
 
 
@@ -98,3 +98,28 @@ class Tests(unittest.TestCase):
                 0,
             )
             self.assertEqual(o.read_bytes(), old)
+
+    def test_preserved_export(self):
+        import wave
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            video = root / "in.mp4"
+            voice = root / "voice.wav"
+            mask = root / "speech.srt"
+            out = root / "out.mp4"
+            ff("-f", "lavfi", "-i", "color=s=128x72:d=2",
+               "-f", "lavfi", "-i", "sine=d=2",
+               "-c:v", "mpeg4", "-c:a", "aac", video)
+            ff("-f", "lavfi", "-i", "sine=d=0.5", voice)
+            mask.write_text("1\n00:00:00,000 --> 00:00:01,000\nSpeech\n")
+            bed = root / "bed.wav"
+            preserved_bed(video, mask, bed, root)
+            with wave.open(str(bed), "rb") as b, wave.open(str(root / "original.wav"), "rb") as a:
+                rate = a.getframerate()
+                b.setpos(rate)
+                a.setpos(rate)
+                self.assertEqual(a.readframes(rate), b.readframes(rate))
+                b.setpos(rate // 2)
+                self.assertEqual(b.readframes(100), bytes(200))
+            export(video, voice, out, bed)
+            self.assertEqual(probe(out)[-1]["tags"]["language"], "hun")

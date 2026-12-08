@@ -36,12 +36,13 @@ FIELDS = {
     "hungarian": ("Hungarian subtitles", "Subtitles (*.srt)"),
     "voice": ("Hungarian narration", "Audio (*.wav)"),
     "bed": ("Background (optional)", "Audio (*.wav *.flac)"),
+    "speech_mask": ("Reviewed source speech mask (optional)", "Subtitles (*.srt)"),
 }
 VISIBLE = [
     ["video", "assets"],
     ["english", "assets", "phrases"],
     ["hungarian", "assets"],
-    ["video", "voice", "bed"],
+    ["video", "voice", "speech_mask", "bed"],
 ]
 
 
@@ -64,6 +65,8 @@ def command(step, values, out):
         args = ["speak", src, need("assets") / "imre/hu_HU-imre-medium.onnx", out]
     else:
         args = ["export", src, need("voice"), out]
+        if values.get("speech_mask"):
+            args += ["--speech-mask", need("speech_mask")]
         if values["bed"]:
             args += ["--bed", need("bed")]
     return [str(x) for x in [script, *args]]

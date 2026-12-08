@@ -9,6 +9,8 @@ import tempfile
 import wave
 from pathlib import Path
 
+from audio_preserve import build_background
+
 
 def probe(path):
     return json.loads(
@@ -96,6 +98,27 @@ def narrate(srt, model, dest, tmp):
             out.writeframesraw(data)
 
 
+def preserved_bed(video, speech, destination, tmp, separated=None):
+    """Decode the original and build a speech-window-aware background."""
+    track = next((t for t in probe(video) if t["codec_type"] == "audio"), None)
+    if not track or int(track["channels"]) not in (1, 2):
+        raise ValueError("Preservation requires mono or stereo source audio")
+    if abs(float(track.get("start_time", 0))) > 0.001:
+        raise ValueError("Preservation requires zero-start source audio")
+    rate, channels = int(track["sample_rate"]), int(track["channels"])
+    original = tmp / "original.wav"
+    ff("-i", video.resolve(), "-map", "0:a:0", "-ar", rate, "-ac", channels,
+       "-c:a", "pcm_s16le", original)
+    replacement = None
+    if separated:
+        replacement = tmp / "separated.wav"
+        ff("-i", separated.resolve(), "-map", "0:a:0", "-ar", rate, "-ac", channels,
+           "-c:a", "pcm_s16le", replacement)
+    text = speech.read_text(encoding="utf-8-sig").strip()
+    windows = [(a, b) for a, b, _ in cues(text)] if text else []
+    build_background(original, destination, windows, replacement)
+
+
 def export(video, voice, dest, bed=None):
     tracks = probe(video)
     picture = next(
@@ -171,6 +194,8 @@ def main():
             p.add_argument(
                 "--bed", type=Path, help="Optional aligned dialogue-free background"
             )
+            p.add_argument("--speech-mask", type=Path,
+                           help="Reviewed source speech SRT; preserve original outside these intervals")
     a = parser.parse_args()
     suffix = {"export": ".mp4", "speak": ".wav", "transcribe": ".srt"}[a.action]
     if a.output.exists() or a.output.suffix.lower() != suffix:
@@ -180,7 +205,11 @@ def main():
             tmp = Path(folder)
             out = tmp / ("result" + suffix)
             if a.action == "export":
-                export(a.video, a.voice, out, a.bed)
+                bed = a.bed
+                if a.speech_mask is not None:
+                    bed = tmp / "preserved.wav"
+                    preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed)
+                export(a.video, a.voice, out, bed)
             elif a.action == "speak":
                 narrate(a.srt, a.model, out, tmp)
             else:
