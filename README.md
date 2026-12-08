@@ -5,7 +5,7 @@ RobCZart · 0.1.0-dev · GPL-3.0-or-later
 Create an English/Hungarian MP4 with selectable audio tracks. The desktop and command-line
 prototype runs locally after setup. Review the translation before rendering.
 
-[Magyar útmutató](HU.md) · [Dependencies and distribution](DEPENDENCIES.md)
+[Magyar útmutató](HU.md) · [Dependencies and distribution](DEPENDENCIES.md) · [Fejlesztési napló](DEVELOPMENT.md) · [Audio preservation plan](AUDIO_PRESERVATION.md)
 
 ## Setup
 
