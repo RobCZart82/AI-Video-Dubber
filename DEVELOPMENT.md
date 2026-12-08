@@ -58,13 +58,19 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Mac M1: a valódi 12:44 Vital videó 16 kHz-es PCM-jén 58 intervallum készült; a pontosság kézi referenciával még nem mért. Nyolc helyi VAD/PCM egységteszt sikeres.
 - A szeparáció (beszéddel egyidejű hangszer és zene megőrzése) továbbra is külön nyitott mérföldkő. A detektor nem beszélőazonosító.
 
+### 2026-12-08 — kísérleti MERL/MRX háttérszeparáció
+- A mentett forrásarchívum hash egyezik; a futtatott mrx.py és default SNR checkpoint SHA-256 ellenőrzése kötelező. Külön letöltött forrás, nem kerül modell vagy upstream kód a repository-ba.
+- CPU PyTorch 2.8, 8 s feldolgozási blokk és 1 s kontextus; zene + effektus összege, eredeti beszédreziduum visszaadása nélkül. CLI/GUI opcionális háttérgenerálás, időben igazított PCM, eredeti mintavétel visszaállítása.
+- Mac M1 valós 12 s és 24 s Vital részlet sikeresen feldolgozva; pontos sztereó mintaszám. A 24 s részlet középső 12 s zenei szakaszán RMS 4512 → 4598 PCM egység; két beszédes tartományban 1472 → 87 és 1472 → 46. Ez nem igazolja az egyidejű beszéd és zene minőségét.
+- Tíz helyi logikai teszt sikeres (VAD, PCM, MRX ablakok és hash). Teljes videó, egyidejű hangszer és beszéd, blokkhatárok hallásvizsgálata, Windows és GUI natív teszt még hátravan.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
 |---|---|---|---|
 | P0 | A fejlesztési napló és műszaki célok vezetése | Aktív | PR-ek és fontos döntések követhetők |
 | P0 | Beszédmentes szakaszok megőrzése | Kísérleti PCM-integráció; CI és valós retest hátravan | Eredeti PCM a maszkon kívül, mintapontos időzítés |
-| P0 | Beszéd + zene + környezeti hang szétválasztás | Tervezve | Külön dialógus és háttér; valós gitáros teszt |
+| P0 | Beszéd + zene + környezeti hang szétválasztás | Kísérleti MRX integráció; minőségi teszt hátravan | Külön dialógus és háttér; valós gitáros teszt |
 | P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
 | P0 | Automatikus beszédaktivitás-maszk | Integrálva, kísérleti | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |

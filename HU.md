@@ -66,3 +66,12 @@ A rögzített whisper.cpp forrásból fordítsd le a
 A grafikus felületen is van külön választható lépés. Az eredmény ellenőrizendő:
 a detektor nem különbözteti meg biztosan a zenében szereplő éneket a beszédtől.
 A kész maszk az export beszédmaszk mezőjében használható.
+
+
+### AI háttérszeparáció (kísérleti)
+
+A mentett `cocktail-fork-separation.zip` kibontott mappáját add meg:
+`python dub.py separate-background input.mp4 /elérési/út/MRX background.wav`.
+Ezután a háttér-WAV és az ellenőrzött beszédmaszk együtt használható az exportnál.
+A grafikus felületen is van opcionális háttérszeparációs lépés. Az eredmény
+meghallgatandó; a modell nem garantálja a hangszerhangok hibátlan megőrzését.
