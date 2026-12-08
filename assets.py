@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Fetch pinned assets or verify an offline backup. No model is executed."""
+
+import argparse
+import hashlib
+import json
+import shutil
+import tempfile
+import urllib.request
+from pathlib import Path
+
+
+def check(path, entry):
+    if path.stat().st_size != entry["size"]:
+        raise ValueError(f"Wrong size: {path}")
+    with path.open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != entry["sha256"]:
+            raise ValueError(f"Wrong SHA-256: {path}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["fetch", "verify"])
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--group", choices=["imre", "opus", "whisper", "sources"])
+    args = parser.parse_args()
+    entries = json.loads(Path(__file__).with_name("assets.json").read_text())
+    for name, e in entries.items():
+        if args.group and not name.startswith(args.group + "/"):
+            continue
+        path = args.folder / name
+        if args.action == "fetch" and not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+                part = Path(tmp) / "download"
+                with (
+                    urllib.request.urlopen(e["url"], timeout=120) as src,
+                    part.open("wb") as dst,
+                ):
+                    shutil.copyfileobj(src, dst)
+                check(part, e)
+                part.rename(path)
+        check(path, e)
+        print("OK", name)
+
+
+if __name__ == "__main__":
+    main()

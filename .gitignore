@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+.ruff_cache/
+assets/
+*.wav
+*.mp4
+*.onnx
+*.bin
+.DS_Store

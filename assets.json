@@ -1,0 +1,82 @@
+{
+  "imre/MODEL_CARD": {
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/hu/hu_HU/imre/medium/MODEL_CARD",
+    "size": 420,
+    "sha256": "948c1d744bfe1431ad06bcc3aa1e8be2ff275b46c80dda7e8c5d05ae4722bf4c"
+  },
+  "imre/hu_HU-imre-medium.onnx": {
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx",
+    "size": 63221984,
+    "sha256": "bcec8e6e5404baca0fcaf2895da4d02d414d3340b9f80bd94a2112b5c67061ae"
+  },
+  "imre/hu_HU-imre-medium.onnx.json": {
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx.json",
+    "size": 6106,
+    "sha256": "76255f7f3e37ef4f8c10a3685ba1b6727647a002e902fcafa2a0e2ee233a05f1"
+  },
+  "opus/README.md": {
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-hu/resolve/f2ee4d3f21c0ec85db4eb55d00b3ecc55fbd9d9b/README.md",
+    "size": 818,
+    "sha256": "d2909114a9cae3a13d0d254910d2feef2b987611aa41afcc86a64adb2f2a63c7"
+  },
+  "opus/config.json": {
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-hu/resolve/f2ee4d3f21c0ec85db4eb55d00b3ecc55fbd9d9b/config.json",
+    "size": 1381,
+    "sha256": "9ad007e04e04dfd157696ea883c895e59131a069859316d1d9cea1073c1a8d0c"
+  },
+  "opus/generation_config.json": {
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-hu/resolve/f2ee4d3f21c0ec85db4eb55d00b3ecc55fbd9d9b/generation_config.json",
+    "size": 293,
+    "sha256": "d38c163cf9f640602a33a7928ed575647035b4ea019637cdc6f9fcac7c80621a"
+  },
+  "opus/pytorch_model.bin": {
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-hu/resolve/f2ee4d3f21c0ec85db4eb55d00b3ecc55fbd9d9b/pytorch_model.bin",
+    "size": 307000101,
+    "sha256": "70abf76642afbf4280e89ccf74a494cd811f8b42906ad000df7390e31ab11fc0"
+  },
+  "opus/source.spm": {
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-hu/resolve/f2ee4d3f21c0ec85db4eb55d00b3ecc55fbd9d9b/source.spm",
+    "size": 792289,
+    "sha256": "13cc9fb7021c19589da645e49efe801ac51e9563db22da262156903ddb98cea6"
+  },
+  "opus/target.spm": {
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-hu/resolve/f2ee4d3f21c0ec85db4eb55d00b3ecc55fbd9d9b/target.spm",
+    "size": 849914,
+    "sha256": "e53f2bee88be1541f17929195532b2c77e5bbd6dfb69aeb0589d8fe457a2b6b0"
+  },
+  "opus/tokenizer_config.json": {
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-hu/resolve/f2ee4d3f21c0ec85db4eb55d00b3ecc55fbd9d9b/tokenizer_config.json",
+    "size": 42,
+    "sha256": "ba2ac2e0ba112f93ee53dfc11fd5ad7a92958cdba1a9eaf98ba7a7aa460b7ede"
+  },
+  "opus/vocab.json": {
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-hu/resolve/f2ee4d3f21c0ec85db4eb55d00b3ecc55fbd9d9b/vocab.json",
+    "size": 1565798,
+    "sha256": "b781384d9efa8501f919909e6bf9d23138b874503ca9e795b30ec567767e4b92"
+  },
+  "whisper/README.md": {
+    "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/README.md",
+    "size": 3196,
+    "sha256": "21fd967098804f33fc84e803fb0e5ab7666d71801f4027cf28a65e7af09c1758"
+  },
+  "whisper/ggml-base.en.bin": {
+    "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en.bin",
+    "size": 147964211,
+    "sha256": "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002"
+  },
+  "sources/whisper.cpp.zip": {
+    "url": "https://codeload.github.com/ggml-org/whisper.cpp/zip/45acbbae461c975622bdb6093176b6ddabd1b9ff",
+    "size": 12055180,
+    "sha256": "8ee1ced3d431a3b50dcb4ce6d25cf75ba4e04aa20dccc83914ae74cdc822c9a9"
+  },
+  "sources/piper1-gpl.zip": {
+    "url": "https://codeload.github.com/OHF-Voice/piper1-gpl/zip/71d01e8d40ca78e66723047d4464b445fa47e1ff",
+    "size": 25589659,
+    "sha256": "feb14c37e2080c92b24780486e10bed1c3a9ed71a86cc76d6998eb3bf17b9ebc"
+  },
+  "sources/cocktail-fork-separation.zip": {
+    "url": "https://codeload.github.com/merlresearch/cocktail-fork-separation/zip/19b3de827ebc4bfb014570cf92dd32b4ee3b6921",
+    "size": 454387433,
+    "sha256": "8df6ab5167febefb56f0a8542d6f0d64756c7975f31ae7e1743a6fc95c5df152"
+  }
+}

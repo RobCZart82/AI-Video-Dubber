@@ -1,0 +1,225 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""AI Video Dubber 0.1.0-dev. Local narration and MP4 export."""
+
+import argparse
+import json
+import re
+import subprocess as sp
+import tempfile
+import wave
+from pathlib import Path
+
+
+def probe(path):
+    return json.loads(
+        sp.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_streams",
+                "-of",
+                "json",
+                str(path.resolve()),
+            ]
+        )
+    )["streams"]
+
+
+def cues(text):
+    end = 0
+    items = []
+    for block in re.split(r"\n[ \t]*\n", text.strip()):
+        lines = block.splitlines()
+        if lines and lines[0].isdigit():
+            lines.pop(0)
+        if len(lines) < 2:
+            raise ValueError("Missing subtitle timing or text")
+        times = []
+        for stamp in lines[0].split("-->"):
+            m = re.fullmatch(r"(\d+):([0-5]\d):([0-5]\d)[,.](\d{3})", stamp.strip())
+            if not m:
+                raise ValueError("Invalid timestamp " + stamp)
+            h, minute, s, ms = map(int, m.groups())
+            times.append(((h * 60 + minute) * 60 + s) * 1000 + ms)
+        start, stop = times
+        if start < end or stop <= start:
+            raise ValueError("Overlapping or reversed cue " + lines[0])
+        words = re.sub("<[^>]*>", "", " ".join(lines[1:])).strip()
+        if not words:
+            raise ValueError("Empty subtitle")
+        items.append((start, stop, words))
+        end = stop
+    return items
+
+
+def ff(*args):
+    sp.run(["ffmpeg", "-nostdin", "-v", "error", "-n", *map(str, args)], check=True)
+
+
+def narrate(srt, model, dest, tmp):
+    items = cues(srt.read_text(encoding="utf-8-sig"))
+    with wave.open(str(dest), "wb") as out:
+        out.setparams((1, 2, 48000, 0, "NONE", ""))
+        for i, (start, end, words) in enumerate(items):
+            clip = tmp / f"{i}.wav"
+            sp.run(
+                ["piper", "-m", str(model.resolve()), "-f", str(clip)],
+                input=(words + "\n").encode(),
+                check=True,
+            )
+            data = sp.check_output(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-i",
+                    str(clip),
+                    "-ac",
+                    "1",
+                    "-ar",
+                    "48000",
+                    "-f",
+                    "s16le",
+                    "-",
+                ]
+            )
+            if not any(data):
+                raise ValueError(f"Silent cue {i + 1}")
+            if len(data) > (end - start) * 96:
+                raise ValueError(f"Shorten cue {i + 1} or extend its time window")
+            gap = start * 48 - out.tell()
+            while gap:
+                count = min(gap, 48000)
+                out.writeframesraw(bytes(count * 2))
+                gap -= count
+            out.writeframesraw(data)
+
+
+def export(video, voice, dest, bed=None):
+    tracks = probe(video)
+    picture = next(
+        (
+            t
+            for t in tracks
+            if t["codec_type"] == "video" and not t["disposition"]["attached_pic"]
+        ),
+        None,
+    )
+    if not picture or not any(t["codec_type"] == "audio" for t in tracks):
+        raise ValueError("Expected video with original audio")
+    duration = float(picture["duration"])
+    audio = next((t for t in probe(voice) if t["codec_type"] == "audio"), None)
+    if not audio or not 0 < float(audio["duration"]) <= duration + 0.001:
+        raise ValueError("Narration must have audio and fit the video")
+    extra = ["-i", bed.resolve()] if bed else []
+    mix = (
+        "[1:a:0][2:a:0]amix=inputs=2:duration=longest:normalize=0,"
+        "alimiter=limit=0.95:level=0:latency=1,"
+        if bed
+        else "[1:a:0]"
+    )
+    ff(
+        "-i",
+        video.resolve(),
+        "-i",
+        voice.resolve(),
+        *extra,
+        "-filter_complex",
+        mix + f"apad,atrim=duration={duration}[hu]",
+        "-map",
+        f"0:{picture['index']}",
+        "-map",
+        "0:a:0",
+        "-map",
+        "[hu]",
+        "-c",
+        "copy",
+        "-c:a:1",
+        "aac",
+        "-b:a:1",
+        "192k",
+        "-metadata:s:a:0",
+        "language=eng",
+        "-metadata:s:a:1",
+        "language=hun",
+        "-disposition:a:0",
+        "0",
+        "-disposition:a:1",
+        "default",
+        "-movflags",
+        "+faststart",
+        dest,
+    )
+    audio = [t for t in probe(dest) if t["codec_type"] == "audio"]
+    if [t["tags"]["language"] for t in audio] != ["eng", "hun"]:
+        raise ValueError("Unexpected output tracks")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    for name, args in [
+        ("export", ["video", "voice"]),
+        ("speak", ["srt", "model"]),
+        ("transcribe", ["video", "model"]),
+    ]:
+        p = sub.add_parser(name)
+        for arg in args + ["output"]:
+            p.add_argument(arg, type=Path)
+        if name == "export":
+            p.add_argument(
+                "--bed", type=Path, help="Optional aligned dialogue-free background"
+            )
+    a = parser.parse_args()
+    suffix = {"export": ".mp4", "speak": ".wav", "transcribe": ".srt"}[a.action]
+    if a.output.exists() or a.output.suffix.lower() != suffix:
+        parser.error("Choose an unused " + suffix + " filename")
+    try:
+        with tempfile.TemporaryDirectory(dir=a.output.resolve().parent) as folder:
+            tmp = Path(folder)
+            out = tmp / ("result" + suffix)
+            if a.action == "export":
+                export(a.video, a.voice, out, a.bed)
+            elif a.action == "speak":
+                narrate(a.srt, a.model, out, tmp)
+            else:
+                ff(
+                    "-i",
+                    a.video.resolve(),
+                    "-map",
+                    "0:a:0",
+                    "-ar",
+                    "16000",
+                    "-ac",
+                    "1",
+                    "-c:a",
+                    "pcm_s16le",
+                    tmp / "input.wav",
+                )
+                sp.run(
+                    [
+                        "whisper-cli",
+                        "-m",
+                        str(a.model.resolve()),
+                        "-l",
+                        "en",
+                        "-osrt",
+                        "-of",
+                        str(tmp / "result"),
+                        "-f",
+                        str(tmp / "input.wav"),
+                    ],
+                    check=True,
+                )
+                cues(out.read_text(encoding="utf-8-sig"))
+            import shutil
+
+            with out.open("rb") as src, a.output.open("xb") as dst:
+                shutil.copyfileobj(src, dst)
+    except (OSError, ValueError, KeyError, sp.CalledProcessError) as exc:
+        parser.exit(1, f"Error: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()
