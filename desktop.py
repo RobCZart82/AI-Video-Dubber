@@ -28,6 +28,7 @@ STEPS = [
     ("3    Generate narration", "hungarian", "Wave audio (*.wav)", "hu.wav"),
     ("4    Export bilingual MP4", "video", "Video (*.mp4)", "bilingual.mp4"),
     ("Optional: Detect source speech mask", "video", "Subtitles (*.srt)", "speech.srt"),
+    ("Optional: Separate background (experimental)", "video", "Wave audio (*.wav)", "background.wav"),
 ]
 FIELDS = {
     "video": ("English video", "Video (*.mp4 *.mov *.mkv)"),
@@ -38,6 +39,7 @@ FIELDS = {
     "voice": ("Hungarian narration", "Audio (*.wav)"),
     "bed": ("Background (optional)", "Audio (*.wav *.flac)"),
     "speech_mask": ("Reviewed source speech mask (optional)", "Subtitles (*.srt)"),
+    "mrx": ("Extracted pinned MERL MRX folder", ""),
 }
 VISIBLE = [
     ["video", "assets"],
@@ -45,6 +47,7 @@ VISIBLE = [
     ["hungarian", "assets"],
     ["video", "voice", "speech_mask", "bed"],
     ["video", "assets"],
+    ["video", "mrx"],
 ]
 
 
@@ -67,6 +70,8 @@ def command(step, values, out):
         args = ["speak", src, need("assets") / "imre/hu_HU-imre-medium.onnx", out]
     elif step == 4:
         args = ["detect-speech", src, need("assets") / "vad/ggml-silero-v5.1.2.bin", out]
+    elif step == 5:
+        args = ["separate-background", src, need("mrx"), out]
     else:
         args = ["export", src, need("voice"), out]
         if values.get("speech_mask"):
@@ -162,6 +167,7 @@ class Window(QWidget):
                 "Save narration…",
                 "Save bilingual MP4…",
                 "Save source speech mask…",
+                "Save separated background…",
             ][i]
         )
 
@@ -246,6 +252,9 @@ class Window(QWidget):
             self.step.setCurrentIndex(i + 1)
         if i == 4:
             self.fields["speech_mask"].setText(str(self.output))
+            self.step.setCurrentIndex(3)
+        if i == 5:
+            self.fields["bed"].setText(str(self.output))
             self.step.setCurrentIndex(3)
         self.status.setText(
             (

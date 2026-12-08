@@ -79,3 +79,13 @@ class DesktopTests(unittest.TestCase):
             args = self.ui.command(4, values, root / "mask.srt")
             self.assertEqual(args[1], "detect-speech")
             self.assertTrue(args[3].endswith("ggml-silero-v5.1.2.bin"))
+
+
+    def test_separation_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            video = root / "in.mp4"
+            video.touch()
+            args = self.ui.command(5, {"video": str(video), "mrx": str(root)}, root / "bed.wav")
+            self.assertEqual(args[1], "separate-background")
+            self.assertEqual(args[3], str(root.resolve()))

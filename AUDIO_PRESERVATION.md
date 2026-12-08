@@ -1,6 +1,6 @@
 # Eredeti hangok megőrzése szinkronizáláskor
 
-Állapot: elfogadott termékkövetelmény, első PCM-maszk integráció kísérleti (2026-12-08).
+Állapot: elfogadott termékkövetelmény, PCM-maszk, VAD és MRX integráció kísérleti (2026-12-08).
 
 ## Cél
 
@@ -36,7 +36,7 @@ flowchart TD
 ## Első implementációs mérföldkövek
 
 A Silero VAD külön ellenőrizhető SRT-jelölést készít; a kézzel ellenőrzött forrás SRT maszkolása elérhető a kísérleti CLI/GUI
-exportban. Szeparált háttér nélkül a beszédablakok némítódnak; a teljes
+exportban. A kísérleti MRX lépés előállítja a zene + effektus hátteret. Szeparált háttér nélkül a beszédablakok némítódnak; a teljes
 automatikus munkafolyamat még fejlesztendő.
 
 - A beszédmaszk és a két háttérforrás PCM-alapú, determinisztikus összekeverése kézzel megadott SRT-vel és külön háttérrel. A jelenlegi export kompatibilitásának megtartása.

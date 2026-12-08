@@ -91,6 +91,26 @@ The desktop export has an optional source speech mask field. Review timing and
 keep the narration within the same intervals; the mask is not automatic speech
 separation. AAC encoding and the export limiter can change the final samples.
 
+### AI background separation (experimental, optional)
+
+Extract the pinned `sources/cocktail-fork-separation.zip` from the asset backup
+(or fetch the sources group). Pass its extracted repository folder, containing
+`mrx.py` and `checkpoints/default_mrx_pre_trained_weights.pth`. The two files
+are SHA-256 verified before loading; PyTorch 2.8+ is required.
+
+```sh
+python dub.py separate-background input.mp4 /path/to/extracted-MRX background.wav
+python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --bed background.wav
+```
+
+The optional desktop separation step fills the background field upon success.
+MRX estimates music and effects separately from speech, in 8-second windows
+with 1-second context, CPU only. Output is aligned to the original PCM length
+and sample rate (mono/stereo, zero-start audio). Review the speech mask and
+listen before exporting; separation can remove wanted sounds or retain speech.
+No trained weights or upstream code are bundled. See the dependency inventory
+for attribution.
+
 ## Verification
 
 Run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase

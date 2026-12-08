@@ -188,6 +188,7 @@ def main():
         ("speak", ["srt", "model"]),
         ("transcribe", ["video", "model"]),
         ("detect-speech", ["video", "model"]),
+        ("separate-background", ["video", "model"]),
     ]:
         p = sub.add_parser(name)
         for arg in args + ["output"]:
@@ -199,7 +200,7 @@ def main():
             p.add_argument("--speech-mask", type=Path,
                            help="Reviewed source speech SRT; preserve original outside these intervals")
     a = parser.parse_args()
-    suffix = {"export": ".mp4", "speak": ".wav", "transcribe": ".srt", "detect-speech": ".srt"}[a.action]
+    suffix = {"export": ".mp4", "speak": ".wav", "transcribe": ".srt", "detect-speech": ".srt", "separate-background": ".wav"}[a.action]
     if a.output.exists() or a.output.suffix.lower() != suffix:
         parser.error("Choose an unused " + suffix + " filename")
     try:
@@ -212,6 +213,28 @@ def main():
                     bed = tmp / "preserved.wav"
                     preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed)
                 export(a.video, a.voice, out, bed)
+            elif a.action == "separate-background":
+                from separate_background import load_model, separate_wav
+                track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
+                if not track or int(track["channels"]) not in (1, 2):
+                    raise ValueError("Separation requires mono or stereo source audio")
+                if abs(float(track.get("start_time", 0))) > 0.001:
+                    raise ValueError("Separation requires zero-start source audio")
+                rate, channels = int(track["sample_rate"]), int(track["channels"])
+                original = tmp / "original.wav"
+                ff("-i", a.video.resolve(), "-map", "0:a:0", "-ar", rate, "-ac", channels,
+                   "-c:a", "pcm_s16le", original)
+                with wave.open(str(original), "rb") as source:
+                    frames = source.getnframes()
+                model_input = original
+                if rate != 44100:
+                    model_input = tmp / "model-input.wav"
+                    ff("-i", original, "-ar", 44100, "-c:a", "pcm_s16le", model_input)
+                model_output = out if rate == 44100 else tmp / "model-output.wav"
+                separate_wav(model_input, model_output, load_model(a.model.resolve()))
+                if rate != 44100:
+                    ff("-i", model_output, "-af", f"aresample={rate},apad,atrim=end_sample={frames}",
+                       "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
                 narrate(a.srt, a.model, out, tmp)
             else:
@@ -255,7 +278,7 @@ def main():
 
             with out.open("rb") as src, a.output.open("xb") as dst:
                 shutil.copyfileobj(src, dst)
-    except (OSError, ValueError, KeyError, sp.CalledProcessError) as exc:
+    except (OSError, ValueError, KeyError, ImportError, RuntimeError, sp.CalledProcessError) as exc:
         parser.exit(1, f"Error: {exc}\n")
 
 
