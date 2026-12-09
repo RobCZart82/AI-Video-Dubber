@@ -6,6 +6,10 @@
 
 Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószinkronizáló alkalmazás Windows és macOS rendszerekre. Elsődleges felhasználás: idegen nyelvű oktatóvideók és hangszerészeti, hangtechnikai bemutatók magyar szinkronja. Hosszú távú végcél: nemzetközi, többnyelvű videószinkronizálás, amely a világ különböző nyelveit beszélő felhasználók számára is hasznos; nem korlátozódik a magyar célnyelvre.
 
+## Felhasználói dokumentáció — kiadási követelmény
+
+2026-12-09: a fő README legyen egyszerű, hétköznapi felhasználóknak szóló, a többi RobCZart repository letisztult felépítésével összhangban. Külön angol és magyar főoldal; a részletes telepítési, parancssori és fejlesztői leírás külön dokumentumban marad. A két külön felhasználói kézikönyv előzetese elkészült: [angol](USER_MANUAL_EN.md), [magyar](USER_MANUAL_HU.md). A végleges, képernyőképes, közérthető telepítési és használati útmutató az első nyilvános telepítős kiadás előtti P0 cél; mindkét nyelven a ténylegesen tesztelt funkciókat, hibaelhárítást, hangsávváltást és háttérhang-megőrzést ismertesse. A felület képernyőképei és a szerzői SVG-arculat a tényleges integráció után kerüljenek a főoldalra.
+
 ## Fejlesztési napló
 
 ### 2026-12-08 — 0.1.0-dev alapok

@@ -1,154 +1,62 @@
 # AI Video Dubber
 
-RobCZart · 0.1.0-dev · GPL-3.0-or-later
+**Watch and understand videos in your own language.**
 
-Create an English/Hungarian MP4 with selectable audio tracks. The desktop and command-line
-prototype runs locally after setup. Review the translation before rendering.
+English | [Magyar](README_HU.md)
 
-[Magyar útmutató](HU.md) · [Dependencies and distribution](DEPENDENCIES.md) · [Fejlesztési napló](DEVELOPMENT.md) · [Audio preservation plan](AUDIO_PRESERVATION.md)
+AI Video Dubber is a free, open-source desktop application in development
+that helps you create dubbed versions of videos on your own computer.
+It is designed for tutorials, educational videos, interviews and demonstrations.
 
-## Setup
+## Features
 
-Use Python 3.11 or 3.12 in a virtual environment. Install FFmpeg and ffprobe
-on PATH. Install the Python packages with `python -m pip install -r requirements.txt`.
-For transcription, install whisper-cli or extract the pinned whisper.cpp source,
-run the following in its folder and put the built executable on PATH.
+- Create Hungarian narration for English-language MP4 videos.
+- Switch between the dubbed and original audio tracks in a compatible player.
+- Keep the original video picture without re-encoding.
+- Review and correct translated text before creating the narration.
+- Experimentally preserve music, instrument sounds and other audio demonstrations.
+- Process videos locally after setup, without a paid AI subscription.
 
-```sh
-cmake -S . -B build -DWHISPER_BUILD_TESTS=OFF
-cmake --build build --config Release --target whisper-cli
-```
+## How it works
 
-Extract the two private backups alongside this README, preserving their
-shared assets/ folder, or run `python assets.py fetch assets` (about 1 GB).
-Use --group imre, opus, whisper or sources for a subset. Run
-`python assets.py verify assets` offline to check sizes and SHA-256.
-Keep a backup. Regenerated upstream ZIPs can differ even at the same commit.
-Investigate mismatches before changing the manifest.
+1. Choose a video.
+2. Transcribe and translate its speech.
+3. Review the translation and generate the new voice.
+4. Save a new video with selectable audio tracks.
 
-## Desktop interface
+The original file remains unchanged. The current preview uses a multi-step
+workflow; a simpler integrated workflow is planned.
 
-After setup, run `python -m pip install -r requirements-desktop.txt` and
-`python desktop.py`. Select a stage to start from an existing file or work
-through the four steps. Each successful stage fills the next input. Review
-Hungarian subtitles in a text editor before generating speech. Use a new
-filename for every render. Recheck input paths when switching projects.
+## Download and availability
 
-The UI is constructed in Python with Qt widgets and code-defined styling.
-Keep the interface scalable and free of bitmap skins, generated UI files and
-external layout templates. About is text-only until the author supplies SVG artwork.
-Review Qt module licenses and platform plugins before packaging.
+**Current status: 0.1.0-dev — early development preview.**
 
-## Dub an English MP4
+The project targets Windows and macOS. Ready-to-install packages are not
+available yet. The preview can be run from source with the required local tools
+and AI models. See the [developer guide](DEVELOPER_GUIDE.md) for setup.
 
-```sh
-python dub.py transcribe input.mp4 assets/whisper/ggml-base.en.bin en.srt
-python translate.py en.srt assets/opus hu.srt --phrases examples/guitar.json
-# Review the Hungarian text and cue boundaries in hu.srt.
-python dub.py speak hu.srt assets/imre/hu_HU-imre-medium.onnx hu.wav
-python dub.py export input.mp4 hu.wav bilingual.mp4
-```
+Real English-to-Hungarian video tests have been completed, but translation
+accuracy, voice timing and background audio separation still need improvement.
+The original speech may remain audible in the experimental dubbed mix.
 
-Use new output filenames. An existing English or Hungarian SRT lets you skip
-earlier stages. Phrase overrides match whole cues ignoring punctuation and case.
-Piper starts once per cue. Overlong speech stops rendering so you can shorten
-the text or extend the interval. Keep cues ordered and non-overlapping.
+## Documentation
 
-Export copies the first video and first English audio stream, adding Hungarian
-AAC as default. Other streams and subtitles are omitted. Use MP4-compatible
-inputs starting at zero. The Hungarian track contains narration only unless
-you pass `--bed background.wav` with an aligned dialogue-free mix. The original
-English track retains all sounds. Automatic separation, embedded subtitles,
-and installers are future work.
+| For users | For developers |
+|---|---|
+| [English user manual (preview)](USER_MANUAL_EN.md) | [Developer setup and technical guide](DEVELOPER_GUIDE.md) |
+| [Magyar felhasználói kézikönyv (előzetes)](USER_MANUAL_HU.md) | [Development journal (Hungarian)](DEVELOPMENT.md) |
+| | [Dependencies and distribution](DEPENDENCIES.md) |
+| | [Audio preservation plan](AUDIO_PRESERVATION.md) |
 
-### Custom audio language metadata (CLI)
+## Future plans
 
-When importing an already generated narration in another language, label the
-original and dubbed tracks using lowercase three-letter ISO 639-2 codes:
+- Easier installation and a more intuitive interface.
+- More accurate translations and natural-sounding voices.
+- Better preservation of original music and sound effects.
+- Different voices for multiple speakers.
+- Support for more source and target languages.
 
-```sh
-python dub.py export input.mp4 narration.wav bilingual.mp4 --source-language deu --target-language fra
-```
+## License
 
-Defaults remain `eng` and `hun`. These options label tracks only; they do not
-translate speech or enable additional language models. The exporter checks code
-syntax and the resulting track metadata, not the actual spoken language.
-
-### Automatically detect candidate speech windows (optional)
-
-Build the additional target from the pinned whisper.cpp source:
-```sh
-cmake --build build --config Release --target whisper-vad-speech-segments
-python assets.py fetch assets --group vad
-python dub.py detect-speech input.mp4 assets/vad/ggml-silero-v5.1.2.bin speech.srt
-```
-Put the executable on PATH. The desktop workflow also offers an optional
-mask-detection step; after detection it returns to export with the mask filled.
-Review `speech.srt` before using it as `--speech-mask`. This is not a transcript,
-language detector, singer classifier or separation model. A zero-cue mask is valid.
-
-### Preserve original demonstrations (experimental)
-
-Use a reviewed **source speech** SRT, with only the intervals to be replaced:
-
-```sh
-python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask en.srt
-```
-
-Outside these intervals, the original decoded mono/stereo PCM background is
-copied unchanged. Inside, it fades to silence (35 ms edge crossfades), so music
-under speech is not retained yet. Optionally add `--bed background.wav` for an
-already separated, fully aligned dialogue-free background of matching decoded
-length. Without a speech mask, the previous bed/narration-only modes still work.
-The desktop export has an optional source speech mask field. Review timing and
-keep the narration within the same intervals; the mask is not automatic speech
-separation. AAC encoding and the export limiter can change the final samples.
-
-### AI background separation (experimental, optional)
-
-Extract the pinned `sources/cocktail-fork-separation.zip` from the asset backup
-(or fetch the sources group). Pass its extracted repository folder, containing
-`mrx.py` and `checkpoints/default_mrx_pre_trained_weights.pth`. The two files
-are SHA-256 verified before loading; PyTorch 2.8+ is required.
-
-```sh
-python dub.py separate-background input.mp4 /path/to/extracted-MRX background.wav
-python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --bed background.wav
-```
-
-The optional desktop separation step fills the background field upon success.
-MRX estimates music and effects separately from speech, in 8-second windows
-with 1-second context, CPU only. Output is aligned to the original PCM length
-and sample rate (mono/stereo, zero-start audio). Review the speech mask and
-listen before exporting; separation can remove wanted sounds or retain speech.
-No trained weights or upstream code are bundled. See the dependency inventory
-for attribution.
-
-## Reference-based separation quality checks
-
-For controlled tests, create three aligned mono/stereo 16-bit PCM WAV files:
-a clean background reference, the same background mixed with speech, and
-the estimated background produced by MRX. Keep sample rates, lengths and
-levels identical; avoid clipping when preparing the mixture.
-
-```sh
-python audio_quality.py reference.wav mixture.wav background.wav
-```
-
-The JSON report measures error reduction against the reference (positive is
-better), background level change (near zero is desirable), full-scale sample
-count and exact PCM identity. Undefined dB ratios are null, not zero.
-The error includes both dialogue leakage and background distortion; it is
-not an independent speech-leakage score. Listen to the result as well.
-No AI dependency is required to run the evaluation itself.
-
-## Verification
-
-Run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase
-matching, checksum rejection, stream identity, track selection and overwrite
-protection. The first manual smoke test used Linux x86-64, Python 3.12,
-CPU PyTorch 2.8, Piper 1.9 and two synthetic English guitar sentences.
-Both sentences needed terminology review. No macOS or Windows certification yet.
-
-Original project code is distributed under GPL version 3 or later, without
-warranty. See LICENSE. External assets retain their own terms.
+Created by **RobCZart**. Project code: [GPL-3.0-or-later](LICENSE).
+External models and other assets retain their own license terms.

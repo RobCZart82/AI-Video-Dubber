@@ -1,6 +1,6 @@
 # AI Video Dubber · első fejlesztői változat
 
-A README parancsait a projekt mappájában futtasd, aktivált Python-környezetben.
+A [technikai útmutató](DEVELOPER_GUIDE.md) parancsait a projekt mappájában futtasd, aktivált Python-környezetben.
 A grafikus felület már elindítható forrásból. Telepítő még nincs. Az első kipróbáláshoz
 elegendő a Piper, az FFmpeg és az Imre modell.
 
@@ -27,7 +27,7 @@ a két magyar példamondatból időzített WAV-ot készít. REAPER-ben is meghal
 python dub.py speak examples/hu.srt assets/imre/hu_HU-imre-medium.onnx proba.wav
 ```
 
-Saját videónál kövesd a README négy feldolgozási lépését. A fordítás után
+Saját videónál kövesd a technikai útmutató négy feldolgozási lépését. A fordítás után
 nyisd meg a hu.srt fájlt UTF-8 szövegszerkesztővel. Ellenőrizd a számokat,
 mértékegységeket és a szakkifejezéseket. A példaszótár teljes mondatokat javít.
 Ha a beszéd túl hosszú, rövidítsd a mondatot vagy adj több időt a következő
@@ -53,7 +53,7 @@ A forrásbeszéd ellenőrzött SRT-jével:
 A maszkon kívüli eredeti PCM háttér változatlan, a beszédablakokon belül
 rövid átmenettel némítás történik. A beszéd alatti zenéhez külön, pontosan
 igazított háttér adható meg `--bed background.wav` kapcsolóval.
-Automatikus szeparáció még nincs. A grafikus exportban is választható a
+Az opcionális AI-szeparációt az alábbi rész ismerteti. A grafikus exportban is választható a
 beszédmaszk. A magyar AAC export nem veszteségmentes.
 
 

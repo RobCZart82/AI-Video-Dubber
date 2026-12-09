@@ -1,0 +1,51 @@
+# AI Video Dubber — User manual (English)
+
+**Draft for the 0.1.0-dev preview.** This manual will be expanded before the first
+public installer release. The current application is not a one-click product yet.
+
+[Home](README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
+
+## 1. Before you start
+
+You need a computer with the preview and its local AI models configured.
+Windows and macOS are the target platforms. There is no installer yet;
+the [developer guide](DEVELOPER_GUIDE.md) explains the technical setup.
+Use a video you are entitled to process, and keep the original file.
+
+## 2. Create a dubbed video
+
+Open the desktop application after setup. In the Workflow menu:
+
+1. Select your English video and create its speech transcript.
+2. Translate the transcript into Hungarian.
+3. Review the translated subtitle file in a text editor. Check names, numbers,
+   technical terms and missing sentences.
+4. Generate the Hungarian voice. If a sentence does not fit its time slot,
+   shorten it without changing its meaning or carefully adjust the timing.
+5. Export to a new MP4 filename. The original file is not overwritten.
+
+Optional steps detect speech windows and estimate a separate background track.
+They are experimental. Review the speech mask and listen to the result;
+otherwise, the new track may contain only narration or unwanted speech residue.
+
+## 3. Watch the finished video
+
+Open the exported MP4 in a player that supports multiple audio tracks, such as VLC.
+Use the player's Audio menu to switch between Hungarian and the original English
+track. Hungarian is the default in the current workflow.
+
+## 4. Troubleshooting
+
+- If the output filename already exists, choose another name.
+- If translation is incorrect, correct the subtitle file before generating audio.
+- If the program stops because a sentence is too long, adjust its wording or timing.
+- If music is missing or original speech is audible, check the optional background
+  and speech-mask settings. Keep the original track for comparison.
+- If a processing tool or model is missing, see the developer setup guide.
+
+## 5. Planned manual additions
+
+Installer instructions for Windows/macOS, first-run model setup, illustrated
+screen-by-screen walkthrough, audio-preservation controls, voice and language
+selection, accessibility, troubleshooting and a glossary. Only released and
+tested functionality will be described as available.
