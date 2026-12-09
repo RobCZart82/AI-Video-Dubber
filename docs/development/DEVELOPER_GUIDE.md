@@ -134,7 +134,7 @@ It attenuates only the separated background inside speech windows, with the
 existing crossfades. The original PCM outside the mask remains unchanged.
 Both a mask and a separated bed are required for nonzero gain. This is not
 selective speech removal: music/effects underneath speech also become quieter.
-Compare listening results before choosing a setting. GUI control is planned.
+Compare listening results before choosing a setting. The desktop export exposes the same setting as Background level during speech; it is enabled when both inputs are supplied and resets to 0 if either is cleared.
 
 ## Reference-based separation quality checks
 

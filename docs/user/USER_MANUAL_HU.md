@@ -28,6 +28,8 @@ Opcionálisan felismerhetők a beszédintervallumok, és becsülhető külön h�
 Ezek kísérleti funkciók. Ellenőrizd a beszédmaszkot és hallgasd meg az eredményt;
 az új sáv csak narrációt tartalmazhat, vagy eredeti beszédmaradék is hallható lehet.
 
+Az exportálásnál, ha ellenőrzött beszédmaszk és elkülönített háttérsáv is meg van adva, a **Background level during speech** (beszéd alatti háttérszint) 0 és −60 dB között állítható. Kezdd 0 dB-en; áthallás esetén hasonlítsd össze például −12 dB-lel. A beszéd alatti zene is halkul, a maszkon kívüli hangok a köztes háttérsávban változatlanok.
+
 ## 3. Az elkészült videó megtekintése
 
 Nyisd meg az exportált MP4-et olyan lejátszóban, amely több hangsávot kezel,
