@@ -1,0 +1,51 @@
+# AI Video Dubber — Felhasználói kézikönyv (magyar)
+
+**Előzetes, a 0.1.0-dev fejlesztői változathoz.** Az első nyilvános telepítő
+kiadása előtt bővítjük. A jelenlegi alkalmazás még nem egykattintásos megoldás.
+
+[Főoldal](README_HU.md) | [English manual](USER_MANUAL_EN.md)
+
+## 1. Mielőtt elkezded
+
+A kipróbáláshoz beállított fejlesztői alkalmazás és helyi AI-modellek szükségesek.
+A célplatformok Windows és macOS. Telepítő még nincs; a technikai beállításokat
+a [fejlesztői útmutató](DEVELOPER_GUIDE.md) ismerteti.
+Olyan videót használj, amelyet jogosult vagy feldolgozni, és tartsd meg az eredetit.
+
+## 2. Szinkronizált videó készítése
+
+A beállítás után indítsd el az alkalmazást. A Workflow menüben:
+
+1. Válaszd ki az angol videót, és készíts átiratot a beszédről.
+2. Fordítsd le az átiratot magyarra.
+3. Ellenőrizd a magyar feliratot egy szövegszerkesztőben. Figyelj a nevekre,
+   számokra, szakkifejezésekre és esetleg kimaradt mondatokra.
+4. Készítsd el a magyar narrációt. Ha egy mondat nem fér el az időablakban,
+   rövidítsd jelentéshűen, vagy gondosan módosítsd az időzítést.
+5. Exportáld új nevű MP4-fájlba. Az eredeti fájl nem íródik felül.
+
+Opcionálisan felismerhetők a beszédintervallumok, és becsülhető külön háttérsáv.
+Ezek kísérleti funkciók. Ellenőrizd a beszédmaszkot és hallgasd meg az eredményt;
+az új sáv csak narrációt tartalmazhat, vagy eredeti beszédmaradék is hallható lehet.
+
+## 3. Az elkészült videó megtekintése
+
+Nyisd meg az exportált MP4-et olyan lejátszóban, amely több hangsávot kezel,
+például VLC-ben. A Hang menüben válthatsz a magyar és az eredeti angol sáv között.
+A jelenlegi munkafolyamatban a magyar az alapértelmezett.
+
+## 4. Hibaelhárítás
+
+- Ha a kimeneti fájlnév már létezik, válassz másikat.
+- Hibás fordítás esetén javítsd a feliratot a narráció elkészítése előtt.
+- Ha egy mondat túl hosszú, módosítsd a megfogalmazást vagy az időzítést.
+- Ha a zene hiányzik vagy az eredeti beszéd áthallatszik, ellenőrizd az opcionális
+  háttérsáv és beszédmaszk beállításait. Hasonlítsd össze az eredeti sávval.
+- Hiányzó eszköz vagy modell esetén lásd a fejlesztői útmutatót.
+
+## 5. A végleges kézikönyv tervezett bővítése
+
+Windows/macOS telepítés, első indítás és modellek beállítása, képernyőképes
+lépésenkénti útmutató, háttérhang-megőrzés, hang- és nyelvválasztás,
+akadálymentesség, hibaelhárítás és szószedet. Csak kiadott és tesztelt funkciókat
+mutatunk be elérhetőként.
