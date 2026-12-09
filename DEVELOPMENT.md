@@ -95,13 +95,22 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Regressziós teszt minden jelentős változtatás után: ugyanazok a helyi jogosult minták, modellverziók/hash-ek, időzítési és fordítási hibaszám, tempóeloszlás, PCM-csúcs, stream hash, VAD/maszk lefedettség, feldolgozási idő, memória és felhasználói hallásértékelés. Saját szintetikus vagy saját felvételű külön beszéd/zene/hangszer sávokból készített fixture a CI-hez; harmadik fél videója és átirata nem kerül nyilvános repository-ba.
 - Következő: a fenti hibákból prioritásos feladatok; elsőként fordítási lefedettség és időzítés validálása, majd védett demonstrációs ablakok és referenciaalapú MRX minőségmérés. A jelen teszt nem igazolja az egykattintásos GUI, több beszélő vagy többnyelvű fordítás készültségét.
 
+### 2026-12-09 — Fender teszt: felhasználói meghallgatás
+- Robert mindkét magyar változatot meghallgatta. A felülvizsgált fordítás nyelvileg jobb és szakmaibb; a két változat hangzását egyformának ítélte.
+- Mindkettőben a magyar narráció alatt szűrt, enyhén glitch-szerű, csilingelő eredeti angol beszéd hallható. Nem túl zavaró, inkább dokumentumfilmes voice-over hatású. Ez felhasználói hallásértékelés, nem objektív szeparációs mérés.
+- P0 hibajelenség: a magyar szinkronsávban hallható beszédmaradék és szeparációs műtermék. A tiszta szinkron célja az idegen beszéd eltávolítása úgy, hogy a bemutatott hangok megmaradjanak. Lehetséges ok az MRX tökéletlen szeparációja vagy a beszédmaszk pontatlansága; elkülönített diagnosztikai teszt szükséges.
+- Tervezett javítás: beszédmaradék és spektrális műtermékek mérésére külön referenciasávos teszt; VAD/ASR határok és MRX háttér külön meghallgatása; opcionális, csak beszédablakon belüli további csillapítás vagy második szeparációs lépés összehasonlítása. A háttér globális elnémítása/szűrése nem elfogadható, mert elveszhet a bemutatott gitárhang és brumm.
+- Később opcionális dokumentumfilmes voice-over mód (eredeti beszéd tudatosan és szabályozható szinten alákeverve), külön a tiszta szinkrontól. A jelenlegi beszédmaradék nem tekinthető ilyen funkciónak.
+- Elfogadás: azonos Fender részleteken A/B meghallgatás; kisebb angol beszédmaradék és csilingelés, érthető magyar szöveg, demonstrációs hangok változatlanul megőrizve. Mérési célértékek a külön sávos referencia alapján határozandók meg. A javítás még nem készült el.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
 |---|---|---|---|
 | P0 | A fejlesztési napló és műszaki célok vezetése | Aktív | PR-ek és fontos döntések követhetők |
 | P0 | Beszédmentes szakaszok megőrzése | Kísérleti PCM-integráció; CI és valós retest hátravan | Eredeti PCM a maszkon kívül, mintapontos időzítés |
-| P0 | Beszéd + zene + környezeti hang szétválasztás | Teljes 8:14 MRX futás igazolt; hallás/minőségi teszt hátravan | Külön dialógus és háttér; valós gitáros teszt |
+| P0 | Beszéd + zene + környezeti hang szétválasztás | Teljes 8:14 MRX futás és meghallgatás igazolt; beszédmaradék javítandó | Külön dialógus és háttér; valós gitáros teszt |
+| P0 | Angol beszédmaradék és szeparációs műtermék csökkentése | Fender meghallgatás alapján nyitott | Tisztább szinkron, megőrzött bemutatóhangok; referencia és A/B teszt |
 | P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
 | P0 | Automatikus beszédaktivitás-maszk | Integrálva, kísérleti | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
