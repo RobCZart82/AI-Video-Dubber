@@ -112,6 +112,11 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Később opcionális dokumentumfilmes voice-over mód (eredeti beszéd tudatosan és szabályozható szinten alákeverve), külön a tiszta szinkrontól. A jelenlegi beszédmaradék nem tekinthető ilyen funkciónak.
 - Elfogadás: azonos Fender részleteken A/B meghallgatás; kisebb angol beszédmaradék és csilingelés, érthető magyar szöveg, demonstrációs hangok változatlanul megőrizve. Mérési célértékek a külön sávos referencia alapján határozandók meg. A javítás még nem készült el.
 
+### 2026-12-09 — Beszédablakon belüli háttércsillapítás
+- Kísérleti CLI: `--bed-gain-db` (-60…0 dB, alapérték 0), kizárólag maszk és szeparált háttér együttes használatakor. A maszkon kívüli PCM változatlan, az átmenetek megmaradnak.
+- Ez nem új AI-szeparáció: a beszéd alatti zene és effekt is halkul. A cél a maradványhang szabályozható mérséklése, nem automatikus minőségi javulás ígérete.
+- Szintetikus regressziós tesztek: pontos minták, átmenet, változatlan maszkon kívüli tartomány, érvénytelen értékek elutasítása. Valós Fender A/B meghallgatás továbbra is szükséges; GUI vezérlő később.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -119,7 +124,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P0 | A fejlesztési napló és műszaki célok vezetése | Aktív | PR-ek és fontos döntések követhetők |
 | P0 | Beszédmentes szakaszok megőrzése | Kísérleti PCM-integráció; CI és valós retest hátravan | Eredeti PCM a maszkon kívül, mintapontos időzítés |
 | P0 | Beszéd + zene + környezeti hang szétválasztás | Teljes 8:14 MRX futás és meghallgatás igazolt; beszédmaradék javítandó | Külön dialógus és háttér; valós gitáros teszt |
-| P0 | Angol beszédmaradék és szeparációs műtermék csökkentése | Fender meghallgatás alapján nyitott | Tisztább szinkron, megőrzött bemutatóhangok; referencia és A/B teszt |
+| P0 | Angol beszédmaradék és szeparációs műtermék csökkentése | Kísérleti háttércsillapítás implementálva; halláspróba nyitott | Tisztább szinkron, megőrzött bemutatóhangok; referencia és A/B teszt |
 | P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
 | P0 | Automatikus beszédaktivitás-maszk | Integrálva, kísérleti | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |

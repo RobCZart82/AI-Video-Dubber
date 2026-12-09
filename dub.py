@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import math
 import re
 import subprocess as sp
 import tempfile
@@ -99,7 +100,7 @@ def narrate(srt, model, dest, tmp):
             out.writeframesraw(data)
 
 
-def preserved_bed(video, speech, destination, tmp, separated=None):
+def preserved_bed(video, speech, destination, tmp, separated=None, *, bed_gain_db=0.0):
     """Decode the original and build a speech-window-aware background."""
     track = next((t for t in probe(video) if t["codec_type"] == "audio"), None)
     if not track or int(track["channels"]) not in (1, 2):
@@ -117,7 +118,7 @@ def preserved_bed(video, speech, destination, tmp, separated=None):
            "-c:a", "pcm_s16le", replacement)
     text = speech.read_text(encoding="utf-8-sig").strip()
     windows = [(a, b) for a, b, _ in cues(text)] if text else []
-    build_background(original, destination, windows, replacement)
+    build_background(original, destination, windows, replacement, bed_gain_db=bed_gain_db)
 
 
 def language_code(value):
@@ -209,6 +210,8 @@ def main():
             p.add_argument(
                 "--bed", type=Path, help="Optional aligned dialogue-free background"
             )
+            p.add_argument("--bed-gain-db", type=float, default=0.0,
+                           help="Attenuate separated background inside speech windows (-60 to 0 dB)")
             p.add_argument("--speech-mask", type=Path,
                            help="Reviewed source speech SRT; preserve original outside these intervals")
     a = parser.parse_args()
@@ -220,10 +223,14 @@ def main():
             tmp = Path(folder)
             out = tmp / ("result" + suffix)
             if a.action == "export":
+                if not math.isfinite(a.bed_gain_db) or not -60 <= a.bed_gain_db <= 0:
+                    raise ValueError("Background gain must be between -60 and 0 dB")
+                if a.bed_gain_db != 0 and (a.bed is None or a.speech_mask is None):
+                    raise ValueError("Background gain requires --bed and --speech-mask")
                 bed = a.bed
                 if a.speech_mask is not None:
                     bed = tmp / "preserved.wav"
-                    preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed)
+                    preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed, bed_gain_db=a.bed_gain_db)
                 export(a.video, a.voice, out, bed, source_language=a.source_language,
                        target_language=a.target_language)
             elif a.action == "separate-background":

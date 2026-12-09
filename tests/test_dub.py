@@ -143,3 +143,15 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 export(v, w, Path(d) / "bad.mp4", target_language="fr")
             self.assertFalse((Path(d) / "bad.mp4").exists())
+
+    def test_gain_cli_requires_mask_and_bed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            out = root / "out.mp4"
+            for options in (["--bed-gain-db=-12"], ["--bed-gain-db=nan"], ["--bed-gain-db=1"]):
+                result = sp.run([sys.executable, "dub.py", "export", str(root / "in.mp4"),
+                                 str(root / "voice.wav"), str(out), *options],
+                                capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Background gain", result.stderr)
+                self.assertFalse(out.exists())
