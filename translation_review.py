@@ -2,6 +2,8 @@
 """Compare source and translated subtitle timing without an AI model."""
 import argparse
 import json
+import re
+from collections import Counter
 from pathlib import Path
 
 from dub import cues
@@ -30,8 +32,41 @@ def difference(left, right):
     return result
 
 
+# Match explicit ASCII digit runs, retaining decimal/grouping punctuation.
+# Deliberately do not guess whether a comma or dot is a thousands separator.
+_NUMBER = re.compile(r"[0-9]+(?:[.,][0-9]+)*")
+
+
+def number_tokens(text):
+    return Counter(_NUMBER.findall(text))
+
+
+def numeric_warnings(source, target):
+    """Compare explicit number tokens across temporally overlapping cue groups."""
+    result = []
+    # Connected components of the interval overlap graph; adjacent cues alone
+    # are not connected, but a merged translation may connect several cues.
+    events = sorted([(s, e, 0, t) for s, e, t in source] +
+                    [(s, e, 1, t) for s, e, t in target])
+    groups = []
+    for start, end, side, content in events:
+        if not groups or start >= groups[-1][1]:
+            groups.append([start, end, Counter(), Counter()])
+        group = groups[-1]
+        group[1] = max(group[1], end)
+        group[2 + side].update(number_tokens(content))
+    for start, end, a, b in groups:
+        if a != b:
+            result.append({
+                "interval_ms": [start, end],
+                "source_only": dict(a - b),
+                "target_only": dict(b - a),
+            })
+    return result
+
+
 def review(source, target):
-    """Timing coverage only: does not assess meaning, recognition or actual speech."""
+    """Timing and literal numeric hints; does not establish semantic accuracy."""
     a = [(s, e) for s, e, _ in source]
     b = [(s, e) for s, e, _ in target]
     missing = difference(a, b)
@@ -39,6 +74,7 @@ def review(source, target):
     total = sum(e - s for s, e in a)
     missing_ms = sum(e - s for s, e in missing)
     return {
+        "numeric_token_warnings": numeric_warnings(source, target),
         "source_cues": len(a),
         "target_cues": len(b),
         "source_ms": total,
