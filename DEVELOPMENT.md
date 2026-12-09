@@ -80,6 +80,11 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Ingyenes, offline működés és nyílt forráskód továbbra is cél; a modellek külön licenc-, minőség- és erőforrásvizsgálata nyelvenként szükséges. Nem ígérünk minden nyelvet vagy azonos minőséget.
 - Elfogadási feltétel: legalább két nem magyar célnyelv és két különböző forrásnyelv végponttól végpontig tesztelve, köztük egy angoltól eltérő forrás–célnyelv pár; eredeti hang megőrzése, nyelvi metaadatok, időzítés és anyanyelvi ellenőrzés. A pontos nyelvek később kerülnek kiválasztásra.
 
+### 2026-12-09 — nyelvfüggetlen export-metaadatok első lépése
+- A CLI export forrás- és célnyelvi hangsávcímkéi paraméterezhetők hárombetűs ISO 639-2 alakú kódokkal. Az alapértelmezett eng/hun változatlan.
+- Német/francia címkékkel tényleges MP4 export és ffprobe ellenőrzés sikeres szintetikus hanggal; hibás kód elutasítása, alapértelmezett magyar sáv, eredeti stream hash és meglévő regressziók ellenőrizve. Nyolc helyi test_dub teszt sikeres Linuxon.
+- Ez csak metaadat és exportképesség, nem új beszédfelismerő vagy fordító modell. A GUI továbbra is az angol–magyar munkafolyamatot kínálja. A káros kompatibilitási változás elkerülése érdekében a nyelvpárok fokozatosan kerülnek be.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
