@@ -3,13 +3,13 @@
 **Előzetes, a 0.1.0-dev fejlesztői változathoz.** Az első nyilvános telepítő
 kiadása előtt bővítjük. A jelenlegi alkalmazás még nem egykattintásos megoldás.
 
-[Főoldal](README_HU.md) | [English manual](USER_MANUAL_EN.md)
+[Főoldal](../README_HU.md) | [English manual](USER_MANUAL_EN.md)
 
 ## 1. Mielőtt elkezded
 
 A kipróbáláshoz beállított fejlesztői alkalmazás és helyi AI-modellek szükségesek.
 A célplatformok Windows és macOS. Telepítő még nincs; a technikai beállításokat
-a [fejlesztői útmutató](DEVELOPER_GUIDE.md) ismerteti.
+a [fejlesztői útmutató](../development/DEVELOPER_GUIDE.md) ismerteti.
 Olyan videót használj, amelyet jogosult vagy feldolgozni, és tartsd meg az eredetit.
 
 ## 2. Szinkronizált videó készítése
