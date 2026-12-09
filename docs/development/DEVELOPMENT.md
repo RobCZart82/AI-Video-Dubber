@@ -143,6 +143,10 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Nem vágunk le automatikusan szöveget és nem változtatunk időzítést. Az export hangmegőrzése külön, ellenőrzött beszédmaszkot igényel; a védelem még nem exportgarancia.
 - Tesztek: teljes és részleges átfedés, érintkezés, több intervallum, üres védelem és szintézis előtti elutasítás. Következő: a beszédmaszk és export ellenőrzése, GUI.
 
+### 2026-12-09 — Védett export
+- Opcionális `export --protected-srt`: beszédmaszk kötelező, annak átfedése hibát ad. A védett helyen a 16 bites PCM narráció tényleges mintái nullák kell legyenek; az eredeti audiohatáron túli védelem elutasítva.
+- Az eredeti háttér a védett szakaszon változatlan a köztes PCM-ben; a végső AAC és limiter miatt nem garantált mintapontosság. Nincs automatikus szöveg vagy hangvágás. A GUI és valós meghallgatás nyitott.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -156,7 +160,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
 | P0 | Fordítási lefedettség és jelentéshűség | Időzítési és számjegyes ellenőrző elkészült; jelentéshűség nyitott | Nincs észrevétlen mondatkihagyás; számok, tagadás, egységek ellenőrzése |
 | P1 | Jobb szövegfordítás, műszaki szótár | Folyamatban | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
-| P0 | Időzítési minőségkapu és védett bemutatóhangok | Narrációs CLI védelem elkészült; export és GUI nyitott | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
+| P0 | Időzítési minőségkapu és védett bemutatóhangok | Narrációs és export CLI védelem elkészült; GUI nyitott | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
 | P1 | Reprodukálható tesztjelentés és részleges újragenerálás | Tervezve | A/B összevetés, mérőszámok, fázisonkénti cache |
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
 | P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |

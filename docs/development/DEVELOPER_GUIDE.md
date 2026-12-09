@@ -187,9 +187,17 @@ python dub.py speak hu.srt assets/imre/hu_HU-imre-medium.onnx hu.wav --protected
 
 Any positive-duration overlap rejects narration before synthesis. Touching
 boundaries are allowed. No automatic shortening or shifting is performed.
-An empty protection file is allowed. This checks subtitle timing only;
-export still requires a reviewed speech mask excluding the demonstrations
-to preserve their original background. Imported narration is not checked.
+An empty protection file is allowed. This checks subtitle timing only. For export, use the same file:
+
+```sh
+python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --protected-srt demo.srt
+```
+
+The mask must exclude all protected intervals, and the zero-start 16-bit PCM
+mono/stereo narration must contain only zero samples there (or end earlier).
+Intervals must fit original audio. The intermediate background retains original
+PCM there; final AAC encoding and limiting can change samples. No automatic
+cutting or shifting is performed.
 
 ## Verification
 

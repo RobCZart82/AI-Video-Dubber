@@ -34,3 +34,24 @@ class ProtectedTests(unittest.TestCase):
 
     def test_empty_protection(self):
         validate_protected([(0, 100, "a")], [])
+
+    def test_export_protection(self):
+        import wave
+        from dub import validate_export_protection
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            mask, voice = root / "mask.srt", root / "voice.wav"
+            protected = [(100, 200, "demo")]
+            mask.write_text("1\n00:00:00,000 --> 00:00:00,100\nSpeech")
+            def write_voice(samples):
+                with wave.open(str(voice), "wb") as out:
+                    out.setparams((1, 2, 1000, 0, "NONE", ""))
+                    out.writeframes(samples)
+            write_voice(b"\x01\x00" * 100 + bytes(200))
+            validate_export_protection(mask, voice, protected)
+            write_voice(bytes(200) + b"\x01\x00" + bytes(198))
+            with self.assertRaisesRegex(ValueError, "not silent"):
+                validate_export_protection(mask, voice, protected)
+            mask.write_text("1\n00:00:00,000 --> 00:00:00,101\nSpeech")
+            with self.assertRaisesRegex(ValueError, "overlaps protected"):
+                validate_export_protection(mask, voice, protected)
