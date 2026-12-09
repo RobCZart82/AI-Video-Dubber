@@ -20,6 +20,7 @@ Open the desktop application after setup. In the Workflow menu:
 2. Translate the transcript into Hungarian.
 3. Review the translated subtitle file in a text editor. Check names, numbers,
    technical terms and missing sentences.
+   In stage 3, optionally select both SRT files and press **Check translation timing and numbers**. Review the timing gaps and number warnings in the details panel; this does not verify meaning or edit files.
 4. Generate the Hungarian voice. If a sentence does not fit its time slot,
    shorten it without changing its meaning or carefully adjust the timing.
 5. Export to a new MP4 filename. The original file is not overwritten.

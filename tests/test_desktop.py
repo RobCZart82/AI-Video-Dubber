@@ -118,3 +118,28 @@ class DesktopTests(unittest.TestCase):
             w.step.setCurrentIndex(0)
             self.assertFalse(w.bed_gain.isVisible())
             w.close()
+
+    def test_translation_review(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            source, target = root / "en.srt", root / "hu.srt"
+            source.write_text("1\n00:00:00,000 --> 00:00:02,000\n500 ohms\n", encoding="utf-8")
+            target.write_text("1\n00:00:00,000 --> 00:00:01,000\n250 ohm\n", encoding="utf-8")
+            w = self.ui.Window()
+            w.show()
+            w.step.setCurrentIndex(2)
+            self.assertTrue(w.check_translation.isVisible())
+            w.check_translation.click()
+            self.assertIn("Select both", w.status.text())
+            w.fields["english"].setText(str(source))
+            w.fields["hungarian"].setText(str(target))
+            w.check_translation.click()
+            self.assertIn("50.0%", w.log.toPlainText())
+            self.assertIn("500", w.log.toPlainText())
+            self.assertIn("250", w.log.toPlainText())
+            self.assertIn("Missing timing", w.log.toPlainText())
+            self.assertEqual(w.step.currentIndex(), 2)
+            self.assertTrue(w.run.isEnabled())
+            w.step.setCurrentIndex(3)
+            self.assertFalse(w.check_translation.isVisible())
+            w.close()
