@@ -111,6 +111,24 @@ listen before exporting; separation can remove wanted sounds or retain speech.
 No trained weights or upstream code are bundled. See the dependency inventory
 for attribution.
 
+## Reference-based separation quality checks
+
+For controlled tests, create three aligned mono/stereo 16-bit PCM WAV files:
+a clean background reference, the same background mixed with speech, and
+the estimated background produced by MRX. Keep sample rates, lengths and
+levels identical; avoid clipping when preparing the mixture.
+
+```sh
+python audio_quality.py reference.wav mixture.wav background.wav
+```
+
+The JSON report measures error reduction against the reference (positive is
+better), background level change (near zero is desirable), full-scale sample
+count and exact PCM identity. Undefined dB ratios are null, not zero.
+The error includes both dialogue leakage and background distortion; it is
+not an independent speech-leakage score. Listen to the result as well.
+No AI dependency is required to run the evaluation itself.
+
 ## Verification
 
 Run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase
