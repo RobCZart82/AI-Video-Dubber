@@ -122,6 +122,12 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Az export grafikus felületén kódból felépített −60…0 dB szabályozó, alapérték 0. Csak beszédmaszk és háttér együttes megadásakor aktív; bármelyik törlése visszaállítja 0-ra. A kézikönyvek mindkét nyelven frissültek.
 - A grafikus teszt ellenőrzi az engedélyezést, a visszaállítást és a CLI-paraméter átadását.
 
+### 2026-12-09 — Fordítás időzítési lefedettsége
+- Új offline, modellfüggetlen ellenőrző: `translation_review.py`. Jelzi a forrásban lefedetlen időintervallumokat és a célszöveg forráson kívüli intervallumait; támogatja a csoportosított és szétbontott feliratokat.
+- Nem igazolja a fordítás jelentéshűségét vagy a tényleges beszéd jelenlétét; a szöveges ellenőrzés és a védett demonstrációs intervallumok továbbra is szükségesek.
+- Egységtesztek: teljes, részleges, üres és átfedő időbeli lefedettség. A CLI kizárólag jelentést ad, nem módosít fájlt.
+- Fender helyi próba: mindkét fordításnál 177 forrás- és 83 célcue, 467180 ms forrásidő, 100% időbeli lefedettség, 0 ms forráson kívüli idő. A korábban észlelt tartalmi kihagyás ettől még nem kizárt; külön jelentésellenőrzés szükséges.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -133,7 +139,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
 | P0 | Automatikus beszédaktivitás-maszk | Integrálva, kísérleti | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
-| P0 | Fordítási lefedettség és jelentéshűség | Fender tesztben kihagyás észlelve | Nincs észrevétlen mondatkihagyás; számok, tagadás, egységek ellenőrzése |
+| P0 | Fordítási lefedettség és jelentéshűség | Időbeli ellenőrző elkészült; jelentéshűség nyitott | Nincs észrevétlen mondatkihagyás; számok, tagadás, egységek ellenőrzése |
 | P1 | Jobb szövegfordítás, műszaki szótár | Folyamatban | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
 | P0 | Időzítési minőségkapu és védett bemutatóhangok | Tervezve, Fender teszt alapján | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
 | P1 | Reprodukálható tesztjelentés és részleges újragenerálás | Tervezve | A/B összevetés, mérőszámok, fázisonkénti cache |
