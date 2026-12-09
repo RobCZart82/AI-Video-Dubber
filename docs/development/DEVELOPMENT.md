@@ -8,9 +8,14 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 
 ## Felhasználói dokumentáció — kiadási követelmény
 
-2026-12-09: a fő README legyen egyszerű, hétköznapi felhasználóknak szóló, a többi RobCZart repository letisztult felépítésével összhangban. Külön angol és magyar főoldal; a részletes telepítési, parancssori és fejlesztői leírás külön dokumentumban marad. A két külön felhasználói kézikönyv előzetese elkészült: [angol](USER_MANUAL_EN.md), [magyar](USER_MANUAL_HU.md). A végleges, képernyőképes, közérthető telepítési és használati útmutató az első nyilvános telepítős kiadás előtti P0 cél; mindkét nyelven a ténylegesen tesztelt funkciókat, hibaelhárítást, hangsávváltást és háttérhang-megőrzést ismertesse. A felület képernyőképei és a szerzői SVG-arculat a tényleges integráció után kerüljenek a főoldalra.
+2026-12-09: a fő README legyen egyszerű, hétköznapi felhasználóknak szóló, a többi RobCZart repository letisztult felépítésével összhangban. Külön angol és magyar főoldal; a részletes telepítési, parancssori és fejlesztői leírás külön dokumentumban marad. A két külön felhasználói kézikönyv előzetese elkészült: [angol](../user/USER_MANUAL_EN.md), [magyar](../user/USER_MANUAL_HU.md). A végleges, képernyőképes, közérthető telepítési és használati útmutató az első nyilvános telepítős kiadás előtti P0 cél; mindkét nyelven a ténylegesen tesztelt funkciókat, hibaelhárítást, hangsávváltást és háttérhang-megőrzést ismertesse. A felület képernyőképei és a szerzői SVG-arculat a tényleges integráció után kerüljenek a főoldalra.
 
 ## Fejlesztési napló
+
+### 2026-12-09 — Repository rendezése
+- A felhasználói kézikönyvek a `docs/user/`, a technikai dokumentáció és a napló a `docs/development/` mappába kerültek. A gyökérben a fő README, licenc, futtatási belépési pontok és konfiguráció maradnak.
+- A tesztek a `tests/` csomagba kerültek; a megszokott `python -m unittest -v` parancs megmarad. Az `archive/` csak megőrzendő elavult anyagoknak szolgál, aktív kódot nem tartalmaz.
+- A dokumentumok relatív hivatkozásait az új útvonalakhoz igazítjuk; a futtatási parancsok továbbra is a repository gyökeréből értendők.
 
 ### 2026-12-08 — 0.1.0-dev alapok
 - Elkészült az angol beszédfelismerés (Whisper), fordítás (OPUS-MT), magyar beszédszintézis (Piper Imre), időzített SRT és kétnyelvű MP4-export prototípusa.

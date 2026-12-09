@@ -2,7 +2,7 @@
 
 **Watch and understand videos in your own language.**
 
-English | [Magyar](README_HU.md)
+English | [Magyar](docs/README_HU.md)
 
 AI Video Dubber is a free, open-source desktop application in development
 that helps you create dubbed versions of videos on your own computer.
@@ -33,7 +33,7 @@ workflow; a simpler integrated workflow is planned.
 
 The project targets Windows and macOS. Ready-to-install packages are not
 available yet. The preview can be run from source with the required local tools
-and AI models. See the [developer guide](DEVELOPER_GUIDE.md) for setup.
+and AI models. See the [developer guide](docs/development/DEVELOPER_GUIDE.md) for setup.
 
 Real English-to-Hungarian video tests have been completed, but translation
 accuracy, voice timing and background audio separation still need improvement.
@@ -43,10 +43,12 @@ The original speech may remain audible in the experimental dubbed mix.
 
 | For users | For developers |
 |---|---|
-| [English user manual (preview)](USER_MANUAL_EN.md) | [Developer setup and technical guide](DEVELOPER_GUIDE.md) |
-| [Magyar felhasználói kézikönyv (előzetes)](USER_MANUAL_HU.md) | [Development journal (Hungarian)](DEVELOPMENT.md) |
-| | [Dependencies and distribution](DEPENDENCIES.md) |
-| | [Audio preservation plan](AUDIO_PRESERVATION.md) |
+| [English user manual (preview)](docs/user/USER_MANUAL_EN.md) | [Developer setup and technical guide](docs/development/DEVELOPER_GUIDE.md) |
+| [Magyar felhasználói kézikönyv (előzetes)](docs/user/USER_MANUAL_HU.md) | [Development journal (Hungarian)](docs/development/DEVELOPMENT.md) |
+| | [Dependencies and distribution](docs/development/DEPENDENCIES.md) |
+| | [Audio preservation plan](docs/development/AUDIO_PRESERVATION.md) |
+
+See the [repository layout](docs/README.md).
 
 ## Future plans
 

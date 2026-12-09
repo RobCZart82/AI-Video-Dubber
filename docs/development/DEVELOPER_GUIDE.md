@@ -5,7 +5,7 @@ RobCZart · 0.1.0-dev · GPL-3.0-or-later
 Create an English/Hungarian MP4 with selectable audio tracks. The desktop and command-line
 prototype runs locally after setup. Review the translation before rendering.
 
-[Magyar útmutató](HU.md) · [Dependencies and distribution](DEPENDENCIES.md) · [Fejlesztési napló](DEVELOPMENT.md) · [Audio preservation plan](AUDIO_PRESERVATION.md)
+[Magyar útmutató](GUIDE_HU.md) · [Dependencies and distribution](DEPENDENCIES.md) · [Fejlesztési napló](DEVELOPMENT.md) · [Audio preservation plan](AUDIO_PRESERVATION.md)
 
 ## Setup
 
@@ -19,7 +19,7 @@ cmake -S . -B build -DWHISPER_BUILD_TESTS=OFF
 cmake --build build --config Release --target whisper-cli
 ```
 
-Extract the two private backups alongside this README, preserving their
+Extract the two private backups in the repository root, preserving their
 shared assets/ folder, or run `python assets.py fetch assets` (about 1 GB).
 Use --group imre, opus, whisper or sources for a subset. Run
 `python assets.py verify assets` offline to check sizes and SHA-256.
@@ -143,7 +143,7 @@ No AI dependency is required to run the evaluation itself.
 
 ## Verification
 
-Run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase
+From the repository root, run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase
 matching, checksum rejection, stream identity, track selection and overwrite
 protection. The first manual smoke test used Linux x86-64, Python 3.12,
 CPU PyTorch 2.8, Piper 1.9 and two synthetic English guitar sentences.

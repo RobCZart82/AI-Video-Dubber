@@ -3,13 +3,13 @@
 **Draft for the 0.1.0-dev preview.** This manual will be expanded before the first
 public installer release. The current application is not a one-click product yet.
 
-[Home](README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
+[Home](../../README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
 
 ## 1. Before you start
 
 You need a computer with the preview and its local AI models configured.
 Windows and macOS are the target platforms. There is no installer yet;
-the [developer guide](DEVELOPER_GUIDE.md) explains the technical setup.
+the [developer guide](../development/DEVELOPER_GUIDE.md) explains the technical setup.
 Use a video you are entitled to process, and keep the original file.
 
 ## 2. Create a dubbed video

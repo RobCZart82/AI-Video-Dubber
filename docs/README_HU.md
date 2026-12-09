@@ -2,7 +2,7 @@
 
 **Nézd és értsd meg a videókat a saját nyelveden.**
 
-[English](README.md) | Magyar
+[English](../README.md) | Magyar
 
 Az AI Video Dubber egy fejlesztés alatt álló, ingyenes, nyílt forráskódú asztali
 alkalmazás, amely videók szinkronizálásában segít a saját számítógépeden.
@@ -33,7 +33,7 @@ a könnyebben használható, egységes munkafolyamat még fejlesztési cél.
 
 A célplatformok Windows és macOS. Telepítőcsomag még nincs.
 Az előzetes jelenleg forráskódból futtatható a szükséges helyi eszközökkel és
-AI-modellekkel. A beállításokat a [fejlesztői útmutató](DEVELOPER_GUIDE.md) ismerteti.
+AI-modellekkel. A beállításokat a [fejlesztői útmutató](development/DEVELOPER_GUIDE.md) ismerteti.
 
 Valós angol–magyar videótesztek készültek, de a fordítás pontossága,
 a beszéd időzítése és a háttérhangok szétválasztása még javítandó.
@@ -43,10 +43,10 @@ A kísérleti magyar hangsávban az eredeti beszéd maradványai hallhatók lehe
 
 | Felhasználóknak | Fejlesztőknek |
 |---|---|
-| [Magyar kézikönyv (előzetes)](USER_MANUAL_HU.md) | [Fejlesztési napló](DEVELOPMENT.md) |
-| [English user manual (preview)](USER_MANUAL_EN.md) | [Technikai útmutató (angol)](DEVELOPER_GUIDE.md) |
-| | [Technikai útmutató (magyar)](HU.md) |
-| | [Függőségek és terjesztés](DEPENDENCIES.md) |
+| [Magyar kézikönyv (előzetes)](user/USER_MANUAL_HU.md) | [Fejlesztési napló](development/DEVELOPMENT.md) |
+| [English user manual (preview)](user/USER_MANUAL_EN.md) | [Technikai útmutató (angol)](development/DEVELOPER_GUIDE.md) |
+| | [Technikai útmutató (magyar)](development/GUIDE_HU.md) |
+| | [Függőségek és terjesztés](development/DEPENDENCIES.md) |
 
 ## Jövőbeli tervek
 
@@ -58,5 +58,5 @@ A kísérleti magyar hangsávban az eredeti beszéd maradványai hallhatók lehe
 
 ## Licenc
 
-Készítette: **RobCZart**. A programkód licence: [GPL-3.0-or-later](LICENSE).
+Készítette: **RobCZart**. A programkód licence: [GPL-3.0-or-later](../LICENSE).
 A külső modellek és egyéb assetek saját licencfeltételekkel rendelkeznek.
