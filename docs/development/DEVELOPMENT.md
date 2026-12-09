@@ -117,6 +117,11 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Ez nem új AI-szeparáció: a beszéd alatti zene és effekt is halkul. A cél a maradványhang szabályozható mérséklése, nem automatikus minőségi javulás ígérete.
 - Szintetikus regressziós tesztek: pontos minták, átmenet, változatlan maszkon kívüli tartomány, érvénytelen értékek elutasítása. Valós Fender A/B meghallgatás továbbra is szükséges; GUI vezérlő később.
 
+### 2026-12-09 — Grafikus háttérszint-szabályozás
+- A Fender PCM-próbán −12 dB beállítással −11,9996 dB mért csillapítás, 27,10 másodperc maszkon kívüli hang mintapontosan változatlan. Meghallgatás továbbra is szükséges.
+- Az export grafikus felületén kódból felépített −60…0 dB szabályozó, alapérték 0. Csak beszédmaszk és háttér együttes megadásakor aktív; bármelyik törlése visszaállítja 0-ra. A kézikönyvek mindkét nyelven frissültek.
+- A grafikus teszt ellenőrzi az engedélyezést, a visszaállítást és a CLI-paraméter átadását.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |

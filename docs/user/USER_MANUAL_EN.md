@@ -28,6 +28,8 @@ Optional steps detect speech windows and estimate a separate background track.
 They are experimental. Review the speech mask and listen to the result;
 otherwise, the new track may contain only narration or unwanted speech residue.
 
+In the export step, with both a reviewed speech mask and separated background selected, you can adjust **Background level during speech** (0 to −60 dB). Start at 0 dB and compare a quieter setting, such as −12 dB, if the original voice remains audible. Music under speech also becomes quieter; sounds outside the mask are preserved in the intermediate background.
+
 ## 3. Watch the finished video
 
 Open the exported MP4 in a player that supports multiple audio tracks, such as VLC.

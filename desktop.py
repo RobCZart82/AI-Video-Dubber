@@ -9,6 +9,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
+    QSpinBox,
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
@@ -78,6 +79,13 @@ def command(step, values, out):
             args += ["--speech-mask", need("speech_mask")]
         if values["bed"]:
             args += ["--bed", need("bed")]
+        gain = values.get("bed_gain_db", 0)
+        if not isinstance(gain, int) or not -60 <= gain <= 0:
+            raise ValueError("Background gain must be between -60 and 0 dB")
+        if gain:
+            if not values.get("speech_mask") or not values.get("bed"):
+                raise ValueError("Background gain requires a speech mask and background")
+            args += [f"--bed-gain-db={gain}"]
     return [str(x) for x in [script, *args]]
 
 
@@ -89,7 +97,7 @@ class Window(QWidget):
         self.setStyleSheet("""
         QWidget {background:#14212c;color:#f0f5fa;font-size:14px}
         QLabel#title {font-size:26px;font-weight:bold}
-        QPushButton,QLineEdit,QComboBox,QPlainTextEdit {background:#213442;border:1px solid #536a7b;border-radius:5px;padding:8px}
+        QPushButton,QLineEdit,QComboBox,QPlainTextEdit,QSpinBox {background:#213442;border:1px solid #536a7b;border-radius:5px;padding:8px}
         QPushButton:hover {border-color:#64e1c4}
         QPushButton#run {background:#64e1c4;color:#102332;font-weight:bold}
         QWidget:disabled {color:#96a4ad}
@@ -132,6 +140,15 @@ class Window(QWidget):
             h.addWidget(browse)
             self.form.addRow(label, row)
         self.fields["assets"].setText(str(ROOT / "assets"))
+        self.bed_gain = QSpinBox()
+        self.bed_gain.setRange(-60, 0)
+        self.bed_gain.setValue(0)
+        self.bed_gain.setSuffix(" dB")
+        self.bed_gain.setAccessibleName("Background level during speech")
+        self.bed_gain.setToolTip("Only applies with a speech mask and separated background. Music under speech becomes quieter too.")
+        self.form.addRow("Background level during speech", self.bed_gain)
+        self.fields["speech_mask"].textChanged.connect(self.refresh_gain)
+        self.fields["bed"].textChanged.connect(self.refresh_gain)
         self.open = QPushButton("Open Hungarian subtitles for review")
         self.open.clicked.connect(lambda: self.launch(self.fields["hungarian"].text()))
         self.form.addRow(self.open)
@@ -160,6 +177,8 @@ class Window(QWidget):
         for k, f in self.fields.items():
             self.form.setRowVisible(f.parentWidget(), k in VISIBLE[i])
         self.form.setRowVisible(self.open, i == 2)
+        self.form.setRowVisible(self.bed_gain, i == 3)
+        self.refresh_gain()
         self.run.setText(
             [
                 "Save English transcript…",
@@ -170,6 +189,12 @@ class Window(QWidget):
                 "Save separated background…",
             ][i]
         )
+
+    def refresh_gain(self):
+        available = all(self.fields[k].text().strip() for k in ("speech_mask", "bed"))
+        self.bed_gain.setEnabled(available)
+        if not available:
+            self.bed_gain.setValue(0)
 
     def pick(self, k):
         label, pattern = FIELDS[k]
@@ -196,6 +221,7 @@ class Window(QWidget):
     def start(self):
         i = self.step.currentIndex()
         values = {k: f.text().strip() for k, f in self.fields.items()}
+        values["bed_gain_db"] = self.bed_gain.value()
         _, key, pattern, name = STEPS[i]
         try:
             command(i, values, name)

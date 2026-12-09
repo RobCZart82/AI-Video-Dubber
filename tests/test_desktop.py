@@ -89,3 +89,32 @@ class DesktopTests(unittest.TestCase):
             args = self.ui.command(5, {"video": str(video), "mrx": str(root)}, root / "bed.wav")
             self.assertEqual(args[1], "separate-background")
             self.assertEqual(args[3], str(root.resolve()))
+
+    def test_gain_control_and_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            paths = {k: root / k for k in ("video", "voice", "bed", "speech_mask")}
+            for path in paths.values():
+                path.touch()
+            w = self.ui.Window()
+            w.show()
+            w.step.setCurrentIndex(3)
+            self.assertTrue(w.bed_gain.isVisible())
+            self.assertFalse(w.bed_gain.isEnabled())
+            for k, path in paths.items():
+                w.fields[k].setText(str(path))
+            self.assertTrue(w.bed_gain.isEnabled())
+            self.assertEqual(w.bed_gain.value(), 0)
+            w.bed_gain.setValue(-12)
+            values = {k: str(v) for k, v in paths.items()}
+            values["bed_gain_db"] = w.bed_gain.value()
+            self.assertIn("--bed-gain-db=-12", self.ui.command(3, values, root / "out.mp4"))
+            w.fields["bed"].clear()
+            self.assertFalse(w.bed_gain.isEnabled())
+            self.assertEqual(w.bed_gain.value(), 0)
+            values["bed"] = ""
+            with self.assertRaises(ValueError):
+                self.ui.command(3, values, root / "out.mp4")
+            w.step.setCurrentIndex(0)
+            self.assertFalse(w.bed_gain.isVisible())
+            w.close()
