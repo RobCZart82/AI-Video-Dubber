@@ -22,3 +22,28 @@ class TranslationReviewTests(unittest.TestCase):
 
     def test_adjacent(self):
         self.assertEqual(difference([(0, 100)], [(0, 50), (50, 100)]), [])
+
+    def test_numeric_grouped_and_repeated(self):
+        report = review([(0, 100, "2"), (200, 300, "2 and 50")],
+                        [(0, 300, "2 és 50")])
+        self.assertEqual(report["numeric_token_warnings"],
+                         [{"interval_ms": [0, 300], "source_only": {"2": 1},
+                           "target_only": {}}])
+
+    def test_numeric_not_cancelled_across_adjacent_cues(self):
+        report = review([(0, 100, "12"), (100, 200, "24")],
+                        [(0, 100, "24"), (100, 200, "12")])
+        self.assertEqual(len(report["numeric_token_warnings"]), 2)
+
+    def test_numeric_locale_is_advisory(self):
+        report = review([(0, 100, "1.5 mm")], [(0, 100, "1,5 mm")])
+        self.assertEqual(report["numeric_token_warnings"][0]["source_only"], {"1.5": 1})
+
+    def test_numeric_matching_split(self):
+        report = review([(0, 100, "12 and 50")],
+                        [(0, 50, "12"), (50, 100, "50")])
+        self.assertEqual(report["numeric_token_warnings"], [])
+
+    def test_numeric_missing_target(self):
+        self.assertEqual(review([(0, 100, "42")], [])["numeric_token_warnings"][0]["source_only"],
+                         {"42": 1})

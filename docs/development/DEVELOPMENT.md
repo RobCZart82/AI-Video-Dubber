@@ -128,6 +128,11 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Egységtesztek: teljes, részleges, üres és átfedő időbeli lefedettség. A CLI kizárólag jelentést ad, nem módosít fájlt.
 - Fender helyi próba: mindkét fordításnál 177 forrás- és 83 célcue, 467180 ms forrásidő, 100% időbeli lefedettség, 0 ms forráson kívüli idő. A korábban észlelt tartalmi kihagyás ettől még nem kizárt; külön jelentésellenőrzés szükséges.
 
+### 2026-12-09 — Számadatok ellenőrzése
+- Az időzítési jelentés kiegészült az explicit számjegyes tokenek összehasonlításával, időben összefüggő cue-csoportonként. Az ismétlések és az eltérő számok is figyelmeztetést adnak.
+- A jelzés tájékoztató: eltérő tizedesjel, betűvel kiírt szám, átváltás és egyéb helyes fordítás is eltérést okozhat. Nem automatikus javítás, nem jelentéshűségi garancia; a kilépési kód változatlan.
+- Tesztek: csoportosítás, szétbontás, ismétlés, szomszédos cue-k, tizedesjel és hiányzó fordítás.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -139,7 +144,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
 | P0 | Automatikus beszédaktivitás-maszk | Integrálva, kísérleti | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
-| P0 | Fordítási lefedettség és jelentéshűség | Időbeli ellenőrző elkészült; jelentéshűség nyitott | Nincs észrevétlen mondatkihagyás; számok, tagadás, egységek ellenőrzése |
+| P0 | Fordítási lefedettség és jelentéshűség | Időzítési és számjegyes ellenőrző elkészült; jelentéshűség nyitott | Nincs észrevétlen mondatkihagyás; számok, tagadás, egységek ellenőrzése |
 | P1 | Jobb szövegfordítás, műszaki szótár | Folyamatban | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
 | P0 | Időzítési minőségkapu és védett bemutatóhangok | Tervezve, Fender teszt alapján | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
 | P1 | Reprodukálható tesztjelentés és részleges újragenerálás | Tervezve | A/B összevetés, mérőszámok, fázisonkénti cache |

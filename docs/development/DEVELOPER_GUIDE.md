@@ -169,6 +169,13 @@ timing match does not establish semantic accuracy or actual speech coverage.
 Merged cues can span gaps; inspect them for protected demonstrations. The
 report does not change either file.
 
+`numeric_token_warnings` compares literal ASCII digit sequences (including
+internal decimal/grouping punctuation), with multiplicity, within connected
+overlapping cue groups. Differences are advisory, not errors: localized decimal
+notation, spelled-out numbers and unit conversions may be legitimate. Matching
+tokens do not prove that the numbers have the same meaning. Exit status remains
+based on timing and input validity.
+
 ## Verification
 
 From the repository root, run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase
