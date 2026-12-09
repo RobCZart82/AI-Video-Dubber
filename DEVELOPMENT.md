@@ -4,7 +4,7 @@
 
 ## Projektcél
 
-Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószinkronizáló alkalmazás Windows és macOS rendszerekre. Elsődleges felhasználás: idegen nyelvű oktatóvideók és hangszerészeti, hangtechnikai bemutatók magyar szinkronja. Később további nyelvpárok.
+Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószinkronizáló alkalmazás Windows és macOS rendszerekre. Elsődleges felhasználás: idegen nyelvű oktatóvideók és hangszerészeti, hangtechnikai bemutatók magyar szinkronja. Hosszú távú végcél: nemzetközi, többnyelvű videószinkronizálás, amely a világ különböző nyelveit beszélő felhasználók számára is hasznos; nem korlátozódik a magyar célnyelvre.
 
 ## Fejlesztési napló
 
@@ -71,6 +71,15 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Döntés: nincs automatikus gain- vagy időeltolás-illesztés, mivel a szinkronizálás mintapontossága fontos. A mérés nem választja szét a beszédmaradékot és a háttértorzítást. Meghallgatás továbbra is szükséges.
 - Következő: saját külön sávos gitár/beszéd teszt több keverési aránnyal, valós MRX futtatás és teljes videó teszt. Ebben a Linux munkakörnyezetben az előző Mac modell- és médiafájlok nem álltak rendelkezésre.
 
+### 2026-12-09 — nemzetközi, többnyelvű végcél
+- Felhasználói döntés: a szoftver hosszú távon több forrásnyelvről több választható célnyelvre készítsen szinkront, a világ széles felhasználói köre számára.
+- Az angol–magyar munkafolyamat marad az első stabilizálandó mérföldkő. A bővítés fokozatos, a nyelvpárok minősége és a helyben futtatható, jogszerűen használható modellek elérhetősége alapján.
+- Tervezés: nyelvfüggetlen feldolgozási lánc; automatikus vagy kézi forrásnyelv-választás; célnyelv-választó; cserélhető beszédfelismerő, fordító és TTS motorok; nyelvi kódok és modellképességek nyilvántartása. Nem támogatott pároknál egyértelmű jelzés.
+- Nyelvenkénti hangválasztás, több beszélő kezelése, írásrendszerek és jobbról balra írt szövegek támogatása; később többnyelvű GUI és dokumentáció.
+- Az eredeti hangsáv és a bemutatott hangok megőrzése minden nyelvpárnál alapkövetelmény. Később több szinkronnyelv egyetlen videóban, választható hangsávokkal.
+- Ingyenes, offline működés és nyílt forráskód továbbra is cél; a modellek külön licenc-, minőség- és erőforrásvizsgálata nyelvenként szükséges. Nem ígérünk minden nyelvet vagy azonos minőséget.
+- Elfogadási feltétel: legalább két nem magyar célnyelv és két különböző forrásnyelv végponttól végpontig tesztelve, köztük egy angoltól eltérő forrás–célnyelv pár; eredeti hang megőrzése, nyelvi metaadatok, időzítés és anyanyelvi ellenőrzés. A pontos nyelvek később kerülnek kiválasztásra.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -88,6 +97,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P1 | Kódból épített GUI, hangellenőrzés, folyamatjelzés | Folyamatban | Minden fontos lépés elérhető, natív platformtesztek |
 | P2 | Szerzői SVG-logó és About | Várakozik | A szerző által átadott vektoros grafika |
 | P1 | macOS Apple Silicon, Windows x64 csomagolás | Tervezve | Telepítés, offline működés, natív teszt |
+| P2 hosszú táv | Nemzetközi, többnyelvű szinkron és felület | Tervezve | Több forrás- és célnyelv, offline nyelvi modellek, ellenőrzött hangminőség |
 | P0 kiadás előtt | Licenc- és függőségaudit | Tervezve | Források, modellek, binárisok és licencek dokumentálva |
 
 ## Munkamódszer
