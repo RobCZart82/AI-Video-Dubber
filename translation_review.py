@@ -86,16 +86,20 @@ def review(source, target):
     }
 
 
+def review_files(source_path, target_path):
+    source = cues(source_path.read_text(encoding="utf-8-sig"))
+    text = target_path.read_text(encoding="utf-8-sig")
+    target = cues(text) if text.strip() else []
+    return review(source, target)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     args = parser.parse_args()
     try:
-        source = cues(args.source.read_text(encoding="utf-8-sig"))
-        text = args.target.read_text(encoding="utf-8-sig")
-        target = cues(text) if text.strip() else []
-        report = review(source, target)
+        report = review_files(args.source, args.target)
     except (OSError, ValueError) as exc:
         parser.exit(2, f"Error: {exc}\n")
     print(json.dumps(report, indent=2))

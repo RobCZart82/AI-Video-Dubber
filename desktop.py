@@ -2,7 +2,10 @@
 """Code-only Qt desktop frontend for the existing offline commands."""
 
 import sys
+
 from pathlib import Path
+
+from translation_review import review_files
 
 from PySide6.QtCore import QProcess, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -45,7 +48,7 @@ FIELDS = {
 VISIBLE = [
     ["video", "assets"],
     ["english", "assets", "phrases"],
-    ["hungarian", "assets"],
+    ["hungarian", "assets", "english"],
     ["video", "voice", "speech_mask", "bed"],
     ["video", "assets"],
     ["video", "mrx"],
@@ -152,6 +155,9 @@ class Window(QWidget):
         self.open = QPushButton("Open Hungarian subtitles for review")
         self.open.clicked.connect(lambda: self.launch(self.fields["hungarian"].text()))
         self.form.addRow(self.open)
+        self.check_translation = QPushButton("Check translation timing and numbers")
+        self.check_translation.clicked.connect(self.review_translation)
+        self.form.addRow(self.check_translation)
         self.run = QPushButton()
         self.run.setObjectName("run")
         self.run.clicked.connect(self.start)
@@ -161,7 +167,7 @@ class Window(QWidget):
         layout.addWidget(self.status)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setMaximumBlockCount(400)
+        self.log.setMaximumBlockCount(0)
         self.log.setPlaceholderText("Processing details appear here.")
         layout.addWidget(self.log)
         self.process = QProcess(self)
@@ -177,6 +183,7 @@ class Window(QWidget):
         for k, f in self.fields.items():
             self.form.setRowVisible(f.parentWidget(), k in VISIBLE[i])
         self.form.setRowVisible(self.open, i == 2)
+        self.form.setRowVisible(self.check_translation, i == 2)
         self.form.setRowVisible(self.bed_gain, i == 3)
         self.refresh_gain()
         self.run.setText(
@@ -218,6 +225,36 @@ class Window(QWidget):
                 "Select a Hungarian SRT file and open it in a text editor."
             )
 
+    def review_translation(self):
+        try:
+            paths = [Path(self.fields[k].text().strip()) for k in ("english", "hungarian")]
+            if not all(p.is_file() for p in paths):
+                raise ValueError("Select both English and Hungarian subtitle files.")
+            report = review_files(*paths)
+        except (OSError, ValueError) as exc:
+            self.log.clear()
+            self.status.setText(f"Translation check failed: {exc}")
+            return
+        self.log.clear()
+        self.log.setMaximumBlockCount(0)
+        self.status.setText("Translation check complete. Review any warnings below.")
+        lines = [
+            f"Source timing coverage: {report['coverage_percent']}%",
+            f"Uncovered source: {report['uncovered_source_ms']} ms",
+            f"Translation outside source: {report['target_outside_source_ms']} ms",
+        ]
+        for key, label in (("uncovered_source_intervals_ms", "Missing timing"),
+                           ("target_outside_source_intervals_ms", "Outside source")):
+            for start, end in report[key]:
+                lines.append(f"{label}: {start / 1000:.3f}–{end / 1000:.3f} s")
+        for warning in report["numeric_token_warnings"]:
+            start, end = warning["interval_ms"]
+            lines.append(f"Number check {start / 1000:.3f}–{end / 1000:.3f} s: "
+                         f"source only {warning['source_only']}; "
+                         f"translation only {warning['target_only']}")
+        lines.append("Advisory only: check meaning, units and localized number formats manually.")
+        self.log.setPlainText("\n".join(lines))
+
     def start(self):
         i = self.step.currentIndex()
         values = {k: f.text().strip() for k, f in self.fields.items()}
@@ -247,6 +284,7 @@ class Window(QWidget):
         self.output = out
         self.panel.setEnabled(False)
         self.log.clear()
+        self.log.setMaximumBlockCount(400)
         self.status.setText("Processing locally…")
         self.process.start(sys.executable, ["-u", *command(i, values, out)])
 

@@ -133,6 +133,11 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - A jelzés tájékoztató: eltérő tizedesjel, betűvel kiírt szám, átváltás és egyéb helyes fordítás is eltérést okozhat. Nem automatikus javítás, nem jelentéshűségi garancia; a kilépési kód változatlan.
 - Tesztek: csoportosítás, szétbontás, ismétlés, szomszédos cue-k, tizedesjel és hiányzó fordítás.
 
+### 2026-12-09 — Grafikus fordításellenőrzés
+- A narrációs szakaszban opcionális angol SRT és kódból felépített ellenőrző gomb. A jelentés időzítési lefedettséget, hiányzó és többletintervallumokat, számeltéréseket mutat.
+- Közös fájlbeolvasó a CLI és GUI számára; az ellenőrzés nem módosít fájlt, nem igényel modellt, nem akadályozza a narrációt. A teljes jelentés megmarad a részletekben.
+- GUI regressziós teszt: hiányzó bemenet, eltérés, láthatóság, navigáció. Mindkét felhasználói kézikönyv frissült.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |

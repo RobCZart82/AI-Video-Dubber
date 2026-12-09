@@ -20,6 +20,7 @@ A beállítás után indítsd el az alkalmazást. A Workflow menüben:
 2. Fordítsd le az átiratot magyarra.
 3. Ellenőrizd a magyar feliratot egy szövegszerkesztőben. Figyelj a nevekre,
    számokra, szakkifejezésekre és esetleg kimaradt mondatokra.
+   A 3. szakaszban opcionálisan add meg mindkét SRT-fájlt, majd nyomd meg a **Check translation timing and numbers** gombot. A részletekben ellenőrizd az időzítési hiányokat és számeltéréseket; ez nem jelentéshűségi vizsgálat, és nem módosít fájlt.
 4. Készítsd el a magyar narrációt. Ha egy mondat nem fér el az időablakban,
    rövidítsd jelentéshűen, vagy gondosan módosítsd az időzítést.
 5. Exportáld új nevű MP4-fájlba. Az eredeti fájl nem íródik felül.
