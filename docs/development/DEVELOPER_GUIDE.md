@@ -176,6 +176,21 @@ notation, spelled-out numbers and unit conversions may be legitimate. Matching
 tokens do not prove that the numbers have the same meaning. Exit status remains
 based on timing and input validity.
 
+## Protect demonstration intervals (experimental CLI)
+
+Create a separate ordered SRT containing manually reviewed speech-free
+demonstration windows, using a label such as "Guitar example" for each cue:
+
+```sh
+python dub.py speak hu.srt assets/imre/hu_HU-imre-medium.onnx hu.wav --protected-srt demo.srt
+```
+
+Any positive-duration overlap rejects narration before synthesis. Touching
+boundaries are allowed. No automatic shortening or shifting is performed.
+An empty protection file is allowed. This checks subtitle timing only;
+export still requires a reviewed speech mask excluding the demonstrations
+to preserve their original background. Imported narration is not checked.
+
 ## Verification
 
 From the repository root, run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase

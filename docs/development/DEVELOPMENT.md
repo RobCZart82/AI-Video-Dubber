@@ -138,6 +138,11 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Közös fájlbeolvasó a CLI és GUI számára; az ellenőrzés nem módosít fájlt, nem igényel modellt, nem akadályozza a narrációt. A teljes jelentés megmarad a részletekben.
 - GUI regressziós teszt: hiányzó bemenet, eltérés, láthatóság, navigáció. Mindkét felhasználói kézikönyv frissült.
 
+### 2026-12-09 — Védett demonstrációs intervallumok, első lépés
+- A speak parancs opcionális `--protected-srt` bemenete kézzel jelölt, beszédmentes demonstrációkat tartalmaz. Minden átfedő narrációs cue a szintézis előtt hibát eredményez; az érintkező határok megengedettek.
+- Nem vágunk le automatikusan szöveget és nem változtatunk időzítést. Az export hangmegőrzése külön, ellenőrzött beszédmaszkot igényel; a védelem még nem exportgarancia.
+- Tesztek: teljes és részleges átfedés, érintkezés, több intervallum, üres védelem és szintézis előtti elutasítás. Következő: a beszédmaszk és export ellenőrzése, GUI.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -151,7 +156,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
 | P0 | Fordítási lefedettség és jelentéshűség | Időzítési és számjegyes ellenőrző elkészült; jelentéshűség nyitott | Nincs észrevétlen mondatkihagyás; számok, tagadás, egységek ellenőrzése |
 | P1 | Jobb szövegfordítás, műszaki szótár | Folyamatban | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
-| P0 | Időzítési minőségkapu és védett bemutatóhangok | Tervezve, Fender teszt alapján | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
+| P0 | Időzítési minőségkapu és védett bemutatóhangok | Narrációs CLI védelem elkészült; export és GUI nyitott | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
 | P1 | Reprodukálható tesztjelentés és részleges újragenerálás | Tervezve | A/B összevetés, mérőszámok, fázisonkénti cache |
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
 | P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |

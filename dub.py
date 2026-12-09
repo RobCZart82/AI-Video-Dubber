@@ -61,8 +61,23 @@ def ff(*args):
     sp.run(["ffmpeg", "-nostdin", "-v", "error", "-n", *map(str, args)], check=True)
 
 
-def narrate(srt, model, dest, tmp):
+def validate_protected(items, protected):
+    """Reject narration cues intersecting manually marked, half-open demo windows."""
+    j = 0
+    for i, (start, end, _) in enumerate(items, 1):
+        while j < len(protected) and protected[j][1] <= start:
+            j += 1
+        if j < len(protected) and protected[j][0] < end:
+            a, b, _ = protected[j]
+            raise ValueError(f"Narration cue {i} overlaps protected demonstration "
+                             f"{a / 1000:.3f}–{b / 1000:.3f} s; revise timing or text")
+
+
+def narrate(srt, model, dest, tmp, *, protected_srt=None):
     items = cues(srt.read_text(encoding="utf-8-sig"))
+    if protected_srt is not None:
+        text = protected_srt.read_text(encoding="utf-8-sig")
+        validate_protected(items, cues(text) if text.strip() else [])
     with wave.open(str(dest), "wb") as out:
         out.setparams((1, 2, 48000, 0, "NONE", ""))
         for i, (start, end, words) in enumerate(items):
@@ -202,6 +217,9 @@ def main():
         p = sub.add_parser(name)
         for arg in args + ["output"]:
             p.add_argument(arg, type=Path)
+        if name == "speak":
+            p.add_argument("--protected-srt", type=Path,
+                           help="Manual demonstration intervals; reject overlapping narration cues")
         if name == "export":
             p.add_argument("--source-language", default="eng", type=str,
                            help="Original audio ISO 639-2 code (default eng)")
@@ -256,7 +274,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad,atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt)
             else:
                 if a.action == "detect-speech":
                     track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
