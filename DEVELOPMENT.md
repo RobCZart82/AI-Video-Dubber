@@ -64,6 +64,13 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Mac M1 valós 12 s és 24 s Vital részlet sikeresen feldolgozva; pontos sztereó mintaszám. A 24 s részlet középső 12 s zenei szakaszán RMS 4512 → 4598 PCM egység; két beszédes tartományban 1472 → 87 és 1472 → 46. Ez nem igazolja az egyidejű beszéd és zene minőségét.
 - Tíz helyi logikai teszt sikeres (VAD, PCM, MRX ablakok és hash). Teljes videó, egyidejű hangszer és beszéd, blokkhatárok hallásvizsgálata, Windows és GUI natív teszt még hátravan.
 
+### 2026-12-09 — referenciaalapú szeparációs minőségmérés
+- Új offline mérőeszköz: `audio_quality.py`, ismert tiszta háttér, beszéddel kevert bemenet és szeparált háttér összehasonlítása.
+- Blokkos, 16 bites PCM feldolgozás; csatornaszám, mintavétel és mintaszám egyezése kötelező. JSON: referenciahiba, hibacsökkenés dB-ben, háttérszint-változás és teljes skálájú minták.
+- Négy helyi Python egységteszt sikeres Linuxon: sztereó átfedés ismert hibával (+12,04 dB), csend és pontos egyezés, formátumeltérések, túlvezérelt/rosszabb becslés. Ezek a mérőeszközt tesztelik, nem az MRX modellt.
+- Döntés: nincs automatikus gain- vagy időeltolás-illesztés, mivel a szinkronizálás mintapontossága fontos. A mérés nem választja szét a beszédmaradékot és a háttértorzítást. Meghallgatás továbbra is szükséges.
+- Következő: saját külön sávos gitár/beszéd teszt több keverési aránnyal, valós MRX futtatás és teljes videó teszt. Ebben a Linux munkakörnyezetben az előző Mac modell- és médiafájlok nem álltak rendelkezésre.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
