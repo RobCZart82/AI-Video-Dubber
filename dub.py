@@ -115,7 +115,33 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None):
             out.writeframesraw(data)
 
 
-def preserved_bed(video, speech, destination, tmp, separated=None, *, bed_gain_db=0.0):
+def read_intervals(path):
+    text = path.read_text(encoding="utf-8-sig")
+    return cues(text) if text.strip() else []
+
+
+def validate_export_protection(speech, voice, protected):
+    """Require a compatible mask and silent PCM narration in protected windows."""
+    validate_protected(read_intervals(speech), protected)
+    with wave.open(str(voice), "rb") as src:
+        if src.getsampwidth() != 2 or src.getnchannels() not in (1, 2):
+            raise ValueError("Protected export requires 16-bit mono/stereo PCM narration")
+        rate = src.getframerate()
+        frames = src.getnframes()
+        for start, end, _ in protected:
+            a = min(frames, start * rate // 1000)
+            b = min(frames, (end * rate + 999) // 1000)
+            src.setpos(a)
+            while a < b:
+                count = min(8192, b - a)
+                data = src.readframes(count)
+                if len(data) != count * src.getnchannels() * 2 or any(data):
+                    raise ValueError(f"Narration audio is not silent in protected demonstration "
+                                     f"{start / 1000:.3f}–{end / 1000:.3f} s")
+                a += count
+
+
+def preserved_bed(video, speech, destination, tmp, separated=None, *, bed_gain_db=0.0, protected=()):
     """Decode the original and build a speech-window-aware background."""
     track = next((t for t in probe(video) if t["codec_type"] == "audio"), None)
     if not track or int(track["channels"]) not in (1, 2):
@@ -131,8 +157,12 @@ def preserved_bed(video, speech, destination, tmp, separated=None, *, bed_gain_d
         replacement = tmp / "separated.wav"
         ff("-i", separated.resolve(), "-map", "0:a:0", "-ar", rate, "-ac", channels,
            "-c:a", "pcm_s16le", replacement)
-    text = speech.read_text(encoding="utf-8-sig").strip()
-    windows = [(a, b) for a, b, _ in cues(text)] if text else []
+    speech_items = read_intervals(speech)
+    validate_protected(speech_items, protected)
+    with wave.open(str(original), "rb") as src:
+        if any(b * src.getframerate() > src.getnframes() * 1000 for _, b, _ in protected):
+            raise ValueError("Protected demonstration outside original audio duration")
+    windows = [(a, b) for a, b, _ in speech_items]
     build_background(original, destination, windows, replacement, bed_gain_db=bed_gain_db)
 
 
@@ -221,6 +251,8 @@ def main():
             p.add_argument("--protected-srt", type=Path,
                            help="Manual demonstration intervals; reject overlapping narration cues")
         if name == "export":
+            p.add_argument("--protected-srt", type=Path,
+                           help="Require original background and silent narration during demonstrations")
             p.add_argument("--source-language", default="eng", type=str,
                            help="Original audio ISO 639-2 code (default eng)")
             p.add_argument("--target-language", default="hun", type=language_code,
@@ -245,10 +277,16 @@ def main():
                     raise ValueError("Background gain must be between -60 and 0 dB")
                 if a.bed_gain_db != 0 and (a.bed is None or a.speech_mask is None):
                     raise ValueError("Background gain requires --bed and --speech-mask")
+                protected = []
+                if a.protected_srt is not None:
+                    if a.speech_mask is None:
+                        raise ValueError("Protected export requires --speech-mask")
+                    protected = read_intervals(a.protected_srt)
+                    validate_export_protection(a.speech_mask, a.voice, protected)
                 bed = a.bed
                 if a.speech_mask is not None:
                     bed = tmp / "preserved.wav"
-                    preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed, bed_gain_db=a.bed_gain_db)
+                    preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed, bed_gain_db=a.bed_gain_db, protected=protected)
                 export(a.video, a.voice, out, bed, source_language=a.source_language,
                        target_language=a.target_language)
             elif a.action == "separate-background":
@@ -316,7 +354,7 @@ def main():
 
             with out.open("rb") as src, a.output.open("xb") as dst:
                 shutil.copyfileobj(src, dst)
-    except (OSError, ValueError, KeyError, ImportError, RuntimeError, sp.CalledProcessError) as exc:
+    except (OSError, ValueError, KeyError, ImportError, RuntimeError, wave.Error, EOFError, sp.CalledProcessError) as exc:
         parser.exit(1, f"Error: {exc}\n")
 
 
