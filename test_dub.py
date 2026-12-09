@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from assets import check
-from dub import cues, export, ff, probe, preserved_bed
+from dub import cues, export, ff, probe, preserved_bed, language_code
 from translate import key, stamp
 
 
@@ -123,3 +123,23 @@ class Tests(unittest.TestCase):
                 self.assertEqual(b.readframes(100), bytes(200))
             export(video, voice, out, bed)
             self.assertEqual(probe(out)[-1]["tags"]["language"], "hun")
+
+    def test_language_codes(self):
+        self.assertEqual(language_code("deu"), "deu")
+        for invalid in ("en", "ENG", "en-US", "", "ééé", None):
+            with self.assertRaises(ValueError):
+                language_code(invalid)
+
+    def test_custom_export_languages(self):
+        with tempfile.TemporaryDirectory() as d:
+            v, w, o = [Path(d) / n for n in ("in.mp4", "voice.wav", "out.mp4")]
+            ff("-f", "lavfi", "-i", "color=s=128x72:d=2",
+               "-f", "lavfi", "-i", "sine=d=2", "-c:v", "mpeg4", "-c:a", "aac", v)
+            ff("-f", "lavfi", "-i", "sine=d=1", w)
+            export(v, w, o, source_language="deu", target_language="fra")
+            a = [t for t in probe(o) if t["codec_type"] == "audio"]
+            self.assertEqual([t["tags"]["language"] for t in a], ["deu", "fra"])
+            self.assertEqual(a[1]["disposition"]["default"], 1)
+            with self.assertRaises(ValueError):
+                export(v, w, Path(d) / "bad.mp4", target_language="fr")
+            self.assertFalse((Path(d) / "bad.mp4").exists())

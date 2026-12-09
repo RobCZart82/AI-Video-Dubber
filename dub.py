@@ -120,7 +120,15 @@ def preserved_bed(video, speech, destination, tmp, separated=None):
     build_background(original, destination, windows, replacement)
 
 
-def export(video, voice, dest, bed=None):
+def language_code(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z]{3}", value):
+        raise ValueError("Use a three-letter lowercase ISO 639-2 language code")
+    return value
+
+
+def export(video, voice, dest, bed=None, *, source_language="eng", target_language="hun"):
+    source_language = language_code(source_language)
+    target_language = language_code(target_language)
     tracks = probe(video)
     picture = next(
         (
@@ -164,9 +172,9 @@ def export(video, voice, dest, bed=None):
         "-b:a:1",
         "192k",
         "-metadata:s:a:0",
-        "language=eng",
+        f"language={source_language}",
         "-metadata:s:a:1",
-        "language=hun",
+        f"language={target_language}",
         "-disposition:a:0",
         "0",
         "-disposition:a:1",
@@ -176,7 +184,7 @@ def export(video, voice, dest, bed=None):
         dest,
     )
     audio = [t for t in probe(dest) if t["codec_type"] == "audio"]
-    if [t["tags"]["language"] for t in audio] != ["eng", "hun"]:
+    if [t["tags"]["language"] for t in audio] != [source_language, target_language]:
         raise ValueError("Unexpected output tracks")
 
 
@@ -194,6 +202,10 @@ def main():
         for arg in args + ["output"]:
             p.add_argument(arg, type=Path)
         if name == "export":
+            p.add_argument("--source-language", default="eng", type=str,
+                           help="Original audio ISO 639-2 code (default eng)")
+            p.add_argument("--target-language", default="hun", type=language_code,
+                           help="Dubbed audio ISO 639-2 code (default hun)")
             p.add_argument(
                 "--bed", type=Path, help="Optional aligned dialogue-free background"
             )
@@ -212,7 +224,8 @@ def main():
                 if a.speech_mask is not None:
                     bed = tmp / "preserved.wav"
                     preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed)
-                export(a.video, a.voice, out, bed)
+                export(a.video, a.voice, out, bed, source_language=a.source_language,
+                       target_language=a.target_language)
             elif a.action == "separate-background":
                 from separate_background import load_model, separate_wav
                 track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)

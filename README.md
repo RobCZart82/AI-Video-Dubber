@@ -61,6 +61,19 @@ you pass `--bed background.wav` with an aligned dialogue-free mix. The original
 English track retains all sounds. Automatic separation, embedded subtitles,
 and installers are future work.
 
+### Custom audio language metadata (CLI)
+
+When importing an already generated narration in another language, label the
+original and dubbed tracks using lowercase three-letter ISO 639-2 codes:
+
+```sh
+python dub.py export input.mp4 narration.wav bilingual.mp4 --source-language deu --target-language fra
+```
+
+Defaults remain `eng` and `hun`. These options label tracks only; they do not
+translate speech or enable additional language models. The exporter checks code
+syntax and the resulting track metadata, not the actual spoken language.
+
 ### Automatically detect candidate speech windows (optional)
 
 Build the additional target from the pinned whisper.cpp source:
