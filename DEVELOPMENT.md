@@ -85,17 +85,30 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Német/francia címkékkel tényleges MP4 export és ffprobe ellenőrzés sikeres szintetikus hanggal; hibás kód elutasítása, alapértelmezett magyar sáv, eredeti stream hash és meglévő regressziók ellenőrizve. Nyolc helyi test_dub teszt sikeres Linuxon.
 - Ez csak metaadat és exportképesség, nem új beszédfelismerő vagy fordító modell. A GUI továbbra is az angol–magyar munkafolyamatot kínálja. A káros kompatibilitási változás elkerülése érdekében a nyelvpárok fokozatosan kerülnek be.
 
+### 2026-12-09 — második valós teszt: Fender Noiseless, tanulságok és regressziós terv
+- Helyi Mac M1, 8:14,28 hosszúságú 1080p/30 fps oktatóvideó; Whisper.cpp base.en, OPUS-MT, Piper Imre, MRX (CPU, 8 s blokk, 1 s kontextus), FFmpeg. Kísérleti szkriptekkel, nem a teljes kiadási GUI-val. Két kimenet: nyers automatikus és nyelvileg felülvizsgált magyar szinkron, mindkettőben eredeti angol hangsáv.
+- Mért adatok: Whisper 32,93 s, 177 ASR cue → 83 mondatközeli fordítási egység; MRX végigfeldolgozta a 494,3 s sztereó hangot. A maszkon kívül 26,44 s eredeti háttér-PCM változatlan volt a keverés előtti ellenőrzésben; ez nem állítás az AAC-kódolt végtermék vagy a beszéd alatti szeparáció minőségéről. A felülvizsgált MP4 képe és eredeti angol hangsávja stream SHA-256 szerint egyezett az eredetivel; magyar AAC dekódolása hibamentes, alapértelmezett magyar nyelvjelölés, fejezetek megmaradtak. Keverés csúcsértéke 0,845 (felülvizsgált), 0,903 (automatikus), 0 limitált minta mindkettőnél.
+- Megfigyelt fordítási hibák: egy bevezető mondat kimaradt; műszaki szavak és összefüggések téves fordítása (pickup → hangszedő, hum → mágneses búgás, dummy coil → kompenzáló tekercs, shielding → árnyékolás). Kontextusos mondatcsoportosítás önmagában nem elég. P0: forrásmondatok lefedettsége, számok/mértékegységek, tagadás, márka- és tulajdonnevek ellenőrzése; P1: nyelvpár- és szakterületspecifikus szerkeszthető szótár, jóváhagyott fordítások, kiejtési szótár. Bizonytalan részek jelzése, ne némán hagyjon ki vagy találjon ki szöveget.
+- Időzítés: az automatikus narráció maximum 1,82×, a felülvizsgált maximum 1,58× gyorsítást igényelt; 1,5× felett rendre 2 és 3 egység, 1,3× felett 3 és 12. Ezek kért gyorsítások, nem hallás alapján megállapított minőség. P0: figyelmeztetés magas tempónál (kezdeti heurisztika 1,3×), rövidebb jelentéshű újrafogalmazás, szomszédos szabad idő óvatos használata, végső PCM-hossz ellenőrzése; ne vágjuk le csendben a mondat végét. Bemutatóhangra ne nyúljon át a narráció.
+- P0: a beszédmaszk és a fordítási ablak külön kezelése, VAD + ASR összevetése, kézzel védhető demonstrációs intervallumok. Kiemelt meghallgatási pontok: 00:09–00:13 neonlámpa/búgás; 03:46–04:03 búgási szintkülönbségek. Beszéd alatt MRX háttér, beszédmentes részekben eredeti; mérjük a beszédmaradékot, a gitárhang és a búgás spektrális/szintkülönbségét, blokkhatárokat, átmeneteket, sztereót. Az MRX teljes futása igazolt, nem a szeparáció hallható minősége; felhasználói meghallgatás még hátravan.
+- P1: projektfájl és fázisonkénti cache (forrás SRT, fordítás, szerkesztett szöveg, beszédmaszk, narráció, háttér); egyetlen hibás mondat újragenerálása teljes videó újrafeldolgozása nélkül. GUI-ban eredeti/fordított szöveg, időzítés, A/B próbahallgatás, kézi javítás, hibajelzés és minőségjelentés.
+- Regressziós teszt minden jelentős változtatás után: ugyanazok a helyi jogosult minták, modellverziók/hash-ek, időzítési és fordítási hibaszám, tempóeloszlás, PCM-csúcs, stream hash, VAD/maszk lefedettség, feldolgozási idő, memória és felhasználói hallásértékelés. Saját szintetikus vagy saját felvételű külön beszéd/zene/hangszer sávokból készített fixture a CI-hez; harmadik fél videója és átirata nem kerül nyilvános repository-ba.
+- Következő: a fenti hibákból prioritásos feladatok; elsőként fordítási lefedettség és időzítés validálása, majd védett demonstrációs ablakok és referenciaalapú MRX minőségmérés. A jelen teszt nem igazolja az egykattintásos GUI, több beszélő vagy többnyelvű fordítás készültségét.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
 |---|---|---|---|
 | P0 | A fejlesztési napló és műszaki célok vezetése | Aktív | PR-ek és fontos döntések követhetők |
 | P0 | Beszédmentes szakaszok megőrzése | Kísérleti PCM-integráció; CI és valós retest hátravan | Eredeti PCM a maszkon kívül, mintapontos időzítés |
-| P0 | Beszéd + zene + környezeti hang szétválasztás | Kísérleti MRX integráció; minőségi teszt hátravan | Külön dialógus és háttér; valós gitáros teszt |
+| P0 | Beszéd + zene + környezeti hang szétválasztás | Teljes 8:14 MRX futás igazolt; hallás/minőségi teszt hátravan | Külön dialógus és háttér; valós gitáros teszt |
 | P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
 | P0 | Automatikus beszédaktivitás-maszk | Integrálva, kísérleti | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
+| P0 | Fordítási lefedettség és jelentéshűség | Fender tesztben kihagyás észlelve | Nincs észrevétlen mondatkihagyás; számok, tagadás, egységek ellenőrzése |
 | P1 | Jobb szövegfordítás, műszaki szótár | Folyamatban | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
+| P0 | Időzítési minőségkapu és védett bemutatóhangok | Tervezve, Fender teszt alapján | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
+| P1 | Reprodukálható tesztjelentés és részleges újragenerálás | Tervezve | A/B összevetés, mérőszámok, fázisonkénti cache |
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
 | P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |
 | P1 | Több beszélő diarizációja és külön hangok | Tervezve | Stabil beszélő-hang megfeleltetés, kézi korrekció, átfedés jelzése |
