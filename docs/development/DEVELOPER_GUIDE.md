@@ -154,6 +154,21 @@ The error includes both dialogue leakage and background distortion; it is
 not an independent speech-leakage score. Listen to the result as well.
 No AI dependency is required to run the evaluation itself.
 
+## Translation timing review
+
+Before generating narration from reviewed subtitles, run:
+
+```sh
+python translation_review.py en.srt hu.srt
+```
+
+The JSON report lists uncovered source intervals and translated intervals outside
+the original speech timing, in milliseconds. It accepts merged or split cues;
+exit status 1 indicates uncovered source timing, 2 invalid input. A complete
+timing match does not establish semantic accuracy or actual speech coverage.
+Merged cues can span gaps; inspect them for protected demonstrations. The
+report does not change either file.
+
 ## Verification
 
 From the repository root, run `python -m unittest -v` with FFmpeg and the desktop dependency installed. Tests cover timing, phrase
