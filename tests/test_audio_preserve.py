@@ -55,3 +55,20 @@ class PreservationTests(unittest.TestCase):
         self.write(self.other, 1, 2, 9999)
         with self.assertRaises(ValueError):
             build_background(self.original, self.out, [(0, 100)], self.other)
+
+    def test_gain_only_inside_windows(self):
+        build_background(self.original, self.out, [(100, 9900)], self.other,
+                         fade_ms=10, bed_gain_db=-20)
+        data = self.read(self.out)
+        original = self.read(self.original)
+        self.assertEqual(data[:100], original[:100])
+        self.assertEqual(data[9900:], original[9900:])
+        self.assertEqual(data[110:9890], [(30, -40)] * 9780)
+        self.assertEqual(data[105], (515, -1020))
+
+    def test_invalid_gain(self):
+        for gain in (1, -61, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                build_background(self.original, self.out, [], self.other, bed_gain_db=gain)
+        with self.assertRaises(ValueError):
+            build_background(self.original, self.out, [], bed_gain_db=-12)

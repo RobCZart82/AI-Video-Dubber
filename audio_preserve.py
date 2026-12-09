@@ -1,18 +1,24 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build a PCM background using reviewed speech windows, without AI separation."""
 import array
+import math
 import sys
 import wave
 
 BLOCK = 8192
 
 
-def build_background(original, destination, windows, separated=None, fade_ms=35):
+def build_background(original, destination, windows, separated=None, fade_ms=35, *, bed_gain_db=0.0):
     """Keep original samples outside windows; use separated PCM or silence inside.
 
     Inputs are aligned 16-bit PCM WAVs, with identical parameters and length.
     Windows are ordered, non-overlapping (start_ms, end_ms) pairs.
     """
+    if not math.isfinite(bed_gain_db) or not -60 <= bed_gain_db <= 0:
+        raise ValueError("Background gain must be between -60 and 0 dB")
+    if bed_gain_db != 0 and not separated:
+        raise ValueError("Background gain requires a separated background")
+    gain = 10 ** (bed_gain_db / 20)
     if fade_ms < 0:
         raise ValueError("Negative fade")
     with wave.open(str(original), "rb") as src:
@@ -64,7 +70,7 @@ def build_background(original, destination, windows, separated=None, fade_ms=35)
                             weight = min(1.0, distance / fade) if fade else 1.0
                             for ch in range(channels):
                                 j = i * channels + ch
-                                raw[j] = round(raw[j] * (1 - weight) + bg[j] * weight)
+                                raw[j] = round(raw[j] * (1 - weight) + bg[j] * gain * weight)
                         if sys.byteorder != "little":
                             raw.byteswap()
                         dst.writeframesraw(raw.tobytes())

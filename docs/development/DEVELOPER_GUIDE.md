@@ -123,6 +123,19 @@ listen before exporting; separation can remove wanted sounds or retain speech.
 No trained weights or upstream code are bundled. See the dependency inventory
 for attribution.
 
+### Reduce residual speech in the separated background (experimental)
+
+```sh
+python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --bed background.wav --bed-gain-db=-12
+```
+
+The optional CLI gain is limited to -60 through 0 dB (default 0, unchanged).
+It attenuates only the separated background inside speech windows, with the
+existing crossfades. The original PCM outside the mask remains unchanged.
+Both a mask and a separated bed are required for nonzero gain. This is not
+selective speech removal: music/effects underneath speech also become quieter.
+Compare listening results before choosing a setting. GUI control is planned.
+
 ## Reference-based separation quality checks
 
 For controlled tests, create three aligned mono/stereo 16-bit PCM WAV files:
