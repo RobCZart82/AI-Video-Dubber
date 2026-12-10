@@ -192,6 +192,11 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Az eredeti vektorgeometria és arányok megőrzendők; mindkét színváltozat az eredeti assetből származzon. Átlátszó háttér, megfelelő optikai margó, kis méretben ellenőrzött olvashatóság. Nem újrarajzolt vagy AI-generált szimbólum.
 - Első béta csomagolásakor natív macOS ICNS és Windows ICO, valamint ablakikon készítése és ellenőrzése. A forrás SVG és az abból generált ikonok külön branding/packaging helyen legyenek; szerzői grafika licencét a kódlicenctől külön dokumentáljuk. Ez tervezési döntés, az ikonfájlok még nem készültek el.
 
+### 2026-12-10 — Első béta motor: automatikus feldolgozási lánc
+- Kísérleti pipeline.py összekapcsolja az angol átiratot, helyi OPUS fordítást, időzítési ellenőrzést, Piper narrációt, MRX hátteret és két hangsávos exportot. Az átirat időablakai szolgálnak maszkként; ez nem VAD vagy ellenőrzött beszéddetektálás.
+- Előzetes fájl- és modellvizsgálat, lépésenkénti folyamatjelzés, hibánál megállás, ideiglenes fájlok takarítása. Az eredeti fájl érintetlen; meglévő exportot nem ír felül.
+- Még nincs automatikus mondatrövidítés, diarizáció, validált Balanced profil vagy GUI-integráció. A hosszú mondatoknál a korábbi minőségkapu megállíthatja a folyamatot. A tesztelt vezérlés nem igazolja az AI-kimenet minőségét.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
