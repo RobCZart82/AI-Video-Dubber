@@ -156,6 +156,11 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Kódból felépített párbeszédablak a narráció és export szakaszban. Meglévő SRT betöltése, kézi szerkesztés, időzítés ellenőrzése és kizárólag új névre mentés; siker esetén a közös mező automatikusan frissül.
 - Még nincs vizuális idővonal vagy automatikus felismerés. Teszt: hibás SRT, mentés, felülírás elutasítása. Kézikönyvek frissítve.
 
+### 2026-12-10 — Több beszélő: első integráció
+- Robert kérésére a diarizáció előre került P0 prioritásra.
+- Opcionális JSON beszélő-manifeszt: minden célnyelvi feliratblokkhoz egy beszélő, minden beszélőhöz helyi Piper modell. Ellenőrzés szintézis előtt, alapértelmezett egyhangos működés változatlan.
+- Automatikus diarizáció, átfedő beszéd, fordítási blokkok beszélőhatárainak megőrzése és GUI még nyitott. Új függőség nincs.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -173,7 +178,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P1 | Reprodukálható tesztjelentés és részleges újragenerálás | Tervezve | A/B összevetés, mérőszámok, fázisonkénti cache |
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
 | P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |
-| P1 | Több beszélő diarizációja és külön hangok | Tervezve | Stabil beszélő-hang megfeleltetés, kézi korrekció, átfedés jelzése |
+| P0 | Több beszélő diarizációja és külön hangok | Kézi hang-hozzárendelés CLI-ben; automatikus felismerés nyitott | Stabil beszélő-hang megfeleltetés, kézi korrekció, átfedés jelzése |
 | P1 | Kódból épített GUI, hangellenőrzés, folyamatjelzés | Folyamatban | Minden fontos lépés elérhető, natív platformtesztek |
 | P2 | Szerzői SVG-logó és About | Várakozik | A szerző által átadott vektoros grafika |
 | P1 | macOS Apple Silicon, Windows x64 csomagolás | Tervezve | Telepítés, offline működés, natív teszt |
