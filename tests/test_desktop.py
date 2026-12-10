@@ -143,3 +143,33 @@ class DesktopTests(unittest.TestCase):
             w.step.setCurrentIndex(3)
             self.assertFalse(w.check_translation.isVisible())
             w.close()
+
+    def test_protected_demonstrations(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            values = {k: "" for k in self.ui.FIELDS}
+            for k in ("video", "voice", "hungarian", "protected", "speech_mask"):
+                path = root / k
+                path.touch()
+                values[k] = str(path)
+            values["assets"] = str(root)
+            w = self.ui.Window()
+            w.show()
+            w.step.setCurrentIndex(2)
+            self.assertTrue(w.fields["protected"].isVisible())
+            w.fields["protected"].setText(values["protected"])
+            args = self.ui.command(2, values, root / "out.wav")
+            self.assertEqual(args[-2:], ["--protected-srt", values["protected"]])
+            w.step.setCurrentIndex(3)
+            self.assertTrue(w.fields["protected"].isVisible())
+            self.assertEqual(w.fields["protected"].text(), values["protected"])
+            args = self.ui.command(3, values, root / "out.mp4")
+            self.assertEqual(args[-2:], ["--protected-srt", values["protected"]])
+            values["speech_mask"] = ""
+            with self.assertRaisesRegex(ValueError, "speech mask"):
+                self.ui.command(3, values, root / "out.mp4")
+            values["protected"] = ""
+            self.assertNotIn("--protected-srt", self.ui.command(3, values, root / "out.mp4"))
+            w.step.setCurrentIndex(0)
+            self.assertFalse(w.fields["protected"].isVisible())
+            w.close()
