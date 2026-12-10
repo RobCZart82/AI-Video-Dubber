@@ -203,6 +203,13 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Kiadási kapu: mindkét telepítő natív telepítési és futtatási tesztje, forrásból reprodukálható build, SHA-256 ellenőrzőösszegek, külön EN/HU PDF kézikönyvek, kiadási jegyzetek. Aláírás/notarizáció és terjesztési feltételek ellenőrzése; nem állítjuk, hogy aláírt csomag készült, amíg nincs igazolva.
 - A csomagnevek tervezettek, a telepítők és a kiadási forrás ZIP még nem készültek el.
 
+### 2026-12-10 — Kétnyelvű Simple Mode és beállítások
+- Az első béta kezelőfelülete választható angol és magyar nyelven készüljön. A felület nyelve független a videó forrás- és célnyelvétől. Javasolt gyári nyelv: angol; magyar rendszer esetén magyar első indítás, ha elérhető.
+- Jobb felső sarokban fogaskerék ikon, lenyíló menü: Settings / Beállítások, About / Névjegy. A Settings ablakban English / Magyar nyelvválasztás; a választás megmarad újraindítás után. A váltás lehetőleg azonnal történjen, projektadatok elvesztése nélkül.
+- Minden saját felirati elem, gomb, folyamatjelzés, hiba és súgó fordítandó; a technikai diagnosztikai részletek eredeti nyelven is megőrizhetők. Központi fordítási kulcsok, angol tartalék, hiányzó fordításokat ellenőrző teszt. Kódalapú Qt felület; nincs Extended Mode az első bétában.
+- About: alkalmazásnév, verzió, szerző, eredeti logó, licenc és projektlink. A kezelőfelületi nyelvek bővítése később ugyanazon fordítási rendszeren keresztül történhet.
+- Ez tervezési követelmény, a kétnyelvű felület még nem implementált.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -221,6 +228,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
 | P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |
 | P0 | Több beszélő diarizációja és külön hangok | Kézi hang-hozzárendelés CLI-ben; automatikus felismerés nyitott | Stabil beszélő-hang megfeleltetés, kézi korrekció, átfedés jelzése |
+| P0 első béta | Angol/magyar felület, Settings és About | Tervezve | Nyelvváltás, megőrzött preferencia, teljes saját UI-fordítás |
 | P0 első béta | Simple Mode alapértelmezett Balanced profillal | Tervezve | Három alaplépés, referenciaanyagokon kalibrált profil |
 | Béta után | Extended Mode | Tervezve | Adatvesztés nélküli módváltás, idővonal, hullámformák és részletes szerkesztés |
 | P1 | Kódból épített GUI, hangellenőrzés, folyamatjelzés | Folyamatban | Minden fontos lépés elérhető, natív platformtesztek |
