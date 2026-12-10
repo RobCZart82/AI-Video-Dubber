@@ -30,6 +30,16 @@ class SimpleTests(unittest.TestCase):
             window.refresh()
             self.assertFalse(window.start.isEnabled())
             self.assertFalse(window.gear.isEnabled())
+            window.consume_output("AVD_STA")
+            window.consume_output("GE 1/6\r\nnoise\nAVD_STAGE 3/6\n")
+            self.assertEqual(window.stage, 1)
+            self.assertEqual(window.progress.value(), 0)
+            window.consume_output("AVD_STAGE 2/6\n")
+            self.assertEqual(window.progress.value(), 1)
+            self.assertIn("Translating", window.status.text())
+            window.lang = "hu"
+            window.refresh()
+            self.assertIn("Fordítás", window.status.text())
             window.state = "failed"
             window.refresh()
             self.assertTrue(window.start.isEnabled())
