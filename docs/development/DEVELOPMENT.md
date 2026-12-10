@@ -187,6 +187,11 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 
 **Béta után:** Extended Mode, vizuális idővonal, hullámformák, sávonkénti szerkesztés, részleges újragenerálás, kézi hang- és modellválasztás, további nyelvek és fejlett keverési lehetőségek. Közös motor és projektadatok maradnak; nincs két külön alkalmazás. A fenti kiadási kapuk elsőbbséget élveznek a hosszú távú táblázatban szereplő GUI-célokkal szemben.
 
+### 2026-12-10 — Alkalmazásikon (szerzői vektor)
+- Robert döntése: a macOS alkalmazásikon és Windows parancsikon az átadott AI-Video-Dubber-Light.svg / AI-Video-Dubber-Dark.svg logók önálló piktogramja legyen: lekerekített beszédbuborék, lejátszás háromszög és három függőleges hangjel. A szójel, aláírás és GYR jelzés nem része az alkalmazásikonnak.
+- Az eredeti vektorgeometria és arányok megőrzendők; mindkét színváltozat az eredeti assetből származzon. Átlátszó háttér, megfelelő optikai margó, kis méretben ellenőrzött olvashatóság. Nem újrarajzolt vagy AI-generált szimbólum.
+- Első béta csomagolásakor natív macOS ICNS és Windows ICO, valamint ablakikon készítése és ellenőrzése. A forrás SVG és az abból generált ikonok külön branding/packaging helyen legyenek; szerzői grafika licencét a kódlicenctől külön dokumentáljuk. Ez tervezési döntés, az ikonfájlok még nem készültek el.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -208,6 +213,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 | P0 első béta | Simple Mode alapértelmezett Balanced profillal | Tervezve | Három alaplépés, referenciaanyagokon kalibrált profil |
 | Béta után | Extended Mode | Tervezve | Adatvesztés nélküli módváltás, idővonal, hullámformák és részletes szerkesztés |
 | P1 | Kódból épített GUI, hangellenőrzés, folyamatjelzés | Folyamatban | Minden fontos lépés elérhető, natív platformtesztek |
+| P0 első béta | Alkalmazásikon a szerzői SVG-piktogramból | Tervezve | ICNS/ICO és ablakikon, eredeti arányok és színek |
 | P2 | Szerzői SVG-logó és About | Várakozik | A szerző által átadott vektoros grafika |
 | P1 | macOS Apple Silicon, Windows x64 csomagolás | Tervezve | Telepítés, offline működés, natív teszt |
 | P2 hosszú táv | Nemzetközi, többnyelvű szinkron és felület | Tervezve | Több forrás- és célnyelv, offline nyelvi modellek, ellenőrzött hangminőség |
