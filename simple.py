@@ -6,7 +6,7 @@ import codecs
 import re
 import tempfile
 
-from PySide6.QtCore import QLocale, QProcess, QSettings, QUrl
+from PySide6.QtCore import QLocale, QProcess, QSettings, QUrl, QStandardPaths
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QToolButton,
                                QMenu, QVBoxLayout, QHBoxLayout, QFileDialog, QDialog,
@@ -43,6 +43,14 @@ STRINGS = {
     "stopping": ("Stopping after current stage…", "Leállítás a jelenlegi lépés után…"),
     "cancelled": ("Processing cancelled", "Feldolgozás megszakítva"),
     "stop_failed": ("Could not request cancellation.", "Nem sikerült kérni a leállítást."),
+    "setup": ("Prepare AI models…", "AI-modellek előkészítése…"),
+    "setup_prompt": ("Download missing models (up to approximately 1 GB) from their original sources and verify them? Existing files are checked, not replaced.",
+                     "Letöltsük a hiányzó modelleket (legfeljebb körülbelül 1 GB) az eredeti forrásokból, és ellenőrizzük őket? A meglévő fájlokat ellenőrizzük, nem cseréljük le."),
+    "preparing": ("Preparing AI models…", "AI-modellek előkészítése…"),
+    "models_ready": ("AI models ready", "Az AI-modellek készen állnak"),
+    "setup_failed": ("Model preparation failed. See details.", "A modellek előkészítése sikertelen. Lásd a részleteket."),
+    "yes": ("Prepare", "Előkészítés"),
+    "no": ("Cancel", "Mégse"),
     "details": ("Technical details", "Műszaki részletek"),
 }
 
@@ -56,6 +64,7 @@ class SimpleWindow(QWidget):
         self.video = None
         self.output = None
         self.state = "ready"
+        self.model_root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
         self.cancel_dir = None
         self.stop_requested = False
         self.stage = 0
@@ -84,6 +93,9 @@ class SimpleWindow(QWidget):
         self.notice = QLabel()
         self.notice.setWordWrap(True)
         layout.addWidget(self.notice)
+        self.setup_button = QPushButton()
+        self.setup_button.clicked.connect(self.prepare_models)
+        layout.addWidget(self.setup_button)
         self.choose = QPushButton()
         self.choose.clicked.connect(self.choose_video)
         layout.addWidget(self.choose)
@@ -120,24 +132,26 @@ class SimpleWindow(QWidget):
 
     def refresh(self):
         for widget, key in ((self.notice, "notice"), (self.target, "target"),
-                            (self.start, "start"), (self.open_button, "open"),
+                            (self.start, "start"), (self.setup_button, "setup"), (self.open_button, "open"),
                             (self.cancel_button, "cancel"), (self.details_button, "details"), (self.status, self.state),
                             (self.settings_action, "settings"), (self.about_action, "about")):
             widget.setText(self.tr_key(key))
         self.gear.setAccessibleName(self.tr_key("settings"))
         self.choose.setText(self.video.name if self.video else self.tr_key("video"))
-        busy = self.state == "running"
+        busy = self.state in ("running", "preparing")
+        self.setup_button.setEnabled(not busy)
         self.choose.setEnabled(not busy)
         self.gear.setEnabled(not busy)
         self.start.setEnabled(not busy and self.video is not None)
         self.open_button.setEnabled(self.state == "done")
+        self.progress.setRange(0, 0 if self.state == "preparing" else 6)
         self.progress.setValue(6 if self.state == "done" else max(0, self.stage - 1))
-        if busy and self.stage:
+        if self.state == "running" and self.stage:
             self.status.setText(f"{self.stage}/6 — {self.tr_key('stage' + str(self.stage))}")
         self.progress.setVisible(busy or self.state == "done")
-        self.cancel_button.setVisible(busy)
+        self.cancel_button.setVisible(self.state == "running")
         self.cancel_button.setEnabled(busy and not self.stop_requested and self.stage < 6)
-        if busy and self.stop_requested:
+        if self.state == "running" and self.stop_requested:
             self.status.setText(self.tr_key("stopping"))
 
     def preferences(self):
@@ -151,7 +165,7 @@ class SimpleWindow(QWidget):
         form.addRow(self.tr_key("language"), languages)
         paths = {}
         for key in ("assets", "mrx"):
-            button = QPushButton(str(self.settings.value(key, ROOT / key)))
+            button = QPushButton(str(self.settings.value(key, self.model_root / key)))
             paths[key] = button
             def browse(_checked=False, b=button):
                 path = QFileDialog.getExistingDirectory(dialog, self.tr_key("browse"), b.text())
@@ -184,8 +198,30 @@ class SimpleWindow(QWidget):
             self.state = "ready"
             self.refresh()
 
+    def prepare_models(self):
+        if self.state in ("running", "preparing"):
+            return
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle(self.tr_key("setup"))
+        dialog.setText(self.tr_key("setup_prompt"))
+        yes = dialog.addButton(self.tr_key("yes"), QMessageBox.ButtonRole.AcceptRole)
+        dialog.addButton(self.tr_key("no"), QMessageBox.ButtonRole.RejectRole)
+        dialog.exec()
+        if dialog.clickedButton() != yes:
+            return
+        self.log.clear()
+        self.pending = ""
+        self.decoder.reset()
+        self.stage = 0
+        self.stop_requested = False
+        self.state = "preparing"
+        self.refresh()
+        self.process.start(sys.executable, [str(ROOT / "model_setup.py"),
+                           str(self.settings.value("assets", str(self.model_root / "assets"))),
+                           str(self.settings.value("mrx", str(self.model_root / "mrx")))])
+
     def start_job(self):
-        if self.video is None or self.state == "running":
+        if self.video is None or self.state in ("running", "preparing"):
             return
         path, _ = QFileDialog.getSaveFileName(self, self.tr_key("output"),
                                               str(self.video.with_name(self.video.stem + "-HU.mp4")),
@@ -208,8 +244,8 @@ class SimpleWindow(QWidget):
         self.state = "running"
         self.refresh()
         self.process.start(sys.executable, [str(ROOT / "pipeline.py"), str(self.video),
-                           str(self.settings.value("assets", str(ROOT / "assets"))),
-                           str(self.settings.value("mrx", str(ROOT / "mrx"))), str(self.output),
+                           str(self.settings.value("assets", str(self.model_root / "assets"))),
+                           str(self.settings.value("mrx", str(self.model_root / "mrx"))), str(self.output),
                            "--cancel-file", str(Path(self.cancel_dir.name) / "stop")])
 
     def request_stop(self):
@@ -247,6 +283,11 @@ class SimpleWindow(QWidget):
     def finished(self, code, status):
         self.read_output()
         self.consume_output(self.decoder.decode(b"", final=True))
+        if self.state == "preparing":
+            self.state = ("models_ready" if code == 0 and status == QProcess.ExitStatus.NormalExit
+                          else "setup_failed")
+            self.refresh()
+            return
         self.state = ("done" if code == 0 and status == QProcess.ExitStatus.NormalExit
                       and self.output and self.output.is_file() else "failed")
         if code == 3 and status == QProcess.ExitStatus.NormalExit:
@@ -257,7 +298,7 @@ class SimpleWindow(QWidget):
     def process_error(self, error):
         if error == QProcess.ProcessError.FailedToStart:
             self.log.appendPlainText(self.process.errorString())
-            self.state = "failed"
+            self.state = "setup_failed" if self.state == "preparing" else "failed"
             self.cleanup_cancel()
             self.refresh()
 
@@ -266,7 +307,7 @@ class SimpleWindow(QWidget):
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.output.resolve())))
 
     def closeEvent(self, event):
-        if self.state == "running":
+        if self.state in ("running", "preparing"):
             QMessageBox.information(self, "AI Video Dubber", self.tr_key("busy"))
             event.ignore()
         else:

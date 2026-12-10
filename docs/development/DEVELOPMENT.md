@@ -228,6 +228,10 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - model_setup.py a meglévő rögzített manifestből csak a Simple Mode modelleit szerzi be és ellenőrzi. Az MRX archívumból kizárólag két szükséges, külön hash-ellenőrzött fájlt másol, nem általános ZIP-kibontás. Meglévő hibás fájlra hibát jelez, nem írja felül.
 - Fejlesztői előkészítés: python model_setup.py assets mrx; --offline esetén nincs letöltés. A GUI-integráció, tényleges hálózati próba, licencaudit és a natív függőségek telepítése még nyitott. Ez nem engedély a modellek továbbterjesztésére.
 
+### 2026-12-10 — Grafikus AI-modell-előkészítés
+- Simple Mode külön kétnyelvű előkészítő gombja előzetes letöltési tájékoztatást és jóváhagyást kér, majd a model_setup.py folyamatot háttérben indítja. A rendszer felhasználói alkalmazásadat-mappája az alapértelmezett hely; meglévő beállítások megmaradnak.
+- Előkészítés közben a többi művelet tiltott, a folyamatjelző határozatlan, a technikai napló megmarad. Siker és hiba külön állapot. A letöltés alatt nincs megszakítás; natív hálózati próba és teljes licencaudit még nyitott. Az előkészítés nem telepíti a Python vagy natív futtatókörnyezetet.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
