@@ -197,6 +197,12 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Előzetes fájl- és modellvizsgálat, lépésenkénti folyamatjelzés, hibánál megállás, ideiglenes fájlok takarítása. Az eredeti fájl érintetlen; meglévő exportot nem ír felül.
 - Még nincs automatikus mondatrövidítés, diarizáció, validált Balanced profil vagy GUI-integráció. A hosszú mondatoknál a korábbi minőségkapu megállíthatja a folyamatot. A tesztelt vezérlés nem igazolja az AI-kimenet minőségét.
 
+### 2026-12-10 — Első béta publikálási csomagok
+- Robert döntése: az első publikus béta három elsődleges letölthető csomagja: `AI-Video-Dubber-0.1.0-beta.1-Windows-x64.exe` (telepítő), `AI-Video-Dubber-0.1.0-beta.1-macOS-arm64.pkg` (Apple Silicon telepítő), `AI-Video-Dubber-0.1.0-beta.1-source.zip` (kiadáshoz tartozó forrás).
+- A forráscsomag a kiadási taghez kötött, tartalmazza a megfelelő forrást, build/telepítési szkripteket, licenc- és függőségi dokumentumokat; a külső komponensek és modellek terjeszthetőségét külön auditáljuk. A GitHub automatikus ZIP önmagában nem tekintendő automatikusan elegendőnek. Az eredeti szerzői grafikák feltételeit külön kezeljük.
+- Kiadási kapu: mindkét telepítő natív telepítési és futtatási tesztje, forrásból reprodukálható build, SHA-256 ellenőrzőösszegek, külön EN/HU PDF kézikönyvek, kiadási jegyzetek. Aláírás/notarizáció és terjesztési feltételek ellenőrzése; nem állítjuk, hogy aláírt csomag készült, amíg nincs igazolva.
+- A csomagnevek tervezettek, a telepítők és a kiadási forrás ZIP még nem készültek el.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -220,7 +226,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 | P1 | Kódból épített GUI, hangellenőrzés, folyamatjelzés | Folyamatban | Minden fontos lépés elérhető, natív platformtesztek |
 | P0 első béta | Alkalmazásikon a szerzői SVG-piktogramból | Tervezve | ICNS/ICO és ablakikon, eredeti arányok és színek |
 | P2 | Szerzői SVG-logó és About | Várakozik | A szerző által átadott vektoros grafika |
-| P1 | macOS Apple Silicon, Windows x64 csomagolás | Tervezve | Telepítés, offline működés, natív teszt |
+| P0 első béta | Windows x64 EXE, macOS ARM64 PKG és kiadási source ZIP | Tervezve | Natív telepítési teszt, offline működés, megfelelő forrás és licencek, SHA-256 |
 | P2 hosszú táv | Nemzetközi, többnyelvű szinkron és felület | Tervezve | Több forrás- és célnyelv, offline nyelvi modellek, ellenőrzött hangminőség |
 | P0 kiadás előtt | Licenc- és függőségaudit | Tervezve | Források, modellek, binárisok és licencek dokumentálva |
 
