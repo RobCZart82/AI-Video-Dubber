@@ -161,6 +161,14 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Opcionális JSON beszélő-manifeszt: minden célnyelvi feliratblokkhoz egy beszélő, minden beszélőhöz helyi Piper modell. Ellenőrzés szintézis előtt, alapértelmezett egyhangos működés változatlan.
 - Automatikus diarizáció, átfedő beszéd, fordítási blokkok beszélőhatárainak megőrzése és GUI még nyitott. Új függőség nincs.
 
+### 2026-12-10 — Termékkoncepció: Simple / Extended és Balanced alapprofil
+- Robert döntése: az alkalmazás alapértelmezésben kompakt Simple Mode, néhány kattintás (videó, célnyelv, indítás). Egy lenyitható Extended Mode ugyanazon projekten és feldolgozómotoron dolgozik, a beállítások és eredmények elvesztése nélkül.
+- A Simple Mode alapértelmezett profilja Balanced: a legtöbb gyakori videótípushoz jó, mérhető kompromisszum a fordítás pontossága, természetes beszéd, időzítés, háttérmegőrzés, futásidő és memóriaigény között. Nem fix, előzetesen optimálisnak tekintett paraméterek: a konkrét értékeket referenciaanyagokkal és meghallgatással kalibráljuk.
+- Automatikus nyelv- és beszélőfelismerés, stabil hang-hozzárendelés, fordítás, beszédleválasztás, bemutatóhangok megőrzése, időzítés és hangerő; az eredeti hangsáv választható marad. Bizonytalan vagy hibás eredménynél érthető figyelmeztetés, javítási lehetőség; nincs néma mondatkihagyás vagy automatikus forrásfelülírás.
+- Extended Mode: videó-előnézet, hullámformák, idővonal, beszélőnkénti hangok, szövegjavítás, keverés, védett intervallumok, részleges újragenerálás és modellparaméterek. A Balanced értékek visszaállíthatók. Kódalapú GUI, saját SVG, világos/sötét téma.
+- Kalibrációs készlet: egy- és többbeszélős tutorial, hangszeres/zenei bemutató, interjú, zajos felvétel, hosszabb videó; több nyelvpár és eltérő hardver. Vizsgálat: fordítás jelentéshűsége, beszédmaradék, hangbemutató megőrzése, narráció érthetősége, időzítés, clipping, futásidő/memória, valamint kezdő felhasználó feladatvégzése. A profil verziózandó, változtatásai regressziós tesztet igényelnek.
+- Ez elfogadott terv, nem kész funkció. A P0 többbeszélős motor fejlesztése folytatódik; az egykattintásos folyamat csak a szükséges komponensek ellenőrzése után adható ki.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -179,6 +187,7 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
 | P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |
 | P0 | Több beszélő diarizációja és külön hangok | Kézi hang-hozzárendelés CLI-ben; automatikus felismerés nyitott | Stabil beszélő-hang megfeleltetés, kézi korrekció, átfedés jelzése |
+| P0 | Simple Mode alapértelmezett Balanced profillal; Extended Mode | Tervezve | Három alaplépés, adatvesztés nélküli módváltás, referenciaanyagokon kalibrált profil |
 | P1 | Kódból épített GUI, hangellenőrzés, folyamatjelzés | Folyamatban | Minden fontos lépés elérhető, natív platformtesztek |
 | P2 | Szerzői SVG-logó és About | Várakozik | A szerző által átadott vektoros grafika |
 | P1 | macOS Apple Silicon, Windows x64 csomagolás | Tervezve | Telepítés, offline működés, natív teszt |
