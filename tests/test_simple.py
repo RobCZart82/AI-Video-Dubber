@@ -40,6 +40,15 @@ class SimpleTests(unittest.TestCase):
             window.lang = "hu"
             window.refresh()
             self.assertIn("Fordítás", window.status.text())
+            window.state = "preparing"
+            window.refresh()
+            self.assertFalse(window.start.isEnabled())
+            self.assertFalse(window.setup_button.isEnabled())
+            self.assertEqual(window.progress.maximum(), 0)
+            from PySide6.QtCore import QProcess
+            window.finished(0, QProcess.ExitStatus.NormalExit)
+            self.assertEqual(window.state, "models_ready")
+            self.assertTrue(window.setup_button.isEnabled())
             window.state = "failed"
             window.refresh()
             self.assertTrue(window.start.isEnabled())
