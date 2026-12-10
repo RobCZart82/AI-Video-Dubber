@@ -39,6 +39,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
              "--speech-mask", source, "--bed", bed),
         ]
         for i, (label, script, *args) in enumerate(steps, 1):
+            progress(f"AVD_STAGE {i}/{len(steps)}")
             progress(f"{i}/{len(steps)} {label}")
             run([sys.executable, str(ROOT / script), *map(str, args)], check=True)
     progress("Finished")

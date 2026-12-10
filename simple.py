@@ -2,13 +2,15 @@
 """Experimental compact desktop frontend; developer setup still required."""
 from pathlib import Path
 import sys
+import codecs
+import re
 
 from PySide6.QtCore import QLocale, QProcess, QSettings, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QToolButton,
                                QMenu, QVBoxLayout, QHBoxLayout, QFileDialog, QDialog,
                                QFormLayout, QComboBox, QDialogButtonBox, QMessageBox,
-                               QPlainTextEdit)
+                               QPlainTextEdit, QProgressBar)
 
 ROOT = Path(__file__).resolve().parent
 STRINGS = {
@@ -30,6 +32,12 @@ STRINGS = {
     "busy": ("Wait for processing to finish before closing.", "Bezárás előtt várd meg a feldolgozás végét."),
     "notice": ("Experimental: English → Hungarian, one voice. Review the result.",
                "Kísérleti: angol → magyar, egy hang. Ellenőrizd az eredményt."),
+    "stage1": ("Recognizing speech", "Beszéd felismerése"),
+    "stage2": ("Translating", "Fordítás"),
+    "stage3": ("Checking timing", "Időzítés ellenőrzése"),
+    "stage4": ("Generating voice", "Szinkronhang készítése"),
+    "stage5": ("Separating background", "Háttérhang elkülönítése"),
+    "stage6": ("Exporting video", "Videó exportálása"),
     "details": ("Technical details", "Műszaki részletek"),
 }
 
@@ -43,6 +51,9 @@ class SimpleWindow(QWidget):
         self.video = None
         self.output = None
         self.state = "ready"
+        self.stage = 0
+        self.pending = ""
+        self.decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
         self.process = QProcess(self)
         self.process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         self.process.readyReadStandardOutput.connect(self.read_output)
@@ -76,6 +87,10 @@ class SimpleWindow(QWidget):
         layout.addWidget(self.start)
         self.status = QLabel()
         layout.addWidget(self.status)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 6)
+        self.progress.setTextVisible(False)
+        layout.addWidget(self.progress)
         self.open_button = QPushButton()
         self.open_button.clicked.connect(self.open_video)
         layout.addWidget(self.open_button)
@@ -106,6 +121,10 @@ class SimpleWindow(QWidget):
         self.gear.setEnabled(not busy)
         self.start.setEnabled(not busy and self.video is not None)
         self.open_button.setEnabled(self.state == "done")
+        self.progress.setValue(6 if self.state == "done" else max(0, self.stage - 1))
+        if busy and self.stage:
+            self.status.setText(f"{self.stage}/6 — {self.tr_key('stage' + str(self.stage))}")
+        self.progress.setVisible(busy or self.state == "done")
 
     def preferences(self):
         dialog = QDialog(self)
@@ -161,6 +180,9 @@ class SimpleWindow(QWidget):
             return
         self.output = Path(path)
         self.log.clear()
+        self.stage = 0
+        self.pending = ""
+        self.decoder.reset()
         self.state = "running"
         self.refresh()
         self.process.start(sys.executable, [str(ROOT / "pipeline.py"), str(self.video),
@@ -168,11 +190,24 @@ class SimpleWindow(QWidget):
                            str(self.settings.value("mrx", str(ROOT / "mrx"))), str(self.output)])
 
     def read_output(self):
-        data = bytes(self.process.readAllStandardOutput()).decode("utf-8", errors="replace")
+        data = self.decoder.decode(bytes(self.process.readAllStandardOutput()))
+        self.consume_output(data)
+
+    def consume_output(self, data):
         self.log.insertPlainText(data)
+        lines = (self.pending + data).split("\n")
+        self.pending = lines.pop()[-4096:]
+        for line in lines:
+            match = re.fullmatch(r"AVD_STAGE ([1-6])/6\r?", line)
+            if match and self.state == "running":
+                stage = int(match.group(1))
+                if stage == self.stage + 1:
+                    self.stage = stage
+                    self.refresh()
 
     def finished(self, code, status):
         self.read_output()
+        self.consume_output(self.decoder.decode(b"", final=True))
         self.state = ("done" if code == 0 and status == QProcess.ExitStatus.NormalExit
                       and self.output and self.output.is_file() else "failed")
         self.refresh()

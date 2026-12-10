@@ -215,6 +215,10 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - A meglévő fejlesztői desktop.py változatlan. Még nincs megszakítás, automatikus modelltelepítés, kalibrált Balanced profil vagy lokalizált lépésenkénti folyamatjelzés. Futás közben a bezárás tiltott; valódi videós próba nyitott.
 - Indítás fejlesztői környezetben: python simple.py.
 
+### 2026-12-10 — Kétnyelvű folyamatjelzés
+- A pipeline strukturált lépésjelzőt ad; a Simple Mode angol/magyar állapotot és a hat lépésből befejezett lépések számát mutatja. Nem becsül futásidőt vagy százalékos AI-feldolgozást.
+- A részekben érkező UTF-8 kimenetet és CRLF sorokat kezeli, a sorrenden kívüli jelzéseket figyelmen kívül hagyja. A műszaki napló megmarad. Biztonságos megszakítás továbbra is nyitott.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
