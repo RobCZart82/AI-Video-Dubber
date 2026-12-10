@@ -31,6 +31,14 @@ otherwise, the new track may contain only narration or unwanted speech residue.
 
 In the export step, with both a reviewed speech mask and separated background selected, you can adjust **Background level during speech** (0 to −60 dB). Start at 0 dB and compare a quieter setting, such as −12 dB, if the original voice remains audible. Music under speech also becomes quieter; sounds outside the mask are preserved in the intermediate background.
 
+### Protect a sound demonstration (optional)
+
+In stages 3 and 4, select the same **Protected demonstrations (optional)** SRT
+file. Create it in a subtitle editor with the start/end times of speech-free
+examples and a short label for each. Export also requires a reviewed speech
+mask excluding those intervals. Overlapping narration or mask intervals are
+rejected rather than silently edited. Listen to the finished result.
+
 ## 3. Watch the finished video
 
 Open the exported MP4 in a player that supports multiple audio tracks, such as VLC.

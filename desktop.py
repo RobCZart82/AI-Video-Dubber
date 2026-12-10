@@ -43,13 +43,14 @@ FIELDS = {
     "voice": ("Hungarian narration", "Audio (*.wav)"),
     "bed": ("Background (optional)", "Audio (*.wav *.flac)"),
     "speech_mask": ("Reviewed source speech mask (optional)", "Subtitles (*.srt)"),
+    "protected": ("Protected demonstrations (optional)", "Subtitles (*.srt)"),
     "mrx": ("Extracted pinned MERL MRX folder", ""),
 }
 VISIBLE = [
     ["video", "assets"],
     ["english", "assets", "phrases"],
-    ["hungarian", "assets", "english"],
-    ["video", "voice", "speech_mask", "bed"],
+    ["hungarian", "assets", "english", "protected"],
+    ["video", "voice", "speech_mask", "bed", "protected"],
     ["video", "assets"],
     ["video", "mrx"],
 ]
@@ -89,6 +90,13 @@ def command(step, values, out):
             if not values.get("speech_mask") or not values.get("bed"):
                 raise ValueError("Background gain requires a speech mask and background")
             args += [f"--bed-gain-db={gain}"]
+    if step in (2, 3) and values.get("protected"):
+        if step == 3 and not values.get("speech_mask"):
+            raise ValueError("Protected export requires a reviewed speech mask")
+        protected = need("protected")
+        if not protected.is_file():
+            raise ValueError("Select a protected demonstrations SRT file")
+        args += ["--protected-srt", protected]
     return [str(x) for x in [script, *args]]
 
 

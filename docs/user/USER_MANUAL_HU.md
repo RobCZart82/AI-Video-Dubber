@@ -31,6 +31,14 @@ az új sáv csak narrációt tartalmazhat, vagy eredeti beszédmaradék is hallh
 
 Az exportálásnál, ha ellenőrzött beszédmaszk és elkülönített háttérsáv is meg van adva, a **Background level during speech** (beszéd alatti háttérszint) 0 és −60 dB között állítható. Kezdd 0 dB-en; áthallás esetén hasonlítsd össze például −12 dB-lel. A beszéd alatti zene is halkul, a maszkon kívüli hangok a köztes háttérsávban változatlanok.
 
+### Hangbemutató védelme (opcionális)
+
+A 3. és 4. szakaszban ugyanazt a **Protected demonstrations (optional)** SRT-fájlt
+add meg. Feliratszerkesztőben jelöld a beszédmentes bemutatók kezdetét és végét,
+rövid címkével. Exportáláskor ellenőrzött, a bemutatókat kizáró beszédmaszk is
+kötelező. Ütközéskor a program hibát jelez, nem vágja le automatikusan a hangot
+vagy a szöveget. Hallgasd meg a végeredményt.
+
 ## 3. Az elkészült videó megtekintése
 
 Nyisd meg az exportált MP4-et olyan lejátszóban, amely több hangsávot kezel,
