@@ -169,6 +169,10 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Kalibrációs készlet: egy- és többbeszélős tutorial, hangszeres/zenei bemutató, interjú, zajos felvétel, hosszabb videó; több nyelvpár és eltérő hardver. Vizsgálat: fordítás jelentéshűsége, beszédmaradék, hangbemutató megőrzése, narráció érthetősége, időzítés, clipping, futásidő/memória, valamint kezdő felhasználó feladatvégzése. A profil verziózandó, változtatásai regressziós tesztet igényelnek.
 - Ez elfogadott terv, nem kész funkció. A P0 többbeszélős motor fejlesztése folytatódik; az egykattintásos folyamat csak a szükséges komponensek ellenőrzése után adható ki.
 
+### 2026-12-10 — Felhasználói tájékoztatás az AI korlátairól
+- Mindkét nyelvű kézikönyv külön fejezetben ismerteti a hangszétválasztás, beszédfelismerés, fordítás és szinkron korlátait, valamint a jelenleg elérhető javítási lehetőségeket.
+- Kiadás előtt külön angol és magyar PDF a felülvizsgált kézikönyvekből; a korlátok aktualizálása valós tesztek alapján, a Simple és Extended módra egyaránt. A PDF-ek még nem készültek el.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
