@@ -73,17 +73,43 @@ def validate_protected(items, protected):
                              f"{a / 1000:.3f}–{b / 1000:.3f} s; revise timing or text")
 
 
-def narrate(srt, model, dest, tmp, *, protected_srt=None):
+def speaker_models(items, default, manifest):
+    """Resolve explicit cue-to-speaker assignments before any synthesis."""
+    if manifest is None:
+        return [default] * len(items)
+    config = json.loads(manifest.read_text(encoding="utf-8-sig"))
+    if not isinstance(config, dict) or set(config) != {"speakers", "cues"}:
+        raise ValueError("Expected speakers and cues in speaker manifest")
+    speakers, labels = config["speakers"], config["cues"]
+    if not isinstance(speakers, dict) or not speakers or not isinstance(labels, list):
+        raise ValueError("Invalid speaker manifest")
+    if len(labels) != len(items):
+        raise ValueError("Speaker manifest must assign every subtitle cue")
+    models = {}
+    for label, path in speakers.items():
+        if not label.strip() or not isinstance(path, str) or not path.strip():
+            raise ValueError("Invalid speaker or model path")
+        model = (manifest.parent / path).resolve()
+        if not model.is_file():
+            raise ValueError(f"Missing voice model for {label}: {model}")
+        models[label] = model
+    if any(not isinstance(label, str) or label not in models for label in labels):
+        raise ValueError("Unknown speaker in cue assignments")
+    return [models[label] for label in labels]
+
+
+def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None):
     items = cues(srt.read_text(encoding="utf-8-sig"))
     if protected_srt is not None:
         text = protected_srt.read_text(encoding="utf-8-sig")
         validate_protected(items, cues(text) if text.strip() else [])
+    models = speaker_models(items, model, speaker_manifest)
     with wave.open(str(dest), "wb") as out:
         out.setparams((1, 2, 48000, 0, "NONE", ""))
         for i, (start, end, words) in enumerate(items):
             clip = tmp / f"{i}.wav"
             sp.run(
-                ["piper", "-m", str(model.resolve()), "-f", str(clip)],
+                ["piper", "-m", str(models[i].resolve()), "-f", str(clip)],
                 input=(words + "\n").encode(),
                 check=True,
             )
@@ -248,6 +274,8 @@ def main():
         for arg in args + ["output"]:
             p.add_argument(arg, type=Path)
         if name == "speak":
+            p.add_argument("--speaker-manifest", type=Path,
+                           help="JSON mapping subtitle cues to local Piper voice models")
             p.add_argument("--protected-srt", type=Path,
                            help="Manual demonstration intervals; reject overlapping narration cues")
         if name == "export":
@@ -312,7 +340,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad,atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest)
             else:
                 if a.action == "detect-speech":
                     track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)

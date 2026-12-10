@@ -59,3 +59,11 @@ Windows/macOS telepítés, első indítás és modellek beállítása, képerny�
 lépésenkénti útmutató, háttérhang-megőrzés, hang- és nyelvválasztás,
 akadálymentesség, hibaelhárítás és szószedet. Csak kiadott és tesztelt funkciókat
 mutatunk be elérhetőként.
+
+## Több beszélő (kísérleti parancssor)
+
+Használat: `dub.py speak translated.srt fallback.onnx narration.wav --speaker-manifest speakers.json`. A JSON minden lefordított feliratblokkhoz sorrendben beszélőt rendel, a beszélőkhöz helyi hangmodellt. A relatív útvonalak a JSON mappájához viszonyítottak. A tartalék modell ilyenkor nem használatos. Automatikus felismerés még nincs.
+
+```json
+{"speakers":{"A":"voice-a.onnx","B":"voice-b.onnx"},"cues":["A","B","A"]}
+```
