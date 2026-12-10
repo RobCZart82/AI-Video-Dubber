@@ -53,12 +53,36 @@ track. Hungarian is the default in the current workflow.
   and speech-mask settings. Keep the original track for comparison.
 - If a processing tool or model is missing, see the developer setup guide.
 
-## 5. Planned manual additions
+## 5. What AI dubbing can and cannot do
+
+When speech, music and sound effects are already mixed together, AI can only
+estimate their separate sources. Perfect separation is not guaranteed.
+
+| Situation | What you may hear |
+|---|---|
+| Music or instrument demonstrations without speech | Usually easier to preserve; incorrect speech detection can still affect them. |
+| Speech over music, guitar playing or environmental noise | Some original speech may remain; background sounds may become quieter, distorted or disappear. |
+| Reverberant, noisy or heavily compressed recordings | Ringing, metallic or intermittent artifacts and less accurate speech recognition. |
+| Several people speaking at once | Words or speaker assignments may be missed or confused. |
+
+Speech recognition, translation and synthetic pronunciation can also make
+mistakes, especially with names, numbers and technical terminology. The dubbed
+voice may not match the original person's expression or lip movements.
+
+Keep the original audio track. Compare the result with it, review the transcript
+and speech mask, protect speech-free demonstrations, and try a different
+background level if needed. Lowering the background also lowers wanted sounds
+during speech; it cannot recover sounds already lost during separation.
+If a result is unsuitable, retain the original or revise the settings rather
+than assuming the AI has recovered every sound. The present preview does not
+automatically recognize multiple speakers or reliably separate overlapping voices.
+
+## 6. Planned manual additions
 
 Installer instructions for Windows/macOS, first-run model setup, illustrated
 screen-by-screen walkthrough, audio-preservation controls, voice and language
 selection, accessibility, troubleshooting and a glossary. Only released and
-tested functionality will be described as available.
+tested functionality will be described as available. Publish a separate English PDF from the reviewed manual at release, retaining the limitations section.
 
 ## Multiple speakers (experimental CLI)
 

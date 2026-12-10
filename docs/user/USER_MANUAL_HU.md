@@ -53,12 +53,37 @@ A jelenlegi munkafolyamatban a magyar az alapértelmezett.
   háttérsáv és beszédmaszk beállításait. Hasonlítsd össze az eredeti sávval.
 - Hiányzó eszköz vagy modell esetén lásd a fejlesztői útmutatót.
 
-## 5. A végleges kézikönyv tervezett bővítése
+## 5. Mire képes az AI-szinkron, és mik a korlátai?
+
+Ha a beszéd, a zene és a hanghatások már egyetlen hangsávba vannak keverve,
+az AI csak becsülni tudja a különálló hangforrásokat. A tökéletes szétválasztás
+nem garantálható.
+
+| Helyzet | Mi hallható az eredményben? |
+|---|---|
+| Beszédmentes zene vagy hangszerbemutató | Általában könnyebben megőrizhető; a téves beszédfelismerés mégis érintheti. |
+| Beszéd zene, gitározás vagy környezeti zaj mellett | Az eredeti beszéd részben megmaradhat; a háttér halkulhat, torzulhat vagy eltűnhet. |
+| Visszhangos, zajos vagy erősen tömörített felvétel | Csilingelő, fémes vagy szakadozó műtermékek, pontatlanabb beszédfelismerés. |
+| Egyszerre több ember beszél | Szavak maradhatnak ki, illetve összetéveszthetők a beszélők. |
+
+A beszédfelismerés, a fordítás és a gépi kiejtés is hibázhat, különösen nevek,
+számok és szakkifejezések esetén. A szinkronhang nem feltétlenül követi az
+eredeti beszélő érzelmeit vagy szájmozgását.
+
+Őrizd meg az eredeti hangsávot. Hasonlítsd össze vele az eredményt, ellenőrizd
+az átiratot és a beszédmaszkot, jelöld meg a beszédmentes hangbemutatókat,
+és szükség esetén próbálj más háttérszintet. A háttér halkítása a kívánt
+hangokat is halkítja beszéd közben; az elveszett hangokat nem állítja vissza.
+Nem megfelelő eredménynél használd az eredeti hangsávot vagy javítsd a
+beállításokat. A jelenlegi fejlesztői változat még nem ismeri fel automatikusan
+a több beszélőt, és nem választja szét megbízhatóan az egymásra beszélő hangokat.
+
+## 6. A végleges kézikönyv tervezett bővítése
 
 Windows/macOS telepítés, első indítás és modellek beállítása, képernyőképes
 lépésenkénti útmutató, háttérhang-megőrzés, hang- és nyelvválasztás,
 akadálymentesség, hibaelhárítás és szószedet. Csak kiadott és tesztelt funkciókat
-mutatunk be elérhetőként.
+mutatunk be elérhetőként. Kiadáskor az ellenőrzött kézikönyvből külön magyar PDF készül, a korlátok fejezetének megtartásával.
 
 ## Több beszélő (kísérleti parancssor)
 
