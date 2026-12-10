@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import codecs
 import re
+import tempfile
 
 from PySide6.QtCore import QLocale, QProcess, QSettings, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -38,6 +39,10 @@ STRINGS = {
     "stage4": ("Generating voice", "Szinkronhang készítése"),
     "stage5": ("Separating background", "Háttérhang elkülönítése"),
     "stage6": ("Exporting video", "Videó exportálása"),
+    "cancel": ("Stop after current stage", "Leállítás a jelenlegi lépés után"),
+    "stopping": ("Stopping after current stage…", "Leállítás a jelenlegi lépés után…"),
+    "cancelled": ("Processing cancelled", "Feldolgozás megszakítva"),
+    "stop_failed": ("Could not request cancellation.", "Nem sikerült kérni a leállítást."),
     "details": ("Technical details", "Műszaki részletek"),
 }
 
@@ -51,6 +56,8 @@ class SimpleWindow(QWidget):
         self.video = None
         self.output = None
         self.state = "ready"
+        self.cancel_dir = None
+        self.stop_requested = False
         self.stage = 0
         self.pending = ""
         self.decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
@@ -91,6 +98,9 @@ class SimpleWindow(QWidget):
         self.progress.setRange(0, 6)
         self.progress.setTextVisible(False)
         layout.addWidget(self.progress)
+        self.cancel_button = QPushButton()
+        self.cancel_button.clicked.connect(self.request_stop)
+        layout.addWidget(self.cancel_button)
         self.open_button = QPushButton()
         self.open_button.clicked.connect(self.open_video)
         layout.addWidget(self.open_button)
@@ -111,7 +121,7 @@ class SimpleWindow(QWidget):
     def refresh(self):
         for widget, key in ((self.notice, "notice"), (self.target, "target"),
                             (self.start, "start"), (self.open_button, "open"),
-                            (self.details_button, "details"), (self.status, self.state),
+                            (self.cancel_button, "cancel"), (self.details_button, "details"), (self.status, self.state),
                             (self.settings_action, "settings"), (self.about_action, "about")):
             widget.setText(self.tr_key(key))
         self.gear.setAccessibleName(self.tr_key("settings"))
@@ -125,6 +135,10 @@ class SimpleWindow(QWidget):
         if busy and self.stage:
             self.status.setText(f"{self.stage}/6 — {self.tr_key('stage' + str(self.stage))}")
         self.progress.setVisible(busy or self.state == "done")
+        self.cancel_button.setVisible(busy)
+        self.cancel_button.setEnabled(busy and not self.stop_requested and self.stage < 6)
+        if busy and self.stop_requested:
+            self.status.setText(self.tr_key("stopping"))
 
     def preferences(self):
         dialog = QDialog(self)
@@ -179,6 +193,14 @@ class SimpleWindow(QWidget):
         if not path:
             return
         self.output = Path(path)
+        try:
+            self.cancel_dir = tempfile.TemporaryDirectory(prefix="avd-stop-")
+        except OSError as exc:
+            self.log.appendPlainText(str(exc))
+            self.state = "failed"
+            self.refresh()
+            return
+        self.stop_requested = False
         self.log.clear()
         self.stage = 0
         self.pending = ""
@@ -187,7 +209,24 @@ class SimpleWindow(QWidget):
         self.refresh()
         self.process.start(sys.executable, [str(ROOT / "pipeline.py"), str(self.video),
                            str(self.settings.value("assets", str(ROOT / "assets"))),
-                           str(self.settings.value("mrx", str(ROOT / "mrx"))), str(self.output)])
+                           str(self.settings.value("mrx", str(ROOT / "mrx"))), str(self.output),
+                           "--cancel-file", str(Path(self.cancel_dir.name) / "stop")])
+
+    def request_stop(self):
+        if self.state != "running" or self.stop_requested or self.stage >= 6 or self.cancel_dir is None:
+            return
+        try:
+            (Path(self.cancel_dir.name) / "stop").touch()
+        except OSError:
+            QMessageBox.warning(self, "AI Video Dubber", self.tr_key("stop_failed"))
+            return
+        self.stop_requested = True
+        self.refresh()
+
+    def cleanup_cancel(self):
+        if self.cancel_dir is not None:
+            self.cancel_dir.cleanup()
+            self.cancel_dir = None
 
     def read_output(self):
         data = self.decoder.decode(bytes(self.process.readAllStandardOutput()))
@@ -210,12 +249,16 @@ class SimpleWindow(QWidget):
         self.consume_output(self.decoder.decode(b"", final=True))
         self.state = ("done" if code == 0 and status == QProcess.ExitStatus.NormalExit
                       and self.output and self.output.is_file() else "failed")
+        if code == 3 and status == QProcess.ExitStatus.NormalExit:
+            self.state = "cancelled"
+        self.cleanup_cancel()
         self.refresh()
 
     def process_error(self, error):
         if error == QProcess.ProcessError.FailedToStart:
             self.log.appendPlainText(self.process.errorString())
             self.state = "failed"
+            self.cleanup_cancel()
             self.refresh()
 
     def open_video(self):

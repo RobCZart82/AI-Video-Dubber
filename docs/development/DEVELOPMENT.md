@@ -219,6 +219,11 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - A pipeline strukturált lépésjelzőt ad; a Simple Mode angol/magyar állapotot és a hat lépésből befejezett lépések számát mutatja. Nem becsül futásidőt vagy százalékos AI-feldolgozást.
 - A részekben érkező UTF-8 kimenetet és CRLF sorokat kezeli, a sorrenden kívüli jelzéseket figyelmen kívül hagyja. A műszaki napló megmarad. Biztonságos megszakítás továbbra is nyitott.
 
+### 2026-12-10 — Biztonságos szakaszhatárú megszakítás
+- Simple Mode leállítógomb: a folyamat privát ideiglenes jelzőfájlt kap, csak a következő szakasz előtt áll meg; a futó AI-parancsot nem öli meg. A pipeline saját ideiglenes fájljai takarításra kerülnek.
+- Export indulása után a gomb tiltott; ha a kérés és az export kezdete egybeesik, a már elindult export befejezhető és sikeresnek jelzett. Nem azonnali megszakítás, a hosszú szakasz végéig várni kell. Az eredeti fájl érintetlen marad.
+- Két új vezérlési teszt: első szakasz előtti és szakaszhatáron történő megszakítás. Natív GUI és valódi AI-futás tesztje még nyitott.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |

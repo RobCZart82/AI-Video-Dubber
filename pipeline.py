@@ -10,7 +10,12 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 
 
-def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run):
+class Cancelled(Exception):
+    """Cancellation requested at a safe stage boundary."""
+
+
+def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
+                 cancelled=lambda: False):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if not video.is_file() or video.suffix.lower() != ".mp4":
         raise ValueError("Choose an existing MP4 video")
@@ -39,6 +44,8 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
              "--speech-mask", source, "--bed", bed),
         ]
         for i, (label, script, *args) in enumerate(steps, 1):
+            if cancelled():
+                raise Cancelled("Cancelled before next stage")
             progress(f"AVD_STAGE {i}/{len(steps)}")
             progress(f"{i}/{len(steps)} {label}")
             run([sys.executable, str(ROOT / script), *map(str, args)], check=True)
@@ -49,10 +56,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("video", "assets", "mrx", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--cancel-file", type=Path, help="Stop before next stage if this file exists")
     args = parser.parse_args()
     try:
         run_pipeline(args.video, args.assets, args.mrx, args.output,
-                     progress=lambda message: print(message, flush=True))
+                     progress=lambda message: print(message, flush=True),
+                     cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists())
+    except Cancelled:
+        parser.exit(3, "Cancelled before next stage\n")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Automatic dubbing stopped: {exc}\n")
 
