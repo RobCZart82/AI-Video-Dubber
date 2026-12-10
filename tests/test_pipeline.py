@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
-from pipeline import run_pipeline
+from pipeline import Cancelled, run_pipeline
 
 
 class PipelineTests(unittest.TestCase):
@@ -60,4 +60,25 @@ class PipelineTests(unittest.TestCase):
         (self.mrx / "mrx.py").unlink()
         with self.assertRaises(ValueError):
             self.invoke(run)
+        run.assert_not_called()
+
+    def test_cancel_at_boundary(self):
+        stopped = False
+
+        def run(*args, **kwargs):
+            nonlocal stopped
+            stopped = True
+
+        with self.assertRaises(Cancelled):
+            run_pipeline(self.video, self.assets, self.mrx, self.output,
+                         progress=lambda _: None, run=run,
+                         cancelled=lambda: stopped)
+        self.assertFalse(self.output.exists())
+        self.assertFalse(list(self.root.glob("avd-*")))
+
+    def test_cancel_before_first_stage(self):
+        run = Mock()
+        with self.assertRaises(Cancelled):
+            run_pipeline(self.video, self.assets, self.mrx, self.output,
+                         progress=lambda _: None, run=run, cancelled=lambda: True)
         run.assert_not_called()
