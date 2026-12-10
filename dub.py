@@ -98,7 +98,9 @@ def speaker_models(items, default, manifest):
     return [models[label] for label in labels]
 
 
-def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None):
+def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0):
+    if not math.isfinite(max_tempo) or not 1 <= max_tempo <= 2:
+        raise ValueError("Maximum narration tempo must be between 1 and 2")
     items = cues(srt.read_text(encoding="utf-8-sig"))
     if protected_srt is not None:
         text = protected_srt.read_text(encoding="utf-8-sig")
@@ -131,8 +133,22 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None)
             )
             if not any(data):
                 raise ValueError(f"Silent cue {i + 1}")
-            if len(data) > (end - start) * 96:
-                raise ValueError(f"Shorten cue {i + 1} or extend its time window")
+            limit = (end - start) * 96
+            if len(data) > limit:
+                ratio = len(data) / limit
+                if ratio > max_tempo:
+                    raise ValueError(f"Shorten cue {i + 1} or extend its time window "
+                                     f"(required tempo {ratio:.2f}x exceeds {max_tempo:.2f}x)")
+                # atempo preserves pitch; allow a small margin for filter rounding.
+                tempo = min(max_tempo, ratio * 1.03)
+                data = sp.check_output([
+                    "ffmpeg", "-v", "error", "-f", "s16le", "-ar", "48000",
+                    "-ac", "1", "-i", "-", "-af", f"atempo={tempo:.8f}",
+                    "-f", "s16le", "-"
+                ], input=data)
+                if not any(data) or len(data) > limit:
+                    raise ValueError(f"Shorten cue {i + 1} or extend its time window")
+                print(f"Cue {i + 1}: narration tempo {tempo:.2f}x")
             gap = start * 48 - out.tell()
             while gap:
                 count = min(gap, 48000)
@@ -274,6 +290,8 @@ def main():
         for arg in args + ["output"]:
             p.add_argument(arg, type=Path)
         if name == "speak":
+            p.add_argument("--max-tempo", type=float, default=1.0,
+                           help="Maximum pitch-preserving narration speed (1 to 2; default strict)")
             p.add_argument("--speaker-manifest", type=Path,
                            help="JSON mapping subtitle cues to local Piper voice models")
             p.add_argument("--protected-srt", type=Path,
@@ -340,7 +358,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad,atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo)
             else:
                 if a.action == "detect-speech":
                     track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
