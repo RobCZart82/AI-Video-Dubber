@@ -210,6 +210,11 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - About: alkalmazásnév, verzió, szerző, eredeti logó, licenc és projektlink. A kezelőfelületi nyelvek bővítése később ugyanazon fordítási rendszeren keresztül történhet.
 - Ez tervezési követelmény, a kétnyelvű felület még nem implementált.
 
+### 2026-12-10 — Simple Mode első működő felülete
+- Kísérleti simple.py, helyi pipeline indítása QProcess-szel, videóválasztás, mentés, kész videó megnyitása, műszaki napló. Angol/magyar nyelv és modellek mappái mentett beállítások; fogaskerék, Settings és About.
+- A meglévő fejlesztői desktop.py változatlan. Még nincs megszakítás, automatikus modelltelepítés, kalibrált Balanced profil vagy lokalizált lépésenkénti folyamatjelzés. Futás közben a bezárás tiltott; valódi videós próba nyitott.
+- Indítás fejlesztői környezetben: python simple.py.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
