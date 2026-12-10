@@ -173,6 +173,20 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 - Mindkét nyelvű kézikönyv külön fejezetben ismerteti a hangszétválasztás, beszédfelismerés, fordítás és szinkron korlátait, valamint a jelenleg elérhető javítási lehetőségeket.
 - Kiadás előtt külön angol és magyar PDF a felülvizsgált kézikönyvekből; a korlátok aktualizálása valós tesztek alapján, a Simple és Extended módra egyaránt. A PDF-ek még nem készültek el.
 
+### 2026-12-10 — Első publikus béta: Simple Mode (kiadási fókusz)
+Robert döntése alapján az első kisebb cél a használható egyszerű béta, nem a teljes szerkesztő. Javasolt verzió: 0.1.0-beta.1 (még nincs kiadva). A már elkészült fejlesztői CLI és kézi ellenőrző eszközök megmaradnak, nem kell törölni őket.
+ 
+**Kiadási kapuk (P0):**
+- [ ] Kódból épített kompakt Simple Mode: videó kiválasztása, célnyelv, indítás, folyamatjelzés, érthető hiba és megszakítás; kész videó megnyitása. Nincs Extended gomb az első bétában.
+- [ ] Automatikus helyi feldolgozás az első igazolt nyelvpáron (angol → magyar): átirat, fordítás, időzített narráció, háttérmegőrzés és két hangsávos MP4. Az eredeti fájl érintetlen marad. A nem támogatott nyelvek ne legyenek választhatók.
+- [ ] Balanced profil: valós referenciaanyagokon ellenőrzött alapértékek, nincs csendes mondatkihagyás vagy túlvezérlés. Beszédmentes demonstrációk megőrzése és beszédmaradék vizsgálata.
+- [ ] Több beszélő felismerése továbbra is kiemelt motorfejlesztés; ha nem éri el a megbízható béta minőséget, a kiadás egybeszélős anyagokra korlátozható, a korlát egyértelmű jelzésével. Nem ígérünk automatikus diarizációt a tesztek előtt.
+- [ ] Helyi modellek és függőségek ellenőrzött licencével, reprodukálható verziókkal, fizetős API nélkül; egyszerű első indítás és modelltelepítés.
+- [ ] Natív macOS Apple Silicon és Windows x64 telepítési/futtatási próba (csak igazolt platformra publikálható csomag); valós oktatóvideó, zenei bemutató, hosszabb anyag, hibakezelés, hiányzó modell, megszakítás, eredeti hangsáv ellenőrzése.
+- [ ] Zöld CI, külön angol és magyar PDF kézikönyv, ismert korlátok, egyszerű README és béta kiadási jegyzetek.
+
+**Béta után:** Extended Mode, vizuális idővonal, hullámformák, sávonkénti szerkesztés, részleges újragenerálás, kézi hang- és modellválasztás, további nyelvek és fejlett keverési lehetőségek. Közös motor és projektadatok maradnak; nincs két külön alkalmazás. A fenti kiadási kapuk elsőbbséget élveznek a hosszú távú táblázatban szereplő GUI-célokkal szemben.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
@@ -191,7 +205,8 @@ Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószink
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
 | P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |
 | P0 | Több beszélő diarizációja és külön hangok | Kézi hang-hozzárendelés CLI-ben; automatikus felismerés nyitott | Stabil beszélő-hang megfeleltetés, kézi korrekció, átfedés jelzése |
-| P0 | Simple Mode alapértelmezett Balanced profillal; Extended Mode | Tervezve | Három alaplépés, adatvesztés nélküli módváltás, referenciaanyagokon kalibrált profil |
+| P0 első béta | Simple Mode alapértelmezett Balanced profillal | Tervezve | Három alaplépés, referenciaanyagokon kalibrált profil |
+| Béta után | Extended Mode | Tervezve | Adatvesztés nélküli módváltás, idővonal, hullámformák és részletes szerkesztés |
 | P1 | Kódból épített GUI, hangellenőrzés, folyamatjelzés | Folyamatban | Minden fontos lépés elérhető, natív platformtesztek |
 | P2 | Szerzői SVG-logó és About | Várakozik | A szerző által átadott vektoros grafika |
 | P1 | macOS Apple Silicon, Windows x64 csomagolás | Tervezve | Telepítés, offline működés, natív teszt |
