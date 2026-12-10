@@ -232,6 +232,13 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Simple Mode külön kétnyelvű előkészítő gombja előzetes letöltési tájékoztatást és jóváhagyást kér, majd a model_setup.py folyamatot háttérben indítja. A rendszer felhasználói alkalmazásadat-mappája az alapértelmezett hely; meglévő beállítások megmaradnak.
 - Előkészítés közben a többi művelet tiltott, a folyamatjelző határozatlan, a technikai napló megmarad. Siker és hiba külön állapot. A letöltés alatt nincs megszakítás; natív hálózati próba és teljes licencaudit még nyitott. Az előkészítés nem telepíti a Python vagy natív futtatókörnyezetet.
 
+## 2026-12-10 — Béta: korlátozott narrációs tempó
+
+- Valós macOS ARM64 próba: a Fender Noiseless Pickups videó első 25 másodperce, helyi Whisper, OPUS és Piper Imre. Négy forrás- és célmondat; a szigorú narráció a második mondatnál leállt.
+- A Simple pipeline maximum 1,25× hangmagasság-megőrző FFmpeg atempo gyorsítást kér, kizárólag túl hosszú mondatoknál. A kézi CLI alapértelmezése továbbra is szigorú 1×. A határ kezdeti, halláspróbával kalibrálandó; nincs csendes levágás, túlcsordulásnál hiba.
+- A javított valós próbán a 2. és 4. mondat 1,17× és 1,13× tempóval elkészült; 48 kHz PCM, 24,762 s narráció, a 9,280–13,200 s közötti résben teljes csend. Időzítési ellenőrzés 100% lefedettség, 0 ms túlnyúlás, nincs számjegyes figyelmeztetés. Ez nem igazolja a fordítás jelentéshűségét vagy hangminőségét.
+- 6 új egységteszt és 5 pipeline-teszt sikeres helyben. Teljes automatikus MP4-export itt még nem ellenőrzött (ffprobe nem érhető el); MRX és kimeneti lejátszás, teljes videó, mondatcsoportosítás, szakszavak és hangminőség későbbi feladat.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
