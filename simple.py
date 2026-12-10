@@ -1,0 +1,202 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Experimental compact desktop frontend; developer setup still required."""
+from pathlib import Path
+import sys
+
+from PySide6.QtCore import QLocale, QProcess, QSettings, QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QToolButton,
+                               QMenu, QVBoxLayout, QHBoxLayout, QFileDialog, QDialog,
+                               QFormLayout, QComboBox, QDialogButtonBox, QMessageBox,
+                               QPlainTextEdit)
+
+ROOT = Path(__file__).resolve().parent
+STRINGS = {
+    "video": ("Choose English MP4…", "Angol MP4 kiválasztása…"),
+    "target": ("Target language: Hungarian", "Célnyelv: magyar"),
+    "start": ("Dub video…", "Videó szinkronizálása…"),
+    "settings": ("Settings", "Beállítások"),
+    "about": ("About", "Névjegy"),
+    "language": ("Interface language", "Felület nyelve"),
+    "assets": ("Local models folder", "Helyi modellek mappája"),
+    "mrx": ("Extracted MRX folder", "Kicsomagolt MRX mappa"),
+    "browse": ("Browse…", "Tallózás…"),
+    "ready": ("Ready", "Indításra kész"),
+    "running": ("Processing…", "Feldolgozás…"),
+    "done": ("Video created", "Videó elkészült"),
+    "failed": ("Processing failed. See details.", "A feldolgozás sikertelen. Lásd a részleteket."),
+    "output": ("Save dubbed MP4", "Szinkronizált MP4 mentése"),
+    "open": ("Open video", "Videó megnyitása"),
+    "busy": ("Wait for processing to finish before closing.", "Bezárás előtt várd meg a feldolgozás végét."),
+    "notice": ("Experimental: English → Hungarian, one voice. Review the result.",
+               "Kísérleti: angol → magyar, egy hang. Ellenőrizd az eredményt."),
+    "details": ("Technical details", "Műszaki részletek"),
+}
+
+
+class SimpleWindow(QWidget):
+    def __init__(self, settings=None):
+        super().__init__()
+        self.settings = settings if settings is not None else QSettings("RobCZart", "AI Video Dubber")
+        default = "hu" if QLocale.system().language() == QLocale.Language.Hungarian else "en"
+        self.lang = self.settings.value("language", default)
+        self.video = None
+        self.output = None
+        self.state = "ready"
+        self.process = QProcess(self)
+        self.process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        self.process.readyReadStandardOutput.connect(self.read_output)
+        self.process.finished.connect(self.finished)
+        self.process.errorOccurred.connect(self.process_error)
+        self.setWindowTitle("AI Video Dubber")
+        self.resize(460, 300)
+        layout = QVBoxLayout(self)
+        header = QHBoxLayout()
+        header.addWidget(QLabel("AI Video Dubber"))
+        header.addStretch()
+        self.gear = QToolButton()
+        self.gear.setText("⚙")
+        self.menu = QMenu(self.gear)
+        self.settings_action = self.menu.addAction("", self.preferences)
+        self.about_action = self.menu.addAction("", self.about)
+        self.gear.setMenu(self.menu)
+        self.gear.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        header.addWidget(self.gear)
+        layout.addLayout(header)
+        self.notice = QLabel()
+        self.notice.setWordWrap(True)
+        layout.addWidget(self.notice)
+        self.choose = QPushButton()
+        self.choose.clicked.connect(self.choose_video)
+        layout.addWidget(self.choose)
+        self.target = QLabel()
+        layout.addWidget(self.target)
+        self.start = QPushButton()
+        self.start.clicked.connect(self.start_job)
+        layout.addWidget(self.start)
+        self.status = QLabel()
+        layout.addWidget(self.status)
+        self.open_button = QPushButton()
+        self.open_button.clicked.connect(self.open_video)
+        layout.addWidget(self.open_button)
+        self.details_button = QPushButton()
+        self.details_button.setCheckable(True)
+        layout.addWidget(self.details_button)
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMaximumBlockCount(500)
+        self.log.hide()
+        self.details_button.toggled.connect(self.log.setVisible)
+        layout.addWidget(self.log)
+        self.refresh()
+
+    def tr_key(self, key):
+        return STRINGS[key][self.lang == "hu"]
+
+    def refresh(self):
+        for widget, key in ((self.notice, "notice"), (self.target, "target"),
+                            (self.start, "start"), (self.open_button, "open"),
+                            (self.details_button, "details"), (self.status, self.state),
+                            (self.settings_action, "settings"), (self.about_action, "about")):
+            widget.setText(self.tr_key(key))
+        self.gear.setAccessibleName(self.tr_key("settings"))
+        self.choose.setText(self.video.name if self.video else self.tr_key("video"))
+        busy = self.state == "running"
+        self.choose.setEnabled(not busy)
+        self.gear.setEnabled(not busy)
+        self.start.setEnabled(not busy and self.video is not None)
+        self.open_button.setEnabled(self.state == "done")
+
+    def preferences(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle(self.tr_key("settings"))
+        form = QFormLayout(dialog)
+        languages = QComboBox()
+        languages.addItem("English", "en")
+        languages.addItem("Magyar", "hu")
+        languages.setCurrentIndex(1 if self.lang == "hu" else 0)
+        form.addRow(self.tr_key("language"), languages)
+        paths = {}
+        for key in ("assets", "mrx"):
+            button = QPushButton(str(self.settings.value(key, ROOT / key)))
+            paths[key] = button
+            def browse(_checked=False, b=button):
+                path = QFileDialog.getExistingDirectory(dialog, self.tr_key("browse"), b.text())
+                if path:
+                    b.setText(path)
+            button.clicked.connect(browse)
+            form.addRow(self.tr_key(key), button)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
+                                   QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        form.addRow(buttons)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.lang = languages.currentData()
+            self.settings.setValue("language", self.lang)
+            for key, button in paths.items():
+                self.settings.setValue(key, button.text())
+            self.refresh()
+
+    def about(self):
+        QMessageBox.about(self, self.tr_key("about"),
+                          "AI Video Dubber 0.1.0-dev\nRobCZart\nGPL-3.0-or-later\n"
+                          "https://github.com/RobCZart82/AI-Video-Dubber")
+
+    def choose_video(self):
+        path, _ = QFileDialog.getOpenFileName(self, self.tr_key("video"), "", "MP4 (*.mp4)")
+        if path:
+            self.video = Path(path)
+            self.output = None
+            self.state = "ready"
+            self.refresh()
+
+    def start_job(self):
+        if self.video is None or self.state == "running":
+            return
+        path, _ = QFileDialog.getSaveFileName(self, self.tr_key("output"),
+                                              str(self.video.with_name(self.video.stem + "-HU.mp4")),
+                                              "MP4 (*.mp4)")
+        if not path:
+            return
+        self.output = Path(path)
+        self.log.clear()
+        self.state = "running"
+        self.refresh()
+        self.process.start(sys.executable, [str(ROOT / "pipeline.py"), str(self.video),
+                           str(self.settings.value("assets", str(ROOT / "assets"))),
+                           str(self.settings.value("mrx", str(ROOT / "mrx"))), str(self.output)])
+
+    def read_output(self):
+        data = bytes(self.process.readAllStandardOutput()).decode("utf-8", errors="replace")
+        self.log.insertPlainText(data)
+
+    def finished(self, code, status):
+        self.read_output()
+        self.state = ("done" if code == 0 and status == QProcess.ExitStatus.NormalExit
+                      and self.output and self.output.is_file() else "failed")
+        self.refresh()
+
+    def process_error(self, error):
+        if error == QProcess.ProcessError.FailedToStart:
+            self.log.appendPlainText(self.process.errorString())
+            self.state = "failed"
+            self.refresh()
+
+    def open_video(self):
+        if self.state == "done" and self.output:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.output.resolve())))
+
+    def closeEvent(self, event):
+        if self.state == "running":
+            QMessageBox.information(self, "AI Video Dubber", self.tr_key("busy"))
+            event.ignore()
+        else:
+            event.accept()
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = SimpleWindow()
+    window.show()
+    sys.exit(app.exec())
