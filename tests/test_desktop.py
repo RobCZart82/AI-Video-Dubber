@@ -173,3 +173,23 @@ class DesktopTests(unittest.TestCase):
             w.step.setCurrentIndex(0)
             self.assertFalse(w.fields["protected"].isVisible())
             w.close()
+
+    def test_protection_editor(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "demo.srt"
+            dialog = self.ui.ProtectionEditor(None, "invalid")
+            with patch.object(self.ui.QFileDialog, "getSaveFileName", return_value=(str(path), "")) as chooser:
+                dialog.save()
+                chooser.assert_not_called()
+                self.assertFalse(path.exists())
+                dialog.editor.setPlainText("1\n00:00:01,000 --> 00:00:02,000\nDemo")
+                dialog.save()
+                self.assertEqual(dialog.saved_path, path.resolve())
+                self.assertIn("Demo", path.read_text())
+                original = path.read_bytes()
+                other = self.ui.ProtectionEditor(None, "")
+                other.save()
+                self.assertIsNone(other.saved_path)
+                self.assertEqual(path.read_bytes(), original)
+            dialog.close()
+            other.close()

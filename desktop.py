@@ -6,12 +6,15 @@ import sys
 from pathlib import Path
 
 from translation_review import review_files
+from dub import cues
 
 from PySide6.QtCore import QProcess, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QSpinBox,
     QFileDialog,
     QFormLayout,
@@ -100,6 +103,61 @@ def command(step, values, out):
     return [str(x) for x in [script, *args]]
 
 
+class ProtectionEditor(QDialog):
+    """Edit a separate SRT draft; never overwrite the selected input."""
+    def __init__(self, parent, content=""):
+        super().__init__(parent)
+        self.setWindowTitle("Protected demonstrations")
+        self.resize(620, 420)
+        layout = QVBoxLayout(self)
+        help_text = QLabel("Enter start/end times and a label for each speech-free example. "
+                           "Use SRT timestamps; separate entries with blank lines. "
+                           "Save to a new file.")
+        help_text.setWordWrap(True)
+        layout.addWidget(help_text)
+        self.editor = QPlainTextEdit(content)
+        self.editor.setAccessibleName("Protected interval SRT")
+        self.editor.setPlaceholderText("1\n00:00:10,000 --> 00:00:15,000\nGuitar example")
+        layout.addWidget(self.editor)
+        self.message = QLabel()
+        self.message.setWordWrap(True)
+        layout.addWidget(self.message)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save |
+                                   QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.save)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        self.saved_path = None
+
+    def save(self):
+        content = self.editor.toPlainText().strip()
+        try:
+            if content:
+                cues(content)
+        except ValueError as exc:
+            self.message.setText(str(exc))
+            return
+        name, _ = QFileDialog.getSaveFileName(
+            self, "Save new protection file", "demonstrations.srt", "Subtitles (*.srt)",
+            options=QFileDialog.Option.DontConfirmOverwrite)
+        if not name:
+            return
+        path = Path(name)
+        if not path.suffix:
+            path = path.with_suffix(".srt")
+        if path.suffix.lower() != ".srt":
+            self.message.setText("Choose an SRT filename.")
+            return
+        try:
+            with path.open("x", encoding="utf-8") as out:
+                out.write(content + "\n" if content else "")
+        except OSError as exc:
+            self.message.setText(f"Cannot save new file: {exc}")
+            return
+        self.saved_path = path.resolve()
+        self.accept()
+
+
 class Window(QWidget):
     def __init__(self):
         super().__init__()
@@ -166,6 +224,9 @@ class Window(QWidget):
         self.check_translation = QPushButton("Check translation timing and numbers")
         self.check_translation.clicked.connect(self.review_translation)
         self.form.addRow(self.check_translation)
+        self.edit_protection = QPushButton("Edit protected demonstrations…")
+        self.edit_protection.clicked.connect(self.open_protection_editor)
+        self.form.addRow(self.edit_protection)
         self.run = QPushButton()
         self.run.setObjectName("run")
         self.run.clicked.connect(self.start)
@@ -191,6 +252,7 @@ class Window(QWidget):
         for k, f in self.fields.items():
             self.form.setRowVisible(f.parentWidget(), k in VISIBLE[i])
         self.form.setRowVisible(self.open, i == 2)
+        self.form.setRowVisible(self.edit_protection, i in (2, 3))
         self.form.setRowVisible(self.check_translation, i == 2)
         self.form.setRowVisible(self.bed_gain, i == 3)
         self.refresh_gain()
@@ -204,6 +266,17 @@ class Window(QWidget):
                 "Save separated background…",
             ][i]
         )
+
+    def open_protection_editor(self):
+        name = self.fields["protected"].text().strip()
+        try:
+            content = Path(name).read_text(encoding="utf-8-sig") if name else ""
+        except (OSError, ValueError) as exc:
+            self.status.setText(f"Cannot read protection file: {exc}")
+            return
+        dialog = ProtectionEditor(self, content)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.fields["protected"].setText(str(dialog.saved_path))
 
     def refresh_gain(self):
         available = all(self.fields[k].text().strip() for k in ("speech_mask", "bed"))

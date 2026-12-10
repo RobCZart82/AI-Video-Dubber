@@ -34,8 +34,7 @@ Az exportálásnál, ha ellenőrzött beszédmaszk és elkülönített háttérs
 ### Hangbemutató védelme (opcionális)
 
 A 3. és 4. szakaszban ugyanazt a **Protected demonstrations (optional)** SRT-fájlt
-add meg. Feliratszerkesztőben jelöld a beszédmentes bemutatók kezdetét és végét,
-rövid címkével. Exportáláskor ellenőrzött, a bemutatókat kizáró beszédmaszk is
+add meg. Az **Edit protected demonstrations…** gombbal az alkalmazáson belül add meg a beszédmentes bemutatók kezdetét és végét SRT formátumban, rövid címkével. Új fájlba ments; meglévő fájlt nem ír felül. Exportáláskor ellenőrzött, a bemutatókat kizáró beszédmaszk is
 kötelező. Ütközéskor a program hibát jelez, nem vágja le automatikusan a hangot
 vagy a szöveget. Hallgasd meg a végeredményt.
 

@@ -34,8 +34,7 @@ In the export step, with both a reviewed speech mask and separated background se
 ### Protect a sound demonstration (optional)
 
 In stages 3 and 4, select the same **Protected demonstrations (optional)** SRT
-file. Create it in a subtitle editor with the start/end times of speech-free
-examples and a short label for each. Export also requires a reviewed speech
+file. Use **Edit protected demonstrations…** to enter SRT start/end times and a short label for each speech-free example. Save to a new filename; existing files are not overwritten. Export also requires a reviewed speech
 mask excluding those intervals. Overlapping narration or mask intervals are
 rejected rather than silently edited. Listen to the finished result.
 
