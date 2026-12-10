@@ -209,3 +209,9 @@ Both sentences needed terminology review. No macOS or Windows certification yet.
 
 Original project code is distributed under GPL version 3 or later, without
 warranty. See LICENSE. External assets retain their own terms.
+
+## Experimental automatic pipeline
+
+`python pipeline.py input.mp4 assets /path/to/extracted-MRX bilingual.mp4`
+
+Runs all six stages locally with a single voice and the source transcript as the speech mask. Stops on a failed stage, including overlong narration. Timing review is not semantic review. No automatic language or speaker detection, cancellation UI, or calibrated Balanced profile yet; listen to the result. Existing manual workflows remain available.

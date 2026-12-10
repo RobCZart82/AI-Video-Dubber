@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Experimental local English-to-Hungarian automatic dubbing pipeline."""
+
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+
+
+def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run):
+    video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
+    if not video.is_file() or video.suffix.lower() != ".mp4":
+        raise ValueError("Choose an existing MP4 video")
+    if output.suffix.lower() != ".mp4" or output.exists():
+        raise ValueError("Choose a new MP4 output filename")
+    whisper = assets / "whisper/ggml-base.en.bin"
+    opus = assets / "opus"
+    voice = assets / "imre/hu_HU-imre-medium.onnx"
+    for path in (whisper, voice, voice.with_suffix(".onnx.json"),
+                 mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth"):
+        if not path.is_file():
+            raise ValueError(f"Missing local model or configuration: {path}")
+    if not opus.is_dir():
+        raise ValueError(f"Missing local translation model: {opus}")
+    with tempfile.TemporaryDirectory(prefix="avd-", dir=output.parent) as folder:
+        tmp = Path(folder)
+        source, target = tmp / "source.srt", tmp / "target.srt"
+        narration, bed = tmp / "voice.wav", tmp / "bed.wav"
+        steps = [
+            ("Transcribing speech", "dub.py", "transcribe", video, whisper, source),
+            ("Translating speech", "translate.py", source, opus, target),
+            ("Checking translation timing", "translation_review.py", source, target),
+            ("Generating narration", "dub.py", "speak", target, voice, narration),
+            ("Separating background", "dub.py", "separate-background", video, mrx, bed),
+            ("Exporting video", "dub.py", "export", video, narration, output,
+             "--speech-mask", source, "--bed", bed),
+        ]
+        for i, (label, script, *args) in enumerate(steps, 1):
+            progress(f"{i}/{len(steps)} {label}")
+            run([sys.executable, str(ROOT / script), *map(str, args)], check=True)
+    progress("Finished")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("video", "assets", "mrx", "output"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    try:
+        run_pipeline(args.video, args.assets, args.mrx, args.output,
+                     progress=lambda message: print(message, flush=True))
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        parser.exit(1, f"Automatic dubbing stopped: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()
