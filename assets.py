@@ -18,18 +18,12 @@ def check(path, entry):
             raise ValueError(f"Wrong SHA-256: {path}")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["fetch", "verify"])
-    parser.add_argument("folder", type=Path)
-    parser.add_argument("--group", choices=["imre", "opus", "whisper", "vad", "sources"])
-    args = parser.parse_args()
-    entries = json.loads(Path(__file__).with_name("assets.json").read_text())
+def prepare_assets(folder, action, entries, select=lambda name: True):
     for name, e in entries.items():
-        if args.group and not name.startswith(args.group + "/"):
+        if not select(name):
             continue
-        path = args.folder / name
-        if args.action == "fetch" and not path.exists():
+        path = folder / name
+        if action == "fetch" and not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
                 part = Path(tmp) / "download"
@@ -42,6 +36,17 @@ def main():
                 part.rename(path)
         check(path, e)
         print("OK", name)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["fetch", "verify"])
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--group", choices=["imre", "opus", "whisper", "vad", "sources"])
+    args = parser.parse_args()
+    entries = json.loads(Path(__file__).with_name("assets.json").read_text())
+    prepare_assets(args.folder, args.action, entries,
+                   lambda name: not args.group or name.startswith(args.group + "/"))
 
 
 if __name__ == "__main__":

@@ -224,6 +224,10 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Export indulása után a gomb tiltott; ha a kérés és az export kezdete egybeesik, a már elindult export befejezhető és sikeresnek jelzett. Nem azonnali megszakítás, a hosszú szakasz végéig várni kell. Az eredeti fájl érintetlen marad.
 - Két új vezérlési teszt: első szakasz előtti és szakaszhatáron történő megszakítás. Natív GUI és valódi AI-futás tesztje még nyitott.
 
+### 2026-12-10 — Első indítás: modell-előkészítő CLI
+- model_setup.py a meglévő rögzített manifestből csak a Simple Mode modelleit szerzi be és ellenőrzi. Az MRX archívumból kizárólag két szükséges, külön hash-ellenőrzött fájlt másol, nem általános ZIP-kibontás. Meglévő hibás fájlra hibát jelez, nem írja felül.
+- Fejlesztői előkészítés: python model_setup.py assets mrx; --offline esetén nincs letöltés. A GUI-integráció, tényleges hálózati próba, licencaudit és a natív függőségek telepítése még nyitott. Ez nem engedély a modellek továbbterjesztésére.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
