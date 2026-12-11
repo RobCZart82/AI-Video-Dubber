@@ -98,6 +98,17 @@ def speaker_models(items, default, manifest):
     return [models[label] for label in labels]
 
 
+def narration_text(words):
+    """Normalize ellipses for TTS only; preserve ordinary dots and subtitles."""
+    # Hungarian Piper/eSpeak pronounces both spellings of an ellipsis as
+    # three spoken "pont" words. A comma or a single dot are normal pauses.
+    text = re.sub(r"(?:\.{3,}|…)+\s*$", ".", words).strip()
+    text = re.sub(r"(?:\.{3,}|…)+\s*", ", ", text)
+    if not any(ch.isalnum() for ch in text):
+        raise ValueError("Narration cue contains no speakable text")
+    return text
+
+
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0):
     if not math.isfinite(max_tempo) or not 1 <= max_tempo <= 2:
         raise ValueError("Maximum narration tempo must be between 1 and 2")
@@ -106,13 +117,14 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
         text = protected_srt.read_text(encoding="utf-8-sig")
         validate_protected(items, cues(text) if text.strip() else [])
     models = speaker_models(items, model, speaker_manifest)
+    spoken = [narration_text(words) for _, _, words in items]
     with wave.open(str(dest), "wb") as out:
         out.setparams((1, 2, 48000, 0, "NONE", ""))
         for i, (start, end, words) in enumerate(items):
             clip = tmp / f"{i}.wav"
             sp.run(
                 ["piper", "-m", str(models[i].resolve()), "-f", str(clip)],
-                input=(words + "\n").encode(),
+                input=(spoken[i] + "\n").encode(),
                 check=True,
             )
             data = sp.check_output(
