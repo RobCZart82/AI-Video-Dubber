@@ -155,3 +155,31 @@ class Tests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("Background gain", result.stderr)
                 self.assertFalse(out.exists())
+
+    def test_stereo_background_stays_stereo(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            video, voice, bed, out = [root / name for name in
+                                      ("in.mp4", "voice.wav", "bed.wav", "out.mp4")]
+            ff("-f", "lavfi", "-i", "color=s=128x72:d=2",
+               "-f", "lavfi", "-i", "sine=d=2",
+               "-c:v", "mpeg4", "-c:a", "aac", video)
+            ff("-f", "lavfi", "-i", "sine=frequency=800:d=1", voice)
+            # Deliberately different L/R frequencies so a dual-mono result fails.
+            ff("-f", "lavfi", "-i", "aevalsrc=0.15*sin(2*PI*440*t)|0.15*sin(2*PI*660*t):d=2",
+               "-c:a", "pcm_s16le", bed)
+            export(video, voice, out, bed)
+            streams = [t for t in probe(out) if t["codec_type"] == "audio"]
+            self.assertEqual(streams[1]["channels"], 2)
+            self.assertEqual(streams[1]["disposition"]["default"], 1)
+            # Decode both channels after narration ended; they must remain distinct.
+            def channel(index):
+                return sp.check_output(["ffmpeg", "-v", "error", "-ss", "1.2",
+                    "-i", str(out), "-map", "0:a:1", "-af", f"pan=mono|c0=c{index}",
+                    "-f", "s16le", "-"])
+            self.assertNotEqual(channel(0), channel(1))
+            for mapping in ("0:a:0", "0:v:0"):
+                def digest(path):
+                    return sp.check_output(["ffmpeg", "-v", "error", "-i", str(path),
+                        "-map", mapping, "-c", "copy", "-f", "hash", "-"])
+                self.assertEqual(digest(video), digest(out))

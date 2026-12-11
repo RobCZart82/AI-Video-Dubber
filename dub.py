@@ -245,12 +245,22 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
     if not audio or not 0 < float(audio["duration"]) <= duration + 0.001:
         raise ValueError("Narration must have audio and fit the video")
     extra = ["-i", bed.resolve()] if bed else []
-    mix = (
-        "[1:a:0][2:a:0]amix=inputs=2:duration=longest:normalize=0,"
-        "alimiter=limit=0.95:level=0:latency=1,"
-        if bed
-        else "[1:a:0]"
-    )
+    mix = "[1:a:0]"
+    if bed:
+        background = next((t for t in probe(bed) if t["codec_type"] == "audio"), None)
+        if not background:
+            raise ValueError("Background must have audio")
+        voice_channels = int(audio["channels"])
+        bed_channels = int(background["channels"])
+        if voice_channels == 1 and bed_channels == 2:
+            # Keep both background channels and center the mono narration.
+            mix = "[1:a:0]pan=stereo|c0=c0|c1=c0[voice];[voice][2:a:0]"
+        else:
+            # amix negotiates its layout from its first input. Prefer the wider
+            # input rather than accidentally reducing stereo to mono.
+            mix = "[2:a:0][1:a:0]" if bed_channels > voice_channels else "[1:a:0][2:a:0]"
+        mix += ("amix=inputs=2:duration=longest:normalize=0,"
+                "alimiter=limit=0.95:level=0:latency=1,")
     ff(
         "-i",
         video.resolve(),
