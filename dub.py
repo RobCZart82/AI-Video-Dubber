@@ -301,6 +301,9 @@ def main():
         p = sub.add_parser(name)
         for arg in args + ["output"]:
             p.add_argument(arg, type=Path)
+        if name == "transcribe":
+            p.add_argument("--vad-model", type=Path,
+                           help="Experimental: transcribe detected speech windows separately")
         if name == "speak":
             p.add_argument("--max-tempo", type=float, default=1.0,
                            help="Maximum pitch-preserving narration speed (1 to 2; default strict)")
@@ -372,7 +375,7 @@ def main():
             elif a.action == "speak":
                 narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo)
             else:
-                if a.action == "detect-speech":
+                if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
                     if not track or abs(float(track.get("start_time", 0))) > 0.001:
                         raise ValueError("Detection requires zero-start source audio")
@@ -391,6 +394,10 @@ def main():
                 )
                 if a.action == "detect-speech":
                     detect(tmp / "input.wav", a.model, out)
+                elif a.vad_model:
+                    from window_transcribe import transcribe_windows
+                    transcribe_windows(tmp / "input.wav", a.model, a.vad_model, out, tmp)
+                    cues(out.read_text(encoding="utf-8-sig"))
                 else:
                     sp.run(
                         [
