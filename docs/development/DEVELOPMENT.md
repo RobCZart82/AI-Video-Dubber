@@ -269,6 +269,12 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Javítás kizárólag a TTS bemenetén: mondatvégi ellipszis egy ponttá, belső ellipszis vesszővé alakul; az SRT, időablakok, számok tizedespontja és valóban kimondandó „pont” szavak változatlanok. Csak írásjelből álló cue hibát jelez.
 - 8 helyi egységteszt sikeres, köztük 2 új regressziós teszt (mindkét ellipszis forma, SRT változatlansága, tényleges Piper parancs bemenete). A Testing3 kísérleti narráció 20 érintett egysége újraszintetizálva; minden más narrációs PCM minta bitazonos. A felhasználói meghallgatás még nyitott.
 
+## 2026-12-11 — Testing3: sztereó keverési regresszió javítása
+
+- A mono narráció + sztereó háttér esetén a narráció középre panorámázva két csatornára kerül; az eredeti bal és jobb háttércsatorna megmarad. Más csatornaszám-kombinációnál a többcsatornás bemenet kerül előre az amix-ben, hogy ne a keskenyebb bemenet határozza meg a kimenetet.
+- Helyi macOS ARM64 próba: valódi FFmpeg MP4 export, mesterséges, eltérő bal/jobb frekvenciájú háttér és mono narráció. A magyar sáv sztereó, az L/R dekódolt PCM különbözik, az eredeti kép- és hangsáv hash egyezik. A helyi ffprobe hiánya miatt az ismert tesztadatok stream-metaadatait mockoltuk; a CI valódi ffprobe-ot használ.
+- Új integrációs regressziós teszt. A Testing3 korábbi kísérleti exportja már ilyen explicit sztereó keveréssel készült; a javítás most bekerül a közös exportkódba. A többcsatornás térhangzás minőségi validációja és a VAD-ablak integrációja nyitott.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
