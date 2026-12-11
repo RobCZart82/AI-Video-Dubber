@@ -31,6 +31,10 @@ az új sáv csak narrációt tartalmazhat, vagy eredeti beszédmaradék is hallh
 
 Az exportálásnál, ha ellenőrzött beszédmaszk és elkülönített háttérsáv is meg van adva, a **Background level during speech** (beszéd alatti háttérszint) 0 és −60 dB között állítható. Kezdd 0 dB-en; áthallás esetén hasonlítsd össze például −12 dB-lel. A beszéd alatti zene is halkul, a maszkon kívüli hangok a köztes háttérsávban változatlanok.
 
+### Kísérleti egyszerű (Simple) mód
+
+Az egyszerű mód a fordításhoz automatikusan összekapcsolhatja az egymáshoz közvetlenül érkező, befejezetlen mondatrészleteket, az átiratban jelölt szünetek meghosszabbítása nélkül. A hosszabb narrációt legfeljebb 25%-kal gyorsíthatja a hangmagasság megtartásával; ha így sem fér el, a feldolgozás megáll, nem vágja le a mondatot. Ezek kísérleti alapbeállítások, nem garantálják a hibátlan fordítást vagy a fel nem ismert hangbemutatók megőrzését.
+
 ### Hangbemutató védelme (opcionális)
 
 A 3. és 4. szakaszban ugyanazt a **Protected demonstrations (optional)** SRT-fájlt

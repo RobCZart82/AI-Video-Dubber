@@ -31,6 +31,10 @@ otherwise, the new track may contain only narration or unwanted speech residue.
 
 In the export step, with both a reviewed speech mask and separated background selected, you can adjust **Background level during speech** (0 to −60 dB). Start at 0 dB and compare a quieter setting, such as −12 dB, if the original voice remains audible. Music under speech also becomes quieter; sounds outside the mask are preserved in the intermediate background.
 
+### Experimental Simple Mode
+
+Simple Mode automatically joins touching unfinished sentence fragments for translation, without extending narration into gaps detected by the transcript. It may speed up longer narration by up to 25% without changing pitch; if it still does not fit, processing stops rather than truncating speech. These are experimental defaults, not a guarantee of correct translation or preservation of undetected sound demonstrations.
+
 ### Protect a sound demonstration (optional)
 
 In stages 3 and 4, select the same **Protected demonstrations (optional)** SRT

@@ -239,6 +239,13 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - A javított valós próbán a 2. és 4. mondat 1,17× és 1,13× tempóval elkészült; 48 kHz PCM, 24,762 s narráció, a 9,280–13,200 s közötti résben teljes csend. Időzítési ellenőrzés 100% lefedettség, 0 ms túlnyúlás, nincs számjegyes figyelmeztetés. Ez nem igazolja a fordítás jelentéshűségét vagy hangminőségét.
 - 6 új egységteszt és 5 pipeline-teszt sikeres helyben. Teljes automatikus MP4-export itt még nem ellenőrzött (ffprobe nem érhető el); MRX és kimeneti lejátszás, teljes videó, mondatcsoportosítás, szakszavak és hangminőség későbbi feladat.
 
+## 2026-12-11 — Béta: mondatrészletek csoportosítása
+
+- A Simple pipeline a fordításkor egyesíti a pontosan érintkező, befejezetlen mondatrészleteket (legfeljebb 12 s és 240 karakter egy egyesített egységben). Mondatzáró írásjel, jelölt hang/beszélőváltás vagy bármilyen pozitív időrés megszakítja a csoportosítást. Ez konzervatív heurisztika, nem beszélőfelismerés.
+- Az eredeti SRT és exportmaszk változatlan; az egyesítés nem fed le új időt. A kézi fordító CLI alapértelmezése változatlan, opcionális --group-cues kapcsolóval kérhető a csoportosítás.
+- Hat új csoportosítási és öt pipeline-teszt sikeres Linux/Python 3.12 környezetben, többek között 100% időlefedettség, nulla túlnyúlás, változatlan számjegyek és demonstrációs rés megőrzése szintetikus példán. A natív AI-modellekkel végzett valós fordítási A/B próba még nyitott. Nem garantálja a jelentéshűséget vagy az ASR által rosszul jelölt szünetek felismerését.
+- Következő: hosszabb valós próba, beszédmaradék-csökkentés és Balanced kalibráció.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |

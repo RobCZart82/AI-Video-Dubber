@@ -20,6 +20,27 @@ def key(text):
     return " ".join(re.findall(r"\w+", text.casefold()))
 
 
+def group_cues(items):
+    """Join unfinished sentences only across exactly touching speech intervals.
+
+    Never fill positive gaps, even short ones: the source mask remains unchanged.
+    Bound merged units for translation context and narration timing.
+    """
+    groups = []
+    for start, end, words in items:
+        if groups:
+            a, b, previous = groups[-1]
+            terminal = previous.rstrip("\"'”’»)]").endswith((".", "!", "?", "…"))
+            marker = any(t.startswith(("[", "(", "♪", "♫", "-", "–", "—"))
+                         for t in (previous, words))
+            if (start == b and not terminal and not marker
+                    and end - a <= 12000 and len(previous) + len(words) + 1 <= 240):
+                groups[-1] = (a, end, previous + " " + words)
+                continue
+        groups.append((start, end, words))
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ["source", "model", "output"]:
@@ -29,6 +50,8 @@ def main():
         type=Path,
         help="Reviewed whole sentences, English to Hungarian JSON",
     )
+    parser.add_argument("--group-cues", action="store_true",
+                        help="Join touching unfinished sentence fragments")
     a = parser.parse_args()
     phrases = (
         {
@@ -48,9 +71,12 @@ def main():
         a.model, local_files_only=True, weights_only=True
     ).eval()
     result = []
-    for i, (start, end, text) in enumerate(
-        cues(a.source.read_text(encoding="utf-8-sig")), 1
-    ):
+    items = cues(a.source.read_text(encoding="utf-8-sig"))
+    if a.group_cues:
+        grouped = group_cues(items)
+        print(f"Translation sentence groups: {len(items)} -> {len(grouped)}")
+        items = grouped
+    for i, (start, end, text) in enumerate(items, 1):
         inputs = tokenizer(text, return_tensors="pt")
         with torch.inference_mode():
             ids = model.generate(**inputs, max_new_tokens=256)
