@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Conservative Hungarian text compaction for overlong narration."""
+import re
+
+# Only explicit equivalents; no deletion of content words, numbers or negation.
+EQUIVALENTS = (
+    ("abban az esetben, ha", "ha"),
+    ("annak érdekében, hogy", "hogy"),
+    ("azt követően, hogy", "miután"),
+    ("a jelen pillanatban", "most"),
+    ("jelen pillanatban", "most"),
+    ("minden egyes alkalommal", "minden alkalommal"),
+)
+
+
+def compact_hungarian(text):
+    """Return a shorter candidate, without changing subtitle timing or content facts."""
+    # Avoid rewriting quoted material.
+    if any(mark in text for mark in ('"', '„', '”', '«', '»')):
+        return text
+    result = text
+    for source, target in EQUIVALENTS:
+        def replacement(match):
+            return target.capitalize() if match.group()[0].isupper() else target
+        result = re.sub(r"(?<!\w)" + re.escape(source) + r"(?!\w)",
+                        replacement, result, flags=re.IGNORECASE)
+    return result if len(result) < len(text) else text

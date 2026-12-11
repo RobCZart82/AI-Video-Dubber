@@ -52,6 +52,8 @@ def main():
     )
     parser.add_argument("--group-cues", action="store_true",
                         help="Join touching unfinished sentence fragments")
+    parser.add_argument("--technical-glossary", action="store_true",
+                        help="Apply conservative source-aware guitar terminology")
     a = parser.parse_args()
     phrases = (
         {
@@ -72,6 +74,8 @@ def main():
     ).eval()
     result = []
     items = cues(a.source.read_text(encoding="utf-8-sig"))
+    from technical_glossary import guitar_context, apply_technical_glossary
+    guitar = a.technical_glossary and guitar_context(items)
     if a.group_cues:
         grouped = group_cues(items)
         print(f"Translation sentence groups: {len(items)} -> {len(grouped)}")
@@ -86,6 +90,11 @@ def main():
         if key(text) in phrases:
             hu = phrases[key(text)]
             print(f"Applied reviewed phrase at cue {i}")
+        elif a.technical_glossary:
+            corrected = apply_technical_glossary(text, hu, guitar)
+            if corrected != hu:
+                print(f"Applied technical glossary at cue {i}")
+            hu = corrected
         if not hu:
             raise ValueError(f"Empty translation at cue {i}")
         result.append(f"{i}\n{stamp(start)} --> {stamp(end)}\n{hu}\n")

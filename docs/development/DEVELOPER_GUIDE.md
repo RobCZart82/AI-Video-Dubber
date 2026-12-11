@@ -21,10 +21,12 @@ cmake --build build --config Release --target whisper-cli
 
 Extract the two private backups in the repository root, preserving their
 shared assets/ folder, or run `python assets.py fetch assets` (about 1 GB).
-Use --group imre, opus, whisper or sources for a subset. Run
+Use --group imre, opus, whisper, vad or sources for a subset. Run
 `python assets.py verify assets` offline to check sizes and SHA-256.
 Keep a backup. Regenerated upstream ZIPs can differ even at the same commit.
 Investigate mismatches before changing the manifest.
+
+Simple Mode also requires `whisper-vad-speech-segments` on PATH and the pinned Silero model (`python model_setup.py assets mrx` prepares the required models). Its translation uses `--technical-glossary` and narration uses `--compact-hu --max-tempo 1.25`; both switches are optional for manual CLI use. Compaction tries only reviewed equivalent phrases and never extends speech windows.
 
 ## Desktop interface
 

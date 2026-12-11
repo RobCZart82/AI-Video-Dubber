@@ -17,7 +17,7 @@ MRX_FILES = {"mrx.py": SOURCE_SHA,
 
 
 def selected(name):
-    return name.startswith(("whisper/", "opus/", "imre/")) or name == ARCHIVE
+    return name.startswith(("whisper/", "opus/", "imre/", "vad/")) or name == ARCHIVE
 
 
 def prepare_mrx(archive, destination):

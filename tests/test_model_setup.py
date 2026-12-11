@@ -14,7 +14,7 @@ class SetupTests(unittest.TestCase):
         self.assertTrue(selected("opus/config.json"))
         self.assertTrue(selected("sources/cocktail-fork-separation.zip"))
         self.assertFalse(selected("sources/whisper.cpp.zip"))
-        self.assertFalse(selected("vad/model.bin"))
+        self.assertTrue(selected("vad/ggml-silero-v5.1.2.bin"))
 
     def test_extract_and_verify(self):
         with tempfile.TemporaryDirectory() as folder:

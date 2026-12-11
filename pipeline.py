@@ -24,9 +24,10 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
     whisper = assets / "whisper/ggml-base.en.bin"
+    vad = assets / "vad/ggml-silero-v5.1.2.bin"
     opus = assets / "opus"
     voice = assets / "imre/hu_HU-imre-medium.onnx"
-    for path in (whisper, voice, voice.with_suffix(".onnx.json"),
+    for path in (whisper, vad, voice, voice.with_suffix(".onnx.json"),
                  mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth"):
         if not path.is_file():
             raise ValueError(f"Missing local model or configuration: {path}")
@@ -37,11 +38,11 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         source, target = tmp / "source.srt", tmp / "target.srt"
         narration, bed = tmp / "voice.wav", tmp / "bed.wav"
         steps = [
-            ("Transcribing speech", "dub.py", "transcribe", video, whisper, source),
-            ("Translating speech", "translate.py", source, opus, target, "--group-cues"),
+            ("Transcribing speech", "dub.py", "transcribe", video, whisper, source, "--vad-model", vad),
+            ("Translating speech", "translate.py", source, opus, target, "--group-cues", "--technical-glossary"),
             ("Checking translation timing", "translation_review.py", source, target),
             ("Generating narration", "dub.py", "speak", target, voice, narration,
-             "--max-tempo", "1.25"),
+             "--max-tempo", "1.25", "--compact-hu"),
             ("Separating background", "dub.py", "separate-background", video, mrx, bed),
             ("Exporting video", "dub.py", "export", video, narration, output,
              "--speech-mask", source, "--bed", bed,
