@@ -54,3 +54,4 @@ def detect(wav, model, destination):
     )
     Path(destination).write_text(content + ("\n" if content else ""), encoding="utf-8")
     print(f"Detected {len(rows)} speech intervals; review before export.")
+    return rows

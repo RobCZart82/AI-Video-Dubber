@@ -314,3 +314,8 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Tesztek (környezet, eredmény):
 - Döntések és kompromisszumok:
 - Nyitott feladatok és következő lépés:
+
+## 2026-12-11 — Testing3: különálló VAD-beszédablakok (kísérleti CLI)
+
+- A transcribe --vad-model kapcsoló a meglévő Silero VAD segítségével kivágja az egyes beszédablakokat 16 kHz PCM-ből, és a Whisper mindegyiket külön írja át. Az SRT időhatárai pontosan az ablakhatárok, nincs szünet áthidalása. Üres és kizárólag hangjelölést tartalmazó egységek kihagyása naplózott, üres teljes eredmény hiba.
+- Valós Testing3 első 30,016 s: 6/6 ablak átírva, 17,826 s időlefedettség; 3 új helyi teszt sikeres (mintaszám, hézag, zenei címke, vegyes szöveg, üres eredmény). A VAD és az ASR tévedhet, a szöveg széttöredezhet; a szigorú TTS-illesztés további megoldásra vár. Az alapértelmezett Simple pipeline még változatlan, teljes automatikus regressziós teszt szükséges.
