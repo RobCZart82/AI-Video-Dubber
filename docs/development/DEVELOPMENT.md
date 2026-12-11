@@ -253,6 +253,16 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - 13 helyi teszt sikeres Linux/Python 3.12 alatt: −6 dB mintaszintű ellenőrzés, két beszédablak közti demonstráció pontos PCM megőrzése, valamint tényleges FFmpeg/ffprobe MP4-export mesterséges AI-kimenetekkel. Angol és alapértelmezett magyar hangsáv, eredeti videó- és hangcsomag-hash egyezés igazolt.
 - Valódi AI szeparációs A/B halláspróba és natív platformteszt még szükséges az érték véglegesítéséhez.
 
+## 2026-12-11 — Testing3: valós gitáros videó (14:24)
+
+- Forrás: felhasználó által helyben biztosított Mark Knopfler on Guitars, 1278×720, 44,1 kHz sztereó. A média és az átiratok nem kerülnek a nyilvános repositoryba.
+- A jelenlegi main (#38) Whisper átirata 125 egység, 862,52 s beszédidő a 864,18 s videóban. Csoportosított OPUS fordítás 107 egység; 100% időlefedettség, 0 ms túlnyúlás, nincs numerikus jelzés. Ez azonban elfedi a gitárbemutatók hibás beszédként jelölését. A szigorú 1,25× narráció a 15. egységnél megállt (1,64× szükséges); nem keletkezett automatikus MP4.
+- Silero VAD 105 ablak, 506,09 s; a Whisper beépített VAD-os átírása még 842,27 s-ot fedett. Kísérleti megközelítés: külön Whisper futás minden VAD-ablakra, zenei jelölések kihagyása, 99 egység (500,64 s). Nem garantált, hogy a VAD minden beszédet vagy gitárbemutatót helyesen ismer fel.
+- OPUS szakterminológia hibás példája: pick → csákány a pengető helyett. Külön kézzel szövegezett/javított magyar változat az automatikus átirat alapján; nem független meghallgatással ellenőrzött, ASR-hibák maradhatnak. Rövidített mondatok és helyi Piper Imre, ismételt szintézis szükség esetén, kísérleti 1,5× határ, tényleges maximum 1,30×. 99 egység, 100% időlefedettség 0 ms túlnyúlás; egy számjelzés (58 → ötvennyolcas).
+- Teljes MRX 864,2 s szétválasztás sikeres Mac mini M1-en. −6 dB Balanced háttércsillapítás és 35 ms átmenet; a 363,537 s maszkon kívüli köztes PCM bitazonos, narráció néma. A végső AAC/limiter nem garantál bitazonosságot. A meghallgatás még nyitott.
+- Új hiba: FFmpeg amix első mono bemenettel sztereó hátteret is monóra konvertál (helyi szintetikus próba). Kísérleti export explicit sztereó narrációval, 14:24, 117085304 bájt, eng sztereó + alapértelmezett hun sztereó. Eredeti videó és eredeti angol audio stream-copy SHA-256 egyezés igazolt. ffprobe hiánya miatt a helyi lépéseket FFmpeg és WAV ellenőrzések segítségével, külön tesztszkriptekkel hajtottuk végre; nem a változatlan Simple pipeline végigfutása.
+- P0 béta előtt: sztereó keverési regresszió javítása; VAD-ablak-alapú ASR és pontos beszédmaszk integrációja, bizonytalan bemutatók kezelése; hosszú mondat jelentéshű rövidítése és újraszintézis; gitáros szótár; valódi halláspróba, natív csomagban teljes automatikus futás.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
