@@ -66,6 +66,18 @@ class PreservationTests(unittest.TestCase):
         self.assertEqual(data[110:9890], [(30, -40)] * 9780)
         self.assertEqual(data[105], (515, -1020))
 
+    def test_balanced_gain_with_separate_demo(self):
+        from pipeline import BALANCED_BED_GAIN_DB
+        build_background(self.original, self.out, [(100, 4000), (6000, 9900)],
+                         self.other, fade_ms=35, bed_gain_db=BALANCED_BED_GAIN_DB)
+        data = self.read(self.out)
+        original = self.read(self.original)
+        self.assertEqual(data[4000:6000], original[4000:6000])
+        self.assertEqual(data[:100], original[:100])
+        self.assertEqual(data[9900:], original[9900:])
+        self.assertEqual(data[135:3965], [(150, -200)] * 3830)
+        self.assertEqual(data[6035:9865], [(150, -200)] * 3830)
+
     def test_invalid_gain(self):
         for gain in (1, -61, float("nan"), float("inf")):
             with self.assertRaises(ValueError):

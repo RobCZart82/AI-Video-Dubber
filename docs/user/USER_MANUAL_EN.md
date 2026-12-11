@@ -35,6 +35,8 @@ In the export step, with both a reviewed speech mask and separated background se
 
 Simple Mode automatically joins touching unfinished sentence fragments for translation, without extending narration into gaps detected by the transcript. It may speed up longer narration by up to 25% without changing pitch; if it still does not fit, processing stops rather than truncating speech. These are experimental defaults, not a guarantee of correct translation or preservation of undetected sound demonstrations.
 
+Simple Mode provisionally reduces the separated background by 6 dB during detected speech to reduce original voice leakage. Music under speech is also quieter. The speech-free regions remain unchanged in the intermediate PCM background; imperfect speech detection and final audio encoding can affect the result.
+
 ### Protect a sound demonstration (optional)
 
 In stages 3 and 4, select the same **Protected demonstrations (optional)** SRT

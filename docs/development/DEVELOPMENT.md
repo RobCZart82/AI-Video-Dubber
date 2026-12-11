@@ -246,6 +246,13 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Hat új csoportosítási és öt pipeline-teszt sikeres Linux/Python 3.12 környezetben, többek között 100% időlefedettség, nulla túlnyúlás, változatlan számjegyek és demonstrációs rés megőrzése szintetikus példán. A natív AI-modellekkel végzett valós fordítási A/B próba még nyitott. Nem garantálja a jelentéshűséget vagy az ASR által rosszul jelölt szünetek felismerését.
 - Következő: hosszabb valós próba, beszédmaradék-csökkentés és Balanced kalibráció.
 
+## 2026-12-11 — Béta: Balanced háttércsillapítás
+
+- A Simple pipeline a szeparált háttérre −6 dB csillapítást alkalmaz a forrás beszédmaszkján belül. A 35 ms átmenet és a maszkon kívüli eredeti PCM megmarad. A kézi export alapbeállítása változatlan (0 dB).
+- Ez kezdeti kompromisszum: a beszédmaradék és a beszéd alatti zene egyaránt halkul; nem új szeparációs modell és nem garantálja az áthallás megszűnését. A végső AAC kódolás/limiter miatt a szinkronsáv nem bitpontos. A választható eredeti hangsáv változatlan.
+- 13 helyi teszt sikeres Linux/Python 3.12 alatt: −6 dB mintaszintű ellenőrzés, két beszédablak közti demonstráció pontos PCM megőrzése, valamint tényleges FFmpeg/ffprobe MP4-export mesterséges AI-kimenetekkel. Angol és alapértelmezett magyar hangsáv, eredeti videó- és hangcsomag-hash egyezés igazolt.
+- Valódi AI szeparációs A/B halláspróba és natív platformteszt még szükséges az érték véglegesítéséhez.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
