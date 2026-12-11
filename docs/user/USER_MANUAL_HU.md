@@ -35,6 +35,8 @@ Az exportálásnál, ha ellenőrzött beszédmaszk és elkülönített háttérs
 
 Az egyszerű mód a fordításhoz automatikusan összekapcsolhatja az egymáshoz közvetlenül érkező, befejezetlen mondatrészleteket, az átiratban jelölt szünetek meghosszabbítása nélkül. A hosszabb narrációt legfeljebb 25%-kal gyorsíthatja a hangmagasság megtartásával; ha így sem fér el, a feldolgozás megáll, nem vágja le a mondatot. Ezek kísérleti alapbeállítások, nem garantálják a hibátlan fordítást vagy a fel nem ismert hangbemutatók megőrzését.
 
+Az egyszerű mód kísérleti alapbeállítása 6 dB-lel halkítja az elkülönített hátteret a felismert beszéd alatt az áthallás mérséklésére. A beszéd alatti zene is halkul. A beszédmentes részek a köztes PCM háttérben változatlanok; a pontatlan beszédfelismerés és a végső hangkódolás befolyásolhatja az eredményt.
+
 ### Hangbemutató védelme (opcionális)
 
 A 3. és 4. szakaszban ugyanazt a **Protected demonstrations (optional)** SRT-fájlt

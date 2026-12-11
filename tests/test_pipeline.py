@@ -40,9 +40,10 @@ class PipelineTests(unittest.TestCase):
                           "dub.py", "dub.py", "dub.py"])
         self.assertEqual(commands[1][-1], "--group-cues")
         self.assertEqual(commands[3][-2:], ["--max-tempo", "1.25"])
-        self.assertEqual(commands[-1][-4], "--speech-mask")
-        self.assertEqual(commands[-1][-3], commands[0][-1])
-        self.assertEqual(commands[-1][-1], commands[-2][-1])
+        self.assertEqual(commands[-1][-6], "--speech-mask")
+        self.assertEqual(commands[-1][-5], commands[0][-1])
+        self.assertEqual(commands[-1][-3], commands[-2][-1])
+        self.assertEqual(commands[-1][-2:], ["--bed-gain-db", "-6.0"])
         self.assertFalse(Path(commands[0][-1]).parent.exists())
         self.assertEqual(self.video.read_bytes(), b"original")
 
@@ -84,3 +85,39 @@ class PipelineTests(unittest.TestCase):
             run_pipeline(self.video, self.assets, self.mrx, self.output,
                          progress=lambda _: None, run=run, cancelled=lambda: True)
         run.assert_not_called()
+
+    def test_real_export_with_fixture_audio(self):
+        # Mock AI stages only; exercise the actual FFmpeg export.
+        from dub import ff, probe
+        self.video.unlink()
+        ff("-f", "lavfi", "-i", "color=s=128x72:d=3",
+           "-f", "lavfi", "-i", "sine=frequency=440:d=3",
+           "-c:v", "mpeg4", "-c:a", "aac", self.video)
+        fixture = "1\n00:00:00,000 --> 00:00:01,000\nSpeech\n"
+
+        def run(command, **kwargs):
+            script = Path(command[1]).name
+            if script == "translate.py":
+                Path(command[4]).write_text(fixture)
+            elif script == "translation_review.py":
+                subprocess.run(command, **kwargs)
+            elif command[2] == "transcribe":
+                Path(command[-1]).write_text(fixture)
+            elif command[2] == "speak":
+                ff("-f", "lavfi", "-i", "sine=frequency=900:d=0.8",
+                   "-c:a", "pcm_s16le", command[5])
+            elif command[2] == "separate-background":
+                ff("-i", self.video, "-map", "0:a:0", "-af", "volume=0.5",
+                   "-c:a", "pcm_s16le", command[-1])
+            else:
+                subprocess.run(command, **kwargs)
+
+        self.invoke(run)
+        audio = [t for t in probe(self.output) if t["codec_type"] == "audio"]
+        self.assertEqual([t["tags"]["language"] for t in audio], ["eng", "hun"])
+        self.assertEqual(audio[1]["disposition"]["default"], 1)
+        for track in ("0:v:0", "0:a:0"):
+            def digest(path):
+                return subprocess.check_output(["ffmpeg", "-v", "error", "-i",
+                    str(path), "-map", track, "-c", "copy", "-f", "hash", "-"])
+            self.assertEqual(digest(self.video), digest(self.output))

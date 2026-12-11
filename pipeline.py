@@ -8,6 +8,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
+# Provisional Balanced setting; tune against real listening tests.
+BALANCED_BED_GAIN_DB = -6.0
 
 
 class Cancelled(Exception):
@@ -42,7 +44,8 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
              "--max-tempo", "1.25"),
             ("Separating background", "dub.py", "separate-background", video, mrx, bed),
             ("Exporting video", "dub.py", "export", video, narration, output,
-             "--speech-mask", source, "--bed", bed),
+             "--speech-mask", source, "--bed", bed,
+             "--bed-gain-db", str(BALANCED_BED_GAIN_DB)),
         ]
         for i, (label, script, *args) in enumerate(steps, 1):
             if cancelled():
