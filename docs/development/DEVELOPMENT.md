@@ -263,6 +263,12 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Új hiba: FFmpeg amix első mono bemenettel sztereó hátteret is monóra konvertál (helyi szintetikus próba). Kísérleti export explicit sztereó narrációval, 14:24, 117085304 bájt, eng sztereó + alapértelmezett hun sztereó. Eredeti videó és eredeti angol audio stream-copy SHA-256 egyezés igazolt. ffprobe hiánya miatt a helyi lépéseket FFmpeg és WAV ellenőrzések segítségével, külön tesztszkriptekkel hajtottuk végre; nem a változatlan Simple pipeline végigfutása.
 - P0 béta előtt: sztereó keverési regresszió javítása; VAD-ablak-alapú ASR és pontos beszédmaszk integrációja, bizonytalan bemutatók kezelése; hosszú mondat jelentéshű rövidítése és újraszintézis; gitáros szótár; valódi halláspróba, natív csomagban teljes automatikus futás.
 
+## 2026-12-11 — Testing3 felhasználói visszajelzés: kimondott három pont
+
+- A felhasználó legalább 20 alkalommal hallotta a „pont pont pont” kifejezést a magyar szinkronban. A narrációs szöveg pontosan 20 ellipszist tartalmazott. Helyi Piper Imre fonemizálás reprodukálta: három ASCII pont és az Unicode ellipszis egyaránt p-o-n-t háromszor; egyetlen pont vagy vessző nem. Nem szájmozgás-illesztési vagy tempóhiba.
+- Javítás kizárólag a TTS bemenetén: mondatvégi ellipszis egy ponttá, belső ellipszis vesszővé alakul; az SRT, időablakok, számok tizedespontja és valóban kimondandó „pont” szavak változatlanok. Csak írásjelből álló cue hibát jelez.
+- 8 helyi egységteszt sikeres, köztük 2 új regressziós teszt (mindkét ellipszis forma, SRT változatlansága, tényleges Piper parancs bemenete). A Testing3 kísérleti narráció 20 érintett egysége újraszintetizálva; minden más narrációs PCM minta bitazonos. A felhasználói meghallgatás még nyitott.
+
 ## Fejlesztési terv — sorrend és célok
 
 | Prioritás | Feladat | Állapot | Elfogadási feltétel |
