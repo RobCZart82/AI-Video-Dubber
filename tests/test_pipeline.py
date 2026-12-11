@@ -38,6 +38,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual([Path(c[1]).name for c in commands],
                          ["dub.py", "translate.py", "translation_review.py",
                           "dub.py", "dub.py", "dub.py"])
+        self.assertEqual(commands[1][-1], "--group-cues")
         self.assertEqual(commands[3][-2:], ["--max-tempo", "1.25"])
         self.assertEqual(commands[-1][-4], "--speech-mask")
         self.assertEqual(commands[-1][-3], commands[0][-1])

@@ -36,7 +36,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         narration, bed = tmp / "voice.wav", tmp / "bed.wav"
         steps = [
             ("Transcribing speech", "dub.py", "transcribe", video, whisper, source),
-            ("Translating speech", "translate.py", source, opus, target),
+            ("Translating speech", "translate.py", source, opus, target, "--group-cues"),
             ("Checking translation timing", "translation_review.py", source, target),
             ("Generating narration", "dub.py", "speak", target, voice, narration,
              "--max-tempo", "1.25"),
