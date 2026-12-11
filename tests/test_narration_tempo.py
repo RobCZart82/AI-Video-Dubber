@@ -67,3 +67,22 @@ class TempoTests(unittest.TestCase):
             narrate(self.srt, self.root / "model", self.voice, self.root)
         self.assertEqual(piper.call_args.kwargs["input"], "Várj.\n".encode())
         self.assertEqual(self.srt.read_text(encoding="utf-8"), original)
+
+    def test_compaction_before_tempo_and_preserves_subtitle(self):
+        original = "1\n00:00:00,000 --> 00:00:01,000\nAbban az esetben, ha nem 2.\n"
+        self.srt.write_text(original, encoding="utf-8")
+        with patch("dub.sp.run") as piper, patch("dub.sp.check_output",
+                side_effect=[b"\x01\x00" * 65000, b"\x01\x00" * 45000]):
+            narrate(self.srt, self.root / "model", self.voice, self.root,
+                    max_tempo=1.25, compact_hu=True)
+        self.assertEqual(piper.call_args.kwargs["input"], "Ha nem 2.\n".encode())
+        self.assertEqual(self.srt.read_text(encoding="utf-8"), original)
+        with wave.open(str(self.voice), "rb") as audio:
+            self.assertEqual(audio.getnframes(), 45000)
+
+    def test_compaction_never_drops_content(self):
+        from narration_compact import compact_hungarian
+        self.assertEqual(compact_hungarian("Jelen pillanatban nem 2 dB."), "Most nem 2 dB.")
+        self.assertEqual(compact_hungarian('Azt mondta: "jelen pillanatban".'),
+                         'Azt mondta: "jelen pillanatban".')
+        self.assertEqual(compact_hungarian("A gitár 6 húros."), "A gitár 6 húros.")

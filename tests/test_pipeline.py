@@ -20,6 +20,7 @@ class PipelineTests(unittest.TestCase):
         self.mrx = self.root / "mrx"
         (self.assets / "opus").mkdir(parents=True)
         for path in (self.assets / "whisper/ggml-base.en.bin",
+                     self.assets / "vad/ggml-silero-v5.1.2.bin",
                      self.assets / "imre/hu_HU-imre-medium.onnx",
                      self.assets / "imre/hu_HU-imre-medium.onnx.json",
                      self.mrx / "mrx.py",
@@ -38,13 +39,14 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual([Path(c[1]).name for c in commands],
                          ["dub.py", "translate.py", "translation_review.py",
                           "dub.py", "dub.py", "dub.py"])
-        self.assertEqual(commands[1][-1], "--group-cues")
-        self.assertEqual(commands[3][-2:], ["--max-tempo", "1.25"])
+        self.assertEqual(commands[0][-2:], ["--vad-model", str((self.assets / "vad/ggml-silero-v5.1.2.bin").resolve())])
+        self.assertEqual(commands[1][-2:], ["--group-cues", "--technical-glossary"])
+        self.assertEqual(commands[3][-3:], ["--max-tempo", "1.25", "--compact-hu"])
         self.assertEqual(commands[-1][-6], "--speech-mask")
-        self.assertEqual(commands[-1][-5], commands[0][-1])
+        self.assertEqual(commands[-1][-5], commands[0][5])
         self.assertEqual(commands[-1][-3], commands[-2][-1])
         self.assertEqual(commands[-1][-2:], ["--bed-gain-db", "-6.0"])
-        self.assertFalse(Path(commands[0][-1]).parent.exists())
+        self.assertFalse(Path(commands[0][5]).parent.exists())
         self.assertEqual(self.video.read_bytes(), b"original")
 
     def test_failure_stops_pipeline(self):
@@ -62,6 +64,13 @@ class PipelineTests(unittest.TestCase):
         self.output.unlink()
         (self.mrx / "mrx.py").unlink()
         with self.assertRaises(ValueError):
+            self.invoke(run)
+        run.assert_not_called()
+
+    def test_missing_vad_stops_before_processing(self):
+        (self.assets / "vad/ggml-silero-v5.1.2.bin").unlink()
+        run = Mock()
+        with self.assertRaisesRegex(ValueError, "ggml-silero"):
             self.invoke(run)
         run.assert_not_called()
 
@@ -102,7 +111,7 @@ class PipelineTests(unittest.TestCase):
             elif script == "translation_review.py":
                 subprocess.run(command, **kwargs)
             elif command[2] == "transcribe":
-                Path(command[-1]).write_text(fixture)
+                Path(command[5]).write_text(fixture)
             elif command[2] == "speak":
                 ff("-f", "lavfi", "-i", "sine=frequency=900:d=0.8",
                    "-c:a", "pcm_s16le", command[5])

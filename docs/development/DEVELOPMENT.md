@@ -284,10 +284,10 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 | P0 | Beszéd + zene + környezeti hang szétválasztás | Teljes 8:14 MRX futás és meghallgatás igazolt; beszédmaradék javítandó | Külön dialógus és háttér; valós gitáros teszt |
 | P0 | Angol beszédmaradék és szeparációs műtermék csökkentése | Kísérleti háttércsillapítás implementálva; halláspróba nyitott | Tisztább szinkron, megőrzött bemutatóhangok; referencia és A/B teszt |
 | P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
-| P0 | Automatikus beszédaktivitás-maszk | Integrálva, kísérleti | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
+| P0 | Automatikus beszédaktivitás-maszk | Simple módba integrált VAD-ablakok; teljes retest hátravan | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
 | P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
 | P0 | Fordítási lefedettség és jelentéshűség | Időzítési és számjegyes ellenőrző elkészült; jelentéshűség nyitott | Nincs észrevétlen mondatkihagyás; számok, tagadás, egységek ellenőrzése |
-| P1 | Jobb szövegfordítás, műszaki szótár | Folyamatban | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
+| P1 | Jobb szövegfordítás, műszaki szótár | Kezdeti kontextusfüggő gitárszótár; bővítendő | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
 | P0 | Időzítési minőségkapu és védett bemutatóhangok | CLI, GUI és kézi SRT-szerkesztő elkészült; vizuális idővonal nyitott | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
 | P1 | Reprodukálható tesztjelentés és részleges újragenerálás | Tervezve | A/B összevetés, mérőszámok, fázisonkénti cache |
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
@@ -325,3 +325,11 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 
 - A transcribe --vad-model kapcsoló a meglévő Silero VAD segítségével kivágja az egyes beszédablakokat 16 kHz PCM-ből, és a Whisper mindegyiket külön írja át. Az SRT időhatárai pontosan az ablakhatárok, nincs szünet áthidalása. Üres és kizárólag hangjelölést tartalmazó egységek kihagyása naplózott, üres teljes eredmény hiba.
 - Valós Testing3 első 30,016 s: 6/6 ablak átírva, 17,826 s időlefedettség; 3 új helyi teszt sikeres (mintaszám, hézag, zenei címke, vegyes szöveg, üres eredmény). A VAD és az ASR tévedhet, a szöveg széttöredezhet; a szigorú TTS-illesztés további megoldásra vár. Az alapértelmezett Simple pipeline még változatlan, teljes automatikus regressziós teszt szükséges.
+
+## 2026-12-11 — Testing3: Simple VAD, automatikus narrációtömörítés, műszaki szótár
+
+- A sztereó exportjavítás (#41) és a VAD CLI (#42) a main része. A Simple munkafolyamat most a rögzített Silero VAD-modellt használja; a modell-előkészítés és a hiányzó modell ellenőrzése is kiterjed rá. Az eredeti forrás SRT marad a beszédmaszk.
+- A hosszú magyar narráció esetén a Piper először néhány ellenőrzött, jelentésazonos rövid kifejezést próbál ki (pl. „abban az esetben, ha” → „ha”). Csak rövidebb, nem néma PCM esetén fogadja el; a felirat változatlan. Ezután legfeljebb 1,25× tempó alkalmazható. Ha így sem fér el, hiba, nem csonkolás; általános jelentésalapú tömörítés későbbi feladat.
+- Bővíthető, kontextusfüggő gitáros terminológiai szótár: a pick/pengető, pickup/hangszedő és down strokes/lefelé pengetés néhány ellenőrzött alakja. A kézi egészmondatos felülírás elsőbbséget élvez. Nincs új fizetős szolgáltatás vagy függőség.
+- Helyi 23 célzott egység-/integrációs teszt sikeres (modell, pipeline, szótár, narráció). Valós Testing3 első 30,016 s VAD-átiratának 6 egysége helyi OPUS-MT + Piper futtatással elkészült, a harmadik egység hibás „sztrók” fordítását a szótár javította, 1,14× tempóval elfért. Helyi ffprobe hiánya miatt a natív exportintegrációs tesztet a CI-re bízzuk.
+- A 30 s próbában az OPUS-MT egy mondatot kihagyott a negyedik egységből; a szám- és időzítésvizsgálat önmagában ezt nem jelzi. Későbbi jelentéshűség-vizsgálat, rövidebb fordítási egységek és teljes Testing3 újrafuttatás szükséges. A VAD téves besorolásai, beszéd alatti zenei háttér és több beszélő kezelése továbbra is nyitott. A két nyelvű kézikönyv frissítve.

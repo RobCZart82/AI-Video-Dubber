@@ -33,7 +33,7 @@ Az exportálásnál, ha ellenőrzött beszédmaszk és elkülönített háttérs
 
 ### Kísérleti egyszerű (Simple) mód
 
-Az egyszerű mód a fordításhoz automatikusan összekapcsolhatja az egymáshoz közvetlenül érkező, befejezetlen mondatrészleteket, az átiratban jelölt szünetek meghosszabbítása nélkül. A hosszabb narrációt legfeljebb 25%-kal gyorsíthatja a hangmagasság megtartásával; ha így sem fér el, a feldolgozás megáll, nem vágja le a mondatot. Ezek kísérleti alapbeállítások, nem garantálják a hibátlan fordítást vagy a fel nem ismert hangbemutatók megőrzését.
+Az egyszerű mód a helyi Silero modell segítségével külön beszédablakokat ismer fel; ez segít megőrizni a szüneteket és a bemutatóhangokat, de tévedhet. Gitáros videóknál korlátozott műszaki szótár javíthat néhány szakkifejezést. Ha a magyar narráció túl hosszú, először néhány azonos jelentésű, rövidebb megfogalmazást próbál ki (a felirat változatlan marad). Az egyszerű mód a fordításhoz automatikusan összekapcsolhatja az egymáshoz közvetlenül érkező, befejezetlen mondatrészleteket, az átiratban jelölt szünetek meghosszabbítása nélkül. A hosszabb narrációt legfeljebb 25%-kal gyorsíthatja a hangmagasság megtartásával; ha így sem fér el, a feldolgozás megáll, nem vágja le a mondatot. Ezek kísérleti alapbeállítások, nem garantálják a hibátlan fordítást vagy a fel nem ismert hangbemutatók megőrzését.
 
 Az egyszerű mód kísérleti alapbeállítása 6 dB-lel halkítja az elkülönített hátteret a felismert beszéd alatt az áthallás mérséklésére. A beszéd alatti zene is halkul. A beszédmentes részek a köztes PCM háttérben változatlanok; a pontatlan beszédfelismerés és a végső hangkódolás befolyásolhatja az eredményt.
 
