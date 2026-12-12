@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .audio_preserve import build_background
 from .speech_mask import detect
+from .pronunciation import hungarian_pronunciation
 
 
 def probe(path):
@@ -106,7 +107,7 @@ def narration_text(words):
     text = re.sub(r"(?:\.{3,}|…)+\s*", ", ", text)
     if not any(ch.isalnum() for ch in text):
         raise ValueError("Narration cue contains no speakable text")
-    return text
+    return hungarian_pronunciation(text)
 
 
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
