@@ -19,4 +19,7 @@ def hungarian_pronunciation(text):
     def spoken(match):
         return GUITAR_TERMS[match[1].casefold()] + (match[2] or "").lower()
 
+    # Restrict the provisional reading to an explicit Hungarian guitar phrase.
+    text = re.sub(r"(?<![\w/])single[ -]coil(?=\s+hangszedő\b|\s+hangszedő\w+)",
+                  "szingöl koil", text, flags=re.I)
     return _TERM.sub(spoken, text)

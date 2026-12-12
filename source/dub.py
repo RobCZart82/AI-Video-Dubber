@@ -110,14 +110,31 @@ def narration_text(words):
     return hungarian_pronunciation(text)
 
 
+def pool_short_cues(items):
+    """Share time across touching short turns, bounded by 12 s and 240 characters."""
+    groups = []
+    for start, end, words in items:
+        if groups:
+            a, b, previous = groups[-1]
+            if (start == b and end - a <= 12000 and min(b - a, end - start) < 3500
+                    and len(previous) + len(words) < 240
+                    and not words.startswith(("-", "–", "—", "[", "("))):
+                groups[-1] = (a, end, previous + " " + words)
+                continue
+        groups.append((start, end, words))
+    return groups
+
+
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
-            compact_hu=False):
+            compact_hu=False, share_time=False):
     if not math.isfinite(max_tempo) or not 1 <= max_tempo <= 2:
         raise ValueError("Maximum narration tempo must be between 1 and 2")
     items = cues(srt.read_text(encoding="utf-8-sig"))
     if protected_srt is not None:
         text = protected_srt.read_text(encoding="utf-8-sig")
         validate_protected(items, cues(text) if text.strip() else [])
+    if share_time and speaker_manifest is None:
+        items = pool_short_cues(items)
     models = speaker_models(items, model, speaker_manifest)
     spoken = [narration_text(words) for _, _, words in items]
     with wave.open(str(dest), "wb") as out:
@@ -315,6 +332,7 @@ def main():
             p.add_argument("--vad-model", type=Path,
                            help="Experimental: transcribe detected speech windows separately")
         if name == "speak":
+            p.add_argument("--share-time", action="store_true", help="Pool touching short single-voice cues")
             p.add_argument("--compact-hu", action="store_true",
                            help="Try conservative Hungarian phrasing if narration is too long")
             p.add_argument("--max-tempo", type=float, default=1.0,
@@ -385,7 +403,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad,atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)

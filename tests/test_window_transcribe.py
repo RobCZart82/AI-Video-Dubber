@@ -27,7 +27,7 @@ class WindowTests(unittest.TestCase):
             clip = Path(args[args.index("-f") + 1])
             with wave.open(str(clip)) as w:
                 lengths.append(w.getnframes())
-            Path(args[args.index("-of") + 1] + ".txt").write_text(next(answers))
+            Path(args[args.index("-of") + 1] + (".srt" if "-osrt" in args else ".txt")).write_text(next(answers))
         with patch("source.window_transcribe.detect", return_value=windows), \
              patch("source.window_transcribe.subprocess.run", side_effect=recognize):
             transcribe_windows(self.wav, self.root / "model", self.root / "vad",
@@ -50,3 +50,14 @@ class WindowTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.invoke(windows, texts)
             self.assertFalse(self.out.exists())
+
+    def test_long_window_offsets_gaps_and_rounding(self):
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", ""))
+            w.writeframes(bytes(16000 * 2 * 15))
+        self.invoke([(1000, 14001)], [
+            "1\n00:00:00,000 --> 00:00:04,000\nFirst\n\n"
+            "2\n00:00:04,000 --> 00:00:07,000\n[Music]\n\n"
+            "3\n00:00:07,000 --> 00:00:13,010\nLast\n"])
+        self.assertEqual(cues(self.out.read_text()), [(1000, 5000, "First"),
+                                                      (8000, 14001, "Last")])

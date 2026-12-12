@@ -44,6 +44,7 @@ class PipelineTests(unittest.TestCase):
                           "source.dub", "source.dub", "source.dub"])
         self.assertEqual(commands[0][-2:], ["--vad-model", str((self.assets / "vad/ggml-silero-v5.1.2.bin").resolve())])
         self.assertEqual(commands[1][-2:], ["--group-cues", "--technical-glossary"])
+        self.assertIn("--share-time", commands[3])
         self.assertEqual(commands[3][-3:], ["--max-tempo", "1.25", "--compact-hu"])
         self.assertEqual(commands[-1][-6], "--speech-mask")
         self.assertEqual(commands[-1][-5], commands[0][6])
