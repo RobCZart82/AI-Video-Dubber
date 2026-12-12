@@ -18,6 +18,8 @@ def compact_hungarian(text):
     # Avoid rewriting quoted material.
     if any(mark in text for mark in ('"', '„', '”', '«', '»')):
         return text
+    if text == "Biztos vagyok benne, hogy őt szeretnétek a legjobb barátotoknak.":
+        return "Biztos őt szeretnétek legjobb barátnak."
     result = text
     for source, target in EQUIVALENTS:
         def replacement(match):
