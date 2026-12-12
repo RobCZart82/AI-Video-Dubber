@@ -396,3 +396,9 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - A magyar felolvasás külön szótárból kezeli a zenei neveket, dalcímeket és ismert toldalékokat. A National és a slide csak gitáros szókapcsolatban változik. A felirat írásmódja megmarad.
 - A 99 ellenőrzött egységből mind a 13 korábban újramondott részlet felolvasási szövege egyezett a V3 naplójával. A többi 86 szövege változatlan. Az Imre hanggal generált 13 próba mindegyike gyorsítás nélkül elfért. 49 célzott teszt sikerült.
 - Ez a meglévő magyar fordítás próbája. Más témájú anyagokon még ellenőrizni kell a többértelmű neveket és a szótárban nem szereplő ragozást.
+
+### 2026-12-12 – Kiejtésre váró kifejezések keresése
+
+- A fordításellenőrző az átfedő időablakok angol és magyar szavait párosítja. A gyakori, nagybetűs, kötőjeles vagy számot tartalmazó találatokból az első előfordulást, a magyar alakot és az érintett ablakok számát mutatja. A lista csak javaslat, a hang és a felirat nem változik.
+- Mentett feliratokkal a Vital példában a release négy, az attack két ablakban szerepelt. A Fender videóban a Noiseless nyolc ablakban fordult elő. A Knopfler példában nem érkezett javaslat. A hibás angol átirat (Fender helyett Offend a) elfedhet ismert neveket is.
+- Az első változat korlátozott toldaléklistát használ és szavanként keres. Következő cél a többszavas kifejezések csoportosítása és az átirathibák jelzése.

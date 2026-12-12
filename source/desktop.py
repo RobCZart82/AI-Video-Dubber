@@ -333,6 +333,10 @@ class Window(QWidget):
             start, end = warning["interval_ms"]
             lines.append(f"Language check {start / 1000:.3f}–{end / 1000:.3f} s: "
                          + ", ".join(warning["flags"]))
+        for term in report.get("pronunciation_candidates", []):
+            start = term["interval_ms"][0]
+            lines.append(f"Check pronunciation at {start / 1000:.3f} s: "
+                         f"{term['term']} → {term['example']} ({term['windows']} windows)")
         for warning in report["numeric_token_warnings"]:
             start, end = warning["interval_ms"]
             lines.append(f"Number check {start / 1000:.3f}–{end / 1000:.3f} s: "
