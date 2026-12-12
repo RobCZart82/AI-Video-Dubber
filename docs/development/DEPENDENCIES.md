@@ -1,4 +1,4 @@
-# Dependency inventory · 2026-12-08
+# Dependency inventory · 2026-12-12
 
 Only original code and examples are included in the repository. Keep the two
 backup archives private pending review. Each `source/assets.json` URL pins a revision.
@@ -10,8 +10,8 @@ SHA-256 identifies the downloaded bytes. A checksum does not grant rights.
 | [Silero VAD GGML](https://huggingface.co/ggml-org/whisper-vad) | Modellkártya: MIT; 5.1.2, rögzített revízió és SHA-256. A továbbterjesztés előtt a teljes származási lánc és licencek ellenőrizendők. |
 | [OPUS-MT](https://huggingface.co/Helsinki-NLP/opus-mt-en-hu) | Model marked Apache-2.0. Preserve license, notices and modification records. Load only trusted weights. |
 | [Piper](https://github.com/OHF-Voice/piper1-gpl) | GPL-3.0-or-later. Retain corresponding source for the exact distributed binary. The source snapshot may differ from the installed wheel. |
-| [Imre](https://huggingface.co/rhasspy/piper-voices) | Pinned card names RDH and CC0 recordings. Hold public model bundling until weight redistribution rights are clear. |
-| [MERL MRX](https://github.com/merlresearch/cocktail-fork-separation) | Optional research candidate. Source archive includes four MIT checkpoints per .reuse/dep5. Experimental runtime integration: separately extracted, SHA-256 checked source and default SNR weights; PyTorch 2.8 CPU. No upstream files bundled. |
+| [Imre](https://huggingface.co/rhasspy/piper-voices/blob/main/hu/hu_HU/imre/medium/MODEL_CARD) | Pinned card names RDH and CC0 recordings. Hold public model bundling until weight redistribution rights are clear. |
+| [MERL MRX](https://github.com/merlresearch/cocktail-fork-separation) | Required by the current Simple Mode pipeline. Source archive includes four MIT checkpoints per .reuse/dep5. Experimental runtime integration: separately extracted, SHA-256 checked source and default SNR weights; PyTorch 2.8 CPU. No upstream files bundled. |
 | [FFmpeg](https://ffmpeg.org/legal.html) | External executable. Review exact build, codec terms and source obligations before shipping. Exclude nonfree builds. |
 
 Before distributing installers, inventory platform wheels and native libraries,
@@ -28,3 +28,25 @@ MRX attribution: D. Petermann, G. Wichern, Z.-Q. Wang and J. Le Roux,
 Soundtracks,” ICASSP 2022, [paper](https://arxiv.org/abs/2110.09958).
 Copyright (c) 2023 Mitsubishi Electric Research Laboratories (MERL), MIT.
 Retain upstream license and notices with any future distribution.
+
+
+## Beta distribution review
+
+Run `python -m source.release_inventory > inventory.json` in a clean build
+environment on each target platform. Add `--assets PATH` before redirection
+to check the complete offline archive including source backups. Missing files,
+size or digest mismatches and unknown groups produce exit status 1. Without
+that option all asset bytes are explicitly marked unchecked. A successful
+run does not authorize distribution. Review local paths before sharing reports.
+
+| Evidence | Open task before bundling |
+| --- | --- |
+| [Imre card](https://huggingface.co/rhasspy/piper-voices/blob/main/hu/hu_HU/imre/medium/MODEL_CARD) | The repository displays MIT and the card describes CC0 data and base model. Archive evidence covering the exact pinned ONNX and config. Do not infer the final weight terms from training data. |
+| [Piper 1.9.0](https://pypi.org/project/piper-tts/1.9.0/) | Match the GPL wheel to its exact source, local patches, native components and build instructions. |
+| [Qt for Python](https://doc.qt.io/qtforpython-6/licenses.html) | Inventory the actual Qt libraries and plugins shipped, their selected license options and third-party notices. |
+| [FFmpeg](https://ffmpeg.org/legal.html) | Record both executable hashes, version and build configuration. Reject nonfree builds. Review enabled libraries individually. |
+| MRX, Whisper, VAD and OPUS | Archive pinned license texts and notices alongside the applicable weights, converted files and source revisions. |
+
+The Python inventory covers the active environment. Compare it with the
+staged installer contents, including non-Python executables, before preparing
+the corresponding source ZIP. Keep private backups and test videos out of it.
