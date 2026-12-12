@@ -86,3 +86,20 @@ class TempoTests(unittest.TestCase):
         self.assertEqual(compact_hungarian('Azt mondta: "jelen pillanatban".'),
                          'Azt mondta: "jelen pillanatban".')
         self.assertEqual(compact_hungarian("A gitár 6 húros."), "A gitár 6 húros.")
+
+    def test_hungarian_guitar_pronunciation(self):
+        self.assertEqual(narration_text("STRATOCASTER, Humbucker…"),
+                         "sztratokaszter, hámbákör.")
+        self.assertEqual(narration_text("Stratocasterrel, humbucker-ekkel"),
+                         "sztratokaszterrel, hámbákörekkel")
+        untouched = "SuperHumbucker StratocasterX humbucker.wav 1.25 dB"
+        self.assertEqual(narration_text(untouched), untouched)
+
+    def test_guitar_spelling_only_changes_for_piper(self):
+        original = "1\n00:00:00,000 --> 00:00:01,000\nStratocaster és humbucker.\n"
+        self.srt.write_text(original, encoding="utf-8")
+        with patch("source.dub.sp.run") as piper, patch("source.dub.sp.check_output",
+                return_value=b"\x01\x00" * 1000):
+            narrate(self.srt, self.root / "model", self.voice, self.root)
+        self.assertEqual(piper.call_args.kwargs["input"], "sztratokaszter és hámbákör.\n".encode())
+        self.assertEqual(self.srt.read_text(encoding="utf-8"), original)
