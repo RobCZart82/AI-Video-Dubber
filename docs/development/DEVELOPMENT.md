@@ -423,3 +423,7 @@ Kilenc helyi folyamatpróba sikerült, köztük a megszakítás, a sérült narr
 ### 2026-12-12 – Első béta, terjesztési leltár
 
 A [függőségi jegyzék](DEPENDENCIES.md) tartalmazza a két célplatformon elvégzendő ellenőrzéseket. Az új leltárprogram 17 rögzített fájlt azonosított. A helyi próba a jegyzéket olvasta, a teljes archívum bájtjait nem ellenőrizte. Két teszt vizsgálja a hiányzó, hibás és egyező mintafájlokat, valamint a csomagadatokat. Az Imre modell és a telepítőbe kerülő natív komponensek terjesztési ellenőrzése nyitott.
+
+### 2026-12-12 – A mentett fájlok és a licencszövegek összevetése
+
+A helyi mentést a rögzített Piper forráscsomaggal és a külön tárolt VAD modellel kiegészítve mind a 17 fájl mérete és SHA-256 értéke egyezett. A [külső komponensek jegyzéke](../../THIRD_PARTY_NOTICES.md) négy eredeti dokumentumot kapcsol a forráscsomagokhoz. A Piper forrás és a telepített csomag 1.9.0 verziót jelöl, a COPYING fájlok egyeztek. A végleges binárisok és az Imre súlyfájl terjesztési vizsgálata továbbra is nyitott.
