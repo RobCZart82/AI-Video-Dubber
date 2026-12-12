@@ -418,3 +418,8 @@ A [részletes audit](AUDIT-2026-12-12.md) rögzíti a reprodukált hibákat, a j
 Az egyszerű mód bekapcsolja a pipeline `--resume` kapcsolóját. Az átirat, fordítás, narráció és háttérhang külön mentést kap. Az időzítés ellenőrzése és az export mindig újra lefut. A videó, a helyi modellek és a Python-források tartalma része az azonosítónak. A külső programok verzióját nem figyeljük. A teljes fájlok ellenőrzése induláskor időt igényelhet.
 
 Kilenc helyi folyamatpróba sikerült, köztük a megszakítás, a sérült narráció, a forráscsere és a mintahangos FFmpeg-export. Az 55 perces teljes AI-folyamat mérése még hátravan.
+
+
+### 2026-12-12 – Első béta, terjesztési leltár
+
+A [függőségi jegyzék](DEPENDENCIES.md) tartalmazza a két célplatformon elvégzendő ellenőrzéseket. Az új leltárprogram 17 rögzített fájlt azonosított. A helyi próba a jegyzéket olvasta, a teljes archívum bájtjait nem ellenőrizte. Két teszt vizsgálja a hiányzó, hibás és egyező mintafájlokat, valamint a csomagadatokat. Az Imre modell és a telepítőbe kerülő natív komponensek terjesztési ellenőrzése nyitott.
