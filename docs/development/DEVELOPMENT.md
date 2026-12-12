@@ -291,6 +291,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 | P0 | Időzítési minőségkapu és védett bemutatóhangok | CLI, GUI és kézi SRT-szerkesztő elkészült; vizuális idővonal nyitott | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
 | P1 | Reprodukálható tesztjelentés és részleges újragenerálás | Tervezve | A/B összevetés, mérőszámok, fázisonkénti cache |
 | P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
+| P1 | Eredeti nyelven használt szakkifejezések és típusnevek felismerése | Tervezve, két kiejtés jóváhagyva | A magyar köznév és a megtartandó név együtt is helyes, a felirat eredeti írásmódja megmarad, a ragozott alakok kiejtése meghallgatással ellenőrzött |
 | P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |
 | P0 | Több beszélő diarizációja és külön hangok | Kézi hang-hozzárendelés CLI-ben; automatikus felismerés nyitott | Stabil beszélő-hang megfeleltetés, kézi korrekció, átfedés jelzése |
 | P0 első béta | Angol/magyar felület, Settings és About | Tervezve | Nyelvváltás, megőrzött preferencia, teljes saját UI-fordítás |
@@ -355,3 +356,10 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Az Imre hang fonémafelbontása mindkét jelentett gitáros kifejezésnél igazolta a hibát. A felhasználó által javasolt sztratokaszter és hámbákör alakot csak a felolvasáshoz alkalmazzuk. A fordítás, az SRT és az időbélyegek változatlanok.
 - A source/pronunciation.py két szócikket és gyakori magyar toldalékokat kezel. A rövidítés és a tempóillesztés már a módosított kiejtésből indul ki. A jelenlegi narráció magyarra készült, többnyelvű bővítéskor hangnyelv szerint kell szótárat választani.
 - 12 célzott teszt sikeres. Helyi Imre A/B hangminta készült. A természetesség meghallgatással értékelendő, a teljes interjú újragenerálása külön feladat.
+
+## 2026-12-12 — Testing4, megtartandó szakkifejezések és típusnevek
+
+- Robert az Imre hanggal készült összehasonlító mintában a Stratocaster és a humbucker javított kiejtését elfogadta. Ezek legyenek regressziós példák. A single-coil következő próba, kiejtése még nincs jóváhagyva.
+- Tervezett döntés kifejezésenként, a szövegkörnyezet alapján. Gitáros témában a pickup magyarul hangszedő, a humbucker és a single-coil típusjelölés maradhat eredeti alakban, a Stratocaster modellnév. A „humbucker pickup” elvárt alakja „humbucker hangszedő”. Ellenpélda a „pick up the guitar”, amelyben az angol ige nem hangszedőt jelent.
+- Fordítás előtt a szakterületi szótár leghosszabb egyezéseit keressük, a kötőjeles és különírt változatokat együtt kezelve. Fordítás után az angol forrással összevetve ellenőrizzük a megőrzött neveket és a magyar toldalékokat. A változatlan szó csak jelölt, fordítási hiba is lehet. Bizonytalan találatnál ne változzon automatikusan a kiejtés, kerüljön ellenőrzési listára.
+- A feliratban a bevett írásmód maradjon, a felolvasási alakot a célnyelvhez és hanghoz tartozó szótár adja. Tesztesetek legyenek a vegyes szerkezetek, a ragozás, a többértelmű szavak és a téves cserék. Új kiejtés elfogadása összehasonlító meghallgatással történjen.
