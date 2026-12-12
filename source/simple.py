@@ -247,7 +247,7 @@ class SimpleWindow(QWidget):
         self.process.start(sys.executable, ["-m", "source.pipeline", str(self.video),
                            str(Path(self.settings.value("assets", str(self.model_root / "assets"))).resolve()),
                            str(Path(self.settings.value("mrx", str(self.model_root / "mrx"))).resolve()), str(self.output),
-                           "--cancel-file", str(Path(self.cancel_dir.name) / "stop")])
+                           "--resume", "--cancel-file", str(Path(self.cancel_dir.name) / "stop")])
 
     def request_stop(self):
         if self.state != "running" or self.stop_requested or self.stage >= 6 or self.cancel_dir is None:

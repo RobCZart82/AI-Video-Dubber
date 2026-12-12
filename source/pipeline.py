@@ -17,7 +17,7 @@ class Cancelled(Exception):
 
 
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
-                 cancelled=lambda: False):
+                 cancelled=lambda: False, resume=False):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if not video.is_file() or video.suffix.lower() != ".mp4":
         raise ValueError("Choose an existing MP4 video")
@@ -33,6 +33,16 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             raise ValueError(f"Missing local model or configuration: {path}")
     if not opus.is_dir():
         raise ValueError(f"Missing local translation model: {opus}")
+    cache = None
+    if resume:
+        from .checkpoints import Checkpoints
+        progress("Checking local checkpoints")
+        cache = Checkpoints(output, [
+            video, whisper, vad, voice, voice.with_suffix(".onnx.json"),
+            mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth",
+            *sorted(p for p in opus.rglob("*") if p.is_file()),
+            *sorted(Path(__file__).parent.glob("*.py")),
+        ])
     with tempfile.TemporaryDirectory(prefix="avd-", dir=output.parent) as folder:
         tmp = Path(folder)
         source, target = tmp / "source.srt", tmp / "target.srt"
@@ -53,7 +63,18 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 raise Cancelled("Cancelled before next stage")
             progress(f"AVD_STAGE {i}/{len(steps)}")
             progress(f"{i}/{len(steps)} {label}")
+            artifact = {1: source, 2: target, 4: narration, 5: bed}.get(i)
+            if cache and artifact and cache.restore(artifact):
+                progress(f"Reused {artifact.name}")
+                continue
             run([sys.executable, "-m", script, *map(str, args)], check=True, cwd=ROOT)
+            if cache and artifact:
+                cache.save(artifact)
+    if cache:
+        try:
+            cache.cleanup()
+        except OSError as exc:
+            progress(f"Checkpoint cleanup failed: {exc}")
     progress("Finished")
 
 
@@ -62,10 +83,11 @@ def main():
     for name in ("video", "assets", "mrx", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--cancel-file", type=Path, help="Stop before next stage if this file exists")
+    parser.add_argument("--resume", action="store_true", help="Keep and reuse verified stage outputs")
     args = parser.parse_args()
     try:
         run_pipeline(args.video, args.assets, args.mrx, args.output,
-                     progress=lambda message: print(message, flush=True),
+                     resume=args.resume, progress=lambda message: print(message, flush=True),
                      cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists())
     except Cancelled:
         parser.exit(3, "Cancelled before next stage\n")

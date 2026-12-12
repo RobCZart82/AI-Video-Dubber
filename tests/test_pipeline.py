@@ -32,6 +32,45 @@ class PipelineTests(unittest.TestCase):
         run_pipeline(self.video, self.assets, self.mrx, self.output,
                      progress=lambda _: None, run=run)
 
+    def test_resume_after_cancel_and_corruption(self):
+        calls = []
+
+        def run(cmd, **kwargs):
+            stage = cmd[3] if cmd[2] == "source.dub" else cmd[2]
+            calls.append(stage)
+            if stage != "source.translation_review":
+                index = {"source.translate": 5, "separate-background": -1}.get(stage, 6)
+                Path(cmd[index]).write_bytes(stage.encode())
+
+        def job(stop):
+            run_pipeline(self.video, self.assets, self.mrx, self.output,
+                         progress=lambda _: None, run=run, resume=True,
+                         cancelled=lambda: len(calls) == stop)
+
+        with self.assertRaises(Cancelled):
+            job(5)
+        calls.clear()
+        with self.assertRaises(Cancelled):
+            job(1)
+        self.assertEqual(calls, ["source.translation_review"])
+        folder = next(self.root.glob(".avd-*"))
+        next(p for p in folder.iterdir() if p.read_bytes() == b"speak").write_bytes(b"bad")
+        calls.clear()
+        job(99)
+        self.assertEqual(calls, ["source.translation_review", "speak", "export"])
+        self.assertFalse(folder.exists())
+
+    def test_resume_invalidates_changed_input(self):
+        def run(cmd, **kwargs):
+            Path(cmd[6]).write_bytes(b"source")
+        for data in (b"first", b"second"):
+            self.video.write_bytes(data)
+            runner = Mock(side_effect=run)
+            with self.assertRaises(Cancelled):
+                run_pipeline(self.video, self.assets, self.mrx, self.output, run=runner,
+                             resume=True, cancelled=lambda: runner.called, progress=lambda _: None)
+            self.assertEqual(runner.call_args.args[0][3], "transcribe")
+
     def test_order_and_mask(self):
         run = Mock()
         self.invoke(run)
