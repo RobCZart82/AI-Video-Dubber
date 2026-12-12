@@ -4,7 +4,9 @@
 import argparse
 import json
 import math
+import os
 import re
+import shutil
 import subprocess as sp
 import tempfile
 import wave
@@ -34,12 +36,15 @@ def probe(path):
 def cues(text):
     end = 0
     items = []
-    for block in re.split(r"\n[ \t]*\n", text.strip()):
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    for block in re.split(r"\n(?:[ \t]*\n)+", text.strip()):
         lines = block.splitlines()
         if lines and lines[0].isdigit():
             lines.pop(0)
         if len(lines) < 2:
             raise ValueError("Missing subtitle timing or text")
+        if any(re.match(r"\s*\d+:\d\d:\d\d[,.]\d{3}\s*-->", line) for line in lines[1:]):
+            raise ValueError("Missing blank line between subtitle cues")
         times = []
         for stamp in lines[0].split("-->"):
             m = re.fullmatch(r"(\d+):([0-5]\d):([0-5]\d)[,.](\d{3})", stamp.strip())
@@ -118,7 +123,8 @@ def pool_short_cues(items):
             a, b, previous = groups[-1]
             if (start == b and end - a <= 12000 and min(b - a, end - start) < 3500
                     and len(previous) + len(words) < 240
-                    and not words.startswith(("-", "–", "—", "[", "("))):
+                    and not any(t.startswith(("-", "–", "—", "[", "(", "♪", "♫"))
+                                for t in (previous, words))):
                 groups[-1] = (a, end, previous + " " + words)
                 continue
         groups.append((start, end, words))
@@ -255,9 +261,16 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
         ),
         None,
     )
-    if not picture or not any(t["codec_type"] == "audio" for t in tracks):
+    original = next((t for t in tracks if t["codec_type"] == "audio"), None)
+    if not picture or not original:
         raise ValueError("Expected video with original audio")
+    # The original audio is copied in full. Its final samples may outlast
+    # the last video frame. Use the same timeline for zero-based audio.
     duration = float(picture["duration"])
+    if abs(float(original.get("start_time", 0))) <= 0.001:
+        original_duration = float(original.get("duration", 0))
+        if math.isfinite(original_duration):
+            duration = max(duration, original_duration)
     audio = next((t for t in probe(voice) if t["codec_type"] == "audio"), None)
     if not audio or not 0 < float(audio["duration"]) <= duration + 0.001:
         raise ValueError("Narration must have audio and fit the video")
@@ -313,6 +326,28 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
     audio = [t for t in probe(dest) if t["codec_type"] == "audio"]
     if [t["tags"]["language"] for t in audio] != [source_language, target_language]:
         raise ValueError("Unexpected output tracks")
+
+
+def publish_output(staged, output):
+    """Publish a complete file exclusively, avoiding a second MP4 copy when possible."""
+    try:
+        os.link(staged, output)
+        return
+    except FileExistsError:
+        raise
+    except OSError:
+        # Some removable media do not support hard links.
+        pass
+    with staged.open("rb") as src:
+        dst = output.open("xb")
+        created = os.fstat(dst.fileno())
+        try:
+            with dst:
+                shutil.copyfileobj(src, dst)
+        except BaseException:
+            if output.exists() and os.path.samestat(created, output.lstat()):
+                output.unlink(missing_ok=True)
+            raise
 
 
 def main():
@@ -445,10 +480,7 @@ def main():
                         check=True,
                     )
                     cues(out.read_text(encoding="utf-8-sig"))
-            import shutil
-
-            with out.open("rb") as src, a.output.open("xb") as dst:
-                shutil.copyfileobj(src, dst)
+            publish_output(out, a.output)
     except (OSError, ValueError, KeyError, ImportError, RuntimeError, wave.Error, EOFError, sp.CalledProcessError) as exc:
         parser.exit(1, f"Error: {exc}\n")
 
