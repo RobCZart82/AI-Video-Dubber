@@ -390,3 +390,9 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - A felhasználó a korábbi változatokhoz képest hallható javulást észlelt az idegen kifejezések kiejtésében és a szinkron összhatásában. Ez a teljes változatra adott visszajelzés, az egyes szavakat külön még nem értékeltük.
 - Az ellenőrzött magyar fordítást és a háttérkeverést megtartottuk. A 13 újramondott részletben a beépített Stratocaster és humbucker szabályok mellett kézi kiejtési mintákat is használtunk, például a Dire Straits, Les Paul, Gibson, slide és Sultans of Swing esetében.
 - Következő próba során ugyanazokat a részleteket kézi helyettesítés nélkül is hasonlítsuk össze a V3-mal. Új mondatokon ellenőrizzük a toldalékokat és a többértelmű szavakat, mielőtt bővítjük az automatikus kiejtési szótárt.
+
+### 2026-12-12 – A Testing3 V3 kiejtési mintáinak automatizálása
+
+- A magyar felolvasás külön szótárból kezeli a zenei neveket, dalcímeket és ismert toldalékokat. A National és a slide csak gitáros szókapcsolatban változik. A felirat írásmódja megmarad.
+- A 99 ellenőrzött egységből mind a 13 korábban újramondott részlet felolvasási szövege egyezett a V3 naplójával. A többi 86 szövege változatlan. Az Imre hanggal generált 13 próba mindegyike gyorsítás nélkül elfért. 49 célzott teszt sikerült.
+- Ez a meglévő magyar fordítás próbája. Más témájú anyagokon még ellenőrizni kell a többértelmű neveket és a szótárban nem szereplő ragozást.
