@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from .dub import cues
+from .term_candidates import candidates
 
 
 def difference(left, right):
@@ -106,6 +107,7 @@ def review(source, target):
     return {
         "numeric_token_warnings": numeric_warnings(source, target),
         "language_warnings": list(language_warnings(source, target)),
+        "pronunciation_candidates": candidates(overlap_groups(source, target)),
         "source_cues": len(a),
         "target_cues": len(b),
         "source_ms": total,

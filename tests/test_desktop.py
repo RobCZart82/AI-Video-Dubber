@@ -124,8 +124,8 @@ class DesktopTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             source, target = root / "en.srt", root / "hu.srt"
-            source.write_text("1\n00:00:00,000 --> 00:00:02,000\n500 ohms\n", encoding="utf-8")
-            target.write_text("1\n00:00:00,000 --> 00:00:01,000\n250 ohm\n", encoding="utf-8")
+            source.write_text("1\n00:00:00,000 --> 00:00:02,000\n500 ohms Fender\n", encoding="utf-8")
+            target.write_text("1\n00:00:00,000 --> 00:00:01,000\n250 ohm Fender\n", encoding="utf-8")
             w = self.ui.Window()
             w.show()
             w.step.setCurrentIndex(2)
@@ -139,6 +139,7 @@ class DesktopTests(unittest.TestCase):
             self.assertIn("500", w.log.toPlainText())
             self.assertIn("250", w.log.toPlainText())
             self.assertIn("Missing timing", w.log.toPlainText())
+            self.assertIn("Fender → Fender", w.log.toPlainText())
             self.assertEqual(w.step.currentIndex(), 2)
             self.assertTrue(w.run.isEnabled())
             w.step.setCurrentIndex(3)
