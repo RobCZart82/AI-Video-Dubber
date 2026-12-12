@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import unittest
-from technical_glossary import guitar_context, apply_technical_glossary as apply
+from source.technical_glossary import guitar_context, apply_technical_glossary as apply
 
 
 class GlossaryTests(unittest.TestCase):

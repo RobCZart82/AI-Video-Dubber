@@ -4,7 +4,7 @@ import unittest
 import wave
 from pathlib import Path
 
-from audio_preserve import build_background
+from source.audio_preserve import build_background
 
 
 class PreservationTests(unittest.TestCase):
@@ -67,7 +67,7 @@ class PreservationTests(unittest.TestCase):
         self.assertEqual(data[105], (515, -1020))
 
     def test_balanced_gain_with_separate_demo(self):
-        from pipeline import BALANCED_BED_GAIN_DB
+        from source.pipeline import BALANCED_BED_GAIN_DB
         build_background(self.original, self.out, [(100, 4000), (6000, 9900)],
                          self.other, fade_ms=35, bed_gain_db=BALANCED_BED_GAIN_DB)
         data = self.read(self.out)

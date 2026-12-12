@@ -7,7 +7,7 @@ import os
 import re
 from pathlib import Path
 
-from dub import cues
+from .dub import cues
 
 
 def stamp(ms):
@@ -74,7 +74,7 @@ def main():
     ).eval()
     result = []
     items = cues(a.source.read_text(encoding="utf-8-sig"))
-    from technical_glossary import guitar_context, apply_technical_glossary
+    from .technical_glossary import guitar_context, apply_technical_glossary
     guitar = a.technical_glossary and guitar_context(items)
     if a.group_cues:
         grouped = group_cues(items)

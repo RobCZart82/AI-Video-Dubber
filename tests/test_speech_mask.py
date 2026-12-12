@@ -4,8 +4,8 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from speech_mask import detect, parse_segments
-from dub import cues
+from source.speech_mask import detect, parse_segments
+from source.dub import cues
 
 
 class SpeechMaskTests(unittest.TestCase):
@@ -28,6 +28,6 @@ class SpeechMaskTests(unittest.TestCase):
             with wave.open(str(wav), "wb") as w:
                 w.setparams((1, 2, 16000, 0, "NONE", ""))
                 w.writeframes(bytes(32000))
-            with patch("speech_mask.sp.check_output", return_value="Detected 1 speech segments:\nSpeech segment 0: start = 10.00, end = 90.00\n"):
+            with patch("source.speech_mask.sp.check_output", return_value="Detected 1 speech segments:\nSpeech segment 0: start = 10.00, end = 90.00\n"):
                 detect(wav, model, out)
             self.assertEqual(cues(out.read_text()), [(100, 900, "Speech (review)")])

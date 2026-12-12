@@ -4,14 +4,18 @@ A [technikai útmutató](DEVELOPER_GUIDE.md) parancsait a projekt mappájában f
 A grafikus felület már elindítható forrásból. Telepítő még nincs. Az első kipróbáláshoz
 elegendő a Piper, az FFmpeg és az Imre modell.
 
+A programkód a `source/` mappában, a letöltött modellek továbbra is a projekt gyökerében lévő, Git által figyelmen kívül hagyott `assets/` mappában találhatók. A korábbi gyökérszintű Python-fájlok helyett az új `python -m source.<modul>` parancsokat használd.
+
 ## Grafikus felület
 
 Az alapfüggőségek telepítése után futtasd a következő két parancsot.
 
 ```sh
 python -m pip install -r requirements-desktop.txt
-python desktop.py
+python -m source.simple
 ```
+
+A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 
 A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét
 átadja a következő lépésnek. A magyar feliratot a beszéd előállítása előtt
@@ -24,7 +28,7 @@ Csomagold ki az AVD-models.zip fájlt a projekt mappájába. A következő paran
 a két magyar példamondatból időzített WAV-ot készít. REAPER-ben is meghallgathatod.
 
 ```sh
-python dub.py speak examples/hu.srt assets/imre/hu_HU-imre-medium.onnx proba.wav
+python -m source.dub speak examples/hu.srt assets/imre/hu_HU-imre-medium.onnx proba.wav
 ```
 
 Saját videónál kövesd a technikai útmutató négy feldolgozási lépését. A fordítás után
@@ -41,7 +45,7 @@ Külön háttérsáv hiányában az eredeti gitárhang az angol sávon marad.
 A projekt mellé tedd el a két külön archívumot is. Az AVD-sources.zip három
 külső projekt forrását tartalmazza, az AVD-models.zip a beszédfelismerő,
 fordító és magyar beszédmodelleket. Kicsomagolás után a közös assets mappát
-a python assets.py verify assets paranccsal ellenőrizheted. A mentés még nem
+a python -m source.assets verify assets paranccsal ellenőrizheted. A mentés még nem
 tartalmazza a teljes fordítókörnyezetet és az összes futtatási függőséget.
 A modellcsomagot egyelőre saját mentésként kezeld.
 
@@ -49,7 +53,7 @@ A modellcsomagot egyelőre saját mentésként kezeld.
 ### Eredeti bemutatóhangok megőrzése (kísérleti)
 
 A forrásbeszéd ellenőrzött SRT-jével:
-`python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask en.srt`.
+`python -m source.dub export input.mp4 hu.wav bilingual.mp4 --speech-mask en.srt`.
 A maszkon kívüli eredeti PCM háttér változatlan, a beszédablakokon belül
 rövid átmenettel némítás történik. A beszéd alatti zenéhez külön, pontosan
 igazított háttér adható meg `--bed background.wav` kapcsolóval.
@@ -61,8 +65,8 @@ beszédmaszk. A magyar AAC export nem veszteségmentes.
 
 A rögzített whisper.cpp forrásból fordítsd le a
 `whisper-vad-speech-segments` célt és tedd PATH-ra.
-`python assets.py fetch assets --group vad`, majd
-`python dub.py detect-speech input.mp4 assets/vad/ggml-silero-v5.1.2.bin speech.srt`.
+`python -m source.assets fetch assets --group vad`, majd
+`python -m source.dub detect-speech input.mp4 assets/vad/ggml-silero-v5.1.2.bin speech.srt`.
 A grafikus felületen is van külön választható lépés. Az eredmény ellenőrizendő:
 a detektor nem különbözteti meg biztosan a zenében szereplő éneket a beszédtől.
 A kész maszk az export beszédmaszk mezőjében használható.
@@ -71,7 +75,7 @@ A kész maszk az export beszédmaszk mezőjében használható.
 ### AI háttérszeparáció (kísérleti)
 
 A mentett `cocktail-fork-separation.zip` kibontott mappáját add meg:
-`python dub.py separate-background input.mp4 /elérési/út/MRX background.wav`.
+`python -m source.dub separate-background input.mp4 /elérési/út/MRX background.wav`.
 Ezután a háttér-WAV és az ellenőrzött beszédmaszk együtt használható az exportnál.
 A grafikus felületen is van opcionális háttérszeparációs lépés. Az eredmény
 meghallgatandó; a modell nem garantálja a hangszerhangok hibátlan megőrzését.

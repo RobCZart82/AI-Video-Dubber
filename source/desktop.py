@@ -5,8 +5,8 @@ import sys
 
 from pathlib import Path
 
-from translation_review import review_files
-from dub import cues
+from .translation_review import review_files
+from .dub import cues
 
 from PySide6.QtCore import QProcess, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 STEPS = [
     ("1    Transcribe English", "video", "English subtitles (*.srt)", "en.srt"),
     ("2    Translate to Hungarian", "english", "Hungarian subtitles (*.srt)", "hu.srt"),
@@ -66,11 +66,11 @@ def command(step, values, out):
         return Path(values[k]).resolve()
 
     src = need(STEPS[step][1])
-    script = ROOT / "dub.py"
+    module = "source.dub"
     if step == 0:
         args = ["transcribe", src, need("assets") / "whisper/ggml-base.en.bin", out]
     elif step == 1:
-        script = ROOT / "translate.py"
+        module = "source.translate"
         args = [src, need("assets") / "opus", out]
         if values["phrases"]:
             args += ["--phrases", need("phrases")]
@@ -100,7 +100,7 @@ def command(step, values, out):
         if not protected.is_file():
             raise ValueError("Select a protected demonstrations SRT file")
         args += ["--protected-srt", protected]
-    return [str(x) for x in [script, *args]]
+    return [str(x) for x in ["-m", module, *args]]
 
 
 class ProtectionEditor(QDialog):
@@ -240,6 +240,7 @@ class Window(QWidget):
         self.log.setPlaceholderText("Processing details appear here.")
         layout.addWidget(self.log)
         self.process = QProcess(self)
+        self.process.setWorkingDirectory(str(ROOT))
         self.process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         self.process.readyReadStandardOutput.connect(self.read)
         self.process.finished.connect(self.done)
@@ -362,6 +363,7 @@ class Window(QWidget):
                 "Choose an unused filename ending in " + Path(name).suffix
             )
             return
+        out = out.resolve()
         self.output = out
         self.panel.setEnabled(False)
         self.log.clear()

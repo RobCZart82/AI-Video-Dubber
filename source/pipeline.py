@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 # Provisional Balanced setting; tune against real listening tests.
 BALANCED_BED_GAIN_DB = -6.0
 
@@ -38,13 +38,13 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         source, target = tmp / "source.srt", tmp / "target.srt"
         narration, bed = tmp / "voice.wav", tmp / "bed.wav"
         steps = [
-            ("Transcribing speech", "dub.py", "transcribe", video, whisper, source, "--vad-model", vad),
-            ("Translating speech", "translate.py", source, opus, target, "--group-cues", "--technical-glossary"),
-            ("Checking translation timing", "translation_review.py", source, target),
-            ("Generating narration", "dub.py", "speak", target, voice, narration,
+            ("Transcribing speech", "source.dub", "transcribe", video, whisper, source, "--vad-model", vad),
+            ("Translating speech", "source.translate", source, opus, target, "--group-cues", "--technical-glossary"),
+            ("Checking translation timing", "source.translation_review", source, target),
+            ("Generating narration", "source.dub", "speak", target, voice, narration,
              "--max-tempo", "1.25", "--compact-hu"),
-            ("Separating background", "dub.py", "separate-background", video, mrx, bed),
-            ("Exporting video", "dub.py", "export", video, narration, output,
+            ("Separating background", "source.dub", "separate-background", video, mrx, bed),
+            ("Exporting video", "source.dub", "export", video, narration, output,
              "--speech-mask", source, "--bed", bed,
              "--bed-gain-db", str(BALANCED_BED_GAIN_DB)),
         ]
@@ -53,7 +53,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 raise Cancelled("Cancelled before next stage")
             progress(f"AVD_STAGE {i}/{len(steps)}")
             progress(f"{i}/{len(steps)} {label}")
-            run([sys.executable, str(ROOT / script), *map(str, args)], check=True)
+            run([sys.executable, "-m", script, *map(str, args)], check=True, cwd=ROOT)
     progress("Finished")
 
 

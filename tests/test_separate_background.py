@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from separate_background import chunk_ranges, verify
+from source.separate_background import chunk_ranges, verify
 
 
 class SeparationTests(unittest.TestCase):

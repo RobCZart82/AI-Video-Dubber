@@ -13,7 +13,8 @@
 
 | Location | Purpose |
 |---|---|
-| [Root](../README.md) | Main page, license, runnable Python entry points, dependency and asset manifests |
+| [Root](../README.md) | Main page, license and Python dependency manifests |
+| [source/](../source/) | Application code, CLI modules and pinned model manifest |
 | `docs/user/` | End-user manuals by language |
 | `docs/development/` | Developer guides, decisions, plans and journal |
 | `tests/` | Automated regression tests |
@@ -21,4 +22,4 @@
 | `.github/` | GitHub automation |
 | [archive/](../archive/README.md) | Retired material retained for historical reference |
 
-Run commands from the repository root unless stated otherwise. Keep large downloaded models, generated videos and private test media outside version control. Future source-package and artwork folders should be introduced when needed, with runnable entry points kept compatible.
+Run commands from the repository root unless stated otherwise. Keep large downloaded models, generated videos and private test media outside version control. The ignored `assets/` directory remains beside `source/`, not inside it. Launch modules from the root with `python -m source.simple` (Simple Mode) or `python -m source.desktop` (developer workflow). The older root-level script commands have been replaced by module commands.

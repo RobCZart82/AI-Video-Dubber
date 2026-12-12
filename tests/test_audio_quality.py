@@ -4,7 +4,7 @@ import unittest
 import wave
 from pathlib import Path
 
-from audio_quality import evaluate
+from source.audio_quality import evaluate
 
 
 class QualityTests(unittest.TestCase):

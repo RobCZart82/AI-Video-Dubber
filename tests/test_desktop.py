@@ -12,7 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 class DesktopTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        import desktop
+        from source import desktop
 
         cls.ui = desktop
         cls.app = desktop.QApplication.instance() or desktop.QApplication([])
@@ -30,7 +30,7 @@ class DesktopTests(unittest.TestCase):
     def test_export(self):
         from PySide6.QtTest import QSignalSpy
 
-        from dub import ff, probe
+        from source.dub import ff, probe
 
         with tempfile.TemporaryDirectory() as folder:
             video, wav, out = [
@@ -77,8 +77,9 @@ class DesktopTests(unittest.TestCase):
             video.touch()
             values = {"video": str(video), "assets": str(root)}
             args = self.ui.command(4, values, root / "mask.srt")
-            self.assertEqual(args[1], "detect-speech")
-            self.assertTrue(args[3].endswith("ggml-silero-v5.1.2.bin"))
+            self.assertEqual(args[:2], ["-m", "source.dub"])
+            self.assertEqual(args[2], "detect-speech")
+            self.assertTrue(args[4].endswith("ggml-silero-v5.1.2.bin"))
 
 
     def test_separation_command(self):
@@ -87,8 +88,8 @@ class DesktopTests(unittest.TestCase):
             video = root / "in.mp4"
             video.touch()
             args = self.ui.command(5, {"video": str(video), "mrx": str(root)}, root / "bed.wav")
-            self.assertEqual(args[1], "separate-background")
-            self.assertEqual(args[3], str(root.resolve()))
+            self.assertEqual(args[2], "separate-background")
+            self.assertEqual(args[4], str(root.resolve()))
 
     def test_gain_control_and_command(self):
         with tempfile.TemporaryDirectory() as d:

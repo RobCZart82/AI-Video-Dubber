@@ -5,7 +5,7 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from dub import narrate, narration_text
+from source.dub import narrate, narration_text
 
 
 class TempoTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class TempoTests(unittest.TestCase):
         self.voice = self.root / "voice.wav"
 
     def synth(self, samples, fitted=None, cap=1.0):
-        with patch("dub.sp.run"), patch("dub.sp.check_output",
+        with patch("source.dub.sp.run"), patch("source.dub.sp.check_output",
                 side_effect=[b"\x01\x00" * samples, b"\x01\x00" * (fitted or 0)]) as ff:
             narrate(self.srt, self.root / "model", self.voice, self.root, max_tempo=cap)
             return ff
@@ -62,7 +62,7 @@ class TempoTests(unittest.TestCase):
     def test_piper_receives_normalized_text(self):
         original = "1\n00:00:00,000 --> 00:00:01,000\nVárj…\n"
         self.srt.write_text(original, encoding="utf-8")
-        with patch("dub.sp.run") as piper, patch("dub.sp.check_output",
+        with patch("source.dub.sp.run") as piper, patch("source.dub.sp.check_output",
                 return_value=b"\x01\x00" * 1000):
             narrate(self.srt, self.root / "model", self.voice, self.root)
         self.assertEqual(piper.call_args.kwargs["input"], "Várj.\n".encode())
@@ -71,7 +71,7 @@ class TempoTests(unittest.TestCase):
     def test_compaction_before_tempo_and_preserves_subtitle(self):
         original = "1\n00:00:00,000 --> 00:00:01,000\nAbban az esetben, ha nem 2.\n"
         self.srt.write_text(original, encoding="utf-8")
-        with patch("dub.sp.run") as piper, patch("dub.sp.check_output",
+        with patch("source.dub.sp.run") as piper, patch("source.dub.sp.check_output",
                 side_effect=[b"\x01\x00" * 65000, b"\x01\x00" * 45000]):
             narrate(self.srt, self.root / "model", self.voice, self.root,
                     max_tempo=1.25, compact_hu=True)
@@ -81,7 +81,7 @@ class TempoTests(unittest.TestCase):
             self.assertEqual(audio.getnframes(), 45000)
 
     def test_compaction_never_drops_content(self):
-        from narration_compact import compact_hungarian
+        from source.narration_compact import compact_hungarian
         self.assertEqual(compact_hungarian("Jelen pillanatban nem 2 dB."), "Most nem 2 dB.")
         self.assertEqual(compact_hungarian('Azt mondta: "jelen pillanatban".'),
                          'Azt mondta: "jelen pillanatban".')

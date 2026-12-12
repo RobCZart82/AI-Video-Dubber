@@ -213,7 +213,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 ### 2026-12-10 — Simple Mode első működő felülete
 - Kísérleti simple.py, helyi pipeline indítása QProcess-szel, videóválasztás, mentés, kész videó megnyitása, műszaki napló. Angol/magyar nyelv és modellek mappái mentett beállítások; fogaskerék, Settings és About.
 - A meglévő fejlesztői desktop.py változatlan. Még nincs megszakítás, automatikus modelltelepítés, kalibrált Balanced profil vagy lokalizált lépésenkénti folyamatjelzés. Futás közben a bezárás tiltott; valódi videós próba nyitott.
-- Indítás fejlesztői környezetben: python simple.py.
+- Indítás fejlesztői környezetben: python -m source.simple.
 
 ### 2026-12-10 — Kétnyelvű folyamatjelzés
 - A pipeline strukturált lépésjelzőt ad; a Simple Mode angol/magyar állapotot és a hat lépésből befejezett lépések számát mutatja. Nem becsül futásidőt vagy százalékos AI-feldolgozást.
@@ -226,7 +226,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 
 ### 2026-12-10 — Első indítás: modell-előkészítő CLI
 - model_setup.py a meglévő rögzített manifestből csak a Simple Mode modelleit szerzi be és ellenőrzi. Az MRX archívumból kizárólag két szükséges, külön hash-ellenőrzött fájlt másol, nem általános ZIP-kibontás. Meglévő hibás fájlra hibát jelez, nem írja felül.
-- Fejlesztői előkészítés: python model_setup.py assets mrx; --offline esetén nincs letöltés. A GUI-integráció, tényleges hálózati próba, licencaudit és a natív függőségek telepítése még nyitott. Ez nem engedély a modellek továbbterjesztésére.
+- Fejlesztői előkészítés: python -m source.model_setup assets mrx; --offline esetén nincs letöltés. A GUI-integráció, tényleges hálózati próba, licencaudit és a natív függőségek telepítése még nyitott. Ez nem engedély a modellek továbbterjesztésére.
 
 ### 2026-12-10 — Grafikus AI-modell-előkészítés
 - Simple Mode külön kétnyelvű előkészítő gombja előzetes letöltési tájékoztatást és jóváhagyást kér, majd a model_setup.py folyamatot háttérben indítja. A rendszer felhasználói alkalmazásadat-mappája az alapértelmezett hely; meglévő beállítások megmaradnak.
@@ -333,3 +333,9 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Bővíthető, kontextusfüggő gitáros terminológiai szótár: a pick/pengető, pickup/hangszedő és down strokes/lefelé pengetés néhány ellenőrzött alakja. A kézi egészmondatos felülírás elsőbbséget élvez. Nincs új fizetős szolgáltatás vagy függőség.
 - Helyi 23 célzott egység-/integrációs teszt sikeres (modell, pipeline, szótár, narráció). Valós Testing3 első 30,016 s VAD-átiratának 6 egysége helyi OPUS-MT + Piper futtatással elkészült, a harmadik egység hibás „sztrók” fordítását a szótár javította, 1,14× tempóval elfért. Helyi ffprobe hiánya miatt a natív exportintegrációs tesztet a CI-re bízzuk.
 - A 30 s próbában az OPUS-MT egy mondatot kihagyott a negyedik egységből; a szám- és időzítésvizsgálat önmagában ezt nem jelzi. Későbbi jelentéshűség-vizsgálat, rövidebb fordítási egységek és teljes Testing3 újrafuttatás szükséges. A VAD téves besorolásai, beszéd alatti zenei háttér és több beszélő kezelése továbbra is nyitott. A két nyelvű kézikönyv frissítve.
+
+## 2026-12-12 — Repository szerkezeti rendezés
+
+- A teljes alkalmazáskód és a modellmanifest a `source/` Python-csomagba került. A gyökérben csak a README, licenc, függőségi listák és a Git-konfiguráció maradnak; a dokumentumok, minták, tesztek és archivált anyagok korábbi helye megmaradt.
+- A csomagon belüli importok relatívak, a tesztek csomagnévvel importálnak. Az új belépési pontok: `python -m source.simple`, `python -m source.desktop` és a többi modul hasonlóan. A GUI és a pipeline alfolyamatai a repository gyökeréből indulnak, abszolút felhasználói fájlútvonalakkal. A modellek helye/azonosítója nem változik.
+- A két nyelvű dokumentációban a futtatási példák frissítve; a korábbi naplóbejegyzések modulnevei történeti hivatkozások. A változtatás nem módosítja a szinkron algoritmusát. A regressziós tesztek és az új struktúra-/belépésipont-tesztek ellenőrzése szükséges a beolvasztás előtt.
