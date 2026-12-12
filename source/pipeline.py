@@ -42,7 +42,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             ("Translating speech", "source.translate", source, opus, target, "--group-cues", "--technical-glossary"),
             ("Checking translation timing", "source.translation_review", source, target, "--strict-timing"),
             ("Generating narration", "source.dub", "speak", target, voice, narration,
-             "--share-time", "--max-tempo", "1.25", "--compact-hu"),
+             "--reuse-voice", "--share-time", "--max-tempo", "1.25", "--compact-hu"),
             ("Separating background", "source.dub", "separate-background", video, mrx, bed),
             ("Exporting video", "source.dub", "export", video, narration, output,
              "--speech-mask", source, "--bed", bed,

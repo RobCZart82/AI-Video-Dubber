@@ -56,7 +56,10 @@ python -m source.dub export input.mp4 hu.wav bilingual.mp4
 
 Use new output filenames. An existing English or Hungarian SRT lets you skip
 earlier stages. Phrase overrides match whole cues ignoring punctuation and case.
-Piper starts once per cue. Overlong speech stops rendering so you can shorten
+Simple Mode uses `speak --reuse-voice` to keep one Piper model loaded across
+consecutive cues and shortening attempts. Changing the model reloads it.
+Without this flag, the CLI starts Piper once per synthesis attempt.
+Both paths reuse a single temporary clip. Overlong speech stops rendering so you can shorten
 the text or extend the interval. Keep cues ordered and non-overlapping.
 
 Export copies the first video and first English audio stream, adding Hungarian

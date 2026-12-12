@@ -406,3 +406,9 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 ### 2026-12-12 – Forráskódaudit és Testing3 export
 
 A [részletes audit](AUDIT-2026-12-12.md) rögzíti a reprodukált hibákat, a javításokat és a béta előtti nyitott próbákat. A 129 helyi teszt sikerült. Az eredeti hang hosszát is figyelembe vevő export a korábban elutasított V3 narrációval végigment. Az automatikus ellenőrzés a beszédablakokon kívülre nyúló fordítást már a felolvasás előtt megállítja.
+
+### 2026-12-12 – Felolvasás hosszú videóknál
+
+- Az egyszerű mód ugyanazt a Piper hangot egyszer tölti be az egymást követő mondatokhoz és az újrapróbált rövidítésekhez. Modellváltáskor az előzőt elengedi. Egyetlen átmeneti hangfájlt használ. Parancssorból a `speak --reuse-voice` kapcsolóval kérhető.
+- Testing4, 114,02 másodperces ellenőrzött magyar részlet, 10 egység, macOS ARM, Imre, azonos 1,25× tempókorlát. Három futás ideje a korábbi kóddal 9,39 / 8,94 / 9,64 s, az újjal 3,84 / 3,76 / 3,76 s volt. Mind a hat kimenetben minden egységben volt hang, a köztes szünetekben csend. Ez csak a felolvasási lépés mérése.
+- A teljes 1013 egységes angol átirat időzítési próbáján helyettesítő hangmintával 1013 kezdőpozíció egyezett, egy modellbetöltéssel és egy átmeneti fájlútvonallal. Ez nem teljes magyar szinkron. A teljes beszédfelismerés, fordítás és hangszétválasztás terhelését külön kell mérni.
