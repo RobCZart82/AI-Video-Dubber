@@ -329,6 +329,10 @@ class Window(QWidget):
                            ("target_outside_source_intervals_ms", "Outside source")):
             for start, end in report[key]:
                 lines.append(f"{label}: {start / 1000:.3f}–{end / 1000:.3f} s")
+        for warning in report.get("language_warnings", []):
+            start, end = warning["interval_ms"]
+            lines.append(f"Language check {start / 1000:.3f}–{end / 1000:.3f} s: "
+                         + ", ".join(warning["flags"]))
         for warning in report["numeric_token_warnings"]:
             start, end = warning["interval_ms"]
             lines.append(f"Number check {start / 1000:.3f}–{end / 1000:.3f} s: "

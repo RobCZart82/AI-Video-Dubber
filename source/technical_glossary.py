@@ -23,6 +23,18 @@ def apply_technical_glossary(source, translation, guitar):
         return "És ezt nagyon sokat kell gyakorolni. A pengető valójában a legnagyobb erősítő."
     if key == "and you could do it much better with a pick":
         return "És pengetővel ezt sokkal jobban meg lehet csinálni."
+    # Use specific phrases first. Do not treat "pick up" as a noun.
+    if re.search(r"\bsingle[ -]coil pickups?\b", source, re.I):
+        translation = re.sub(r"\b(?:egy[ -]?tekercses|single[ -]coil)\s+(?=pickup|hangszedő)",
+                             "single-coil ", translation, flags=re.I)
+    if re.search(r"\bhum[ -]?bucking pickups?\b", source, re.I):
+        translation = re.sub(r"\bhum[ -]?bucking\b", "humbucker", translation, flags=re.I)
+    if re.search(r"\b(?:guitar body|how much for a body|body and neck|routed out the body)\b", source, re.I):
+        translation = re.sub(r"\bholttest(ek|et|eket)?\b", r"gitártest\1", translation, flags=re.I)
+    if re.search(r"\bstratocastra\b", source, re.I) and re.search(r"\bpickups?\b", source, re.I):
+        translation = re.sub(r"\bStratocastra(?:-nak)?\b",
+                             lambda m: "Stratocasternek" if "-" in m[0] else "Stratocaster",
+                             translation, flags=re.I)
     replacements = {}
     if re.search(r"\b(?:a|an|the) pick\b(?!\s+(?:up|out)\b)", source, re.IGNORECASE):
         replacements.update({"csákány": "pengető", "csákányt": "pengetőt",
@@ -31,7 +43,8 @@ def apply_technical_glossary(source, translation, guitar):
     if re.search(r"\bpickups?\b", source, re.IGNORECASE):
         replacements.update({"pickup": "hangszedő", "pickupot": "hangszedőt",
                              "pickupok": "hangszedők", "pickupokat": "hangszedőket",
-                             "pickuppal": "hangszedővel", "pickupnak": "hangszedőnek"})
+                             "pickuppal": "hangszedővel", "pickupnak": "hangszedőnek",
+                             "pickupokkal": "hangszedőkkel", "pickupja": "hangszedője"})
     if not replacements:
         return translation
     def replace(match):

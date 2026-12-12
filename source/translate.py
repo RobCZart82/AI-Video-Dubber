@@ -80,21 +80,26 @@ def main():
         grouped = group_cues(items)
         print(f"Translation sentence groups: {len(items)} -> {len(grouped)}")
         items = grouped
-    for i, (start, end, text) in enumerate(items, 1):
-        inputs = tokenizer(text, return_tensors="pt")
+    from .translation_units import translate_window
+
+    def translate_unit(unit):
+        inputs = tokenizer(unit, return_tensors="pt")
+        if inputs["input_ids"].shape[1] > model.config.max_position_embeddings:
+            raise ValueError("Translation input exceeds model capacity")
         with torch.inference_mode():
             ids = model.generate(**inputs, max_new_tokens=256)
         if ids.shape[1] >= 257:
-            raise ValueError(f"Split long cue {i}")
-        hu = tokenizer.decode(ids[0], skip_special_tokens=True).strip()
-        if key(text) in phrases:
-            hu = phrases[key(text)]
-            print(f"Applied reviewed phrase at cue {i}")
-        elif a.technical_glossary:
-            corrected = apply_technical_glossary(text, hu, guitar)
-            if corrected != hu:
-                print(f"Applied technical glossary at cue {i}")
-            hu = corrected
+            raise ValueError("Translation output reached token limit")
+        return tokenizer.decode(ids[0], skip_special_tokens=True)
+
+    def correct(unit, hu):
+        return apply_technical_glossary(unit, hu, guitar) if guitar else hu
+
+    for i, (start, end, text) in enumerate(items, 1):
+        try:
+            hu = translate_window(text, translate_unit, phrases, key, correct)
+        except ValueError as exc:
+            raise ValueError(f"Cue {i}: {exc}") from exc
         if not hu:
             raise ValueError(f"Empty translation at cue {i}")
         result.append(f"{i}\n{stamp(start)} --> {stamp(end)}\n{hu}\n")
