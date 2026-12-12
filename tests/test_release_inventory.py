@@ -30,3 +30,13 @@ class InventoryTests(unittest.TestCase):
         self.assertTrue(report["issues"])
         self.assertEqual(report["assets"][0]["integrity"], "not_checked")
         self.assertEqual(report["packages"][0]["notice_files"], ["demo/LICENSE.txt"])
+
+
+class NoticeTests(unittest.TestCase):
+    def test_notice_files_are_present_and_indexed(self):
+        from source.verify_notices import NOTICES, ROOT
+        index = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+        for members in NOTICES.values():
+            for relative in members.values():
+                self.assertIn(f"(licenses/{relative})", index)
+                self.assertTrue((ROOT / "licenses" / relative).read_bytes().strip())
