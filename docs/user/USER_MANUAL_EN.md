@@ -99,3 +99,9 @@ Use `python -m source.dub speak translated.srt fallback.onnx narration.wav --spe
 ```json
 {"speakers":{"A":"voice-a.onnx","B":"voice-b.onnx"},"cues":["A","B","A"]}
 ```
+
+## Resuming interrupted work
+
+In Simple Mode, select the same input and the same unused output filename. Completed stages are checked before reuse. An interrupted stage starts over.
+
+Subtitles and audio may remain in a hidden folder starting with `.avd-` beside the output. Choose a private folder for sensitive videos. Successful export removes the checkpoints used. Older checkpoints may remain after video or model changes. With the app closed you may delete checkpoint folders you no longer need.

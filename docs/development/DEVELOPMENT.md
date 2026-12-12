@@ -412,3 +412,9 @@ A [részletes audit](AUDIT-2026-12-12.md) rögzíti a reprodukált hibákat, a j
 - Az egyszerű mód ugyanazt a Piper hangot egyszer tölti be az egymást követő mondatokhoz és az újrapróbált rövidítésekhez. Modellváltáskor az előzőt elengedi. Egyetlen átmeneti hangfájlt használ. Parancssorból a `speak --reuse-voice` kapcsolóval kérhető.
 - Testing4, 114,02 másodperces ellenőrzött magyar részlet, 10 egység, macOS ARM, Imre, azonos 1,25× tempókorlát. Három futás ideje a korábbi kóddal 9,39 / 8,94 / 9,64 s, az újjal 3,84 / 3,76 / 3,76 s volt. Mind a hat kimenetben minden egységben volt hang, a köztes szünetekben csend. Ez csak a felolvasási lépés mérése.
 - A teljes 1013 egységes angol átirat időzítési próbáján helyettesítő hangmintával 1013 kezdőpozíció egyezett, egy modellbetöltéssel és egy átmeneti fájlútvonallal. Ez nem teljes magyar szinkron. A teljes beszédfelismerés, fordítás és hangszétválasztás terhelését külön kell mérni.
+
+### 2026-12-12 – Megszakítás utáni folytatás
+
+Az egyszerű mód bekapcsolja a pipeline `--resume` kapcsolóját. Az átirat, fordítás, narráció és háttérhang külön mentést kap. Az időzítés ellenőrzése és az export mindig újra lefut. A videó, a helyi modellek és a Python-források tartalma része az azonosítónak. A külső programok verzióját nem figyeljük. A teljes fájlok ellenőrzése induláskor időt igényelhet.
+
+Kilenc helyi folyamatpróba sikerült, köztük a megszakítás, a sérült narráció, a forráscsere és a mintahangos FFmpeg-export. Az 55 perces teljes AI-folyamat mérése még hátravan.
