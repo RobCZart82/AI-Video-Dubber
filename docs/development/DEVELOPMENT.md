@@ -377,3 +377,10 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - A fordításellenőrző megjelöli az ismétlődő számok és rövid szócsoportok egy részét. Automatikus törlés nincs. A single-coil hangszedő kísérleti felolvasása szingöl koil, összehasonlító mintával, meghallgatásra vár.
 - 39 célzott helyi teszt sikeres. A korábbi teljes 1013 egységes angol átirat csoportosítási próbája 434 csoportot eredményezett, 0 ms szünetátfedéssel és három ismétlésjelzéssel. Ez csak szöveges próba.
 - A mentett 114,02 s ablakon valódi Whisper, OPUS és Imre futással 33 átirategység, 20 fordítási és 16 felolvasási egység készült, a legnagyobb gyorsítás 1,16× volt. A kezdő öt mentett VAD-ablak külön próbáján a hatodik felolvasási egység 1,61× tempót igényelt, a feldolgozás megállt. A what makes him tick fordítása is hibás. A teljes automatikus exporthoz még szükséges a túl hosszú önálló mondatok jelentéshű átfogalmazása és a kontextus javítása.
+
+
+### 2026-12-12 – Testing4, közönséghez szóló interjúbevezető
+
+- A kézi fordítás elsőbbséget élvez. Teljes mondatokra korlátoztuk a „mi hajtja” és a gitárbemutató javítását. A többes számhoz az aktuális és legfeljebb négy korábbi egységben, 40 másodpercen belül keresünk közönségre utaló megszólítást. Beszélőváltásnál ez még tévedhet.
+- A túl hosszú zárómondat rövidebb alakja csak a felolvasást érinti. A mentett nyolc angol egységen OPUS és Imre használatával az eddigi 1,61× helyett 1,17× kellett a 2,37 másodperces helyen. Mind a 35,08 másodpercnyi forrásidőt lefedtük. Az „egy kicsit” visszaállítása után nem maradt automatikus nyelvi vagy számhiba-jelzés.
+- 49 célzott teszt sikerült. A következő ellenőrzéshez más interjúk és beszélőváltások kellenek. A próba nem terjedt ki a teljes videóra.

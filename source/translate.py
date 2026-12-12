@@ -82,7 +82,12 @@ def main():
         items = grouped
     from .translation_units import translate_window
 
+    from .interview_phrases import interview_phrase
+
     def translate_unit(unit):
+        phrase = interview_phrase(unit, audience)
+        if phrase:
+            return phrase
         inputs = tokenizer(unit, return_tensors="pt")
         if inputs["input_ids"].shape[1] > model.config.max_position_embeddings:
             raise ValueError("Translation input exceeds model capacity")
@@ -96,6 +101,9 @@ def main():
         return apply_technical_glossary(unit, hu, guitar) if guitar else hu
 
     for i, (start, end, text) in enumerate(items, 1):
+        nearby = " ".join(line for begin, _, line in items[max(0, i-5):i]
+                          if start - begin <= 40000)
+        audience = bool(re.search(r"\b(?:you guys|hi everybody)\b", nearby, re.I))
         try:
             hu = translate_window(text, translate_unit, phrases, key, correct)
         except ValueError as exc:
