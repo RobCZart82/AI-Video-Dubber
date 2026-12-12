@@ -384,3 +384,9 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - A kézi fordítás elsőbbséget élvez. Teljes mondatokra korlátoztuk a „mi hajtja” és a gitárbemutató javítását. A többes számhoz az aktuális és legfeljebb négy korábbi egységben, 40 másodpercen belül keresünk közönségre utaló megszólítást. Beszélőváltásnál ez még tévedhet.
 - A túl hosszú zárómondat rövidebb alakja csak a felolvasást érinti. A mentett nyolc angol egységen OPUS és Imre használatával az eddigi 1,61× helyett 1,17× kellett a 2,37 másodperces helyen. Mind a 35,08 másodpercnyi forrásidőt lefedtük. Az „egy kicsit” visszaállítása után nem maradt automatikus nyelvi vagy számhiba-jelzés.
 - 49 célzott teszt sikerült. A következő ellenőrzéshez más interjúk és beszélőváltások kellenek. A próba nem terjedt ki a teljes videóra.
+
+### 2026-12-12 – Testing3 V3, Mark Knopfler-interjú
+
+- A felhasználó a korábbi változatokhoz képest hallható javulást észlelt az idegen kifejezések kiejtésében és a szinkron összhatásában. Ez a teljes változatra adott visszajelzés, az egyes szavakat külön még nem értékeltük.
+- Az ellenőrzött magyar fordítást és a háttérkeverést megtartottuk. A 13 újramondott részletben a beépített Stratocaster és humbucker szabályok mellett kézi kiejtési mintákat is használtunk, például a Dire Straits, Les Paul, Gibson, slide és Sultans of Swing esetében.
+- Következő próba során ugyanazokat a részleteket kézi helyettesítés nélkül is hasonlítsuk össze a V3-mal. Új mondatokon ellenőrizzük a toldalékokat és a többértelmű szavakat, mielőtt bővítjük az automatikus kiejtési szótárt.
