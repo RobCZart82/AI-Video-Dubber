@@ -78,6 +78,9 @@ def language_warnings(source, target):
         if not left or not right:
             continue
         flags = []
+        if re.search(r"(?<!\w)(\$\d+(?:\.\d+)?|\d+(?:\.\d+)?)(?:,\s+|\s+)\1(?![\w.])", left) or \
+                re.search(r"\b(\w+(?:\s+\w+){2,5})\b[,\s]+\1\b", left, re.I):
+            flags.append("possible_source_repetition")
         if len(left.split()) >= 20 and len(right.split()) * 2 < len(left.split()):
             flags.append("possible_omission")
         if guitar:
