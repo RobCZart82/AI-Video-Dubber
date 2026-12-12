@@ -41,9 +41,7 @@ def number_tokens(text):
     return Counter(_NUMBER.findall(text))
 
 
-def numeric_warnings(source, target):
-    """Compare explicit number tokens across temporally overlapping cue groups."""
-    result = []
+def overlap_groups(source, target):
     # Connected components of the interval overlap graph; adjacent cues alone
     # are not connected, but a merged translation may connect several cues.
     events = sorted([(s, e, 0, t) for s, e, t in source] +
@@ -51,11 +49,18 @@ def numeric_warnings(source, target):
     groups = []
     for start, end, side, content in events:
         if not groups or start >= groups[-1][1]:
-            groups.append([start, end, Counter(), Counter()])
+            groups.append([start, end, [], []])
         group = groups[-1]
         group[1] = max(group[1], end)
-        group[2 + side].update(number_tokens(content))
-    for start, end, a, b in groups:
+        group[2 + side].append(content)
+    for start, end, left, right in groups:
+        yield start, end, " ".join(left), " ".join(right)
+
+
+def numeric_warnings(source, target):
+    result = []
+    for start, end, left, right in overlap_groups(source, target):
+        a, b = number_tokens(left), number_tokens(right)
         if a != b:
             result.append({
                 "interval_ms": [start, end],
@@ -63,6 +68,28 @@ def numeric_warnings(source, target):
                 "target_only": dict(b - a),
             })
     return result
+
+
+def language_warnings(source, target):
+    """Advisory EN/HU heuristics. Never rewrite an ambiguous retained word."""
+    from .technical_glossary import guitar_context
+    guitar = guitar_context(source)
+    for start, end, left, right in overlap_groups(source, target):
+        if not left or not right:
+            continue
+        flags = []
+        if len(left.split()) >= 20 and len(right.split()) * 2 < len(left.split()):
+            flags.append("possible_omission")
+        if guitar:
+            for term in ("stratocaster", "humbucker", "single-coil"):
+                pattern = r"\b" + term.replace("-", "[ -]")
+                if re.search(pattern + r"s?\b", left, re.I):
+                    if not re.search(pattern + r"(?:-?\w{1,5})?\b", right, re.I):
+                        flags.append("check_term:" + term)
+                    elif term == "single-coil":
+                        flags.append("review_pronunciation:" + term)
+        if flags:
+            yield {"interval_ms": [start, end], "flags": flags}
 
 
 def review(source, target):
@@ -75,6 +102,7 @@ def review(source, target):
     missing_ms = sum(e - s for s, e in missing)
     return {
         "numeric_token_warnings": numeric_warnings(source, target),
+        "language_warnings": list(language_warnings(source, target)),
         "source_cues": len(a),
         "target_cues": len(b),
         "source_ms": total,
