@@ -161,12 +161,12 @@ class DesktopTests(unittest.TestCase):
             self.assertTrue(w.fields["protected"].isVisible())
             w.fields["protected"].setText(values["protected"])
             args = self.ui.command(2, values, root / "out.wav")
-            self.assertEqual(args[-2:], ["--protected-srt", values["protected"]])
+            self.assertEqual(args[-2:], ["--protected-srt", str(Path(values["protected"]).resolve())])
             w.step.setCurrentIndex(3)
             self.assertTrue(w.fields["protected"].isVisible())
             self.assertEqual(w.fields["protected"].text(), values["protected"])
             args = self.ui.command(3, values, root / "out.mp4")
-            self.assertEqual(args[-2:], ["--protected-srt", values["protected"]])
+            self.assertEqual(args[-2:], ["--protected-srt", str(Path(values["protected"]).resolve())])
             values["speech_mask"] = ""
             with self.assertRaisesRegex(ValueError, "speech mask"):
                 self.ui.command(3, values, root / "out.mp4")

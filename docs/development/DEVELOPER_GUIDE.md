@@ -171,7 +171,9 @@ The JSON report lists uncovered source intervals and translated intervals outsid
 the original speech timing, in milliseconds. It accepts merged or split cues;
 exit status 1 indicates uncovered source timing, 2 invalid input. A complete
 timing match does not establish semantic accuracy or actual speech coverage.
-Merged cues can span gaps; inspect them for protected demonstrations. The
+Simple Mode passes `--strict-timing` to also stop with status 1 when a translated
+cue extends outside source speech, including across a gap between cues.
+For manual review without that option, inspect gaps for demonstrations. The
 report does not change either file.
 
 `numeric_token_warnings` compares literal ASCII digit sequences (including

@@ -402,3 +402,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - A fordításellenőrző az átfedő időablakok angol és magyar szavait párosítja. A gyakori, nagybetűs, kötőjeles vagy számot tartalmazó találatokból az első előfordulást, a magyar alakot és az érintett ablakok számát mutatja. A lista csak javaslat, a hang és a felirat nem változik.
 - Mentett feliratokkal a Vital példában a release négy, az attack két ablakban szerepelt. A Fender videóban a Noiseless nyolc ablakban fordult elő. A Knopfler példában nem érkezett javaslat. A hibás angol átirat (Fender helyett Offend a) elfedhet ismert neveket is.
 - Az első változat korlátozott toldaléklistát használ és szavanként keres. Következő cél a többszavas kifejezések csoportosítása és az átirathibák jelzése.
+
+### 2026-12-12 – Forráskódaudit és Testing3 export
+
+A [részletes audit](AUDIT-2026-12-12.md) rögzíti a reprodukált hibákat, a javításokat és a béta előtti nyitott próbákat. A 129 helyi teszt sikerült. Az eredeti hang hosszát is figyelembe vevő export a korábban elutasított V3 narrációval végigment. Az automatikus ellenőrzés a beszédablakokon kívülre nyúló fordítást már a felolvasás előtt megállítja.

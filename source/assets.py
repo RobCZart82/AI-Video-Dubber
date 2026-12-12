@@ -14,7 +14,10 @@ def check(path, entry):
     if path.stat().st_size != entry["size"]:
         raise ValueError(f"Wrong size: {path}")
     with path.open("rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != entry["sha256"]:
+        digest = hashlib.sha256()
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(block)
+        if digest.hexdigest() != entry["sha256"]:
             raise ValueError(f"Wrong SHA-256: {path}")
 
 

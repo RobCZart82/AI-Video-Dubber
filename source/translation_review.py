@@ -130,13 +130,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
+    parser.add_argument("--strict-timing", action="store_true",
+                        help="Also reject narration outside source speech intervals")
     args = parser.parse_args()
     try:
         report = review_files(args.source, args.target)
     except (OSError, ValueError) as exc:
         parser.exit(2, f"Error: {exc}\n")
     print(json.dumps(report, indent=2))
-    return 0 if not report["uncovered_source_ms"] else 1
+    if report["uncovered_source_ms"] or (args.strict_timing and report["target_outside_source_ms"]):
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

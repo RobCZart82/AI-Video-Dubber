@@ -72,6 +72,7 @@ class Tests(unittest.TestCase):
                 return sp.check_output(
                     [
                         "ffmpeg",
+                        "-nostdin",
                         "-v",
                         "error",
                         "-i",
@@ -174,12 +175,12 @@ class Tests(unittest.TestCase):
             self.assertEqual(streams[1]["disposition"]["default"], 1)
             # Decode both channels after narration ended; they must remain distinct.
             def channel(index):
-                return sp.check_output(["ffmpeg", "-v", "error", "-ss", "1.2",
+                return sp.check_output(["ffmpeg", "-nostdin", "-v", "error", "-ss", "1.2",
                     "-i", str(out), "-map", "0:a:1", "-af", f"pan=mono|c0=c{index}",
                     "-f", "s16le", "-"])
             self.assertNotEqual(channel(0), channel(1))
             for mapping in ("0:a:0", "0:v:0"):
                 def digest(path):
-                    return sp.check_output(["ffmpeg", "-v", "error", "-i", str(path),
+                    return sp.check_output(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path),
                         "-map", mapping, "-c", "copy", "-f", "hash", "-"])
                 self.assertEqual(digest(video), digest(out))

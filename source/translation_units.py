@@ -26,10 +26,16 @@ def translation_units(text, limit=200):
         yield " ".join(pending)
 
 
+def _checked_translation(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Empty translation unit or invalid manual translation")
+    return " ".join(value.split())
+
+
 def translate_window(text, translate, phrases, key, correct):
     """Manual whole-cue overrides take precedence over automatic segmentation."""
     if key(text) in phrases:
-        return phrases[key(text)]
+        return _checked_translation(phrases[key(text)])
     result = []
     for unit in translation_units(text):
         if key(unit) in phrases:
@@ -38,7 +44,5 @@ def translate_window(text, translate, phrases, key, correct):
             hu = translate(unit).strip()
             if hu:
                 hu = correct(unit, hu)
-        if not hu or not hu.strip():
-            raise ValueError("Empty translation unit")
-        result.append(hu)
+        result.append(_checked_translation(hu))
     return " ".join(result)
