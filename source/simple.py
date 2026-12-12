@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QTool
                                QFormLayout, QComboBox, QDialogButtonBox, QMessageBox,
                                QPlainTextEdit, QProgressBar)
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 STRINGS = {
     "video": ("Choose English MP4…", "Angol MP4 kiválasztása…"),
     "target": ("Target language: Hungarian", "Célnyelv: magyar"),
@@ -71,6 +71,7 @@ class SimpleWindow(QWidget):
         self.pending = ""
         self.decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
         self.process = QProcess(self)
+        self.process.setWorkingDirectory(str(ROOT))
         self.process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         self.process.readyReadStandardOutput.connect(self.read_output)
         self.process.finished.connect(self.finished)
@@ -193,7 +194,7 @@ class SimpleWindow(QWidget):
     def choose_video(self):
         path, _ = QFileDialog.getOpenFileName(self, self.tr_key("video"), "", "MP4 (*.mp4)")
         if path:
-            self.video = Path(path)
+            self.video = Path(path).resolve()
             self.output = None
             self.state = "ready"
             self.refresh()
@@ -216,9 +217,9 @@ class SimpleWindow(QWidget):
         self.stop_requested = False
         self.state = "preparing"
         self.refresh()
-        self.process.start(sys.executable, [str(ROOT / "model_setup.py"),
-                           str(self.settings.value("assets", str(self.model_root / "assets"))),
-                           str(self.settings.value("mrx", str(self.model_root / "mrx")))])
+        self.process.start(sys.executable, ["-m", "source.model_setup",
+                           str(Path(self.settings.value("assets", str(self.model_root / "assets"))).resolve()),
+                           str(Path(self.settings.value("mrx", str(self.model_root / "mrx"))).resolve())])
 
     def start_job(self):
         if self.video is None or self.state in ("running", "preparing"):
@@ -228,7 +229,7 @@ class SimpleWindow(QWidget):
                                               "MP4 (*.mp4)")
         if not path:
             return
-        self.output = Path(path)
+        self.output = Path(path).resolve()
         try:
             self.cancel_dir = tempfile.TemporaryDirectory(prefix="avd-stop-")
         except OSError as exc:
@@ -243,9 +244,9 @@ class SimpleWindow(QWidget):
         self.decoder.reset()
         self.state = "running"
         self.refresh()
-        self.process.start(sys.executable, [str(ROOT / "pipeline.py"), str(self.video),
-                           str(self.settings.value("assets", str(self.model_root / "assets"))),
-                           str(self.settings.value("mrx", str(self.model_root / "mrx"))), str(self.output),
+        self.process.start(sys.executable, ["-m", "source.pipeline", str(self.video),
+                           str(Path(self.settings.value("assets", str(self.model_root / "assets"))).resolve()),
+                           str(Path(self.settings.value("mrx", str(self.model_root / "mrx"))).resolve()), str(self.output),
                            "--cancel-file", str(Path(self.cancel_dir.name) / "stop")])
 
     def request_stop(self):

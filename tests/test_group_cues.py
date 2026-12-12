@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import unittest
 
-from translate import group_cues
-from translation_review import review
+from source.translate import group_cues
+from source.translation_review import review
 
 
 class GroupTests(unittest.TestCase):

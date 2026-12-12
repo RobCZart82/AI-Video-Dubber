@@ -6,7 +6,7 @@ from pathlib import Path
 try:
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication
-    from simple import SimpleWindow
+    from source.simple import SimpleWindow
 except ImportError:
     SimpleWindow = None
 
@@ -19,6 +19,7 @@ class SimpleTests(unittest.TestCase):
             settings = QSettings(str(Path(folder) / "settings.ini"), QSettings.Format.IniFormat)
             settings.setValue("language", "hu")
             window = SimpleWindow(settings)
+            self.assertEqual(Path(window.process.workingDirectory()), Path(__file__).resolve().parents[1])
             self.assertEqual(window.start.text(), "Videó szinkronizálása…")
             self.assertFalse(window.start.isEnabled())
             window.video = Path("example.mp4")

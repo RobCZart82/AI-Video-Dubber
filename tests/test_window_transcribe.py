@@ -5,8 +5,8 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from dub import cues
-from window_transcribe import transcribe_windows
+from source.dub import cues
+from source.window_transcribe import transcribe_windows
 
 
 class WindowTests(unittest.TestCase):
@@ -28,8 +28,8 @@ class WindowTests(unittest.TestCase):
             with wave.open(str(clip)) as w:
                 lengths.append(w.getnframes())
             Path(args[args.index("-of") + 1] + ".txt").write_text(next(answers))
-        with patch("window_transcribe.detect", return_value=windows), \
-             patch("window_transcribe.subprocess.run", side_effect=recognize):
+        with patch("source.window_transcribe.detect", return_value=windows), \
+             patch("source.window_transcribe.subprocess.run", side_effect=recognize):
             transcribe_windows(self.wav, self.root / "model", self.root / "vad",
                                self.out, self.root)
         return lengths

@@ -10,8 +10,8 @@ import tempfile
 import wave
 from pathlib import Path
 
-from audio_preserve import build_background
-from speech_mask import detect
+from .audio_preserve import build_background
+from .speech_mask import detect
 
 
 def probe(path):
@@ -138,7 +138,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 raise ValueError(f"Silent cue {i + 1}")
             limit = (end - start) * 96
             if compact_hu and len(data) > limit:
-                from narration_compact import compact_hungarian
+                from .narration_compact import compact_hungarian
                 candidate = compact_hungarian(spoken[i])
                 if candidate != spoken[i]:
                     alternate = synthesize(candidate, tmp / f"{i}-compact.wav")
@@ -362,7 +362,7 @@ def main():
                 export(a.video, a.voice, out, bed, source_language=a.source_language,
                        target_language=a.target_language)
             elif a.action == "separate-background":
-                from separate_background import load_model, separate_wav
+                from .separate_background import load_model, separate_wav
                 track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
                 if not track or int(track["channels"]) not in (1, 2):
                     raise ValueError("Separation requires mono or stereo source audio")
@@ -406,7 +406,7 @@ def main():
                 if a.action == "detect-speech":
                     detect(tmp / "input.wav", a.model, out)
                 elif a.vad_model:
-                    from window_transcribe import transcribe_windows
+                    from .window_transcribe import transcribe_windows
                     transcribe_windows(tmp / "input.wav", a.model, a.vad_model, out, tmp)
                     cues(out.read_text(encoding="utf-8-sig"))
                 else:

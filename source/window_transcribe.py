@@ -5,7 +5,7 @@ import subprocess
 import wave
 from pathlib import Path
 
-from speech_mask import detect, stamp
+from .speech_mask import detect, stamp
 
 
 def transcribe_windows(wav, model, vad_model, destination, tmp):

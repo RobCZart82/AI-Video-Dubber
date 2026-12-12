@@ -7,8 +7,8 @@ import shutil
 import tempfile
 import zipfile
 
-from assets import prepare_assets
-from separate_background import SOURCE_SHA, WEIGHTS_SHA, verify
+from .assets import prepare_assets
+from .separate_background import SOURCE_SHA, WEIGHTS_SHA, verify
 
 ROOT = Path(__file__).resolve().parent
 ARCHIVE = "sources/cocktail-fork-separation.zip"

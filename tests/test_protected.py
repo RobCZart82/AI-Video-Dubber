@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dub import narrate, validate_protected
+from source.dub import narrate, validate_protected
 
 
 class ProtectedTests(unittest.TestCase):
@@ -26,7 +26,7 @@ class ProtectedTests(unittest.TestCase):
             srt, demo, out = (root / n for n in ("hu.srt", "demo.srt", "out.wav"))
             srt.write_text("1\n00:00:00,000 --> 00:00:02,000\nHello")
             demo.write_text("1\n00:00:01,000 --> 00:00:03,000\nDemo")
-            with patch("dub.sp.run") as run:
+            with patch("source.dub.sp.run") as run:
                 with self.assertRaisesRegex(ValueError, "protected demonstration"):
                     narrate(srt, root / "model", out, root, protected_srt=demo)
                 run.assert_not_called()
@@ -37,7 +37,7 @@ class ProtectedTests(unittest.TestCase):
 
     def test_export_protection(self):
         import wave
-        from dub import validate_export_protection
+        from source.dub import validate_export_protection
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             mask, voice = root / "mask.srt", root / "voice.wav"

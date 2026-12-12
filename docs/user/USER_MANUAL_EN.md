@@ -94,7 +94,7 @@ tested functionality will be described as available. Publish a separate English 
 
 ## Multiple speakers (experimental CLI)
 
-Use `dub.py speak translated.srt fallback.onnx narration.wav --speaker-manifest speakers.json`. The JSON contains a speaker-to-local-model map and one speaker ID per translated subtitle cue, in file order. Relative model paths are resolved beside the JSON. The fallback model is unused in manifest mode. No automatic speaker recognition yet.
+Use `python -m source.dub speak translated.srt fallback.onnx narration.wav --speaker-manifest speakers.json`. The JSON contains a speaker-to-local-model map and one speaker ID per translated subtitle cue, in file order. Relative model paths are resolved beside the JSON. The fallback model is unused in manifest mode. No automatic speaker recognition yet.
 
 ```json
 {"speakers":{"A":"voice-a.onnx","B":"voice-b.onnx"},"cues":["A","B","A"]}

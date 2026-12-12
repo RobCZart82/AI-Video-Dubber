@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
-from pipeline import Cancelled, run_pipeline
+from source.pipeline import Cancelled, run_pipeline
 
 
 class PipelineTests(unittest.TestCase):
@@ -36,17 +36,20 @@ class PipelineTests(unittest.TestCase):
         run = Mock()
         self.invoke(run)
         commands = [c.args[0] for c in run.call_args_list]
-        self.assertEqual([Path(c[1]).name for c in commands],
-                         ["dub.py", "translate.py", "translation_review.py",
-                          "dub.py", "dub.py", "dub.py"])
+        self.assertTrue(all(c[1] == "-m" for c in commands))
+        self.assertTrue(all(call.kwargs["cwd"] == Path(__file__).resolve().parents[1]
+                            for call in run.call_args_list))
+        self.assertEqual([c[2] for c in commands],
+                         ["source.dub", "source.translate", "source.translation_review",
+                          "source.dub", "source.dub", "source.dub"])
         self.assertEqual(commands[0][-2:], ["--vad-model", str((self.assets / "vad/ggml-silero-v5.1.2.bin").resolve())])
         self.assertEqual(commands[1][-2:], ["--group-cues", "--technical-glossary"])
         self.assertEqual(commands[3][-3:], ["--max-tempo", "1.25", "--compact-hu"])
         self.assertEqual(commands[-1][-6], "--speech-mask")
-        self.assertEqual(commands[-1][-5], commands[0][5])
+        self.assertEqual(commands[-1][-5], commands[0][6])
         self.assertEqual(commands[-1][-3], commands[-2][-1])
         self.assertEqual(commands[-1][-2:], ["--bed-gain-db", "-6.0"])
-        self.assertFalse(Path(commands[0][5]).parent.exists())
+        self.assertFalse(Path(commands[0][6]).parent.exists())
         self.assertEqual(self.video.read_bytes(), b"original")
 
     def test_failure_stops_pipeline(self):
@@ -97,7 +100,7 @@ class PipelineTests(unittest.TestCase):
 
     def test_real_export_with_fixture_audio(self):
         # Mock AI stages only; exercise the actual FFmpeg export.
-        from dub import ff, probe
+        from source.dub import ff, probe
         self.video.unlink()
         ff("-f", "lavfi", "-i", "color=s=128x72:d=3",
            "-f", "lavfi", "-i", "sine=frequency=440:d=3",
@@ -105,17 +108,17 @@ class PipelineTests(unittest.TestCase):
         fixture = "1\n00:00:00,000 --> 00:00:01,000\nSpeech\n"
 
         def run(command, **kwargs):
-            script = Path(command[1]).name
-            if script == "translate.py":
-                Path(command[4]).write_text(fixture)
-            elif script == "translation_review.py":
-                subprocess.run(command, **kwargs)
-            elif command[2] == "transcribe":
+            script = command[2]
+            if script == "source.translate":
                 Path(command[5]).write_text(fixture)
-            elif command[2] == "speak":
+            elif script == "source.translation_review":
+                subprocess.run(command, **kwargs)
+            elif command[3] == "transcribe":
+                Path(command[6]).write_text(fixture)
+            elif command[3] == "speak":
                 ff("-f", "lavfi", "-i", "sine=frequency=900:d=0.8",
-                   "-c:a", "pcm_s16le", command[5])
-            elif command[2] == "separate-background":
+                   "-c:a", "pcm_s16le", command[6])
+            elif command[3] == "separate-background":
                 ff("-i", self.video, "-map", "0:a:0", "-af", "volume=0.5",
                    "-c:a", "pcm_s16le", command[-1])
             else:

@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from assets import check
-from dub import cues, export, ff, probe, preserved_bed, language_code
-from translate import key, stamp
+from source.assets import check
+from source.dub import cues, export, ff, probe, preserved_bed, language_code
+from source.translate import key, stamp
 
 
 class Tests(unittest.TestCase):
@@ -91,7 +91,7 @@ class Tests(unittest.TestCase):
             old = o.read_bytes()
             self.assertNotEqual(
                 sp.run(
-                    [sys.executable, "dub.py", "export", v, w, o],
+                    [sys.executable, "-m", "source.dub", "export", v, w, o],
                     check=False,
                     capture_output=True,
                 ).returncode,
@@ -149,7 +149,7 @@ class Tests(unittest.TestCase):
             root = Path(d)
             out = root / "out.mp4"
             for options in (["--bed-gain-db=-12"], ["--bed-gain-db=nan"], ["--bed-gain-db=1"]):
-                result = sp.run([sys.executable, "dub.py", "export", str(root / "in.mp4"),
+                result = sp.run([sys.executable, "-m", "source.dub", "export", str(root / "in.mp4"),
                                  str(root / "voice.wav"), str(out), *options],
                                 capture_output=True, text=True)
                 self.assertNotEqual(result.returncode, 0)

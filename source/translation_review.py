@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from dub import cues
+from .dub import cues
 
 
 def difference(left, right):

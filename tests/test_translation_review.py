@@ -1,5 +1,5 @@
 import unittest
-from translation_review import review, difference
+from source.translation_review import review, difference
 
 
 class TranslationReviewTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 # Dependency inventory · 2026-12-08
 
 Only original code and examples are included in the repository. Keep the two
-backup archives private pending review. Each assets.json URL pins a revision.
+backup archives private pending review. Each `source/assets.json` URL pins a revision.
 SHA-256 identifies the downloaded bytes. A checksum does not grant rights.
 
 | Component | Role and current decision |

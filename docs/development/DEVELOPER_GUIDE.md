@@ -9,6 +9,8 @@ prototype runs locally after setup. Review the translation before rendering.
 
 ## Setup
 
+Run the commands from the repository root. Application code and the pinned model manifest live in `source/`; downloaded models remain in the ignored root-level `assets/` directory. Use `python -m source.<module>` instead of the former root-level script commands.
+
 Use Python 3.11 or 3.12 in a virtual environment. Install FFmpeg and ffprobe
 on PATH. Install the Python packages with `python -m pip install -r requirements.txt`.
 For transcription, install whisper-cli or extract the pinned whisper.cpp source,
@@ -20,18 +22,19 @@ cmake --build build --config Release --target whisper-cli
 ```
 
 Extract the two private backups in the repository root, preserving their
-shared assets/ folder, or run `python assets.py fetch assets` (about 1 GB).
+shared assets/ folder, or run `python -m source.assets fetch assets` (about 1 GB).
 Use --group imre, opus, whisper, vad or sources for a subset. Run
-`python assets.py verify assets` offline to check sizes and SHA-256.
+`python -m source.assets verify assets` offline to check sizes and SHA-256.
 Keep a backup. Regenerated upstream ZIPs can differ even at the same commit.
 Investigate mismatches before changing the manifest.
 
-Simple Mode also requires `whisper-vad-speech-segments` on PATH and the pinned Silero model (`python model_setup.py assets mrx` prepares the required models). Its translation uses `--technical-glossary` and narration uses `--compact-hu --max-tempo 1.25`; both switches are optional for manual CLI use. Compaction tries only reviewed equivalent phrases and never extends speech windows.
+Simple Mode also requires `whisper-vad-speech-segments` on PATH and the pinned Silero model (`python -m source.model_setup assets mrx` prepares the required models). Its translation uses `--technical-glossary` and narration uses `--compact-hu --max-tempo 1.25`; both switches are optional for manual CLI use. Compaction tries only reviewed equivalent phrases and never extends speech windows.
 
 ## Desktop interface
 
 After setup, run `python -m pip install -r requirements-desktop.txt` and
-`python desktop.py`. Select a stage to start from an existing file or work
+`python -m source.simple` for the experimental Simple Mode or
+`python -m source.desktop` for the developer workflow. In the latter, select a stage to start from an existing file or work
 through the four steps. Each successful stage fills the next input. Review
 Hungarian subtitles in a text editor before generating speech. Use a new
 filename for every render. Recheck input paths when switching projects.
@@ -44,11 +47,11 @@ Review Qt module licenses and platform plugins before packaging.
 ## Dub an English MP4
 
 ```sh
-python dub.py transcribe input.mp4 assets/whisper/ggml-base.en.bin en.srt
-python translate.py en.srt assets/opus hu.srt --phrases examples/guitar.json
+python -m source.dub transcribe input.mp4 assets/whisper/ggml-base.en.bin en.srt
+python -m source.translate en.srt assets/opus hu.srt --phrases examples/guitar.json
 # Review the Hungarian text and cue boundaries in hu.srt.
-python dub.py speak hu.srt assets/imre/hu_HU-imre-medium.onnx hu.wav
-python dub.py export input.mp4 hu.wav bilingual.mp4
+python -m source.dub speak hu.srt assets/imre/hu_HU-imre-medium.onnx hu.wav
+python -m source.dub export input.mp4 hu.wav bilingual.mp4
 ```
 
 Use new output filenames. An existing English or Hungarian SRT lets you skip
@@ -68,7 +71,7 @@ When importing an already generated narration in another language, label the
 original and dubbed tracks using lowercase three-letter ISO 639-2 codes:
 
 ```sh
-python dub.py export input.mp4 narration.wav bilingual.mp4 --source-language deu --target-language fra
+python -m source.dub export input.mp4 narration.wav bilingual.mp4 --source-language deu --target-language fra
 ```
 
 Defaults remain `eng` and `hun`. These options label tracks only; they do not
@@ -80,8 +83,8 @@ syntax and the resulting track metadata, not the actual spoken language.
 Build the additional target from the pinned whisper.cpp source:
 ```sh
 cmake --build build --config Release --target whisper-vad-speech-segments
-python assets.py fetch assets --group vad
-python dub.py detect-speech input.mp4 assets/vad/ggml-silero-v5.1.2.bin speech.srt
+python -m source.assets fetch assets --group vad
+python -m source.dub detect-speech input.mp4 assets/vad/ggml-silero-v5.1.2.bin speech.srt
 ```
 Put the executable on PATH. The desktop workflow also offers an optional
 mask-detection step; after detection it returns to export with the mask filled.
@@ -93,7 +96,7 @@ language detector, singer classifier or separation model. A zero-cue mask is val
 Use a reviewed **source speech** SRT, with only the intervals to be replaced:
 
 ```sh
-python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask en.srt
+python -m source.dub export input.mp4 hu.wav bilingual.mp4 --speech-mask en.srt
 ```
 
 Outside these intervals, the original decoded mono/stereo PCM background is
@@ -113,8 +116,8 @@ Extract the pinned `sources/cocktail-fork-separation.zip` from the asset backup
 are SHA-256 verified before loading; PyTorch 2.8+ is required.
 
 ```sh
-python dub.py separate-background input.mp4 /path/to/extracted-MRX background.wav
-python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --bed background.wav
+python -m source.dub separate-background input.mp4 /path/to/extracted-MRX background.wav
+python -m source.dub export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --bed background.wav
 ```
 
 The optional desktop separation step fills the background field upon success.
@@ -128,7 +131,7 @@ for attribution.
 ### Reduce residual speech in the separated background (experimental)
 
 ```sh
-python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --bed background.wav --bed-gain-db=-12
+python -m source.dub export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --bed background.wav --bed-gain-db=-12
 ```
 
 The optional CLI gain is limited to -60 through 0 dB (default 0, unchanged).
@@ -146,7 +149,7 @@ the estimated background produced by MRX. Keep sample rates, lengths and
 levels identical; avoid clipping when preparing the mixture.
 
 ```sh
-python audio_quality.py reference.wav mixture.wav background.wav
+python -m source.audio_quality reference.wav mixture.wav background.wav
 ```
 
 The JSON report measures error reduction against the reference (positive is
@@ -161,7 +164,7 @@ No AI dependency is required to run the evaluation itself.
 Before generating narration from reviewed subtitles, run:
 
 ```sh
-python translation_review.py en.srt hu.srt
+python -m source.translation_review en.srt hu.srt
 ```
 
 The JSON report lists uncovered source intervals and translated intervals outside
@@ -184,7 +187,7 @@ Create a separate ordered SRT containing manually reviewed speech-free
 demonstration windows, using a label such as "Guitar example" for each cue:
 
 ```sh
-python dub.py speak hu.srt assets/imre/hu_HU-imre-medium.onnx hu.wav --protected-srt demo.srt
+python -m source.dub speak hu.srt assets/imre/hu_HU-imre-medium.onnx hu.wav --protected-srt demo.srt
 ```
 
 Any positive-duration overlap rejects narration before synthesis. Touching
@@ -192,7 +195,7 @@ boundaries are allowed. No automatic shortening or shifting is performed.
 An empty protection file is allowed. This checks subtitle timing only. For export, use the same file:
 
 ```sh
-python dub.py export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --protected-srt demo.srt
+python -m source.dub export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.srt --protected-srt demo.srt
 ```
 
 The mask must exclude all protected intervals, and the zero-start 16-bit PCM
@@ -210,10 +213,10 @@ CPU PyTorch 2.8, Piper 1.9 and two synthetic English guitar sentences.
 Both sentences needed terminology review. No macOS or Windows certification yet.
 
 Original project code is distributed under GPL version 3 or later, without
-warranty. See LICENSE. External assets retain their own terms.
+warranty. See [LICENSE](../../LICENSE). External assets retain their own terms.
 
 ## Experimental automatic pipeline
 
-`python pipeline.py input.mp4 assets /path/to/extracted-MRX bilingual.mp4`
+`python -m source.pipeline input.mp4 assets /path/to/extracted-MRX bilingual.mp4`
 
 Runs all six stages locally with a single voice and the source transcript as the speech mask. Stops on a failed stage, including overlong narration. Timing review is not semantic review. No automatic language or speaker detection, cancellation UI, or calibrated Balanced profile yet; listen to the result. Existing manual workflows remain available.
