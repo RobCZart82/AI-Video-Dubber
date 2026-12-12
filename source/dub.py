@@ -132,7 +132,7 @@ def pool_short_cues(items):
 
 
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
-            compact_hu=False, share_time=False):
+            compact_hu=False, share_time=False, reuse_voice=False):
     if not math.isfinite(max_tempo) or not 1 <= max_tempo <= 2:
         raise ValueError("Maximum narration tempo must be between 1 and 2")
     items = cues(srt.read_text(encoding="utf-8-sig"))
@@ -143,21 +143,34 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
         items = pool_short_cues(items)
     models = speaker_models(items, model, speaker_manifest)
     spoken = [narration_text(words) for _, _, words in items]
-    with wave.open(str(dest), "wb") as out:
+    # Keep one model and one scratch WAV per job, including compact retries.
+    voice = active_model = None
+
+    def synthesize(text, path):
+        nonlocal voice, active_model
+        path = path.resolve()
+        clip.unlink(missing_ok=True)
+        if reuse_voice:
+            from piper_tts import PiperVoice
+            if active_model != path:
+                voice = None
+                voice = PiperVoice.load(path)
+                active_model = path
+            with wave.open(str(clip), "wb") as stream:
+                voice.synthesize_wav(text, stream)
+        else:
+            sp.run(["piper", "-m", str(path), "-f", str(clip)],
+                   input=(text + "\n").encode(), check=True)
+        return sp.check_output([
+            "ffmpeg", "-nostdin", "-v", "error", "-i", str(clip),
+            "-ac", "1", "-ar", "48000", "-f", "s16le", "-"
+        ])
+
+    with tempfile.TemporaryDirectory(dir=tmp) as scratch, wave.open(str(dest), "wb") as out:
+        clip = Path(scratch) / "cue.wav"
         out.setparams((1, 2, 48000, 0, "NONE", ""))
         for i, (start, end, words) in enumerate(items):
-            clip = tmp / f"{i}.wav"
-            def synthesize(text, path):
-                sp.run(
-                    ["piper", "-m", str(models[i].resolve()), "-f", str(path)],
-                    input=(text + "\n").encode(), check=True,
-                )
-                return sp.check_output([
-                    "ffmpeg", "-v", "error", "-i", str(path),
-                    "-ac", "1", "-ar", "48000", "-f", "s16le", "-"
-                ])
-
-            data = synthesize(spoken[i], clip)
+            data = synthesize(spoken[i], models[i])
             if not any(data):
                 raise ValueError(f"Silent cue {i + 1}")
             limit = (end - start) * 96
@@ -165,7 +178,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 from .narration_compact import compact_hungarian
                 candidate = compact_hungarian(spoken[i])
                 if candidate != spoken[i]:
-                    alternate = synthesize(candidate, tmp / f"{i}-compact.wav")
+                    alternate = synthesize(candidate, models[i])
                     if any(alternate) and len(alternate) < len(data):
                         data = alternate
                         print(f"Cue {i + 1}: used shorter Hungarian phrasing", flush=True)
@@ -367,6 +380,8 @@ def main():
             p.add_argument("--vad-model", type=Path,
                            help="Experimental: transcribe detected speech windows separately")
         if name == "speak":
+            p.add_argument("--reuse-voice", action="store_true",
+                           help="Keep the current Piper voice loaded between cues")
             p.add_argument("--share-time", action="store_true", help="Pool touching short single-voice cues")
             p.add_argument("--compact-hu", action="store_true",
                            help="Try conservative Hungarian phrasing if narration is too long")
@@ -438,7 +453,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad,atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
