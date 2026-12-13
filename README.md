@@ -8,36 +8,29 @@ AI Video Dubber is a free, open-source desktop application in development
 that helps you create dubbed versions of videos on your own computer.
 It is designed for tutorials, educational videos, interviews and demonstrations.
 
-## Features
+## What can I try?
 
-- Create Hungarian narration for English-language MP4 videos.
-- Switch between the dubbed and original audio tracks in a compatible player.
-- Keep the original video picture without re-encoding.
-- Review and correct translated text before creating the narration.
-- Experimentally preserve music, instrument sounds and other audio demonstrations.
-- Process videos locally after setup, without a paid AI subscription.
+**0.1.5-dev · Development preview**
 
-## How it works
+With the local tools and models set up, Simple Mode creates a Hungarian dub
+of an English MP4 on your computer. No paid AI subscription is required.
 
-1. Choose a video.
-2. Transcribe and translate its speech.
-3. Review the translation and generate the new voice.
-4. Save a new video with selectable audio tracks.
+1. Choose an English MP4 and select **Dub video…**.
+2. Choose a new filename and let the six steps finish.
+3. Open the video. Hungarian plays by default. Switch to the original
+   English track in a compatible player to compare.
 
-The original file remains unchanged. The current preview uses a multi-step
-workflow; a simpler integrated workflow is planned.
+The original file stays intact. The picture and first audio stream are copied.
+Check names, numbers and technical terms by ear. Translation can sound literal.
+Music may change under speech, and short passages may remain in English.
+Use the separate developer workflow to edit subtitles before narration.
 
-## Download and availability
+## Availability
 
-**Current status: 0.1.0-dev — early development preview.**
-
-The project targets Windows and macOS. Ready-to-install packages are not
-available yet. The preview can be run from source with the required local tools
-and AI models. See the [developer guide](docs/development/DEVELOPER_GUIDE.md) for setup.
-
-Real English-to-Hungarian video tests have been completed, but translation
-accuracy, voice timing and background audio separation still need improvement.
-The original speech may remain audible in the experimental dubbed mix.
+There is no public full-dubbing installer yet. Windows x64 and Apple Silicon
+test installers support a voice sample. Full dubbing requires a configured
+[source setup](docs/development/DEVELOPER_GUIDE.md) or a machine-specific
+Mac test build with its local tools and models.
 
 ## Documentation
 

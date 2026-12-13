@@ -1,5 +1,13 @@
 # Documentation
 
+**0.1.5-dev · 2026-12-13** · [English home](../README.md)
+
+Start with the manual in your language. For release readiness and planned
+translation experiments see the [current status and roadmap](development/DEVELOPMENT.md).
+The [2026-12-12 audit](development/AUDIT-2026-12-12.md) describes an older revision.
+
+## Guides
+
 - [English user manual](user/USER_MANUAL_EN.md)
 - [Magyar felhasználói kézikönyv](user/USER_MANUAL_HU.md)
 - [Magyar főoldal](README_HU.md)
@@ -17,6 +25,8 @@
 | [source/](../source/) | Application code, CLI modules and pinned model manifest |
 | `docs/user/` | End-user manuals by language |
 | `docs/development/` | Developer guides, decisions, plans and journal |
+| [packaging/](../packaging/) | Native preview builds, icon and installer scripts |
+| [licenses/](../licenses/) | Selected external license texts and notices |
 | `tests/` | Automated regression tests |
 | `examples/` | Small sample inputs |
 | `.github/` | GitHub automation |

@@ -1,17 +1,21 @@
-# AI Video Dubber · első fejlesztői változat
+# AI Video Dubber · 0.1.5-dev
 
 A [technikai útmutató](DEVELOPER_GUIDE.md) parancsait a projekt mappájában futtasd, aktivált Python-környezetben.
-A grafikus felület már elindítható forrásból. Telepítő még nincs. Az első kipróbáláshoz
-elegendő a Piper, az FFmpeg és az Imre modell.
+A gyári teszttelepítő hangpróbát kínál. A teljes egyszerű módot beállított
+forráskódból vagy géphez kötött Mac-próbacsomagból futtathatod.
+A [kézikönyv](../user/USER_MANUAL_HU.md) leírja a két felület közötti különbséget.
 
 A programkód a `source/` mappában, a letöltött modellek továbbra is a projekt gyökerében lévő, Git által figyelmen kívül hagyott `assets/` mappában találhatók. A korábbi gyökérszintű Python-fájlok helyett az új `python -m source.<modul>` parancsokat használd.
 
 ## Grafikus felület
 
-Az alapfüggőségek telepítése után futtasd a következő két parancsot.
+Telepítsd az FFmpeg és ffprobe eszközöket. A teljes feldolgozáshoz a
+`whisper-cli` és a `whisper-vad-speech-segments` is legyen elérhető a PATH-on.
+Az első modellbeszerzés internetkapcsolatot igényel.
 
 ```sh
-python -m pip install -r requirements-desktop.txt
+python -m pip install -r requirements.txt -r requirements-desktop.txt
+python -m source.model_setup assets mrx
 python -m source.simple
 ```
 
@@ -24,7 +28,7 @@ Minden mentéshez új fájlnevet válassz. Az About ablak egyelőre szöveges.
 
 ## Rövid próba
 
-Csomagold ki az AVD-models.zip fájlt a projekt mappájába. A következő parancs
+A modellek előkészítése után ellenőrizd az Imre hangfájl elérési útját. A következő parancs
 a két magyar példamondatból időzített WAV-ot készít. REAPER-ben is meghallgathatod.
 
 ```sh
@@ -35,14 +39,20 @@ Saját videónál kövesd a technikai útmutató négy feldolgozási lépését.
 nyisd meg a hu.srt fájlt UTF-8 szövegszerkesztővel. Ellenőrizd a számokat,
 mértékegységeket és a szakkifejezéseket. A példaszótár teljes mondatokat javít.
 Ha a beszéd túl hosszú, rövidítsd a mondatot vagy adj több időt a következő
-szünetből. A program szándékosan megáll, hogy ne vágja le a mondat végét.
+szünetből. A kézi parancs alapból megáll, ha túl hosszú a narráció.
+
+Az egyszerű mód a közeli zenei kifejezéseket is vizsgálja. Időhiány esetén
+rövidíthet, oldalanként 300 ms szabad időt vehet igénybe és legfeljebb
+1,25-szörös tempót használhat. A továbbra is túl hosszú szakaszok eredeti
+hangját megtartja. Az `AVD_ORIGINAL` sorokban láthatók az időpontok.
+Ha egyetlen szakasz sem fér el, a feldolgozás leáll.
 
 A magyar sáv alapértelmezett. VLC-ben a Hang menüben válthatsz az eredetire.
 Külön háttérsáv hiányában az eredeti gitárhang az angol sávon marad.
 
 ## Mentés a NAS-ra
 
-A projekt mellé tedd el a két külön archívumot is. Az AVD-sources.zip három
+A korábbi privát mentések nem részei a telepítőnek. Az AVD-sources.zip három
 külső projekt forrását tartalmazza, az AVD-models.zip a beszédfelismerő,
 fordító és magyar beszédmodelleket. Kicsomagolás után a közös assets mappát
 a python -m source.assets verify assets paranccsal ellenőrizheted. A mentés még nem

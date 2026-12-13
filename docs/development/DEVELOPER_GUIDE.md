@@ -1,9 +1,9 @@
 # AI Video Dubber — Developer setup and technical guide
 
-RobCZart · 0.1.0-dev · GPL-3.0-or-later
+RobCZart · 0.1.5-dev · GPL-3.0-or-later
 
 Create an English/Hungarian MP4 with selectable audio tracks. The desktop and command-line
-prototype runs locally after setup. Review the translation before rendering.
+prototype runs locally after setup. Use the manual workflow for pre-render subtitle review.
 
 [Magyar útmutató](GUIDE_HU.md) · [Dependencies and distribution](DEPENDENCIES.md) · [Fejlesztési napló](DEVELOPMENT.md) · [Audio preservation plan](AUDIO_PRESERVATION.md)
 
@@ -21,14 +21,13 @@ cmake -S . -B build -DWHISPER_BUILD_TESTS=OFF
 cmake --build build --config Release --target whisper-cli
 ```
 
-Extract the two private backups in the repository root, preserving their
-shared assets/ folder, or run `python -m source.assets fetch assets` (about 1 GB).
+For a complete local archive, run `python -m source.assets fetch assets` (about 1 GB).
 Use --group imre, opus, whisper, vad or sources for a subset. Run
 `python -m source.assets verify assets` offline to check sizes and SHA-256.
 Keep a backup. Regenerated upstream ZIPs can differ even at the same commit.
 Investigate mismatches before changing the manifest.
 
-Simple Mode also requires `whisper-vad-speech-segments` on PATH and the pinned Silero model (`python -m source.model_setup assets mrx` prepares the required models). Its translation uses `--technical-glossary` and narration uses `--compact-hu --max-tempo 1.25`; both switches are optional for manual CLI use. Compaction tries only reviewed equivalent phrases and never extends speech windows.
+Simple Mode also requires `whisper-vad-speech-segments` on PATH and the pinned Silero model (`python -m source.model_setup assets mrx` prepares the required models). Its translation uses `--technical-glossary` and narration uses `--compact-hu --max-tempo 1.25`; both switches are optional for manual CLI use. Compaction changes wording only. The automatic pipeline can also use spare time as described below.
 
 ## Desktop interface
 
@@ -59,14 +58,14 @@ earlier stages. Phrase overrides match whole cues ignoring punctuation and case.
 Simple Mode uses `speak --reuse-voice` to keep one Piper model loaded across
 consecutive cues and shortening attempts. Changing the model reloads it.
 Without this flag, the CLI starts Piper once per synthesis attempt.
-Both paths reuse a single temporary clip. Overlong speech stops rendering so you can shorten
+Both paths reuse a single temporary clip. By default the manual CLI rejects overlong speech so you can shorten
 the text or extend the interval. Keep cues ordered and non-overlapping.
 
-Export copies the first video and first English audio stream, adding Hungarian
+Export copies the first video and first audio stream (assumed English), adding Hungarian
 AAC as default. Other streams and subtitles are omitted. Use MP4-compatible
 inputs starting at zero. The Hungarian track contains narration only unless
 you pass `--bed background.wav` with an aligned dialogue-free mix. The original
-English track retains all sounds. Experimental separation is described below. Embedded subtitles and installers are future work.
+English track retains all sounds. Experimental separation is described below. Embedded subtitles and standalone full-dubbing installers are future work.
 
 ### Custom audio language metadata (CLI)
 
@@ -224,7 +223,28 @@ warranty. See [LICENSE](../../LICENSE). External assets retain their own terms.
 
 `python -m source.pipeline input.mp4 assets /path/to/extracted-MRX bilingual.mp4`
 
-Runs all six stages locally with a single voice and the source transcript as the speech mask. Stops on a failed stage, including overlong narration. Timing review is not semantic review. No automatic language or speaker detection, cancellation UI, or calibrated Balanced profile yet; listen to the result. Existing manual workflows remain available.
+The six stages are transcription, translation, timing review, narration,
+background separation and export. Simple Mode uses a single Hungarian voice.
+Choose an input whose first audio track is English. There is no automatic
+speaker or language selection.
+
+- Translation uses `--group-cues --technical-glossary`. Touching unfinished
+  fragments can share a window. Some music rules consult the adjacent cue
+  on either side across gaps up to three seconds without merging timestamps.
+  Manual phrase overrides take precedence. OPUS-MT remains the translator.
+  Timing coverage does not measure meaning or naturalness.
+- Narration uses `--share-time --compact-hu --reuse-voice --max-tempo 1.25`
+  and a temporary `--fallback-report`. With that report enabled, the worker
+  can use up to 300 ms of free time on each side. If a turn still exceeds the
+  limit, the pipeline excludes it from the replacement mask and logs
+  `AVD_ORIGINAL` with its interval. If nothing fits, processing fails.
+  A standalone WAV lacks the original sound. Use the pipeline for this fallback.
+- The MRX background is reduced by 6 dB in replacement windows. Check the
+  resulting mix for English leakage and instrument attacks.
+- Simple Mode passes `--resume` and `--cancel-file`. Cancellation takes effect
+  between stages. Reuse requires matching inputs and the same unused output
+  path. A narration with fallback is regenerated on resume to retain the
+  correct mask. Treat adjacent `.avd-*` directories as private media.
 
 ## Native engineering preview
 
