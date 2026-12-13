@@ -311,7 +311,7 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
         voice.resolve(),
         *extra,
         "-filter_complex",
-        mix + f"apad,atrim=duration={duration}[hu]",
+        mix + f"apad=whole_dur={duration},atrim=duration={duration}[hu]",
         "-map",
         f"0:{picture['index']}",
         "-map",
@@ -450,7 +450,7 @@ def main():
                 model_output = out if rate == 44100 else tmp / "model-output.wav"
                 separate_wav(model_input, model_output, load_model(a.model.resolve()))
                 if rate != 44100:
-                    ff("-i", model_output, "-af", f"aresample={rate},apad,atrim=end_sample={frames}",
+                    ff("-i", model_output, "-af", f"aresample={rate},apad=whole_len={frames},atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
                 narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice)

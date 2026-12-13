@@ -247,3 +247,15 @@ development machine. Do not publish these unsigned engineering previews.
 For a voice test select the verified Imre ONNX file beside its matching
 .onnx.json and choose a new WAV filename. The video picker is available
 for UI testing only. Full dubbing is disabled.
+
+### Machine-local integration test on Apple Silicon
+
+The default installer stays in voice-preview mode. For a private build, set
+`AVD_LOCAL_RUNTIME` to an absolute path ending in `local-runtime.json` before
+running the build. Its JSON keys are `python` (absolute venv interpreter),
+`assets` (verified model root), `mrx` (prepared model directory) and `bins`
+(ordered list of absolute directories for whisper-cli, whisper-vad-speech-segments,
+ffmpeg and ffprobe). Only use trusted directories. This config runs local
+executables and embeds machine-specific paths. Never publish that package.
+The worker modules are staged in worker/source inside the app. Keep the
+external runtime and models in place for the lifetime of the test.

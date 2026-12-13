@@ -440,3 +440,9 @@ A fejlesztői PKG és az Inno Setup EXE a szerző SVG-piktogramját használó a
 ### 2026-12-13 – A Mac-telepítő célmappája
 
 A kézi teszt során a PackageKit a fejlesztői példányt frissítette az Alkalmazások mappa helyett. A 0.1.1-es telepítő letiltja a csomag áthelyezését. A build ellenőrzi a kész PKG célmappáját és az áthelyezési lista ürességét. Az alkalmazás kódja változatlan. Az új kézi telepítési próba még hátravan.
+
+### 2026-12-13 – A helyi Mac-alkalmazás és a feldolgozó motor összekötése
+
+A kézi 0.1.1 próba megerősítette a telepítést, a nyelvváltást és Imre érthető beszédét. A hangminta megnyitása videóválasztás után is elérhető. A beállítások és a névjegy egyszerűsödtek. A 0.1.2 géphez kötött Mac-próba helyi motorokat használ. A megosztható előnézetben a teljes feldolgozás továbbra is le van tiltva.
+
+A Testing3 elejének 14 másodperces próbáján a Qt indítógombbal és a csomagolt feldolgozó modulokkal elkészült az angol és magyar hangsávos MP4. Az exportnál a csend hozzáadása véges hosszúságú. A hosszabb próbában a 43. beszédablak hibás időbélyege után az ismételt felismerés sikerült. 140 helyi teszt sikerült. A teljes anyag minősítése külön feladat.

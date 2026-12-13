@@ -41,6 +41,13 @@ def main():
     args = [sys.executable, "-m", "PyInstaller", "--onedir", "--name", NAME,
             "--icon", build_icon(ROOT, mac), "--paths", str(ROOT), "--specpath", "build", "--noconfirm",
             "--add-data", str(ROOT / "source/assets.json") + ":source"]
+    if os.environ.get("AVD_LOCAL_RUNTIME"):
+        config = Path(os.environ["AVD_LOCAL_RUNTIME"]).resolve(strict=True)
+        if config.name != "local-runtime.json" or not mac:
+            raise ValueError("Expected private macOS local-runtime.json")
+        args.extend(["--add-data", str(config) + ":."])
+        for path in (ROOT / "source").glob("*.py"):
+            args.extend(["--add-data", str(path) + ":worker/source"])
     for item in ("LICENSE", "THIRD_PARTY_NOTICES.md", "licenses"):
         args.extend(["--add-data", str(ROOT / item) + ":notices/" + item if item == "licenses"
                      else str(ROOT / item) + ":notices"])

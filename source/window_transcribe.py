@@ -33,7 +33,18 @@ def transcribe_windows(wav, model, vad_model, destination, tmp):
                             "-l", "en", *options, "-of", str(prefix),
                             "-f", str(clip)], check=True)
             raw = text_path.read_text(encoding="utf-8-sig").strip()
-            parts = cues(raw) if timed and raw else [(0, end - start, raw)]
+            try:
+                parts = cues(raw) if timed and raw else [(0, end - start, raw)]
+            except ValueError:
+                # A word split can create a zero-duration final Whisper segment.
+                # Re-recognize this window without word splitting, keeping the VAD bounds.
+                print(f"Invalid timestamps in window {i}, retrying as one unit", flush=True)
+                retry = prefix.with_suffix(".txt")
+                retry.unlink(missing_ok=True)
+                subprocess.run(["whisper-cli", "-m", str(Path(model).resolve()),
+                                "-l", "en", "-nt", "-otxt", "-of", str(prefix),
+                                "-f", str(clip)], check=True)
+                parts = [(0, end - start, retry.read_text(encoding="utf-8-sig").strip())]
             before = len(result)
             for a, b, words in parts:
                 text = " ".join(words.split())
