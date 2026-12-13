@@ -464,3 +464,10 @@ A kézi teszten a napló elrejtése után az ablak magas maradt, így megnőtt a
 - Ha egy egység így sem fér el, ott az eredeti hang marad. A főablak a darabszámot és az első időpontot, a napló az összes érintett időszakot jelzi. Ilyenkor folytatáskor újrageneráljuk a narrációt. Teljes kudarc esetén nincs álfordítás. A kézi parancs alapból szigorú marad.
 - 142 helyi teszt sikeres. A 14:24-es interjú mentett átiratával, fordításával és korábban leválasztott hátterével újrageneráltuk a magyar hangot és az MP4-et. Nem kellett eredeti beszédre visszaváltani. A kép és az angol hang SHA-256 értéke egyezik a forrással.
 - Nyitott feladat a friss telepítő kézi próbája, a szünetekben hallható bemutatóhangok és a szakfordítás ellenőrzése.
+
+### 2026-12-13 – Zenei szövegkörnyezet (0.1.5-dev)
+
+- A „barrel house piano player” tükörfordítása félrevezető volt. A közérthető magyar változat itt „blueszongorista”. A stílus pontos megnevezése ennél szűkebb.
+- A szakmai szótár bekapcsolásakor a közvetlen szomszédok legfeljebb három másodpercnyi szüneten át adnak zenei támpontot. A kézi fordítás elsőbbsége és a beszédablakok megmaradnak.
+- A Knopfler-interjú 01:50–02:33 részletén hat beszédablak, teljes időbeli lefedettség, nulla visszaváltás. 145 helyi teszt sikeres.
+- A javítás szabályalapú. Következő feladat más interjúkon ellenőrizni a téves találatokat és összevetni a helyi modellek mondatalkotását.
