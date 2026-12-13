@@ -135,9 +135,25 @@ class SimpleWindow(QWidget):
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(500)
         self.log.hide()
-        self.details_button.toggled.connect(self.log.setVisible)
+        self.details_button.toggled.connect(self.toggle_details)
         layout.addWidget(self.log)
         self.refresh()
+
+    def toggle_details(self, visible):
+        if visible:
+            self.compact_height = self.height()
+        self.log.setVisible(visible)
+        self.layout().activate()
+        if self.isMaximized() or self.isFullScreen():
+            return
+        height = self.compact_height
+        if visible:
+            height += self.log.sizeHint().height() + self.layout().spacing()
+            screen = self.screen()
+            if screen:
+                room = screen.availableGeometry().bottom() - self.frameGeometry().bottom()
+                height = min(height, self.compact_height + max(0, room))
+        self.resize(self.width(), height)
 
     def tr_key(self, key):
         return STRINGS[key][self.lang == "hu"]
@@ -215,7 +231,7 @@ class SimpleWindow(QWidget):
 
     def about(self):
         QMessageBox.about(self, self.tr_key("about"),
-                          '<h2>AI Video Dubber</h2>0.1.2-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
+                          '<h2>AI Video Dubber</h2>0.1.3-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
                           '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
 
     def open_sample(self):

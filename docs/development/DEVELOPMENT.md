@@ -453,3 +453,7 @@ A Testing3 elejének 14 másodperces próbáján a Qt indítógombbal és a csom
 A felhasználó a grafikus felületről elkészítette a Testing3 14 másodperces részletének szinkronját, és jól érthetőnek találta. Az eredeti kép és angol hang másolt adatfolyamainak SHA-256 értékei megegyeztek a bemenettel. A magyar sztereó hangsáv alapértelmezett, az angol választható.
 
 Az Imre hangpróba érthető, de a „Magyar hangpróba” kissé hadart. A 4,354 másodperces mintában az első mondat becsült beszédideje 0,83 s. Meghallgatásra készült egy 0,85-szörös tempójú első mondat. A videószinkron tempója és az alkalmazás beállításai változatlanok. A teljes videó időzítési problémája továbbra is nyitott.
+
+### 2026-12-13 – A részletek panel összecsukása (0.1.3)
+
+A kézi teszten a napló elrejtése után az ablak magas maradt, így megnőtt a gombok távolsága. A javítás a nyitás előtti magasságot állítja vissza, megtartva az aktuális szélességet. A teljes képernyős és maximalizált ablakokat a program nem méretezi át. A regressziós teszt mindkét nyelven háromszor ellenőrzi a méretet és a gombok helyzetét. Helyben 141 teszt sikerült.
