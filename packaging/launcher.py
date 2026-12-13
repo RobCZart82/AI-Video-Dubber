@@ -7,9 +7,9 @@ import sys
 def main():
     multiprocessing.freeze_support()
     if sys.argv[1:2] == ["-m"]:
-        from source import dub, model_setup, pipeline, translate, translation_review
+        from source import dub, model_setup, pipeline, translate, translation_review, voice_preview
         workers = {m.__name__: m for m in
-                   (dub, model_setup, pipeline, translate, translation_review)}
+                   (dub, model_setup, pipeline, translate, translation_review, voice_preview)}
         if len(sys.argv) < 3 or sys.argv[2] not in workers:
             return 2
         sys.argv = sys.argv[2:]
@@ -17,7 +17,7 @@ def main():
 
     from source.simple import QApplication, SimpleWindow
     app = QApplication(sys.argv)
-    window = SimpleWindow()
+    window = SimpleWindow(preview=True)
     window.show()
     if sys.argv[1:] == ["--smoke-test"]:
         app.processEvents()

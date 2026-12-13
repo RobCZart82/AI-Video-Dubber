@@ -231,12 +231,19 @@ Runs all six stages locally with a single voice and the source transcript as the
 Use native 64-bit Python 3.12 on Windows x64 or Apple Silicon in a fresh environment.
 
 ```sh
-python -m pip install -r requirements-desktop.txt pyinstaller==6.22.3
+python -m pip install -r requirements-desktop.txt pyinstaller==6.22.3 piper-tts==1.9.0
 python packaging/build.py
 ```
 
 This rebuilds the preview in dist and replaces previous build output of the
 same name. The preview exercises the Simple Mode window, the worker dispatch
 table, and a real subtitle review from a separate working directory. It does
-not include the AI inference dependencies, external media tools or models.
-Do not distribute it as an installer. The native CI jobs do not publish artifacts.
+not include translation, separation, external media tools or models. Piper is included for a local voice test.
+Do not distribute it as an installer. Only manual workflow runs retain installer artifacts for three days.
+
+After building, use `bash packaging/mac.sh` on macOS or compile
+`packaging/windows.iss` with Inno Setup 6 on Windows. Test only on a
+development machine. Do not publish these unsigned engineering previews.
+For a voice test select the verified Imre ONNX file beside its matching
+.onnx.json and choose a new WAV filename. The video picker is available
+for UI testing only. Full dubbing is disabled.

@@ -431,3 +431,7 @@ A helyi mentést a rögzített Piper forráscsomaggal és a külön tárolt VAD 
 ### 2026-12-13 – Natív fejlesztői próbacsomag
 
 Közös indító készült az egyszerű felülethez és az öt háttérmodulhoz. A macOS ARM64 alkalmazás helyben elindult képernyő nélküli Qt teszten. Az ékezetes útvonal, a hiányzó fordítás hibakódja és a külön tárolt modellek offline ellenőrzése sikerült. 136 helyi teszt sikeres. A következő feladat az AI-függőségek és külső programok beépítése, majd a telepítők ellenőrzése.
+
+### 2026-12-13 – Első telepítési és hangpróba
+
+A fejlesztői PKG és az Inno Setup EXE a szerző SVG-piktogramját használó alkalmazást csomagolja. A Piper helyi, ellenőrzött Imre modellt kér. A teljes videószinkron gombja szándékosan inaktív. A Macen a PKG kicsomagolt alkalmazása 4,3 másodperces hangot készített, 138 teszt sikerült. A valódi kézi telepítés, a látható felület ellenőrzése és a meghallgatás még hátravan. A próbacsomag nem nyilvános kiadás.
