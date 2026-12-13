@@ -1,12 +1,23 @@
 # Eredeti hangok megőrzése szinkronizáláskor
 
-Állapot: elfogadott termékkövetelmény, PCM-maszk, VAD és MRX integráció kísérleti (2026-12-08).
+## Jelenlegi működés · 2026-12-13
+
+Az egyszerű mód a Silero beszédablakaiból készült átiratot használja maszkként.
+A cserélt szakaszokon az MRX által becsült háttér 6 dB-lel halkabb.
+A maszkon kívüli eredeti PCM háttér megőrzése és a kész magyar AAC-sáv
+hangzása külön vizsgálandó. A narráció oldalanként legfeljebb 300 ms szabad
+időre is átnyúlhat, ezért a bemutatók kezdetét és lecsengését is hallgassuk meg.
+
+A túl hosszú, kihagyott narráció helyén az eredeti hang marad. Ezt jelzi
+az `AVD_ORIGINAL` bejegyzés. A szeparációból eredő halk beszédmaradékot
+a program nem jelöli így. Kézzel védett bemutatókhoz a részletes felület
+vagy a [parancssor](DEVELOPER_GUIDE.md) használható.
 
 ## Cél
 
 Egy gitár-, erősítő- vagy szintetizátor-bemutatóban az eredeti hangszerhang, zaj, zene, zenei ének és hangeffektus a prezentáció része lehet. A magyar hangsávban csak a fordítandó magyarázó beszédet cseréljük le. A bemutatóhangok beszédmentes és beszéddel egyidejű szakaszokban is megmaradjanak. Az eredeti angol hangsáv továbbra is teljes egészében választható.
 
-## Tervezett jelfeldolgozás
+## Célállapot és további kísérletek
 
 ```mermaid
 flowchart TD
@@ -33,17 +44,11 @@ flowchart TD
 6. A háttér és az időzített narráció keverése. Alapértelmezésben nincs globális háttérhalkítás, automatikus zajszűrés vagy dinamika-kompresszió. Szükség esetén csak a beszéd alatti részeken állítható halkítás, szintillesztés és csúcsértékvédelem. A beszédmentes részek maradjanak érintetlenek a PCM-munkasávban.
 7. A videósáv és az eredeti hang változatlan kódolt streamként kerüljön a kimenetbe, ha a konténer engedi. A magyar hangsáv exportálható WAV-ként és MP4-ben AAC-ként. AAC újrakódolás miatt a magyar sávban a beszédmentes részek dekódolt mintái nem feltétlenül bitazonosak; a veszteségmentes munkasávon ellenőrizzük a mintapontosságot.
 
-## Első implementációs mérföldkövek
+## Ellenőrzés és hátralévő munka
 
-A Silero VAD külön ellenőrizhető SRT-jelölést készít; a kézzel ellenőrzött forrás SRT maszkolása elérhető a kísérleti CLI/GUI
-exportban. A kísérleti MRX lépés előállítja a zene + effektus hátteret. Szeparált háttér nélkül a beszédablakok némítódnak; a teljes
-automatikus munkafolyamat még fejlesztendő.
-
-- A beszédmaszk és a két háttérforrás PCM-alapú, determinisztikus összekeverése kézzel megadott SRT-vel és külön háttérrel. A jelenlegi export kompatibilitásának megtartása.
-- Szintetikus, ismert referenciájú tesztek zene/effektus/beszéd szakaszokkal. Üres maszk, határok, átfedés, sztereó, időeltolás, végpont, clipping, hiányzó háttér.
-- MERL/MRX integráció és mérések helyi modellből. Modelllicenc, verzió, memória és CPU teljesítmény ellenőrzése. Beszédaktivitás-érzékelő kiválasztása és licencaudit.
-- Beszédmaszk előnézet és szerkesztés; jelölések: „szinkronizálandó beszéd”, „eredeti hang megtartása”, „bizonytalan”. Felhasználó által jóváhagyott szakaszok elsőbbsége.
-- Teszt egy teljes, jogszerűen használható 10–15 perces oktatóvideón.
+- A kézi exportnál az ellenőrzött beszédmaszk háttérsáv nélkül némítja a kijelölt beszédet. Külön háttérsávval ugyanott a becsült zene és az effektusok hallhatók.
+- Ismert referenciafelvételeken mérjük az átmeneteket, a sztereó egyensúlyt, a jelszintet és az időeltolódást. A 14:24-es export után is szükséges a teljes folyamat próbája friss bemenettel.
+- A későbbi idővonalon lehessen megjelölni a fordítandó beszédet, a védett eredeti hangot és a bizonytalan részeket.
 
 ## Elfogadási kritériumok
 

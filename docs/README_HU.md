@@ -8,36 +8,29 @@ Az AI Video Dubber egy fejlesztés alatt álló, ingyenes, nyílt forráskódú 
 alkalmazás, amely videók szinkronizálásában segít a saját számítógépeden.
 Oktatóvideókhoz, bemutatókhoz, interjúkhoz és ismeretterjesztő filmekhez készül.
 
-## Funkciók
+## Mit lehet kipróbálni?
 
-- Angol nyelvű MP4-videóhoz magyar narráció készítése.
-- Váltás a szinkronizált és az eredeti hangsáv között a megfelelő lejátszóban.
-- Az eredeti videókép megőrzése újrakódolás nélkül.
-- A fordítás ellenőrzése és javítása a narráció elkészítése előtt.
-- Zene, hangszerhangok és bemutatóhangok megőrzése (kísérleti).
-- Helyi feldolgozás a szükséges eszközök telepítése után, fizetős AI-előfizetés nélkül.
+**0.1.5-dev · Fejlesztői előzetes**
 
-## Hogyan működik?
+A helyi eszközök és modellek beállítása után az egyszerű mód angol MP4-videóból
+magyar szinkront készít a gépeden. Fizetős AI-előfizetésre nincs szükség.
 
-1. Válassz egy videót.
-2. Készíts átiratot és fordítást a beszédből.
-3. Ellenőrizd a fordítást, majd készítsd el az új narrációt.
-4. Mentsd el az új videót választható hangsávokkal.
+1. Válassz angol MP4-et, majd kattints a **Videó szinkronizálása…** gombra.
+2. Adj meg új fájlnevet, és várd meg a hat lépés végét.
+3. Nyisd meg a videót. Alapból magyarul szól. Több hangsávot kezelő
+   lejátszóban átválthatsz az eredeti angol hangra.
 
-Az eredeti fájl változatlan marad. A jelenlegi előzetes több lépésből áll;
-a könnyebben használható, egységes munkafolyamat még fejlesztési cél.
+Az eredeti fájl megmarad. A program átkódolás nélkül másolja a képet és az első hangsávot.
+A fordítás néha szó szerinti, ezért ellenőrizd a neveket, számokat és szakkifejezéseket.
+A beszéd alatti zene megváltozhat, egyes részletek angolul maradhatnak.
+A feliratot a külön fejlesztői munkafolyamatban javíthatod a felolvasás előtt.
 
-## Letöltés és elérhetőség
+## Elérhetőség
 
-**Jelenlegi állapot: 0.1.0-dev – korai fejlesztői előzetes.**
-
-A célplatformok Windows és macOS. Telepítőcsomag még nincs.
-Az előzetes jelenleg forráskódból futtatható a szükséges helyi eszközökkel és
-AI-modellekkel. A beállításokat a [fejlesztői útmutató](development/DEVELOPER_GUIDE.md) ismerteti.
-
-Valós angol–magyar videótesztek készültek, de a fordítás pontossága,
-a beszéd időzítése és a háttérhangok szétválasztása még javítandó.
-A kísérleti magyar hangsávban az eredeti beszéd maradványai hallhatók lehetnek.
+A teljes szinkront készítő nyilvános telepítő még készül. A Windows x64 és
+Apple Silicon teszttelepítőkben a hangpróba érhető el. Teljes szinkronhoz
+[beállított fejlesztői környezet](development/GUIDE_HU.md) vagy a saját
+helyi eszközeire és modelljeire támaszkodó Mac-tesztváltozat szükséges.
 
 ## Dokumentáció
 
@@ -59,4 +52,4 @@ A kísérleti magyar hangsávban az eredeti beszéd maradványai hallhatók lehe
 ## Licenc
 
 Készítette: **RobCZart**. A programkód licence: [GPL-3.0-or-later](../LICENSE).
-A külső modellek és egyéb assetek saját licencfeltételekkel rendelkeznek.
+A külső modellek és egyéb összetevők saját licencfeltételekkel rendelkeznek.

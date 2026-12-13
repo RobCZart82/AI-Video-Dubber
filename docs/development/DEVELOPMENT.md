@@ -2,6 +2,37 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## Hol tartunk 2026. december 13-án?
+
+**0.1.5-dev · Fejlesztői előzetes.** A következő cél a természetes, jelentéshű magyar beszéd. A nyilvános béta időpontja nyitott. A korábbi dátumozott bejegyzések az akkori állapotot őrzik.
+
+| Beolvasztott változás | Ellenőrzött eredmény | Még ellenőrizendő |
+|---|---|---|
+| [#64](https://github.com/RobCZart82/AI-Video-Dubber/pull/64) · 0.1.3 | A napló összecsukásakor helyreáll a normál ablak magassága. Mindkét nyelven automatizált méretpróba készült. | Ismételt kézi próba macOS és Windows alatt. |
+| [#65](https://github.com/RobCZart82/AI-Video-Dubber/pull/65) · 0.1.4 | A 14:24-es interjú új narrációja és exportja elkészült. A kép és az első hangsáv változatlan maradt. | Tiszta telepítésből induló teljes futás. A próbában korábbi átiratot, fordítást és hátteret használtunk. |
+| [#66](https://github.com/RobCZart82/AI-Video-Dubber/pull/66) · 0.1.5 | A 43 másodperces összehasonlítás hat beszédablaka elfért. 145 helyi teszt és hat GitHub-ellenőrzés sikerült. | Meghallgatás, új témák, teljes hosszúságú fordítás. Az 55:21-es interjúból eddig csak résztesztek készültek. |
+
+**Döntés.** A megfelelő időzítés önmagában nem igazolja a fordítás minőségét. A 0.1.4-es videó hangját a felhasználó jónak találta, de a mondatok töredezettek voltak. A „hordóházi zongorajátékos” helyett ebben a szövegben a „blueszongorista” természetesebb. A 0.1.5 szótári szabályokkal javít néhány esetet. Az OPUS-MT továbbra is az elsődleges fordító. Általános AI-lektor még nincs.
+
+## Következő mérföldkövek
+
+A verziószámok tervezett munkaszakaszok. A modellválasztás és a kiadás időpontja a mérésektől függ.
+
+| Terv | Feladat | Hogyan döntünk az eredményről? |
+|---|---|---|
+| 0.1.6 | Helyi modellek összehasonlítása az OPUS-MT alapváltozattal és a jelenlegi szabályokkal | Ugyanazon angol átiraton vak A/B értékelés. Mérjük a futásidőt, csúcsmemóriát és tárhelyet M1-en és Windows x64-en. Rögzítjük a modellt, verziót, licencet, ellenőrzőösszeget és az offline próba eredményét. |
+| 0.1.7 | Félbeszakított mondatok helyreállítása | A tartalmilag összetartozó részeket együtt értelmezzük. Az eredeti időpontok visszakereshetők, nincs beszélőváltáson át összevont mondat vagy kitöltött hangszerbemutató. |
+| 0.1.8 | Helyi AI-lektor kipróbálása | Az angol eredeti, a magyar vázlat és a környező mondatok alapján felolvasásra alkalmas változat készül. A lektor megőrzi a beszélő stílusát és a kézi javításokat. Hiba esetén marad az eredeti fordítás és figyelmeztetés készül. |
+| 0.1.9 | Tartalmi ellenőrzés és időhöz igazított tömörítés | Teszteljük a tagadást, számokat, árakat, egységeket, neveket, kihagyásokat és kitalált állításokat. A gyanús rész időponttal visszakereshető. A rövidítés után újra ellenőrizzük a jelentést. |
+| 0.2.0 | Összefüggő fordítás egyszerű módban | Teljes, új feldolgozás rövid oktatóvideón, a 14:24-es és az 55:21-es interjún. Összevetjük a beszéd érthetőségét, hangsúlyait, tempóját, az angolul maradt részeket és a bemutatóhangokat. |
+
+### A nyelvi próba menete
+
+1. A Knopfler-részlet maradjon ismert hibákat ellenőrző minta. A döntéshez külön, a szabályok írásakor nem használt interjú, műszaki oktatóanyag és hétköznapi beszélgetés is kell.
+2. Azonos átiratból, azonos hanggal készüljön minden változat. Külön jegyezzük fel a felismerési, fordítási, kiejtési és időzítési hibákat. A teljes átiratból tervezett témavázlat és névjegyzék segítse a következetes szóhasználatot.
+3. A hallgató jelölje meg, melyik változat természetesebb, majd az angol eredetivel is ellenőrizze a jelentést. A jelentést megfordító hibát akkor is rögzítsük, ha a mondat szépen hangzik.
+4. A naplóba a verzió, mintaazonosító, időpont, tapasztalat és döntés kerüljön. A privát média és a géphez kötött konfiguráció maradjon a repository-n kívül.
+
 ## Projektcél
 
 Ingyenes, GPL-3.0-or-later licencű, helyben futó, nyílt forrású videószinkronizáló alkalmazás Windows és macOS rendszerekre. Elsődleges felhasználás: idegen nyelvű oktatóvideók és hangszerészeti, hangtechnikai bemutatók magyar szinkronja. Hosszú távú végcél: nemzetközi, többnyelvű videószinkronizálás, amely a világ különböző nyelveit beszélő felhasználók számára is hasznos; nem korlátozódik a magyar célnyelvre.
@@ -275,36 +306,23 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 - Helyi macOS ARM64 próba: valódi FFmpeg MP4 export, mesterséges, eltérő bal/jobb frekvenciájú háttér és mono narráció. A magyar sáv sztereó, az L/R dekódolt PCM különbözik, az eredeti kép- és hangsáv hash egyezik. A helyi ffprobe hiánya miatt az ismert tesztadatok stream-metaadatait mockoltuk; a CI valódi ffprobe-ot használ.
 - Új integrációs regressziós teszt. A Testing3 korábbi kísérleti exportja már ilyen explicit sztereó keveréssel készült; a javítás most bekerül a közös exportkódba. A többcsatornás térhangzás minőségi validációja és a VAD-ablak integrációja nyitott.
 
-## Fejlesztési terv — sorrend és célok
+## Az első nyilvános béta feltételei
 
-| Prioritás | Feladat | Állapot | Elfogadási feltétel |
-|---|---|---|---|
-| P0 | A fejlesztési napló és műszaki célok vezetése | Aktív | PR-ek és fontos döntések követhetők |
-| P0 | Beszédmentes szakaszok megőrzése | Kísérleti PCM-integráció; CI és valós retest hátravan | Eredeti PCM a maszkon kívül, mintapontos időzítés |
-| P0 | Beszéd + zene + környezeti hang szétválasztás | Teljes 8:14 MRX futás és meghallgatás igazolt; beszédmaradék javítandó | Külön dialógus és háttér; valós gitáros teszt |
-| P0 | Angol beszédmaradék és szeparációs műtermék csökkentése | Kísérleti háttércsillapítás implementálva; halláspróba nyitott | Tisztább szinkron, megőrzött bemutatóhangok; referencia és A/B teszt |
-| P0 | Magyar narráció illesztése és keverése | Kísérleti teszt igazolt; finomítás hátravan | Nincs levágott mondat, túlvezérlés vagy elveszett bemutatóhang |
-| P0 | Automatikus beszédaktivitás-maszk | Simple módba integrált VAD-ablakok; teljes retest hátravan | Ellenőrzött SRT, valós teszt, téves jelölések vizsgálata |
-| P1 | Beszédszakaszok kézi javítása | Tervezve | Hibás felismerés korrigálható, próbahallgatás |
-| P0 | Fordítási lefedettség és jelentéshűség | Időzítési és számjegyes ellenőrző elkészült; jelentéshűség nyitott | Nincs észrevétlen mondatkihagyás; számok, tagadás, egységek ellenőrzése |
-| P1 | Jobb szövegfordítás, műszaki szótár | Kezdeti kontextusfüggő gitárszótár; bővítendő | Mértékegységek, számok és szakkifejezések ellenőrizhetők |
-| P0 | Időzítési minőségkapu és védett bemutatóhangok | CLI, GUI és kézi SRT-szerkesztő elkészült; vizuális idővonal nyitott | Tempójelzés; nincs csendes levágás vagy narráció a védett szakaszban |
-| P1 | Reprodukálható tesztjelentés és részleges újragenerálás | Tervezve | A/B összevetés, mérőszámok, fázisonkénti cache |
-| P1 | Hosszú videó, folytatható feldolgozás | 12:44 teszt igazolt; folytathatóság tervezve | 15 perces teszt, korlátozott memóriaigény, hibák után folytatható |
-| P1 | Eredeti nyelven használt szakkifejezések és típusnevek felismerése | Tervezve, két kiejtés jóváhagyva | A magyar köznév és a megtartandó név együtt is helyes, a felirat eredeti írásmódja megmarad, a ragozott alakok kiejtése meghallgatással ellenőrzött |
-| P1 | Természetesebb magyar TTS, kiejtés és tempó | Tervezve | Érthető, természetes, nem kapkodó szinkron, terminológiai próba |
-| P0 | Több beszélő diarizációja és külön hangok | Kézi hang-hozzárendelés CLI-ben; automatikus felismerés nyitott | Stabil beszélő-hang megfeleltetés, kézi korrekció, átfedés jelzése |
-| P0 első béta | Angol/magyar felület, Settings és About | Tervezve | Nyelvváltás, megőrzött preferencia, teljes saját UI-fordítás |
-| P0 első béta | Simple Mode alapértelmezett Balanced profillal | Tervezve | Három alaplépés, referenciaanyagokon kalibrált profil |
-| Béta után | Extended Mode | Tervezve | Adatvesztés nélküli módváltás, idővonal, hullámformák és részletes szerkesztés |
-| P1 | Kódból épített GUI, hangellenőrzés, folyamatjelzés | Folyamatban | Minden fontos lépés elérhető, natív platformtesztek |
-| P0 első béta | Alkalmazásikon a szerzői SVG-piktogramból | Tervezve | ICNS/ICO és ablakikon, eredeti arányok és színek |
-| P2 | Szerzői SVG-logó és About | Várakozik | A szerző által átadott vektoros grafika |
-| P0 első béta | Windows x64 EXE, macOS ARM64 PKG és kiadási source ZIP | Tervezve | Natív telepítési teszt, offline működés, megfelelő forrás és licencek, SHA-256 |
-| P2 hosszú táv | Nemzetközi, többnyelvű szinkron és felület | Tervezve | Több forrás- és célnyelv, offline nyelvi modellek, ellenőrzött hangminőség |
-| P0 kiadás előtt | Licenc- és függőségaudit | Tervezve | Források, modellek, binárisok és licencek dokumentálva |
+| Terület | Jelenlegi állapot | Kiadás előtt |
+|---|---|---|
+| Egyszerű felület | Kódból épített Qt-felület, nyelvváltás, névjegy, hangpróba, folyamatjelzés, lépésenkénti leállítás és mentés. | Mindkét platformon ellenőrizzük az ikont, az első indítást, a beállítások megőrzését, a megszakítást és a folytatást. |
+| Fordítás és Imre hangja | Zenei szótár, kiejtési szabályok, szűk körű tömörítés, időzítési és számellenőrzés. | A fenti nyelvi próbák, külön figyelemmel a ragozott típusnevekre, a gyors hangmintára és a tartalmi hibákra. |
+| Zene és beszéd | Silero, MRX, kísérleti −6 dB háttérszint, legfeljebb 1,25× tempó. Kézi védelem a részletes munkafolyamatban. | Ellenőrizzük a gitárhangok kezdetét és végét, a téves beszédjelöléseket, az áthallást és a visszaállított angol részek jelzését. |
+| Telepítés | Windows x64 EXE és macOS ARM64 PKG próbacsomag, külön helyi Mac-integráció. | Teljes feldolgozás tiszta gépeken, modell-előkészítés, offline újrafuttatás, eltávolítás és frissítés. |
+| Terjesztés | [Függőséglista](DEPENDENCIES.md) és [külső komponensek](../../THIRD_PARTY_NOTICES.md) dokumentálva. | A tényleges csomagok és licencek egyeztetése, megfelelő forrás-ZIP, SHA-256, külön magyar és angol PDF a kipróbált felületről. |
+
+### A béta után
+
+Az első kiadás az egyszerű módra összpontosít. Későbbi cél a részletes idővonal, a hullámforma, a szakaszonkénti javítás és újragenerálás, az automatikus beszélőfelismerés és a többnyelvű szinkron. A kézi hang-hozzárendelés már kipróbálható parancssorból. A vizuális arculat további feladata a szerzői vektoros logó beillesztése a névjegybe.
 
 ## Munkamódszer
+
+- A zöld, beolvasztható PR-t a következő kapcsolódó fejlesztés előtt olvasszuk be. Az új ágat a friss főágról indítsuk.
 
 - A main stabilitása érdekében külön ág és PR; beolvasztás előtt sikeres CI és releváns tesztek. A kötelező szabályok aktuális állapotát GitHub Settings alatt kell ellenőrizni.
 - A napló tényszerű: hibák és sikertelen próbák is szerepelnek. Új mérföldkőnél frissítsük a tervet és a README-t.
@@ -471,3 +489,7 @@ A kézi teszten a napló elrejtése után az ablak magas maradt, így megnőtt a
 - A szakmai szótár bekapcsolásakor a közvetlen szomszédok legfeljebb három másodpercnyi szüneten át adnak zenei támpontot. A kézi fordítás elsőbbsége és a beszédablakok megmaradnak.
 - A Knopfler-interjú 01:50–02:33 részletén hat beszédablak, teljes időbeli lefedettség, nulla visszaváltás. 145 helyi teszt sikeres.
 - A javítás szabályalapú. Következő feladat más interjúkon ellenőrizni a téves találatokat és összevetni a helyi modellek mondatalkotását.
+
+### 2026-12-13 – Dokumentációs felülvizsgálat
+
+A két főoldal, a kézikönyvek és a technikai leírások most külön mutatják be a hangpróbára készült telepítőt, a helyi egyszerű módot és a kézi munkafolyamatot. A következő fejlesztés kiindulópontja az OPUS-MT összevetése helyi alternatívákkal. A régebbi audit és a dátumozott tesztnapló történeti dokumentum marad. A nyilvános kiadás előtt még szükséges a két platform kézi tesztje és a végleges PDF-ek elkészítése.

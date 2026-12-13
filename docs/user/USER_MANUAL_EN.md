@@ -1,20 +1,39 @@
 # AI Video Dubber — User manual (English)
 
-**Draft for the 0.1.0-dev preview.** This manual will be expanded before the first
-public installer release. The current application is not a one-click product yet.
+**0.1.5-dev · 2026-12-13 · Preview manual**
 
 [Home](../../README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
 
 ## 1. Before you start
 
-You need a computer with the preview and its local AI models configured.
-Windows and macOS are the target platforms. There is no installer yet;
-the [developer guide](../development/DEVELOPER_GUIDE.md) explains the technical setup.
-Use a video you are entitled to process, and keep the original file.
+The Windows x64 and Apple Silicon test installers let you try Imre’s voice.
+If **Dub video…** stays grey after you select a file, look for the installer
+test message. Full dubbing requires a [configured local setup](../development/DEVELOPER_GUIDE.md).
+Use a video you are entitled to process and keep the original.
 
-## 2. Create a dubbed video
+## 2. Create a dub in Simple Mode
 
-Open the desktop application after setup. In the Workflow menu:
+1. Open **Settings** from the gear at the top right. English and Hungarian change the interface language only.
+2. Choose an English MP4, select **Dub video…** and choose a new output filename.
+3. Wait for all six steps. A stop request takes effect after the current step. Select **Technical details** to show or hide the log.
+4. Select **Open video**. If you see “Original audio retained”, the number counts affected passages. The first timestamp appears in the window. Look for `AVD_ORIGINAL` in the log for all intervals.
+
+### Why might I hear English?
+
+Simple Mode can try shorter wording, use up to 0.3 seconds of free time on
+each side and speed speech up by up to 25%. If a passage still does not fit,
+you hear the original audio there. Processing stops if no passage fits.
+Faint English behind Hungarian speech can also come from imperfect separation.
+
+A small music glossary uses nearby speech for some expressions. For example,
+“barrel house piano player” can become “blueszongorista”. The program cannot
+verify the meaning of the whole translation. It lowers the separated background
+by 6 dB during speech, which may also reduce the music.
+
+### Manual review in the separate developer interface
+
+The steps below and the protected demonstration controls belong to the
+developer interface with the **Workflow** menu.
 
 1. Select your English video and create its speech transcript.
 2. Translate the transcript into Hungarian.
@@ -30,14 +49,6 @@ They are experimental. Review the speech mask and listen to the result;
 otherwise, the new track may contain only narration or unwanted speech residue.
 
 In the export step, with both a reviewed speech mask and separated background selected, you can adjust **Background level during speech** (0 to −60 dB). Start at 0 dB and compare a quieter setting, such as −12 dB, if the original voice remains audible. Music under speech also becomes quieter; sounds outside the mask are preserved in the intermediate background.
-
-### Experimental Simple Mode
-
-
-The local Silero model detects separate speech windows; it can miss or misclassify sounds. A limited guitar terminology glossary corrects selected terms. When Hungarian narration exceeds its time slot, selected equivalent shorter phrases are tried before acceleration; the subtitle remains unchanged. This is not a general semantic summarizer.
-Simple Mode automatically joins touching unfinished sentence fragments for translation, without extending narration into gaps detected by the transcript. It may speed up longer narration by up to 25% without changing pitch; if it still does not fit, processing stops rather than truncating speech. These are experimental defaults, not a guarantee of correct translation or preservation of undetected sound demonstrations.
-
-Simple Mode provisionally reduces the separated background by 6 dB during detected speech to reduce original voice leakage. Music under speech is also quieter. The speech-free regions remain unchanged in the intermediate PCM background; imperfect speech detection and final audio encoding can affect the result.
 
 ### Protect a sound demonstration (optional)
 

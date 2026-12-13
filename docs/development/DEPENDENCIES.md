@@ -1,8 +1,14 @@
-# Dependency inventory · 2026-12-12
+# Dependency inventory · 2026-12-13
 
-Only original code and examples are included in the repository. Keep the two
-backup archives private pending review. Each `source/assets.json` URL pins a revision.
-SHA-256 identifies the downloaded bytes. A checksum does not grant rights.
+The repository includes project sources, examples and selected third-party
+notices. Model weights and private backups are separate. See the
+[pinned manifest](../../source/assets.json) and [notices](../../THIRD_PARTY_NOTICES.md).
+A checksum identifies bytes. Distribution review is a separate step.
+
+The 0.1.5-dev translation rules use the existing OPUS-MT model. No local
+LLM editor has been selected. For each candidate, record exact runtime and
+weight revisions, license evidence, memory use, offline operation and results
+on previously unseen samples before proposing a new dependency.
 
 | Component | Role and current decision |
 |---|---|

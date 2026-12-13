@@ -1,20 +1,41 @@
 # AI Video Dubber — Felhasználói kézikönyv (magyar)
 
-**Előzetes, a 0.1.0-dev fejlesztői változathoz.** Az első nyilvános telepítő
-kiadása előtt bővítjük. A jelenlegi alkalmazás még nem egykattintásos megoldás.
+**0.1.5-dev · 2026-12-13 · Előzetes kézikönyv**
 
 [Főoldal](../README_HU.md) | [English manual](USER_MANUAL_EN.md)
 
 ## 1. Mielőtt elkezded
 
-A kipróbáláshoz beállított fejlesztői alkalmazás és helyi AI-modellek szükségesek.
-A célplatformok Windows és macOS. Telepítő még nincs; a technikai beállításokat
-a [fejlesztői útmutató](../development/DEVELOPER_GUIDE.md) ismerteti.
-Olyan videót használj, amelyet jogosult vagy feldolgozni, és tartsd meg az eredetit.
+A Windows x64 és Apple Silicon teszttelepítőben Imre hangját próbálhatod ki.
+Ha a videó kiválasztása után is szürke a szinkrongomb, ellenőrizd, hogy
+telepítési próbát ír-e az ablak. Ebben a változatban a hangpróba működik,
+a teljes szinkronhoz [helyi beállítás](../development/GUIDE_HU.md) szükséges.
+Csak olyan videót használj, amelyet jogosult vagy feldolgozni. Tartsd meg az eredetit.
 
-## 2. Szinkronizált videó készítése
+## 2. Szinkronizálás egyszerű módban
 
-A beállítás után indítsd el az alkalmazást. A Workflow menüben:
+1. A jobb felső fogaskeréknél válaszd a **Beállítások** menüt. Az angol vagy magyar felület kiválasztása a szinkron nyelvét nem változtatja meg.
+2. Válaszd ki az angol MP4-et. Kattints a **Videó szinkronizálása…** gombra, és adj meg új fájlnevet.
+3. Várd meg a hat lépést. A leállítás a folyamatban lévő lépés után történik. A **Műszaki részletek** gombbal nyithatod és csukhatod a naplót.
+4. Kattints a **Videó megnyitása** gombra. Ha az „Eredeti hang maradt” üzenetet látod, a szám az érintett szakaszok darabszáma. Az első időpont a főablakban, a teljes lista a naplóban található az `AVD_ORIGINAL` sorokban.
+
+### Miért maradhat angol beszéd?
+
+A program rövidebb megfogalmazást próbálhat ki, a mondat előtt és után legfeljebb
+0,3–0,3 másodperc szabad időt használhat, és legfeljebb 25%-kal gyorsíthatja
+a beszédet. Ha a mondat így sem fér el, ott az eredeti hang marad.
+Ha egyetlen rész sem fér el, a feldolgozás leáll. A halk angol áthallás
+ettől különböző jelenség, amelyet a háttérhang szétválasztása okozhat.
+
+A zenei szótár néhány kifejezésnél a szomszédos szöveget is figyeli.
+A „barrel house piano player” például „blueszongorista” lehet. A program
+még nem ellenőrzi a teljes fordítás jelentését. Beszéd alatt az elkülönített
+háttér 6 dB-lel halkabb, így a zene is halkulhat.
+
+### Kézi ellenőrzés a külön fejlesztői felületen
+
+A következő lépések és a védett bemutatók beállításai a **Workflow** menüt
+tartalmazó fejlesztői felületre vonatkoznak.
 
 1. Válaszd ki az angol videót, és készíts átiratot a beszédről.
 2. Fordítsd le az átiratot magyarra.
@@ -30,12 +51,6 @@ Ezek kísérleti funkciók. Ellenőrizd a beszédmaszkot és hallgasd meg az ere
 az új sáv csak narrációt tartalmazhat, vagy eredeti beszédmaradék is hallható lehet.
 
 Az exportálásnál, ha ellenőrzött beszédmaszk és elkülönített háttérsáv is meg van adva, a **Background level during speech** (beszéd alatti háttérszint) 0 és −60 dB között állítható. Kezdd 0 dB-en; áthallás esetén hasonlítsd össze például −12 dB-lel. A beszéd alatti zene is halkul, a maszkon kívüli hangok a köztes háttérsávban változatlanok.
-
-### Kísérleti egyszerű (Simple) mód
-
-Az egyszerű mód a helyi Silero modell segítségével külön beszédablakokat ismer fel; ez segít megőrizni a szüneteket és a bemutatóhangokat, de tévedhet. Gitáros videóknál korlátozott műszaki szótár javíthat néhány szakkifejezést. Ha a magyar narráció túl hosszú, először néhány azonos jelentésű, rövidebb megfogalmazást próbál ki (a felirat változatlan marad). Az egyszerű mód a fordításhoz automatikusan összekapcsolhatja az egymáshoz közvetlenül érkező, befejezetlen mondatrészleteket, az átiratban jelölt szünetek meghosszabbítása nélkül. A hosszabb narrációt legfeljebb 25%-kal gyorsíthatja a hangmagasság megtartásával; ha így sem fér el, a feldolgozás megáll, nem vágja le a mondatot. Ezek kísérleti alapbeállítások, nem garantálják a hibátlan fordítást vagy a fel nem ismert hangbemutatók megőrzését.
-
-Az egyszerű mód kísérleti alapbeállítása 6 dB-lel halkítja az elkülönített hátteret a felismert beszéd alatt az áthallás mérséklésére. A beszéd alatti zene is halkul. A beszédmentes részek a köztes PCM háttérben változatlanok; a pontatlan beszédfelismerés és a végső hangkódolás befolyásolhatja az eredményt.
 
 ### Hangbemutató védelme (opcionális)
 
