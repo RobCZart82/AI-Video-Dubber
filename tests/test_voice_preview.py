@@ -32,3 +32,18 @@ class PreviewTests(unittest.TestCase):
             window.setup_button.click()
         self.assertEqual(window.state, "ready")
         window.close()
+
+    @unittest.skipUnless(importlib.util.find_spec("PySide6"), "Qt unavailable")
+    def test_sample_survives_video_selection(self):
+        from source.simple import QApplication, SimpleWindow
+        app = QApplication.instance() or QApplication([])
+        window = SimpleWindow(preview=True, runtime={"assets": "example"})
+        window.show()
+        window.sample = Path("sample.wav")
+        with patch("source.simple.QFileDialog.getOpenFileName", return_value=("demo.mp4", "")):
+            window.choose_video()
+        self.assertTrue(window.start.isEnabled())
+        self.assertTrue(window.sample_button.isVisible())
+        self.assertEqual(window.sample, Path("sample.wav"))
+        self.assertIsNone(window.output)
+        window.close()

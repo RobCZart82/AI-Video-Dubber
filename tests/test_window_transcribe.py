@@ -61,3 +61,11 @@ class WindowTests(unittest.TestCase):
             "3\n00:00:07,000 --> 00:00:13,010\nLast\n"])
         self.assertEqual(cues(self.out.read_text()), [(1000, 5000, "First"),
                                                       (8000, 14001, "Last")])
+
+    def test_zero_duration_retry_stays_within_window(self):
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", ""))
+            w.writeframes(bytes(16000 * 2 * 15))
+        self.invoke([(1000, 14000)], [
+            "1\n00:00:12,000 --> 00:00:12,000\nInvalid", "Recovered words"])
+        self.assertEqual(cues(self.out.read_text()), [(1000, 14000, "Recovered words")])

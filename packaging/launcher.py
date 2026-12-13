@@ -2,6 +2,8 @@
 """Native entry point shared by Simple Mode and its child processes."""
 import multiprocessing
 import sys
+import json
+from pathlib import Path
 
 
 def main():
@@ -17,7 +19,9 @@ def main():
 
     from source.simple import QApplication, SimpleWindow
     app = QApplication(sys.argv)
-    window = SimpleWindow(preview=True)
+    config = Path(sys._MEIPASS) / "local-runtime.json" if getattr(sys, "frozen", False) else None
+    runtime = json.loads(config.read_text(encoding="utf-8")) if config and config.is_file() else None
+    window = SimpleWindow(preview=True, runtime=runtime)
     window.show()
     if sys.argv[1:] == ["--smoke-test"]:
         app.processEvents()
