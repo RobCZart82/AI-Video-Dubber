@@ -72,6 +72,7 @@ class SimpleWindow(QWidget):
         self.model_root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
         self.cancel_dir = None
         self.stop_requested = False
+        self.original_times = []
         self.stage = 0
         self.pending = ""
         self.decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
@@ -190,6 +191,9 @@ class SimpleWindow(QWidget):
         self.progress.setValue(6 if self.state == "done" else max(0, self.stage - 1))
         if self.state == "running" and self.stage:
             self.status.setText(f"{self.stage}/6 — {self.tr_key('stage' + str(self.stage))}")
+        if self.state == "done" and self.original_times:
+            label = "Eredeti hang maradt" if hu else "Original audio retained"
+            self.status.setText(f"{label} ({len(self.original_times)}) · {self.original_times[0]}")
         self.progress.setVisible(busy or self.state == "done")
         self.cancel_button.setVisible(self.state == "running" and not self.testing_voice)
         self.cancel_button.setEnabled(busy and not self.stop_requested and self.stage < 6)
@@ -231,7 +235,7 @@ class SimpleWindow(QWidget):
 
     def about(self):
         QMessageBox.about(self, self.tr_key("about"),
-                          '<h2>AI Video Dubber</h2>0.1.3-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
+                          '<h2>AI Video Dubber</h2>0.1.4-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
                           '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
 
     def open_sample(self):
@@ -305,6 +309,7 @@ class SimpleWindow(QWidget):
             self.state = "failed"
             self.refresh()
             return
+        self.original_times = []
         self.stop_requested = False
         self.log.clear()
         self.stage = 0
@@ -354,6 +359,9 @@ class SimpleWindow(QWidget):
         lines = (self.pending + data).split("\n")
         self.pending = lines.pop()[-4096:]
         for line in lines:
+            warning = re.fullmatch(r"AVD_ORIGINAL (\d+:\d\d:\d\d),\d{3} - .*", line)
+            if warning and self.state == "running":
+                self.original_times.append(warning.group(1))
             match = re.fullmatch(r"AVD_STAGE ([1-6])/6\r?", line)
             if match and self.state == "running":
                 stage = int(match.group(1))

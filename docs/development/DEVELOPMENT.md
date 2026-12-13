@@ -457,3 +457,10 @@ Az Imre hangpróba érthető, de a „Magyar hangpróba” kissé hadart. A 4,35
 ### 2026-12-13 – A részletek panel összecsukása (0.1.3)
 
 A kézi teszten a napló elrejtése után az ablak magas maradt, így megnőtt a gombok távolsága. A javítás a nyitás előtti magasságot állítja vissza, megtartva az aktuális szélességet. A teljes képernyős és maximalizált ablakokat a program nem méretezi át. A regressziós teszt mindkét nyelven háromszor ellenőrzi a méretet és a gombok helyzetét. Helyben 141 teszt sikerült.
+
+### 2026-12-13 – Rugalmas narráció (0.1.4)
+
+- A 0.1.3-as teljes interjú negyedik egysége a próbán 1,26× tempót igényelt. Egyszerű módban a rövidített szöveget is kiejtési szótárral olvassuk fel, és oldalanként legfeljebb 300 ms szabad időt használunk. A felső határ 1,25× marad.
+- Ha egy egység így sem fér el, ott az eredeti hang marad. A főablak a darabszámot és az első időpontot, a napló az összes érintett időszakot jelzi. Ilyenkor folytatáskor újrageneráljuk a narrációt. Teljes kudarc esetén nincs álfordítás. A kézi parancs alapból szigorú marad.
+- 142 helyi teszt sikeres. A 14:24-es interjú mentett átiratával, fordításával és korábban leválasztott hátterével újrageneráltuk a magyar hangot és az MP4-et. Nem kellett eredeti beszédre visszaváltani. A kép és az angol hang SHA-256 értéke egyezik a forrással.
+- Nyitott feladat a friss telepítő kézi próbája, a szünetekben hallható bemutatóhangok és a szakfordítás ellenőrzése.
