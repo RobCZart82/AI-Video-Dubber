@@ -2,6 +2,7 @@
 """Experimental local English-to-Hungarian automatic dubbing pipeline."""
 
 import argparse
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -14,6 +15,19 @@ BALANCED_BED_GAIN_DB = -6.0
 
 class Cancelled(Exception):
     """Cancellation requested at a safe stage boundary."""
+
+
+def fallback_mask(target, missed, mask, progress):
+    """Leave original audio untouched for whole turns that could not fit."""
+    from .dub import cues
+    from .speech_mask import stamp
+    kept = []
+    for a, b, text in cues(target.read_text(encoding="utf-8-sig")):
+        if not any(start <= a and b <= end for start, end in missed):
+            kept.append(f"{len(kept)+1}\n{stamp(a)} --> {stamp(b)}\n{text}\n")
+    mask.write_text("\n".join(kept), encoding="utf-8")
+    for start, end in missed:
+        progress(f"AVD_ORIGINAL {stamp(start)} - {stamp(end)}")
 
 
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
@@ -47,12 +61,13 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         tmp = Path(folder)
         source, target = tmp / "source.srt", tmp / "target.srt"
         narration, bed = tmp / "voice.wav", tmp / "bed.wav"
+        report = tmp / "fallback.json"
         steps = [
             ("Transcribing speech", "source.dub", "transcribe", video, whisper, source, "--vad-model", vad),
             ("Translating speech", "source.translate", source, opus, target, "--group-cues", "--technical-glossary"),
             ("Checking translation timing", "source.translation_review", source, target, "--strict-timing"),
             ("Generating narration", "source.dub", "speak", target, voice, narration,
-             "--reuse-voice", "--share-time", "--max-tempo", "1.25", "--compact-hu"),
+             "--fallback-report", report, "--reuse-voice", "--share-time", "--max-tempo", "1.25", "--compact-hu"),
             ("Separating background", "source.dub", "separate-background", video, mrx, bed),
             ("Exporting video", "source.dub", "export", video, narration, output,
              "--speech-mask", source, "--bed", bed,
@@ -68,6 +83,14 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 progress(f"Reused {artifact.name}")
                 continue
             run([sys.executable, "-m", script, *map(str, args)], check=True, cwd=ROOT)
+            if i == 4 and report.exists():
+                missed = json.loads(report.read_text(encoding="utf-8"))
+                if missed:
+                    mask = tmp / "remaining.srt"
+                    fallback_mask(target, missed, mask, progress)
+                    steps[-1] = tuple(mask if arg == source else arg for arg in steps[-1])
+                    # A cached WAV alone would lose the fallback intervals on resume.
+                    artifact = None
             if cache and artifact:
                 cache.save(artifact)
     if cache:

@@ -4,6 +4,9 @@ import re
 
 # Only explicit equivalents; no deletion of content words, numbers or negation.
 EQUIVALENTS = (
+    ("a hangszedőket humbucker pickupoknak hívják", "ezek humbucker hangszedők"),
+    ("azt gondolom, hogy", "szerintem"),
+    ("azt hiszem, hogy", "azt hiszem,"),
     ("abban az esetben, ha", "ha"),
     ("annak érdekében, hogy", "hogy"),
     ("azt követően, hogy", "miután"),

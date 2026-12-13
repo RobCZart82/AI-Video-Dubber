@@ -103,3 +103,27 @@ class TempoTests(unittest.TestCase):
             narrate(self.srt, self.root / "model", self.voice, self.root)
         self.assertEqual(piper.call_args.kwargs["input"], "sztratokaszter és hámbákör.\n".encode())
         self.assertEqual(self.srt.read_text(encoding="utf-8"), original)
+
+class AdaptiveTests(unittest.TestCase):
+    def test_borrow_and_restore_original(self):
+        from source.pipeline import fallback_mask
+        import json
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            text, report, audio = root/"test.srt", root/"report", root/"out.wav"
+            text.write_text("1\n00:00:00,000 --> 00:00:01,000\nOne\n\n"
+                            "2\n00:00:01,300 --> 00:00:02,300\nTwo\n\n"
+                            "3\n00:00:02,300 --> 00:00:03,300\nThree\n")
+            samples = [b"\x01\x00" * n for n in (60000, 96000, 48000)]
+            with patch("source.dub.sp.run"), patch("source.dub.sp.check_output", side_effect=samples):
+                narrate(text, root/"model", audio, root, fallback_report=report, max_tempo=1.25)
+            missed = json.loads(report.read_text())
+            self.assertEqual(missed, [[1300, 2300]])
+            with wave.open(str(audio)) as stream:
+                self.assertEqual(stream.getnframes(), 3300*48)
+                stream.setpos(1300*48)
+                self.assertFalse(any(stream.readframes(48000)))
+            messages = []
+            fallback_mask(text, missed, root/"mask", messages.append)
+            self.assertNotIn("Two", (root/"mask").read_text())
+            self.assertEqual(messages, ["AVD_ORIGINAL 00:00:01,300 - 00:00:02,300"])

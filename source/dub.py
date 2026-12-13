@@ -132,7 +132,11 @@ def pool_short_cues(items):
 
 
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
-            compact_hu=False, share_time=False, reuse_voice=False):
+            compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None):
+    adaptive = fallback_report is not None
+    if adaptive and (protected_srt is not None or speaker_manifest is not None):
+        raise ValueError("Adaptive timing requires single voice without protected regions")
+    missed = []
     if not math.isfinite(max_tempo) or not 1 <= max_tempo <= 2:
         raise ValueError("Maximum narration tempo must be between 1 and 2")
     items = cues(srt.read_text(encoding="utf-8-sig"))
@@ -176,26 +180,42 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
             limit = (end - start) * 96
             if compact_hu and len(data) > limit:
                 from .narration_compact import compact_hungarian
-                candidate = compact_hungarian(spoken[i])
+                candidate = narration_text(compact_hungarian(words))
                 if candidate != spoken[i]:
                     alternate = synthesize(candidate, models[i])
                     if any(alternate) and len(alternate) < len(data):
                         data = alternate
                         print(f"Cue {i + 1}: used shorter Hungarian phrasing", flush=True)
+            original_start = start
+            if adaptive and len(data) > limit:
+                # Take at most 300 ms on either side. Never cross another voice.
+                spare = items[i+1][0] - end if i+1 < len(items) else 0
+                needed = math.ceil(len(data) / 96) - (end - start)
+                extra = min(300, spare, needed)
+                floor = max(math.ceil(out.tell() / 48), missed[-1][1] if missed else 0)
+                early = min(300, start - floor, needed - extra)
+                start -= early
+                limit += (early + extra) * 96
             if len(data) > limit:
                 ratio = len(data) / limit
-                if ratio > max_tempo:
+                if ratio > max_tempo and not adaptive:
                     raise ValueError(f"Shorten cue {i + 1} or extend its time window "
                                      f"(required tempo {ratio:.2f}x exceeds {max_tempo:.2f}x)")
-                # atempo preserves pitch; allow a small margin for filter rounding.
                 tempo = min(max_tempo, ratio * 1.03)
-                data = sp.check_output([
-                    "ffmpeg", "-v", "error", "-f", "s16le", "-ar", "48000",
-                    "-ac", "1", "-i", "-", "-af", f"atempo={tempo:.8f}",
-                    "-f", "s16le", "-"
-                ], input=data)
-                if not any(data) or len(data) > limit:
-                    raise ValueError(f"Shorten cue {i + 1} or extend its time window")
+                if ratio <= max_tempo:
+                    data = sp.check_output([
+                        "ffmpeg", "-v", "error", "-f", "s16le", "-ar", "48000",
+                        "-ac", "1", "-i", "-", "-af", f"atempo={tempo:.8f}",
+                        "-f", "s16le", "-"
+                    ], input=data)
+                if not any(data):
+                    raise ValueError(f"Silent cue {i + 1}")
+                if len(data) > limit:
+                    if not adaptive:
+                        raise ValueError(f"Shorten cue {i + 1} or extend its time window")
+                    missed.append((original_start, end))
+                    print(f"Cue {i+1}: original audio {original_start}-{end} ms ({ratio:.3f}x)", flush=True)
+                    continue
                 print(f"Cue {i + 1}: narration tempo {tempo:.2f}x")
             gap = start * 48 - out.tell()
             while gap:
@@ -203,6 +223,11 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 out.writeframesraw(bytes(count * 2))
                 gap -= count
             out.writeframesraw(data)
+    if adaptive:
+        if len(missed) == len(items):
+            raise ValueError("No narration fits the available time")
+        with fallback_report.open("x", encoding="utf-8") as report:
+            json.dump(missed, report)
 
 
 def read_intervals(path):
@@ -380,6 +405,8 @@ def main():
             p.add_argument("--vad-model", type=Path,
                            help="Experimental: transcribe detected speech windows separately")
         if name == "speak":
+            p.add_argument("--fallback-report", type=Path,
+                           help="Allow bounded timing shifts and list intervals requiring original audio")
             p.add_argument("--reuse-voice", action="store_true",
                            help="Keep the current Piper voice loaded between cues")
             p.add_argument("--share-time", action="store_true", help="Pool touching short single-voice cues")
@@ -453,7 +480,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad=whole_len={frames},atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
