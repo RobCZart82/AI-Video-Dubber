@@ -47,3 +47,15 @@ class TranslationReviewTests(unittest.TestCase):
     def test_numeric_missing_target(self):
         self.assertEqual(review([(0, 100, "42")], [])["numeric_token_warnings"][0]["source_only"],
                          {"42": 1})
+
+
+class AudioReviewTests(unittest.TestCase):
+    def test_literal_audio_terms(self):
+        for english, hungarian, flag in (
+            ("Turn down the gain.", "Vedd le a nyereményt.", "check_term:audio_gain"),
+            ("The amp cleans up.", "Az erősítő feltakarít.", "check_term:clean_tone"),
+            ("He cleans up.", "Feltakarít.", None),
+            ("Turn the gain up.", "Növeld az erősítést.", None),
+        ):
+            warnings = review([(0, 100, english)], [(0, 100, hungarian)])["language_warnings"]
+            self.assertEqual(warnings, [{"interval_ms": [0, 100], "flags": [flag]}] if flag else [])
