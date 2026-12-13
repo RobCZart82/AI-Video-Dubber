@@ -235,7 +235,7 @@ class SimpleWindow(QWidget):
 
     def about(self):
         QMessageBox.about(self, self.tr_key("about"),
-                          '<h2>AI Video Dubber</h2>0.1.4-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
+                          '<h2>AI Video Dubber</h2>0.1.5-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
                           '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
 
     def open_sample(self):

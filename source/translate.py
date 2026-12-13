@@ -84,11 +84,13 @@ def main():
 
     from .interview_phrases import interview_phrase
 
+    from .music_phrases import music_context, music_phrase, clarify_music_terms
+
     def translate_unit(unit):
-        phrase = interview_phrase(unit, audience)
+        phrase = music_phrase(unit, music) or interview_phrase(unit, audience)
         if phrase:
             return phrase
-        inputs = tokenizer(unit, return_tensors="pt")
+        inputs = tokenizer(clarify_music_terms(unit) if music else unit, return_tensors="pt")
         if inputs["input_ids"].shape[1] > model.config.max_position_embeddings:
             raise ValueError("Translation input exceeds model capacity")
         with torch.inference_mode():
@@ -101,6 +103,7 @@ def main():
         return apply_technical_glossary(unit, hu, guitar) if guitar else hu
 
     for i, (start, end, text) in enumerate(items, 1):
+        music = a.technical_glossary and music_context(items, i - 1)
         nearby = " ".join(line for begin, _, line in items[max(0, i-5):i]
                           if start - begin <= 40000)
         audience = bool(re.search(r"\b(?:you guys|hi everybody)\b", nearby, re.I))
