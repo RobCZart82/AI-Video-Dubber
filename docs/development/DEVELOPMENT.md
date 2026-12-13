@@ -435,3 +435,8 @@ Közös indító készült az egyszerű felülethez és az öt háttérmodulhoz.
 ### 2026-12-13 – Első telepítési és hangpróba
 
 A fejlesztői PKG és az Inno Setup EXE a szerző SVG-piktogramját használó alkalmazást csomagolja. A Piper helyi, ellenőrzött Imre modellt kér. A teljes videószinkron gombja szándékosan inaktív. A Macen a PKG kicsomagolt alkalmazása 4,3 másodperces hangot készített, 138 teszt sikerült. A valódi kézi telepítés, a látható felület ellenőrzése és a meghallgatás még hátravan. A próbacsomag nem nyilvános kiadás.
+
+
+### 2026-12-13 – A Mac-telepítő célmappája
+
+A kézi teszt során a PackageKit a fejlesztői példányt frissítette az Alkalmazások mappa helyett. A 0.1.1-es telepítő letiltja a csomag áthelyezését. A build ellenőrzi a kész PKG célmappáját és az áthelyezési lista ürességét. Az alkalmazás kódja változatlan. Az új kézi telepítési próba még hátravan.
