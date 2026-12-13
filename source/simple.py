@@ -56,8 +56,9 @@ STRINGS = {
 
 
 class SimpleWindow(QWidget):
-    def __init__(self, settings=None):
+    def __init__(self, settings=None, *, preview=False):
         super().__init__()
+        self.preview = preview
         self.settings = settings if settings is not None else QSettings("RobCZart", "AI Video Dubber")
         default = "hu" if QLocale.system().language() == QLocale.Language.Hungarian else "en"
         self.lang = self.settings.value("language", default)
@@ -95,7 +96,7 @@ class SimpleWindow(QWidget):
         self.notice.setWordWrap(True)
         layout.addWidget(self.notice)
         self.setup_button = QPushButton()
-        self.setup_button.clicked.connect(self.prepare_models)
+        self.setup_button.clicked.connect(self.test_voice if preview else self.prepare_models)
         layout.addWidget(self.setup_button)
         self.choose = QPushButton()
         self.choose.clicked.connect(self.choose_video)
@@ -145,12 +146,22 @@ class SimpleWindow(QWidget):
         self.gear.setEnabled(not busy)
         self.start.setEnabled(not busy and self.video is not None)
         self.open_button.setEnabled(self.state == "done")
+        if self.preview:
+            hu = self.lang == "hu"
+            self.notice.setText("Telepítési próba · A teljes videószinkron még nem érhető el." if hu else
+                                "Installer test · Full video dubbing is not available yet.")
+            self.setup_button.setText("Imre hangpróba helyi ONNX fájllal" if hu else "Test Imre with a local ONNX file")
+            self.start.setEnabled(False)
+            self.open_button.setText("Hangpróba megnyitása" if hu else "Open voice sample")
+            if self.state == "done":
+                self.status.setText("Elkészült a hangpróba." if hu else "Voice sample ready.")
+            self.cancel_button.hide()
         self.progress.setRange(0, 0 if self.state == "preparing" else 6)
         self.progress.setValue(6 if self.state == "done" else max(0, self.stage - 1))
         if self.state == "running" and self.stage:
             self.status.setText(f"{self.stage}/6 — {self.tr_key('stage' + str(self.stage))}")
         self.progress.setVisible(busy or self.state == "done")
-        self.cancel_button.setVisible(self.state == "running")
+        self.cancel_button.setVisible(self.state == "running" and not self.preview)
         self.cancel_button.setEnabled(busy and not self.stop_requested and self.stage < 6)
         if self.state == "running" and self.stop_requested:
             self.status.setText(self.tr_key("stopping"))
@@ -198,6 +209,20 @@ class SimpleWindow(QWidget):
             self.output = None
             self.state = "ready"
             self.refresh()
+
+    def test_voice(self):
+        model, _ = QFileDialog.getOpenFileName(self, "Imre", "", "Imre (*.onnx)")
+        if not model:
+            return
+        path, _ = QFileDialog.getSaveFileName(self, "WAV", "Imre.wav", "WAV (*.wav)")
+        if not path:
+            return
+        self.output = Path(path)
+        self.log.clear()
+        self.decoder.reset()
+        self.state = "running"
+        self.refresh()
+        self.process.start(sys.executable, ["-m", "source.voice_preview", model, path])
 
     def prepare_models(self):
         if self.state in ("running", "preparing"):

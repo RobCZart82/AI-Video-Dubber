@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build a native engineering preview and exercise its embedded workers."""
+from icons import build_icon
 import os
 from pathlib import Path
 import platform
@@ -38,10 +39,14 @@ def main():
     if not (mac or win) or sys.maxsize <= 2**32:
         raise SystemExit("Expected native Apple Silicon or Windows x64 Python")
     args = [sys.executable, "-m", "PyInstaller", "--onedir", "--name", NAME,
-            "--paths", str(ROOT), "--specpath", "build", "--noconfirm",
+            "--icon", build_icon(ROOT, mac), "--paths", str(ROOT), "--specpath", "build", "--noconfirm",
             "--add-data", str(ROOT / "source/assets.json") + ":source"]
-    for package in ("torch", "transformers", "piper_tts", "numpy"):
+    for item in ("LICENSE", "THIRD_PARTY_NOTICES.md", "licenses"):
+        args.extend(["--add-data", str(ROOT / item) + ":notices/" + item if item == "licenses"
+                     else str(ROOT / item) + ":notices"])
+    for package in ("torch", "transformers"):
         args.extend(["--exclude-module", package])
+    args.extend(["--collect-data", "piper_tts", "--collect-binaries", "onnxruntime", "--hidden-import", "piper_tts.espeakbridge"])
     if mac:
         args.extend(["--windowed", "--target-arch", "arm64"])
     subprocess.run([*args, "packaging/launcher.py"], cwd=ROOT, check=True)
