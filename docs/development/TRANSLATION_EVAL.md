@@ -1,0 +1,136 @@
+# Helyi fordítómodellek próbája · 0.1.6 · 2026-12-13
+
+A vizsgálat kérdése, hogy érdemes-e lecserélni az egyszerű mód fordítóját.
+A [próbaszöveg](../../examples/translation_eval.srt) tíz angol feliratblokkjából
+kilenc fordítási egység lett. Az első kettő ismert zenei eset. A további hét
+új, köztük egy két részre bontott mondat. A vizsgálat csak szövegre vonatkozik.
+
+## A próba megismétlése
+
+A [fejlesztői környezetben](DEVELOPER_GUIDE.md) futtasd a projekt gyökeréből.
+A két OPUS-futás között csak a szakmai szótár kapcsolója változik.
+Az elsőben is megmarad a közös mondatkezelés. A Qwen közvetlenül fordít,
+a magyar vázlat utólagos lektorálását külön kell vizsgálni.
+
+```sh
+python -m source.translate examples/translation_eval.srt assets/opus base.srt --group-cues
+python -m source.translate examples/translation_eval.srt assets/opus simple.srt --group-cues --technical-glossary
+python -m source.translation_eval /path/to/llama-completion /path/to/Qwen3-1.7B-Q8_0.gguf examples/translation_eval.srt small.srt
+python -m source.translation_eval /path/to/llama-completion /path/to/Qwen3-4B-Q4_K_M.gguf examples/translation_eval.srt medium.srt
+python -m source.blind_review examples/translation_eval.srt review base.srt simple.srt small.srt medium.srt
+```
+
+Új fájlneveket és még nem létező mappát válassz. A két Qwen-parancshoz
+külön beszerzett, ellenőrzött helyi futtató és modell kell. Ezeket a program
+nem tölti le, és a telepítőbe sem kerülnek. A próba rövid, saját tesztmondatokra
+készült. A 160 tokenes határnál a válasz félbeszakadhat. A hibás kimenetet is
+őrizd meg az értékeléshez.
+
+A bíráló csak a `review/review.csv` fájlt kapja meg. A sorrend mondatonként
+változik. A `meaning` és `naturalness` mezőket külön értékelje 1–5 között.
+Az 1 hibás jelentést, illetve nehezen érthető szöveget jelöl, az 5 teljes
+tartalmi egyezést, illetve élőbeszédben is természetes mondatot. A `notes`
+mezőben külön jelölje a megfordított utasítást, kihagyást, téves számot
+vagy kitalált tényt. Ezeket az átlagpontszám nem írhatja felül.
+Csak ezután használjuk a `key.csv` fájlt az azonosításhoz az `id` és
+`option` oszlopok alapján. Az első műszaki próba nem független vakteszt.
+
+## Ellenőrzött bemenetek
+
+- OPUS-MT en–hu, a [projekt modelljegyzéke](../../source/assets.json) szerint.
+- [Qwen3 1.7B Q8_0](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/tree/90862c4b9d2787eaed51d12237eafdfe7c5f6077), SHA-256 `061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a`.
+- [Qwen3 4B Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF/tree/bc640142c66e1fdd12af0bd68f40445458f3869b), SHA-256 `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`.
+- [llama.cpp b13171](https://github.com/ggml-org/llama.cpp/releases/tag/b13171), macOS ARM64 archívum SHA-256 `2aabc6be47f7287c30c734c6af2118a765b8e1db17bde84af3a34c134561d84b`.
+
+Mindkét Qwen-modell adatlapján Apache-2.0 szerepel. Ez a próba nem változtat
+a kiadási csomag tartalmán. A [terjesztési ellenőrzés](DEPENDENCIES.md) külön feladat.
+
+## Eredmények és döntés
+
+| Változat | Teljes idő | Jelzett csúcs-RSS | Modell a lemezen |
+|---|---:|---:|---:|
+| OPUS szótár nélkül | 6,70 s | 615 MiB | 296 MiB |
+| OPUS szótárral | 5,76 s | 615 MiB | 296 MiB |
+| Qwen3 1.7B Q8_0 | 37,06 s | 3778 MiB | 1749 MiB |
+| Qwen3 4B Q4_K_M | 46,88 s | 5111 MiB | 2382 MiB |
+
+Mac mini M1, CPU, négy szál. A Metal parancssor létrehozása ebben a környezetben
+nem sikerült. Változatonként egy mért futás, a Python folyamat indításától
+a kilépésig, monotón órával. A memória a külön mérőfolyamat által jelentett
+`getrusage(RUSAGE_CHILDREN).ru_maxrss` értéke, nem a teljes rendszerigény.
+A lemezméret az OPUS mappára, illetve a GGUF fájlokra vonatkozik. A Qwen
+minden egységhez új folyamatot indított, az OPUS egyszer töltötte be a modellt.
+Ebből nem lehet következtetni a folyamatosan betöltött modellek sebességére.
+A két Qwen kvantálása is eltér. A kisebb OPUS-idő egyetlen futás eredménye.
+
+Mind a négy változat időlefedettsége 100% volt. A kisebb Qwen ugyanakkor
+megfordította a 6. mondat utasítását. A nagyobbik a 8. mondatból kihagyta
+a leves hűlését. Az OPUS a 6. mondatban a gain szót nyereményként értette,
+a 9. mondatban pedig takarításként fordította a gitárhang kitisztulását.
+
+**Döntés:** marad a szótárral kiegészített OPUS. A következő kísérletben
+az angol szöveg és a magyar vázlat együtt szolgáljon a lektor bemenetéül.
+Külön mérjük az utasítás irányát, a tagadást és a hiányzó információkat.
+Nyitott a Windows-mérés, a vak értékelés és a memóriában tartott modell próbája.
+
+## Kimenetek az ellenőrzéshez
+
+A két OPUS-változat csak az első három sorban tért el. Az ismétlődő első
+Qwen-választ rövidítve közöljük.
+
+### 1. A barrelhouse piano player.
+
+- OPUS — Egy hordóházi zongorista.
+- OPUS + szótár — Egy blueszongorista.
+- Qwen 1.7B — Kövesztyűs kemenyfogású kemenyfogású kemenyfogású kemenyfogású ke…
+- Qwen 4B — Egy kétajtós kávézó szívó.
+
+### 2. So you're accompanying yourself.
+
+- OPUS — Szóval elkíséred magad.
+- OPUS + szótár — Így saját magadat kíséred.
+- Qwen 1.7B — Ezért segítesz magadnak.
+- Qwen 4B — Tehát magaddal szolgálod.
+
+### 3. Don't raise the pickup by 2 mm. Lower it by 1 mm instead.
+
+- OPUS — Ne emeld 2 mm-rel a pickupot. Inkább 1 mm-rel engedd le.
+- OPUS + szótár — Ne emeld 2 mm-rel a hangszedőt. Inkább 1 mm-rel engedd le.
+- Qwen 1.7B — Nem emelje meg a kiegészítőt 2 mm-rel. Szükség van 1 mm-re a lecsökkentésre.
+- Qwen 4B — Ne emelj fel a kivesetőt 2 mm-rel. Csökkentsd 1 mm-rel.
+
+### 4. The guitar sounds a little thin when I switch to the bridge pickup.
+
+- OPUS — A gitár egy kicsit vékonynak tűnik, amikor átállok a hídra.
+- Qwen 1.7B — A gitár kiszereléses, amikor a bridge kijelzőbe váltam.
+- Qwen 4B — A gitár egy kicsit vékony hangot ad, amikor átmennek a híd kivevőre.
+
+### 5. I didn't buy the first one, even though it was cheaper.
+
+- OPUS — Nem én vettem az elsőt, még akkor sem, ha olcsóbb volt.
+- Qwen 1.7B — Nem vásároltam a másodikat, mégis kevesebb volt.
+- Qwen 4B — Nem vettem a第一个 egyet, bár olcsóbb volt.
+
+### 6. Turn the gain down until the red light stops flashing.
+
+- OPUS — Halkítsd le a nyereményt, amíg a piros fény el nem áll.
+- Qwen 1.7B — Növelj a gain-t, amíg a piros fény nem látszik meg.
+- Qwen 4B — Csökkentsd a kiegyensúlyozási értéket, amíg a piros fény nem fogy meg.
+
+### 7. The train leaves at 7:15, but we need to be there by 7.
+
+- OPUS — A vonat 7:15-kor indul, de 7-re ott kell lennünk.
+- Qwen 1.7B — A vasút 7:15-ig indul, de meg kell várni, hogy 7 órakor érjen el.
+- Qwen 4B — A vonat 7:15-kor indul, de ott kell lenni 7-re.
+
+### 8. You can leave the lid on while the soup cools down.
+
+- OPUS — Rajta hagyhatod a fedelet, amíg lehűl a leves.
+- Qwen 1.7B — Az étel melegedéséig a tálalószelvényt ismerje le.
+- Qwen 4B — Megmaradhat a fedél.
+
+### 9. What I like about this amp is that it cleans up when you roll back the volume on your guitar.
+
+- OPUS — Azt szeretem ebben az erősítőben, hogy feltakarít, ha visszatekered a gitár hangerőjét.
+- Qwen 1.7B — Mi tetszik ezen az amp-ben, hogy amikor a gitárom szintjét leesedésre tennéd, az szépen kiszedi.
+- Qwen 4B — Mi szeretem ezt a kivezetőben, hogy tisztává válik, ha visszanyúl a gitárhoz.

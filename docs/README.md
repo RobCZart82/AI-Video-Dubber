@@ -14,6 +14,7 @@ The [2026-12-12 audit](development/AUDIT-2026-12-12.md) describes an older revis
 - [Developer guide](development/DEVELOPER_GUIDE.md)
 - [Magyar technikai útmutató](development/GUIDE_HU.md)
 - [Development journal](development/DEVELOPMENT.md)
+- [Offline translation comparison (Hungarian)](development/TRANSLATION_EVAL.md)
 - [Dependencies and distribution](development/DEPENDENCIES.md)
 - [Audio preservation plan](development/AUDIO_PRESERVATION.md)
 

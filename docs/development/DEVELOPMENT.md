@@ -4,7 +4,9 @@
 
 ## Hol tartunk 2026. december 13-án?
 
-**0.1.5-dev · Fejlesztői előzetes.** A következő cél a természetes, jelentéshű magyar beszéd. A nyilvános béta időpontja nyitott. A korábbi dátumozott bejegyzések az akkori állapotot őrzik.
+**0.1.6 – első mérés.** Elkészült a [helyi fordítómodellek összehasonlítása](TRANSLATION_EVAL.md). A Windows-próba és a független vakértékelés még nyitott.
+
+**Alkalmazás 0.1.5-dev · Fejlesztői előzetes.** A következő cél a természetes, jelentéshű magyar beszéd. A nyilvános béta időpontja nyitott. A korábbi dátumozott bejegyzések az akkori állapotot őrzik.
 
 | Beolvasztott változás | Ellenőrzött eredmény | Még ellenőrizendő |
 |---|---|---|
@@ -493,3 +495,7 @@ A kézi teszten a napló elrejtése után az ablak magas maradt, így megnőtt a
 ### 2026-12-13 – Dokumentációs felülvizsgálat
 
 A két főoldal, a kézikönyvek és a technikai leírások most külön mutatják be a hangpróbára készült telepítőt, a helyi egyszerű módot és a kézi munkafolyamatot. A következő fejlesztés kiindulópontja az OPUS-MT összevetése helyi alternatívákkal. A régebbi audit és a dátumozott tesztnapló történeti dokumentum marad. A nyilvános kiadás előtt még szükséges a két platform kézi tesztje és a végleges PDF-ek elkészítése.
+
+### 2026-12-13 – 0.1.6, első helyi modellpróba
+
+Kilenc szövegegységen négy változatot futtattunk. A két Qwen3 közvetlen fordításában jelentésváltozás és tartalomvesztés is előfordult. Az OPUS-MT marad az alapértelmezett fordító, de az erősítés és a gitárhang tisztulásának fordítása javítandó. A vizsgálat külön fejlesztői eszköz, a felület és a telepítő változatlan. A 36 soros vaktesztlap és a külön feloldókulcs előállítása sikerült. A következő mérésben a lektorálást önálló feladatként vizsgáljuk.
