@@ -225,3 +225,18 @@ warranty. See [LICENSE](../../LICENSE). External assets retain their own terms.
 `python -m source.pipeline input.mp4 assets /path/to/extracted-MRX bilingual.mp4`
 
 Runs all six stages locally with a single voice and the source transcript as the speech mask. Stops on a failed stage, including overlong narration. Timing review is not semantic review. No automatic language or speaker detection, cancellation UI, or calibrated Balanced profile yet; listen to the result. Existing manual workflows remain available.
+
+## Native engineering preview
+
+Use native 64-bit Python 3.12 on Windows x64 or Apple Silicon in a fresh environment.
+
+```sh
+python -m pip install -r requirements-desktop.txt pyinstaller==6.22.3
+python packaging/build.py
+```
+
+This rebuilds the preview in dist and replaces previous build output of the
+same name. The preview exercises the Simple Mode window, the worker dispatch
+table, and a real subtitle review from a separate working directory. It does
+not include the AI inference dependencies, external media tools or models.
+Do not distribute it as an installer. The native CI jobs do not publish artifacts.
