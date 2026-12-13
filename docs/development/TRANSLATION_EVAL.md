@@ -134,3 +134,47 @@ Qwen-választ rövidítve közöljük.
 - OPUS — Azt szeretem ebben az erősítőben, hogy feltakarít, ha visszatekered a gitár hangerőjét.
 - Qwen 1.7B — Mi tetszik ezen az amp-ben, hogy amikor a gitárom szintjét leesedésre tennéd, az szépen kiszedi.
 - Qwen 4B — Mi szeretem ezt a kivezetőben, hogy tisztává válik, ha visszanyúl a gitárhoz.
+
+## Kétnyelvű lektorálási próba · 2026-12-13
+
+A modell ugyanazt az angol szöveget és a 0.1.5-ös szótárral készített
+OPUS-vázlatot kapja. A lektor feladata a hibák javítása a helyes részek
+megőrzésével. A második körben a [szakmai szójegyzék](../../examples/audio_terms.json)
+csak az angol szövegben szereplő kifejezésekhez ad útmutatást.
+A szavakat az első mérés hibái alapján választottuk, ezért ez a kör
+ismert példák ellenőrzésére szolgál. Az eredményből nem következik,
+hogy más témákban is javul a fordítás.
+
+A korábban elkészített `simple.srt` fájllal futtasd mindkét modellre,
+külön kimeneti fájlokkal. Az alábbi példa a nagyobbik modellt használja.
+
+```sh
+python -m source.translation_eval /path/to/llama-completion /path/to/Qwen3-4B-Q4_K_M.gguf examples/translation_eval.srt edited.srt --draft simple.srt
+python -m source.translation_eval /path/to/llama-completion /path/to/Qwen3-4B-Q4_K_M.gguf examples/translation_eval.srt guided.srt --draft simple.srt --terms examples/audio_terms.json
+python -m source.translation_review examples/translation_eval.srt guided.srt --strict-timing
+python -m source.blind_review examples/translation_eval.srt edit-review simple.srt edited.srt guided.srt
+```
+
+A vázlat időpontjainak pontosan egyezniük kell az összevont angol blokkokkal.
+A kísérleti eszköz új SRT-t ír. A számok, tagadás, irány, ismétlés, idegen
+írásrendszer vagy feltűnő rövidülés miatt jelzett részeket hallgatás előtt
+ellenőrizni kell. Az ellenőrzés csak néhány mintát ismer fel. A jelzés hiánya
+nem minősíti a fordítást. A fenti négy futás részben egyidejű volt, ezért
+a sebességüket nem rangsoroljuk.
+
+| Modell | Módosított egység szójegyzék nélkül | Szójegyzékkel | Megfigyelés |
+|---|---:|---:|---|
+| Qwen3 1.7B | 1/9 | 3/9 | A „feltakarít” helyére „kitisztul a hangja” került, de a hangerő visszavételéből „visszateszed” lett. |
+| Qwen3 4B | 5/9 | 6/9 | A „hídra” helyére „hídhangszedőre” került. A 9. mondatba indokolatlanul bekerült a „valószínűleg”. |
+
+A darabszám szövegeltérést mér, nem javulást. A 4B mindkét változata
+a „7-re” határidőt „7-kor” időpontra változtatta. A számok megegyeztek.
+A 6. mondatban a szójegyzékkel mindkét modell felismerte az erősítést,
+de a villogás megszűnését továbbra sem adta vissza pontosan.
+Ellenőrzött célmondat: „Vedd vissza az erősítést, amíg a piros jelzőfény
+abba nem hagyja a villogást.”
+
+**Döntés.** A lektor javaslatai nem kerülnek automatikusan a narrációba.
+A következő próbához új, a szójegyzék összeállításakor nem használt
+példák kellenek. Külön vizsgálandó a határidő és az időpont különbsége,
+valamint az alaptalan bizonytalanság és a művelet irányának változása.

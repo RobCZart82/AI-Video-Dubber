@@ -499,3 +499,13 @@ A két főoldal, a kézikönyvek és a technikai leírások most külön mutatj�
 ### 2026-12-13 – 0.1.6, első helyi modellpróba
 
 Kilenc szövegegységen négy változatot futtattunk. A két Qwen3 közvetlen fordításában jelentésváltozás és tartalomvesztés is előfordult. Az OPUS-MT marad az alapértelmezett fordító, de az erősítés és a gitárhang tisztulásának fordítása javítandó. A vizsgálat külön fejlesztői eszköz, a felület és a telepítő változatlan. A 36 soros vaktesztlap és a külön feloldókulcs előállítása sikerült. A következő mérésben a lektorálást önálló feladatként vizsgáljuk.
+
+### 2026-12-13 – Kétnyelvű lektorálás szakmai szójegyzékkel
+
+Az angol eredeti és a magyar vázlat együtt, majd szójegyzékkel kiegészítve
+került a két helyi modell elé. A [mérés](TRANSLATION_EVAL.md) négy futásból
+és az alapfordításból 45 soros értékelőlapot adott. A kézi vakpróba nyitott.
+A szóhasználat részben javult, a jelentéshűség bizonytalan. A lektor külön
+kísérlet marad. Az időzítés-ellenőrző most jelzi a gain és a gitárhang
+kitisztulásának egyes szó szerinti félrefordításait. A jelzés nem állítja
+le az exportot. Helyben 153 teszt sikerült.

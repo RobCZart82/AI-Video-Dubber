@@ -84,6 +84,13 @@ def language_warnings(source, target):
             flags.append("possible_source_repetition")
         if len(left.split()) >= 20 and len(right.split()) * 2 < len(left.split()):
             flags.append("possible_omission")
+        if (re.search(r"\bturn (?:the gain (?:up|down)|(?:up|down) the gain)\b", left, re.I)
+                and re.search(r"\b(nyeremény\w*|nyerőt)\b", right, re.I)):
+            flags.append("check_term:audio_gain")
+        if (re.search(r"\b(?:amp|amplifier|guitar)\b", left, re.I)
+                and re.search(r"\bcleans? up\b", left, re.I)
+                and re.search(r"\b(?:fel)?takarít\w*", right, re.I)):
+            flags.append("check_term:clean_tone")
         if guitar:
             for term in ("stratocaster", "humbucker", "single-coil"):
                 pattern = r"\b" + term.replace("-", "[ -]")

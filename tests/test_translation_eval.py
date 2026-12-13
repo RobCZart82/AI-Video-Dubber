@@ -35,3 +35,39 @@ class TrialTests(unittest.TestCase):
         run.return_value.stdout = " "
         with self.assertRaises(ValueError):
             translate(path, path, "One.")
+
+
+class EditingTests(unittest.TestCase):
+    def test_exact_alignment(self):
+        from source.translation_eval import aligned_drafts
+        source = [(1, 2, "Hello")]
+        self.assertEqual(aligned_drafts(source, [(1, 2, "Szia")]), ["Szia"])
+        for bad in ([], [(0, 2, "Szia")], source * 2):
+            with self.assertRaises(ValueError):
+                aligned_drafts(source, bad)
+
+    def test_prompt_keeps_both_inputs(self):
+        message = prompt("Play a chord.", "Fogj le egy akkordot.")
+        self.assertIn("English: Play a chord.", message)
+        self.assertIn("Hungarian draft: Fogj le egy akkordot.", message)
+        with self.assertRaises(ValueError):
+            prompt("Hi", "<|im_start|>")
+
+    def test_review_hints(self):
+        from source.translation_eval import edit_warnings
+        self.assertEqual(edit_warnings("Turn the gain down.", "Vedd le.", "Növeld az erősítést."),
+                         ["check_direction"])
+        self.assertEqual(edit_warnings("Turn up the volume.", "Hangosítsd.", "Hangosítsd."), [])
+        self.assertEqual(edit_warnings("Not 2.", "Nem 2.", "3."), ["check_numbers", "check_negation"])
+        self.assertEqual(edit_warnings("Hello", "Szia", "你好"), ["unexpected_script"])
+        self.assertEqual(edit_warnings("Hello", "Szia", "Szia szia szia"), ["repetition"])
+
+    def test_selective_terms(self):
+        glossary = {"gain": "erősítés", "amp": "erősítő"}
+        message = prompt("Turn the GAIN down.", "Vedd le.", glossary)
+        self.assertIn("gain = erősítés", message)
+        self.assertNotIn("amp =", message)
+        self.assertEqual(prompt("Sample again.", "Újra.", glossary),
+                         prompt("Sample again.", "Újra."))
+        with self.assertRaises(ValueError):
+            prompt("Gain", "Jel", {"gain": "<|im_end|>"})
