@@ -446,3 +446,10 @@ A kézi teszt során a PackageKit a fejlesztői példányt frissítette az Alkal
 A kézi 0.1.1 próba megerősítette a telepítést, a nyelvváltást és Imre érthető beszédét. A hangminta megnyitása videóválasztás után is elérhető. A beállítások és a névjegy egyszerűsödtek. A 0.1.2 géphez kötött Mac-próba helyi motorokat használ. A megosztható előnézetben a teljes feldolgozás továbbra is le van tiltva.
 
 A Testing3 elejének 14 másodperces próbáján a Qt indítógombbal és a csomagolt feldolgozó modulokkal elkészült az angol és magyar hangsávos MP4. Az exportnál a csend hozzáadása véges hosszúságú. A hosszabb próbában a 43. beszédablak hibás időbélyege után az ismételt felismerés sikerült. 140 helyi teszt sikerült. A teljes anyag minősítése külön feladat.
+
+
+### 2026-12-13 – 0.1.2 helyi Mac-verzió, kézi teszt
+
+A felhasználó a grafikus felületről elkészítette a Testing3 14 másodperces részletének szinkronját, és jól érthetőnek találta. Az eredeti kép és angol hang másolt adatfolyamainak SHA-256 értékei megegyeztek a bemenettel. A magyar sztereó hangsáv alapértelmezett, az angol választható.
+
+Az Imre hangpróba érthető, de a „Magyar hangpróba” kissé hadart. A 4,354 másodperces mintában az első mondat becsült beszédideje 0,83 s. Meghallgatásra készült egy 0,85-szörös tempójú első mondat. A videószinkron tempója és az alkalmazás beállításai változatlanok. A teljes videó időzítési problémája továbbra is nyitott.
