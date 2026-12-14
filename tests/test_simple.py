@@ -22,10 +22,11 @@ class SimpleTests(unittest.TestCase):
             self.assertEqual(Path(window.process.workingDirectory()), Path(__file__).resolve().parents[1])
             self.assertEqual(window.start.text(), "Videó szinkronizálása…")
             self.assertFalse(window.start.isEnabled())
-            window.video = Path("example.mp4")
+            window.source_edit.setText("example.mp4")
             window.lang = "en"
             window.refresh()
-            self.assertEqual(window.choose.text(), "example.mp4")
+            self.assertEqual(window.choose.text(), "Browse…")
+            self.assertEqual(window.save_edit.text(), "example-HU.mp4")
             self.assertTrue(window.start.isEnabled())
             window.state = "running"
             window.refresh()
@@ -55,3 +56,59 @@ class SimpleTests(unittest.TestCase):
             self.assertTrue(window.start.isEnabled())
             self.assertFalse(window.open_button.isEnabled())
             window.close()
+
+    def test_browse_and_edit_paths(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        w = SimpleWindow()
+        w.lang = "hu"
+        w.refresh()
+        self.assertEqual(w.choose.text(), "Tallózás…")
+        self.assertEqual(w.browse_save.text(), w.choose.text())
+        with patch("source.simple.QFileDialog.getOpenFileName", return_value=("Zene próba.MP4", "")):
+            w.choose.click()
+        self.assertEqual(w.save_edit.text(), "Zene próba-HU.mp4")
+        w.source_edit.setText("two.mp4")
+        self.assertEqual(w.save_edit.text(), "two-HU.mp4")
+        with patch("source.simple.QFileDialog.getSaveFileName", return_value=("custom", "")):
+            w.browse_save.click()
+        w.source_edit.setText("three.mp4")
+        w.lang = "en"
+        w.refresh()
+        with patch("source.simple.QFileDialog.getSaveFileName", return_value=("", "")):
+            w.browse_save.click()
+        self.assertEqual(w.save_edit.text(), "custom.mp4")
+        w.save_edit.clear()
+        self.assertFalse(w.start.isEnabled())
+        w.close()
+
+    def test_launch_uses_visible_paths(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            w = SimpleWindow()
+            src = Path(folder) / "gitár próba.mp4"
+            src.touch()
+            w.source_edit.setText(str(src))
+            with patch.object(w.process, "start") as launch, patch("source.simple.QMessageBox.warning") as warn:
+                for target in (src, src.with_suffix(".wav"), src / "missing.mp4"):
+                    w.save_edit.setText(str(target))
+                    w.start.click()
+                self.assertEqual(warn.call_count, 3)
+                launch.assert_not_called()
+                output = Path(folder) / "új videó.mp4"
+                w.save_edit.setText(str(output))
+                with patch("source.simple.QFileDialog.getSaveFileName") as dialog:
+                    w.start.click()
+                    dialog.assert_not_called()
+                args = launch.call_args.args[1]
+                self.assertIn(str(src), args)
+                self.assertIn(str(output), args)
+                for widget in (w.source_edit, w.save_edit, w.choose, w.browse_save):
+                    self.assertFalse(widget.isEnabled())
+                w.cleanup_cancel()
+                w.state = "done"
+                w.save_edit.setText("new.mp4")
+                self.assertIsNone(w.output)
+                self.assertFalse(w.open_button.isEnabled())
+            w.close()

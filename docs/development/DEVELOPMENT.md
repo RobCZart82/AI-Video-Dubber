@@ -525,3 +525,12 @@ angol egységet kap, legfeljebb 3 másodperc távolságból és 200 karakterben.
 A modell szövegét továbbra is kézzel kell ellenőrizni. A fordításellenőrző
 a „by 7” és „7-kor” típusú eltérést külön jelzi. A szöveges teszt után
 következik a modellválaszok és a hallható eredmény összehasonlítása.
+
+### 2026-12-14 – Forrás és mentés az egyszerű módban
+
+A fogaskerék betűmérete 20-ról 24 képpontra nőtt. A két szerkeszthető
+útvonal mellett külön Tallózás gomb van. A javaslat a forrás mellett
+egy -HU.mp4 végű fájl. A saját mentési útvonal megmarad forrásváltáskor.
+A program indítás előtt ellenőrzi a fájlokat, a kimeneti mappát és a
+kiterjesztést. Meglévő fájlt nem ír felül. A korábbi eredmény megnyitása
+útvonalmódosításkor inaktívvá válik.
