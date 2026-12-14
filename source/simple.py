@@ -9,6 +9,8 @@ import tempfile
 
 from PySide6.QtCore import QLocale, QProcess, QProcessEnvironment, QSettings, QUrl, QStandardPaths
 from PySide6.QtGui import QDesktopServices
+from PySide6.QtSvgWidgets import QSvgWidget
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QToolButton,
                                QMenu, QVBoxLayout, QHBoxLayout, QFileDialog, QDialog,
                                QFormLayout, QComboBox, QDialogButtonBox, QMessageBox,
@@ -71,6 +73,42 @@ STRINGS = {
     "close_voice": ("Close", "Bezárás"),
     "details": ("Technical details", "Műszaki részletek"),
 }
+
+
+class AboutDialog(QDialog):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setWindowTitle(parent.tr_key("about"))
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 20, 24, 18)
+        layout.setSpacing(12)
+        self.logo = QSvgWidget()
+        self.logo.setAccessibleName("AI Video Dubber")
+        self.logo.setFixedSize(324, 74)
+        layout.addWidget(self.logo, alignment=Qt.AlignmentFlag.AlignCenter)
+        info = QLabel('0.1.7-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
+                      '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
+        info.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        info.setOpenExternalLinks(True)
+        layout.addWidget(info)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
+        buttons.setCenterButtons(True)
+        buttons.accepted.connect(self.accept)
+        layout.addWidget(buttons)
+        self.update_logo()
+
+    def update_logo(self):
+        variant = "Light" if self.palette().window().color().lightness() < 128 else "Dark"
+        path = Path(__file__).with_name("branding") / f"AI-Video-Dubber-{variant}.svg"
+        self.logo.load(str(path))
+        if not self.logo.renderer().isValid():
+            self.logo.hide()
+            self.setWindowTitle("AI Video Dubber")
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.PaletteChange and hasattr(self, "logo"):
+            self.update_logo()
 
 
 class VoiceDialog(QDialog):
@@ -357,9 +395,9 @@ class SimpleWindow(QWidget):
             self.refresh()
 
     def about(self):
-        QMessageBox.about(self, self.tr_key("about"),
-                          '<h2>AI Video Dubber</h2>0.1.7-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
-                          '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
+        dialog = AboutDialog(self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def show_voice(self):
         if self.voice_dialog is None:

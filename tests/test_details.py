@@ -47,3 +47,19 @@ class DetailsTests(unittest.TestCase):
         self.assertFalse(window.original_times)
         self.assertEqual(window.log.maximumBlockCount(), 500)
         window.close()
+
+    def test_about_logo_tracks_palette(self):
+        from PySide6.QtGui import QColor, QPalette
+        from source.simple import AboutDialog, QApplication, SimpleWindow
+        app = QApplication.instance() or QApplication([])
+        window = SimpleWindow()
+        dialog = AboutDialog(window)
+        for background, ink in (("black", "#f0f5fc"), ("white", "#18243a")):
+            palette = dialog.palette()
+            palette.setColor(QPalette.ColorRole.Window, QColor(background))
+            dialog.setPalette(palette)
+            self.assertTrue(dialog.logo.renderer().isValid())
+            image = dialog.logo.grab().toImage()
+            self.assertTrue(any(image.pixelColor(x, y).name() == ink
+                                for y in range(image.height()) for x in range(image.width())))
+        dialog.close()
