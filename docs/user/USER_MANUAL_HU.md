@@ -1,6 +1,6 @@
 # AI Video Dubber — Felhasználói kézikönyv (magyar)
 
-**0.1.5-dev · 2026-12-13 · Előzetes kézikönyv**
+**0.1.6-dev · 2026-12-14 · Előzetes kézikönyv**
 
 [Főoldal](../README_HU.md) | [English manual](USER_MANUAL_EN.md)
 

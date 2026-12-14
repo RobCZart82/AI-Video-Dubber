@@ -538,3 +538,11 @@ kiterjesztést. Meglévő fájlt nem ír felül. A korábbi eredmény megnyitás
 ## 2026-12-14 — Imre voice test
 
 Moved WAV creation and playback into a separate dialog in the gear menu. Independent process and status handling preserve the video result and log. Regression tests cover the dialog with simulated synthesis.
+
+## 2026-12-14 — 0.1.6-dev installer validation
+
+Aligned the Windows and macOS installer versions with About. The packaged
+smoke test now exercises an accented MP4 path, the suggested destination,
+the Imre dialog and the details panel. Native preview archives are retained
+for three days on main pushes and manual builds. These test installers do
+not include private model paths or enable full dubbing.

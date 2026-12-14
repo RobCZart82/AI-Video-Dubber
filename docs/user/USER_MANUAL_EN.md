@@ -1,6 +1,6 @@
 # AI Video Dubber — User manual (English)
 
-**0.1.5-dev · 2026-12-13 · Preview manual**
+**0.1.6-dev · 2026-12-14 · Preview manual**
 
 [Home](../../README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
 

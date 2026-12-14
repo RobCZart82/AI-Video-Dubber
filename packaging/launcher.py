@@ -25,7 +25,24 @@ def main():
     window.show()
     if sys.argv[1:] == ["--smoke-test"]:
         app.processEvents()
-        return 0 if window.isVisible() else 1
+        if not window.isVisible() or not window.source_edit.isVisible() or not window.save_edit.isVisible():
+            return 1
+        window.source_edit.setText("Árvíz test.mp4")
+        if window.save_edit.text() != "Árvíz test-HU.mp4":
+            return 1
+        window.voice_action.trigger()
+        app.processEvents()
+        if not window.voice_dialog or not window.voice_dialog.isVisible():
+            return 1
+        window.voice_dialog.reject()
+        window.details_button.click()
+        app.processEvents()
+        if not window.log.isVisible():
+            return 1
+        window.details_button.click()
+        app.processEvents()
+        return int(window.log.isVisible() or window.voice_dialog.isVisible()
+                   or window.save_edit.text() != "Árvíz test-HU.mp4")
     return app.exec()
 
 
