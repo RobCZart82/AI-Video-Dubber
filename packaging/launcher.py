@@ -42,6 +42,15 @@ def main():
         window.source_edit.setText("Árvíz test.mp4")
         if window.save_edit.text() != "Árvíz test-HU.mp4":
             return 1
+        from PySide6.QtGui import QColor, QPalette
+        from source.simple import AboutDialog
+        about = AboutDialog(window)
+        for background in ("black", "white"):
+            palette = about.palette()
+            palette.setColor(QPalette.ColorRole.Window, QColor(background))
+            about.setPalette(palette)
+            if not about.logo.renderer().isValid():
+                return 1
         window.voice_action.trigger()
         app.processEvents()
         if not window.voice_dialog or not window.voice_dialog.isVisible():

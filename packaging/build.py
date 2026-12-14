@@ -41,6 +41,7 @@ def main():
     icon = build_icon(ROOT, mac)
     args = [sys.executable, "-m", "PyInstaller", "--onedir", "--windowed", "--name", NAME,
             "--icon", icon, "--paths", str(ROOT), "--specpath", "build", "--noconfirm",
+            "--add-data", str(ROOT / "source/branding") + ":source/branding",
             "--add-data", str(ROOT / "source/assets.json") + ":source"]
     if os.environ.get("AVD_LOCAL_RUNTIME"):
         config = Path(os.environ["AVD_LOCAL_RUNTIME"]).resolve(strict=True)

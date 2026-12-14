@@ -576,3 +576,11 @@ installed-app test checks the PE subsystem, waits for the GUI process and
 verifies that Qt can decode the small icon. About stays at 0.1.7-dev.
 On a physical Windows machine, check Start menu launch, title bar and Imre
 sample creation. Full dubbing is still disabled in the preview.
+
+## 2026-12-14 — Az első béta felülete és a Névjegy
+
+A felhasználói visszajelzés alapján az első béta főablakának elrendezése
+elfogadott. Az eredeti két SVG a Névjegyben jelenik meg. Sötét háttéren
+a világos, világos háttéren a sötét emblémát használjuk. Az alkalmazásikon
+továbbra is az önálló piktogram. A csomagolt indítási próba mindkét
+változat betöltését ellenőrzi.
