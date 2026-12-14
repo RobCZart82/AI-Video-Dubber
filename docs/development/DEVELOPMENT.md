@@ -597,3 +597,13 @@ Qt-felületről és a Mac-csomag feldolgozókódjával végigment a hat lépése
 A magyar sáv az alapértelmezett. A képsáv és az eredeti angol hangsáv
 SHA-256 értéke egyezett a bemenettel. A kézi telepítési próba, a meghallgatás
 és a külön környezet nélküli működés ellenőrzése még hátravan.
+
+## 0.1.8-dev — GitHub Actions és a macOS várakozási idő
+
+A 78-as PR-nál a fejlesztői ág és a PR ugyanazt a két platformot
+fordította. Több Apple Silicon feladat 15 perc után gép nélkül leállt.
+A tesztek és a natív csomagolás automatikusan a PR-on és a main ágon
+futnak. A fejlesztői ág önálló push eseménye nem kér újabb gépet.
+Új PR-commit esetén az adott PR korábbi futását megszakítjuk.
+A főág és a kézi indítások önállóak. A teszttelepítők megőrzése három nap.
+Ez csökkenti a gépigényt, a GitHub kapacitását nem garantálja.
