@@ -38,8 +38,9 @@ def main():
     win = sys.platform == "win32" and platform.machine().lower() in ("amd64", "x86_64")
     if not (mac or win) or sys.maxsize <= 2**32:
         raise SystemExit("Expected native Apple Silicon or Windows x64 Python")
-    args = [sys.executable, "-m", "PyInstaller", "--onedir", "--name", NAME,
-            "--icon", build_icon(ROOT, mac), "--paths", str(ROOT), "--specpath", "build", "--noconfirm",
+    icon = build_icon(ROOT, mac)
+    args = [sys.executable, "-m", "PyInstaller", "--onedir", "--windowed", "--name", NAME,
+            "--icon", icon, "--paths", str(ROOT), "--specpath", "build", "--noconfirm",
             "--add-data", str(ROOT / "source/assets.json") + ":source"]
     if os.environ.get("AVD_LOCAL_RUNTIME"):
         config = Path(os.environ["AVD_LOCAL_RUNTIME"]).resolve(strict=True)
@@ -55,7 +56,9 @@ def main():
         args.extend(["--exclude-module", package])
     args.extend(["--collect-data", "piper_tts", "--collect-binaries", "onnxruntime", "--hidden-import", "piper_tts.espeakbridge"])
     if mac:
-        args.extend(["--windowed", "--target-arch", "arm64"])
+        args.extend(["--target-arch", "arm64"])
+    else:
+        args.extend(["--add-data", icon + ":."])
     subprocess.run([*args, "packaging/launcher.py"], cwd=ROOT, check=True)
     exe = (ROOT / "dist" / (NAME + ".app") / "Contents/MacOS" / NAME if mac
            else ROOT / "dist" / NAME / (NAME + ".exe"))

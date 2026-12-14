@@ -29,8 +29,14 @@ jobs:
           if ($install.ExitCode) { exit $install.ExitCode }
           $env:QT_QPA_PLATFORM = 'offscreen'
           $app = Join-Path $env:LOCALAPPDATA 'Programs\AI Video Dubber Preview\AI Video Dubber.exe'
-          & $app --smoke-test
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # PE optional header Subsystem must be IMAGE_SUBSYSTEM_WINDOWS_GUI (2).
+          $bytes = [IO.File]::ReadAllBytes($app)
+          $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+          if ([BitConverter]::ToUInt16($bytes, ($pe + 24 + 68)) -ne 2) {
+            throw "Installed preview is a console application"
+          }
+          $test = Start-Process $app -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($test.ExitCode) { exit $test.ExitCode }
       - if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@v4
         with:
