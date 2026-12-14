@@ -567,3 +567,12 @@ szövegpróbát kapott. Az egyszerű mód a bemutatók védelmében nem használ
 fel szünetet. Emiatt több szakasz maradhat eredeti hangon. A következő
 kézi próbán ugyanazon a videón hasonlítsuk össze a kihagyott időtartamot
 és a hangszeres bejátszások elejét, majd hallgassuk meg Imre szüneteit.
+
+## 2026-12-14 — Windows installer 0.1.7.1
+
+The Windows 0.1.7 preview opened a separate terminal beside Simple Mode.
+Use the GUI subsystem and load the generated ICO for Qt windows. The
+installed-app test checks the PE subsystem, waits for the GUI process and
+verifies that Qt can decode the small icon. About stays at 0.1.7-dev.
+On a physical Windows machine, check Start menu launch, title bar and Imre
+sample creation. Full dubbing is still disabled in the preview.

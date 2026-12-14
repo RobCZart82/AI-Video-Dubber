@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Native entry point shared by Simple Mode and its child processes."""
 import multiprocessing
+import os
 import sys
 import json
 from pathlib import Path
@@ -9,6 +10,11 @@ from pathlib import Path
 def main():
     multiprocessing.freeze_support()
     if sys.argv[1:2] == ["-m"]:
+        # A Windows GUI bootloader may provide no standard file objects.
+        if sys.stdout is None:
+            sys.stdout = open(os.devnull, "w", encoding="utf-8")
+        if sys.stderr is None:
+            sys.stderr = open(os.devnull, "w", encoding="utf-8")
         from source import dub, model_setup, pipeline, translate, translation_review, voice_preview
         workers = {m.__name__: m for m in
                    (dub, model_setup, pipeline, translate, translation_review, voice_preview)}
@@ -19,6 +25,12 @@ def main():
 
     from source.simple import QApplication, SimpleWindow
     app = QApplication(sys.argv)
+    if sys.platform == "win32" and getattr(sys, "frozen", False):
+        from PySide6.QtGui import QIcon
+        icon = QIcon(str(Path(sys._MEIPASS) / "icon.ico"))
+        if sys.argv[1:] == ["--smoke-test"] and icon.pixmap(16, 16).isNull():
+            return 1
+        app.setWindowIcon(icon)
     config = Path(sys._MEIPASS) / "local-runtime.json" if getattr(sys, "frozen", False) else None
     runtime = json.loads(config.read_text(encoding="utf-8")) if config and config.is_file() else None
     window = SimpleWindow(preview=True, runtime=runtime)
