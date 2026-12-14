@@ -30,7 +30,6 @@ STRINGS = {
     "language": ("Interface language", "Felület nyelve"),
     "assets": ("Local models folder", "Helyi modellek mappája"),
     "mrx": ("Extracted MRX folder", "Kicsomagolt MRX mappa"),
-    "browse": ("Browse…", "Tallózás…"),
     "ready": ("Ready", "Indításra kész"),
     "running": ("Processing…", "Feldolgozás…"),
     "done": ("Video created", "Videó elkészült"),
@@ -317,7 +316,7 @@ class SimpleWindow(QWidget):
             self.status.setText(f"{self.stage}/6 — {self.tr_key('stage' + str(self.stage))}")
         if self.state == "done" and self.original_times:
             label = "Eredeti hang maradt" if hu else "Original audio retained"
-            self.status.setText(f"{label} ({len(self.original_times)}) · {self.original_times[0]}")
+            self.status.setText(f"{label} ({len(self.original_times)}) · {self.original_times[0].split(',')[0]}")
         self.progress.setVisible(busy or self.state == "done")
         self.cancel_button.setVisible(self.state == "running")
         self.cancel_button.setEnabled(busy and not self.stop_requested and self.stage < 6)
@@ -359,7 +358,7 @@ class SimpleWindow(QWidget):
 
     def about(self):
         QMessageBox.about(self, self.tr_key("about"),
-                          '<h2>AI Video Dubber</h2>0.1.6-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
+                          '<h2>AI Video Dubber</h2>0.1.7-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
                           '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
 
     def show_voice(self):
@@ -407,7 +406,7 @@ class SimpleWindow(QWidget):
         dialog.exec()
         if dialog.clickedButton() != yes:
             return
-        self.log.clear()
+        self.reset_log()
         self.pending = ""
         self.decoder.reset()
         self.stage = 0
@@ -444,9 +443,8 @@ class SimpleWindow(QWidget):
             self.state = "failed"
             self.refresh()
             return
-        self.original_times = []
         self.stop_requested = False
-        self.log.clear()
+        self.reset_log()
         self.stage = 0
         self.pending = ""
         self.decoder.reset()
@@ -485,6 +483,22 @@ class SimpleWindow(QWidget):
             self.cancel_dir.cleanup()
             self.cancel_dir = None
 
+    def reset_log(self):
+        self.original_times.clear()
+        self.log.clear()
+        self.log.setMaximumBlockCount(500)
+
+    def summarize_intervals(self):
+        if not self.original_times:
+            return
+        # Keep the rolling log bounded during separation. Rebuild the complete
+        # interval list once, even when it exceeds the rolling buffer itself.
+        lines = [line for line in self.log.toPlainText().splitlines()
+                 if not line.startswith("AVD_ORIGINAL ")]
+        lines.extend("AVD_ORIGINAL " + interval for interval in self.original_times)
+        self.log.setMaximumBlockCount(500 + len(self.original_times))
+        self.log.setPlainText("\n".join(lines))
+
     def read_output(self):
         data = self.decoder.decode(bytes(self.process.readAllStandardOutput()))
         self.consume_output(data)
@@ -494,7 +508,7 @@ class SimpleWindow(QWidget):
         lines = (self.pending + data).split("\n")
         self.pending = lines.pop()[-4096:]
         for line in lines:
-            warning = re.fullmatch(r"AVD_ORIGINAL (\d+:\d\d:\d\d),\d{3} - .*", line)
+            warning = re.fullmatch(r"AVD_ORIGINAL (\d+:\d\d:\d\d,\d{3} - \d+:\d\d:\d\d,\d{3})\r?", line)
             if warning and self.state == "running":
                 self.original_times.append(warning.group(1))
             match = re.fullmatch(r"AVD_STAGE ([1-6])/6\r?", line)
@@ -512,6 +526,7 @@ class SimpleWindow(QWidget):
                           else "setup_failed")
             self.refresh()
             return
+        self.summarize_intervals()
         self.state = ("done" if code == 0 and status == QProcess.ExitStatus.NormalExit
                       and self.output and self.output.is_file() else "failed")
         if code == 3 and status == QProcess.ExitStatus.NormalExit:

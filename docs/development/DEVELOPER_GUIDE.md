@@ -1,6 +1,6 @@
 # AI Video Dubber — Developer setup and technical guide
 
-RobCZart · 0.1.6-dev · GPL-3.0-or-later
+RobCZart · 0.1.7-dev · GPL-3.0-or-later
 
 Create an English/Hungarian MP4 with selectable audio tracks. The desktop and command-line
 prototype runs locally after setup. Use the manual workflow for pre-render subtitle review.
@@ -234,8 +234,9 @@ speaker or language selection.
   Manual phrase overrides take precedence. OPUS-MT remains the translator.
   Timing coverage does not measure meaning or naturalness.
 - Narration uses `--share-time --compact-hu --reuse-voice --max-tempo 1.25`
-  and a temporary `--fallback-report`. With that report enabled, the worker
-  can use up to 300 ms of free time on each side. If a turn still exceeds the
+  with `--protect-gaps` and a temporary `--fallback-report`. Only manual runs
+  with that report and without gap protection can use up to 300 ms on either
+  side. If a turn still exceeds the
   limit, the pipeline excludes it from the replacement mask and logs
   `AVD_ORIGINAL` with its interval. If nothing fits, processing fails.
   A standalone WAV lacks the original sound. Use the pipeline for this fallback.

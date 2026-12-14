@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from .dub import cues
+from .numeric_text import numbers
 from .term_candidates import candidates
 
 
@@ -33,13 +34,8 @@ def difference(left, right):
     return result
 
 
-# Match explicit ASCII digit runs, retaining decimal/grouping punctuation.
-# Deliberately do not guess whether a comma or dot is a thousands separator.
-_NUMBER = re.compile(r"[0-9]+(?:[.,][0-9]+)*")
-
-
 def number_tokens(text):
-    return Counter(_NUMBER.findall(text))
+    return Counter(numbers(text))
 
 
 def overlap_groups(source, target):

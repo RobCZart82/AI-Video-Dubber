@@ -34,3 +34,7 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     generate(args.model, args.output)
+
+
+if __name__ == "__main__":
+    main()

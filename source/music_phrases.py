@@ -26,6 +26,8 @@ def music_phrase(unit, music):
         r"((?:a |like a )?)(?:barrel[ -]?house|blues) (?:piano player|pianist)( or something)?",
         text)
     if match:
+        if not match[1] and not match[2]:
+            return "Blueszongorista."
         prefix = "Egy" if match[1] == "a " else "Mint egy"
         suffix = " vagy valami hasonló" if match[2] else ""
         return f"{prefix} blueszongorista{suffix}."

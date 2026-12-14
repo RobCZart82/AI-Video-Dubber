@@ -56,7 +56,8 @@ def cues(text):
         start, stop = times
         if start < end or stop <= start:
             raise ValueError("Overlapping or reversed cue " + lines[0])
-        words = re.sub("<[^>]*>", "", " ".join(lines[1:])).strip()
+        words = re.sub(r"</?(?:b|i|u|s|strike|font)(?:\s+[^<>]*)?\s*/?>",
+                       "", " ".join(lines[1:]), flags=re.IGNORECASE).strip()
         if not words:
             raise ValueError("Empty subtitle")
         items.append((start, stop, words))
@@ -109,6 +110,7 @@ def narration_text(words):
     """Normalize ellipses for TTS only; preserve ordinary dots and subtitles."""
     # Hungarian Piper/eSpeak pronounces both spellings of an ellipsis as
     # three spoken "pont" words. A comma or a single dot are normal pauses.
+    words = re.sub(r"[ \t]*\.(?:[ \t]+\.){2,}", "…", words)
     text = re.sub(r"(?:\.{3,}|…)+\s*$", ".", words).strip()
     text = re.sub(r"(?:\.{3,}|…)+\s*", ", ", text)
     if not any(ch.isalnum() for ch in text):
@@ -132,7 +134,7 @@ def pool_short_cues(items):
 
 
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
-            compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None):
+            compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None, protect_gaps=False):
     adaptive = fallback_report is not None
     if adaptive and (protected_srt is not None or speaker_manifest is not None):
         raise ValueError("Adaptive timing requires single voice without protected regions")
@@ -187,7 +189,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                         data = alternate
                         print(f"Cue {i + 1}: used shorter Hungarian phrasing", flush=True)
             original_start = start
-            if adaptive and len(data) > limit:
+            if adaptive and not protect_gaps and len(data) > limit:
                 # Take at most 300 ms on either side. Never cross another voice.
                 spare = items[i+1][0] - end if i+1 < len(items) else 0
                 needed = math.ceil(len(data) / 96) - (end - start)
@@ -409,6 +411,8 @@ def main():
                            help="Allow bounded timing shifts and list intervals requiring original audio")
             p.add_argument("--reuse-voice", action="store_true",
                            help="Keep the current Piper voice loaded between cues")
+            p.add_argument("--protect-gaps", action="store_true",
+                           help="Keep adaptive narration inside speech windows")
             p.add_argument("--share-time", action="store_true", help="Pool touching short single-voice cues")
             p.add_argument("--compact-hu", action="store_true",
                            help="Try conservative Hungarian phrasing if narration is too long")
@@ -480,7 +484,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad=whole_len={frames},atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)

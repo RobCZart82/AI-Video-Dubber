@@ -1,12 +1,14 @@
 # Eredeti hangok megőrzése szinkronizáláskor
 
-## Jelenlegi működés · 2026-12-13
+## Jelenlegi működés · 2026-12-14
 
 Az egyszerű mód a Silero beszédablakaiból készült átiratot használja maszkként.
 A cserélt szakaszokon az MRX által becsült háttér 6 dB-lel halkabb.
 A maszkon kívüli eredeti PCM háttér megőrzése és a kész magyar AAC-sáv
-hangzása külön vizsgálandó. A narráció oldalanként legfeljebb 300 ms szabad
-időre is átnyúlhat, ezért a bemutatók kezdetét és lecsengését is hallgassuk meg.
+hangzása külön vizsgálandó. Az egyszerű mód a beszédablakok közötti szüneteket
+szabadon hagyja. A beszédhatárok pontossága továbbra is az átirattól függ.
+A kézi felolvasás a `--fallback-report` kapcsolóval oldalanként legfeljebb
+300 ms szabad időt használhat, ha a `--protect-gaps` kapcsoló nincs megadva.
 
 A túl hosszú, kihagyott narráció helyén az eredeti hang marad. Ezt jelzi
 az `AVD_ORIGINAL` bejegyzés. A szeparációból eredő halk beszédmaradékot

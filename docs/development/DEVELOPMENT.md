@@ -553,3 +553,17 @@ not include private model paths or enable full dubbing.
 numeric values, subtitle text loss, the source voice test and long-job
 diagnostics. These remain open. Prioritize meaning preservation before
 translation tuning. The documented timing allowance was reproduced separately.
+
+## 2026-12-14 — 0.1.7-dev, az audit javításai
+
+A [0.1.6-os audit](AUDIT-2026-12-14.md) négy hibájához célzott próbák készültek.
+Az előjeles értékeket a kézi szótár és a számellenőrzés megkülönbözteti.
+Az ütköző kulcsok hibát jeleznek. Az SRT olvasó csak ismert formázást szűr.
+A hangpróba modul parancssorból is elindul. A teljes időpontlista a futás
+végén visszakerül a naplóba. A dupla Tallózás kulcsot eltávolítottuk.
+
+Az önálló blueszongorista megnevezés és a szóközös három pont külön
+szövegpróbát kapott. Az egyszerű mód a bemutatók védelmében nem használ
+fel szünetet. Emiatt több szakasz maradhat eredeti hangon. A következő
+kézi próbán ugyanazon a videón hasonlítsuk össze a kihagyott időtartamot
+és a hangszeres bejátszások elejét, majd hallgassuk meg Imre szüneteit.
