@@ -1,6 +1,6 @@
 # AI Video Dubber — Developer setup and technical guide
 
-RobCZart · 0.1.5-dev · GPL-3.0-or-later
+RobCZart · 0.1.6-dev · GPL-3.0-or-later
 
 Create an English/Hungarian MP4 with selectable audio tracks. The desktop and command-line
 prototype runs locally after setup. Use the manual workflow for pre-render subtitle review.
@@ -259,7 +259,7 @@ This rebuilds the preview in dist and replaces previous build output of the
 same name. The preview exercises the Simple Mode window, the worker dispatch
 table, and a real subtitle review from a separate working directory. It does
 not include translation, separation, external media tools or models. Piper is included for a local voice test.
-Do not distribute it as an installer. Only manual workflow runs retain installer artifacts for three days.
+Do not distribute it as an installer. Manual workflow runs and main pushes retain installer artifacts for three days.
 
 After building, use `bash packaging/mac.sh` on macOS or compile
 `packaging/windows.iss` with Inno Setup 6 on Windows. Test only on a

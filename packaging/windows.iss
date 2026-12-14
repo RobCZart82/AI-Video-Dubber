@@ -1,7 +1,7 @@
 [Setup]
 AppId=RobCZart.AIVideoDubber.Preview
 AppName=AI Video Dubber Preview
-AppVersion=0.1.0
+AppVersion=0.1.6
 DefaultDirName={localappdata}\Programs\AI Video Dubber Preview
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
