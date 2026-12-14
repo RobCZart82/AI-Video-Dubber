@@ -584,3 +584,16 @@ elfogadott. Az eredeti két SVG a Névjegyben jelenik meg. Sötét háttéren
 a világos, világos háttéren a sötét emblémát használjuk. Az alkalmazásikon
 továbbra is az önálló piktogram. A csomagolt indítási próba mindkét
 változat betöltését ellenőrzi.
+
+## 0.1.8-dev — Csatlakoztatható helyi motor Apple Silicon gépen
+
+A Mac alkalmazás a feldolgozás forrását tartalmazza. A helyi beállításokat
+a felhasználó egy munkamenetre kapcsolhatja hozzá. A modellkészlet, a Python
+környezet és a külső eszközök továbbra is külön szükségesek. A Windows
+teszttelepítő egyelőre hangpróbára használható.
+
+A 14 másodperces Testing3-részlet valós helyi modellekkel, automatizált
+Qt-felületről és a Mac-csomag feldolgozókódjával végigment a hat lépésen.
+A magyar sáv az alapértelmezett. A képsáv és az eredeti angol hangsáv
+SHA-256 értéke egyezett a bemenettel. A kézi telepítési próba, a meghallgatás
+és a külön környezet nélküli működés ellenőrzése még hátravan.

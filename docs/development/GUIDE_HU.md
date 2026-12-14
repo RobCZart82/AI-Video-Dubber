@@ -1,4 +1,4 @@
-# AI Video Dubber · 0.1.7-dev
+# AI Video Dubber · 0.1.8-dev
 
 A [technikai útmutató](DEVELOPER_GUIDE.md) parancsait a projekt mappájában futtasd, aktivált Python-környezetben.
 A gyári teszttelepítő hangpróbát kínál. A teljes egyszerű módot beállított
@@ -89,3 +89,13 @@ A mentett `cocktail-fork-separation.zip` kibontott mappáját add meg:
 Ezután a háttér-WAV és az ellenőrzött beszédmaszk együtt használható az exportnál.
 A grafikus felületen is van opcionális háttérszeparációs lépés. Az eredmény
 meghallgatandó; a modell nem garantálja a hangszerhangok hibátlan megőrzését.
+
+### Helyi motor csatlakoztatása Apple Silicon gépen
+
+A 0.1.8-as Mac-előzeteshez már nem kell egyedi csomagot fordítani.
+Az előkészített környezet saját `local-runtime.json` fájljában a `python`
+a virtuális környezet Python programja, az `assets` a modellek gyökérmappája,
+az `mrx` a kicsomagolt MRX mappa, a `bins` pedig a whisper-cli,
+whisper-vad-speech-segments, ffmpeg és ffprobe mappáinak listája.
+Minden útvonal abszolút. A fájl kiválasztása csak az elérhetőséget vizsgálja.
+A modellek hitelességét külön ellenőrizd. Ne ossz meg gépspecifikus fájlt.

@@ -16,8 +16,20 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QTool
                                QFormLayout, QComboBox, QDialogButtonBox, QMessageBox,
                                QPlainTextEdit, QProgressBar, QGridLayout, QLineEdit)
 
+from .local_engine import load_engine
+
 ROOT = Path(__file__).resolve().parent.parent
+
 STRINGS = {
+    "engine": ("Local dubbing engine", "Helyi szinkronmotor"),
+    "connect": ("Connect…", "Csatlakoztatás…"),
+    "disconnect": ("Disconnect", "Leválasztás"),
+    "trust": ("Only select your own trusted local-runtime.json. Dubbing runs programs "
+              "from the paths it specifies. This connection lasts until you quit.",
+              "Csak a saját, megbízható local-runtime.json fájlodat válaszd ki. "
+              "A szinkronizálás az abban megadott programokat futtatja. "
+              "A kapcsolat az alkalmazás bezárásáig él."),
+    "invalid_engine": ("Missing or invalid engine component", "Hiányzó vagy hibás motorösszetevő"),
     "source_path": ("Source video", "Forrásvideó"),
     "save_path": ("Save as", "Mentés helye"),
     "browse": ("Browse…", "Tallózás…"),
@@ -86,7 +98,7 @@ class AboutDialog(QDialog):
         self.logo.setAccessibleName("AI Video Dubber")
         self.logo.setFixedSize(324, 74)
         layout.addWidget(self.logo, alignment=Qt.AlignmentFlag.AlignCenter)
-        info = QLabel('0.1.7-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
+        info = QLabel('0.1.8-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
                       '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
         info.setAlignment(Qt.AlignmentFlag.AlignCenter)
         info.setOpenExternalLinks(True)
@@ -203,6 +215,7 @@ class SimpleWindow(QWidget):
         super().__init__()
         self.preview = preview
         self.runtime = runtime
+        self.embedded_runtime = runtime is not None
         self.voice_dialog = None
         self.settings = settings if settings is not None else QSettings("RobCZart", "AI Video Dubber")
         default = "hu" if QLocale.system().language() == QLocale.Language.Hungarian else "en"
@@ -370,6 +383,33 @@ class SimpleWindow(QWidget):
         languages.addItem("Magyar", "hu")
         languages.setCurrentIndex(1 if self.lang == "hu" else 0)
         form.addRow(self.tr_key("language"), languages)
+        selected = self.runtime
+        if self.preview and not self.embedded_runtime and (ROOT / "worker/source/pipeline.py").is_file():
+            engine = QPushButton(self.tr_key("disconnect" if selected else "connect"))
+            form.addRow(self.tr_key("engine"), engine)
+
+            def connect_engine():
+                nonlocal selected
+                if selected:
+                    selected = None
+                else:
+                    if QMessageBox.question(dialog, self.tr_key("engine"), self.tr_key("trust"),
+                                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                            QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                        return
+                    path, _ = QFileDialog.getOpenFileName(dialog, self.tr_key("engine"), "",
+                                                          "Engine (*.json)")
+                    if not path:
+                        return
+                    try:
+                        selected = load_engine(Path(path))
+                    except (OSError, ValueError, RecursionError) as exc:
+                        QMessageBox.warning(dialog, self.tr_key("engine"),
+                                            self.tr_key("invalid_engine") + "\n" + str(exc))
+                        return
+                engine.setText(self.tr_key("disconnect" if selected else "connect"))
+
+            engine.clicked.connect(connect_engine)
         paths = {}
         for key in (() if self.preview else ("assets", "mrx")):
             button = QPushButton(str(self.settings.value(key, self.model_root / key)))
@@ -388,6 +428,7 @@ class SimpleWindow(QWidget):
         buttons.rejected.connect(dialog.reject)
         form.addRow(buttons)
         if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.runtime = selected
             self.lang = languages.currentData()
             self.settings.setValue("language", self.lang)
             for key, button in paths.items():
@@ -499,6 +540,7 @@ class SimpleWindow(QWidget):
             env.remove("PYTHONHOME")
             env.insert("PATH", os.pathsep.join(self.runtime["bins"] + [env.value("PATH")]))
             env.insert("PYTHONUNBUFFERED", "1")
+            env.insert("PYTHONDONTWRITEBYTECODE", "1")
             self.process.setProcessEnvironment(env)
             self.process.setWorkingDirectory(str(ROOT / "worker"))
         self.process.start(python, ["-m", "source.pipeline", str(source),

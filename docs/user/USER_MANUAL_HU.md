@@ -1,15 +1,18 @@
 # AI Video Dubber — Felhasználói kézikönyv (magyar)
 
-**0.1.7-dev · 2026-12-14 · Előzetes kézikönyv**
+**0.1.8-dev · 2026-12-14 · Előzetes kézikönyv**
 
 [Főoldal](../README_HU.md) | [English manual](USER_MANUAL_EN.md)
 
 ## 1. Mielőtt elkezded
 
-A Windows x64 és Apple Silicon teszttelepítőben Imre hangját próbálhatod ki.
-Ha a videó kiválasztása után is szürke a szinkrongomb, ellenőrizd, hogy
-telepítési próbát ír-e az ablak. Ebben a változatban a hangpróba működik,
-a teljes szinkronhoz [helyi beállítás](../development/GUIDE_HU.md) szükséges.
+Mindkét telepítőben elérhető Imre hangpróbája. A Windows x64 előzetesben a
+videószinkron még nem aktív. Apple Silicon Macen a [helyi motor](../development/GUIDE_HU.md)
+előkészítése után válaszd a **Beállítások → Helyi szinkronmotor → Csatlakoztatás…**
+lehetőséget. Csak saját, megbízható `local-runtime.json` fájlt válassz, mert a
+program az ott felsorolt eszközöket futtatja. Kattints az **OK** gombra.
+Újraindítás után ismét csatlakoztatni kell a motort. A **Leválasztás** nem töröl fájlokat.
+
 Csak olyan videót használj, amelyet jogosult vagy feldolgozni. Tartsd meg az eredetit.
 
 **Hangpróba a fejlesztői változatban**

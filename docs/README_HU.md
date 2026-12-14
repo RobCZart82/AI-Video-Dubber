@@ -10,7 +10,7 @@ Oktatóvideókhoz, bemutatókhoz, interjúkhoz és ismeretterjesztő filmekhez k
 
 ## Mit lehet kipróbálni?
 
-**0.1.7-dev · Fejlesztői előzetes**
+**0.1.8-dev · Fejlesztői előzetes**
 
 A helyi eszközök és modellek beállítása után az egyszerű mód angol MP4-videóból
 magyar szinkront készít a gépeden. Fizetős AI-előfizetésre nincs szükség.
@@ -27,10 +27,10 @@ A feliratot a külön fejlesztői munkafolyamatban javíthatod a felolvasás el�
 
 ## Elérhetőség
 
-A teljes szinkront készítő nyilvános telepítő még készül. A Windows x64 és
-Apple Silicon teszttelepítőkben a hangpróba érhető el. Teljes szinkronhoz
-[beállított fejlesztői környezet](development/GUIDE_HU.md) vagy a saját
-helyi eszközeire és modelljeire támaszkodó Mac-tesztváltozat szükséges.
+Az Apple Silicon teszttelepítőben a Beállítások menüből csatlakoztatható
+az előkészített helyi szinkronmotor. A modellek és a külső programok továbbra
+is szükségesek. A Windows x64 telepítő hangpróbát kínál.
+[Lépések](user/USER_MANUAL_HU.md)
 
 ## Dokumentáció
 

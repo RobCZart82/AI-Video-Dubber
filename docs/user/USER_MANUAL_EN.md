@@ -1,14 +1,17 @@
 # AI Video Dubber — User manual (English)
 
-**0.1.7-dev · 2026-12-14 · Preview manual**
+**0.1.8-dev · 2026-12-14 · Preview manual**
 
 [Home](../../README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
 
 ## 1. Before you start
 
-The Windows x64 and Apple Silicon test installers let you try Imre’s voice.
-If **Dub video…** stays grey after you select a file, look for the installer
-test message. Full dubbing requires a [configured local setup](../development/DEVELOPER_GUIDE.md).
+Both installers support Imre voice tests. Windows x64 remains voice-only.
+On Apple Silicon, after [local setup](../development/DEVELOPER_GUIDE.md),
+choose **Settings → Local dubbing engine → Connect…**. Select only your
+own trusted `local-runtime.json` because its paths determine which programs
+run. Confirm with **OK**. Reconnect after restarting. **Disconnect** keeps your files.
+
 Use a video you are entitled to process and keep the original.
 
 **Voice test in the development build**
