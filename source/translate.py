@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from .dub import cues
+from .numeric_text import NUMBER, normalize_token
 from .sentence_context import join_text
 
 
@@ -18,7 +19,26 @@ def stamp(ms):
 
 
 def key(text):
-    return " ".join(re.findall(r"\w+", text.casefold()))
+    tokens = re.findall(NUMBER + r"|\w+|[<>]", text.casefold())
+    return " ".join(map(normalize_token, tokens))
+
+
+def load_phrases(path):
+    def index(pairs):
+        result = {}
+        for original, translation in pairs:
+            normalized = key(original)
+            if not normalized or normalized in result:
+                raise ValueError(f"Empty or duplicate phrase key: {original!r}")
+            if not isinstance(translation, str) or not translation.strip():
+                raise ValueError(f"Invalid translation for {original!r}")
+            result[normalized] = translation
+        return result
+
+    phrases = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=index)
+    if not isinstance(phrases, dict):
+        raise ValueError("Expected an object mapping phrases to translations")
+    return phrases
 
 
 def group_cues(items):
@@ -54,14 +74,7 @@ def main():
     parser.add_argument("--technical-glossary", action="store_true",
                         help="Apply conservative source-aware guitar terminology")
     a = parser.parse_args()
-    phrases = (
-        {
-            key(k): v
-            for k, v in json.loads(a.phrases.read_text(encoding="utf-8")).items()
-        }
-        if a.phrases
-        else {}
-    )
+    phrases = load_phrases(a.phrases) if a.phrases else {}
     os.environ["HF_HUB_OFFLINE"] = "1"
     import torch
     from transformers import MarianMTModel, MarianTokenizer

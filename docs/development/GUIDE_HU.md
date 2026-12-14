@@ -1,4 +1,4 @@
-# AI Video Dubber · 0.1.6-dev
+# AI Video Dubber · 0.1.7-dev
 
 A [technikai útmutató](DEVELOPER_GUIDE.md) parancsait a projekt mappájában futtasd, aktivált Python-környezetben.
 A gyári teszttelepítő hangpróbát kínál. A teljes egyszerű módot beállított
@@ -42,7 +42,7 @@ Ha a beszéd túl hosszú, rövidítsd a mondatot vagy adj több időt a követk
 szünetből. A kézi parancs alapból megáll, ha túl hosszú a narráció.
 
 Az egyszerű mód a közeli zenei kifejezéseket is vizsgálja. Időhiány esetén
-rövidíthet, oldalanként 300 ms szabad időt vehet igénybe és legfeljebb
+rövidíthet, a beszédablakok közötti szüneteket szabadon hagyja és legfeljebb
 1,25-szörös tempót használhat. A továbbra is túl hosszú szakaszok eredeti
 hangját megtartja. Az `AVD_ORIGINAL` sorokban láthatók az időpontok.
 Ha egyetlen szakasz sem fér el, a feldolgozás leáll.

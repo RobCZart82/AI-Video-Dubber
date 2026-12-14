@@ -86,6 +86,7 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("--strict-timing", commands[2])
         self.assertIn("--reuse-voice", commands[3])
         self.assertIn("--share-time", commands[3])
+        self.assertIn("--protect-gaps", commands[3])
         self.assertEqual(commands[3][-3:], ["--max-tempo", "1.25", "--compact-hu"])
         self.assertEqual(commands[-1][-6], "--speech-mask")
         self.assertEqual(commands[-1][-5], commands[0][6])

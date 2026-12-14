@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import unittest
+from pathlib import Path
 from importlib.util import find_spec
 
 
@@ -29,3 +30,20 @@ class DetailsTests(unittest.TestCase):
                 self.assertEqual(window.size(), before)
                 self.assertEqual([b.y() for b in (window.choose, window.start, window.details_button)], positions)
             window.close()
+
+    def test_long_job_intervals(self):
+        from source.simple import QApplication, SimpleWindow, QProcess
+        app = QApplication.instance() or QApplication([])
+        window = SimpleWindow()
+        window.state = "running"
+        rows = [f"AVD_ORIGINAL {i:02}:00:00,100 - {i:02}:00:01,200" for i in range(510)]
+        window.consume_output("AVD_ORI")
+        window.consume_output("\r\n".join(rows)[7:] + "\r\n" + "Separated\n" * 501)
+        window.output = Path(__file__)
+        window.finished(0, QProcess.ExitStatus.NormalExit)
+        self.assertEqual(window.log.toPlainText().splitlines()[-510:], rows)
+        self.assertIn("(510)", window.status.text())
+        window.reset_log()
+        self.assertFalse(window.original_times)
+        self.assertEqual(window.log.maximumBlockCount(), 500)
+        window.close()
