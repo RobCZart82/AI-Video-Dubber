@@ -546,3 +546,10 @@ smoke test now exercises an accented MP4 path, the suggested destination,
 the Imre dialog and the details panel. Native preview archives are retained
 for three days on main pushes and manual builds. These test installers do
 not include private model paths or enable full dubbing.
+
+## 2026-12-14 — Repository audit of 0.1.6-dev
+
+[Audit findings and reproduction cases](AUDIT-2026-12-14.md) cover signed
+numeric values, subtitle text loss, the source voice test and long-job
+diagnostics. These remain open. Prioritize meaning preservation before
+translation tuning. The documented timing allowance was reproduced separately.
