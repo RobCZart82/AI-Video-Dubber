@@ -22,14 +22,20 @@ class PreviewTests(unittest.TestCase):
         from source.simple import QApplication, SimpleWindow
         app = QApplication.instance() or QApplication([])
         window = SimpleWindow(preview=True)
-        window.video = Path("example.mp4")
+        window.source_edit.setText("example.mp4")
         for lang in ("hu", "en"):
             window.lang = lang
             window.refresh()
             self.assertFalse(window.start.isEnabled())
-            self.assertIn("Imre", window.setup_button.text())
+            self.assertTrue(window.setup_button.isHidden())
+            self.assertIn("Imre", window.voice_action.text())
+            window.voice_action.trigger()
+            self.assertEqual(window.voice_dialog.windowTitle(), window.voice_action.text())
+            window.voice_dialog.reject()
         with patch("source.simple.QFileDialog.getOpenFileName", return_value=("", "")):
-            window.setup_button.click()
+            window.voice_action.trigger()
+            window.voice_dialog.create.click()
+            window.voice_dialog.reject()
         self.assertEqual(window.state, "ready")
         window.close()
 
@@ -39,11 +45,56 @@ class PreviewTests(unittest.TestCase):
         app = QApplication.instance() or QApplication([])
         window = SimpleWindow(preview=True, runtime={"assets": "example"})
         window.show()
-        window.sample = Path("sample.wav")
+        window.voice_action.trigger()
+        dialog = window.voice_dialog
+        self.assertFalse(dialog.listen.isEnabled())
+        dialog.sample = Path("sample.wav")
+        dialog.reject()
         with patch("source.simple.QFileDialog.getOpenFileName", return_value=("demo.mp4", "")):
             window.choose_video()
         self.assertTrue(window.start.isEnabled())
-        self.assertTrue(window.sample_button.isVisible())
-        self.assertEqual(window.sample, Path("sample.wav"))
+        window.voice_action.trigger()
+        self.assertIs(dialog, window.voice_dialog)
+        self.assertFalse(dialog.listen.isEnabled())
+        dialog.reject()
+        self.assertEqual(dialog.sample, Path("sample.wav"))
         self.assertIsNone(window.output)
         window.close()
+
+    @unittest.skipUnless(importlib.util.find_spec("PySide6"), "Qt unavailable")
+    def test_voice_does_not_replace_finished_video(self):
+        from source.simple import QApplication, SimpleWindow, QProcess
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            window = SimpleWindow(preview=True, runtime={"assets": folder})
+            model = root / "imre/hu_HU-imre-medium.onnx"
+            model.parent.mkdir()
+            model.touch()
+            window.source_edit.setText("demo.mp4")
+            window.output = root / "result.mp4"
+            window.state = "done"
+            window.log.setPlainText("video log")
+            window.refresh()
+            window.voice_action.trigger()
+            dialog = window.voice_dialog
+            sample = root / "voice.wav"
+            with patch("source.simple.QFileDialog.getSaveFileName", return_value=(str(sample), "")), \
+                    patch.object(dialog.worker, "start") as launch:
+                dialog.create.click()
+                launch.assert_called_once()
+                self.assertFalse(dialog.create.isEnabled())
+                dialog.reject()
+                self.assertTrue(dialog.isVisible())
+                sample.touch()
+                dialog.finished_sample(0, QProcess.ExitStatus.NormalExit)
+                self.assertTrue(dialog.listen.isEnabled())
+                with patch("source.simple.QMessageBox.warning") as warning:
+                    dialog.create.click()
+                    warning.assert_called_once()
+                launch.assert_called_once()
+            dialog.reject()
+            self.assertEqual(window.output, root / "result.mp4")
+            self.assertEqual(window.state, "done")
+            self.assertEqual(window.log.toPlainText(), "video log")
+            window.close()

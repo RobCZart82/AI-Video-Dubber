@@ -58,8 +58,107 @@ STRINGS = {
     "setup_failed": ("Model preparation failed. See details.", "A modellek előkészítése sikertelen. Lásd a részleteket."),
     "yes": ("Prepare", "Előkészítés"),
     "no": ("Cancel", "Mégse"),
+    "voice": ("Test Imre’s voice", "Imre hangpróba"),
+    "sample_hint": ("Save a short Hungarian voice sample as a WAV file.",
+                    "Ments el egy rövid magyar hangmintát WAV-fájlként."),
+    "sample_create": ("Create voice sample…", "Hangminta készítése…"),
+    "sample_open": ("Open voice sample", "Hangminta megnyitása"),
+    "sample_running": ("Creating voice sample…", "Hangminta készül…"),
+    "sample_ready": ("Voice sample ready.", "Elkészült a hangminta."),
+    "sample_failed": ("Could not create sample. Check the Imre model and save location.",
+                      "A hangpróba sikertelen. Ellenőrizd az Imre modellt és a mentési helyet."),
+    "sample_open_failed": ("Cannot open this WAV file.", "A WAV-fájl nem nyitható meg."),
+    "new_wav": ("Choose an unused WAV filename.", "Adj meg új WAV-fájlnevet."),
+    "close_voice": ("Close", "Bezárás"),
     "details": ("Technical details", "Műszaki részletek"),
 }
+
+
+class VoiceDialog(QDialog):
+    """Keep the sample process independent of video progress and output."""
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.sample = None
+        self.busy = False
+        self.state = "sample_hint"
+        self.worker = QProcess(self)
+        self.worker.setWorkingDirectory(str(ROOT))
+        self.worker.finished.connect(self.finished_sample)
+        self.worker.errorOccurred.connect(self.worker_error)
+        layout = QVBoxLayout(self)
+        self.setMinimumWidth(340)
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        self.create = QPushButton()
+        self.listen = QPushButton()
+        self.dismiss = QPushButton()
+        for widget in (self.status, self.create, self.listen, self.dismiss):
+            layout.addWidget(widget)
+        self.create.clicked.connect(self.generate)
+        self.listen.clicked.connect(self.open_sample)
+        self.dismiss.clicked.connect(self.reject)
+
+    def refresh(self):
+        tr = self.parent().tr_key
+        self.setWindowTitle(tr("voice"))
+        self.status.setText(tr(self.state))
+        self.create.setText(tr("sample_create"))
+        self.listen.setText(tr("sample_open"))
+        self.dismiss.setText(tr("close_voice"))
+        self.create.setEnabled(not self.busy)
+        self.dismiss.setEnabled(not self.busy)
+        self.listen.setEnabled(not self.busy and self.sample is not None and self.sample.is_file())
+
+    def reject(self):
+        if not self.busy:
+            super().reject()
+
+    def generate(self):
+        window = self.parent()
+        assets = (window.runtime["assets"] if window.runtime else
+                  window.settings.value("assets", str(window.model_root / "assets")))
+        model = Path(assets) / "imre/hu_HU-imre-medium.onnx"
+        if not model.is_file():
+            selected, _ = QFileDialog.getOpenFileName(self, "Imre", "", "Imre (*.onnx)")
+            if not selected:
+                return
+            model = Path(selected)
+        path, _ = QFileDialog.getSaveFileName(
+            self, self.windowTitle(), "Imre.wav", "WAV (*.wav)",
+            options=QFileDialog.Option.DontConfirmOverwrite)
+        if not path:
+            return
+        target = Path(path)
+        if not target.suffix:
+            target = target.with_suffix(".wav")
+        if target.suffix.lower() != ".wav" or target.exists() or target.is_symlink():
+            QMessageBox.warning(self, self.windowTitle(), window.tr_key("new_wav"))
+            return
+        self.pending = target
+        self.busy = True
+        self.state = "sample_running"
+        self.refresh()
+        self.worker.start(sys.executable, ["-m", "source.voice_preview", str(model), str(target)])
+
+    def worker_error(self, error):
+        if error == QProcess.ProcessError.FailedToStart:
+            self.busy = False
+            self.state = "sample_failed"
+            self.refresh()
+
+    def finished_sample(self, code, status):
+        self.busy = False
+        self.state = "sample_failed"
+        if code == 0 and status == QProcess.ExitStatus.NormalExit and self.pending.is_file():
+            self.sample = self.pending
+            self.state = "sample_ready"
+        self.refresh()
+
+    def open_sample(self):
+        if not self.sample or not self.sample.is_file() or not QDesktopServices.openUrl(
+                QUrl.fromLocalFile(str(self.sample))):
+            self.state = "sample_open_failed"
+            self.refresh()
 
 
 class SimpleWindow(QWidget):
@@ -67,8 +166,7 @@ class SimpleWindow(QWidget):
         super().__init__()
         self.preview = preview
         self.runtime = runtime
-        self.sample = None
-        self.testing_voice = False
+        self.voice_dialog = None
         self.settings = settings if settings is not None else QSettings("RobCZart", "AI Video Dubber")
         default = "hu" if QLocale.system().language() == QLocale.Language.Hungarian else "en"
         self.lang = self.settings.value("language", default)
@@ -101,6 +199,7 @@ class SimpleWindow(QWidget):
         self.gear.setStyleSheet("QToolButton {font-size: 24px; padding: 4px; border: none} QToolButton::menu-indicator {image: none}")
         self.menu = QMenu(self.gear)
         self.settings_action = self.menu.addAction("", self.preferences)
+        self.voice_action = self.menu.addAction("", self.show_voice)
         self.about_action = self.menu.addAction("", self.about)
         self.gear.setMenu(self.menu)
         self.gear.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -110,11 +209,9 @@ class SimpleWindow(QWidget):
         self.notice.setWordWrap(True)
         layout.addWidget(self.notice)
         self.setup_button = QPushButton()
-        self.setup_button.clicked.connect(self.test_voice if preview else self.prepare_models)
+        self.setup_button.clicked.connect(self.prepare_models)
         layout.addWidget(self.setup_button)
-        self.sample_button = QPushButton()
-        self.sample_button.clicked.connect(self.open_sample)
-        layout.addWidget(self.sample_button)
+        self.setup_button.setVisible(not preview)
         paths = QGridLayout()
         paths.setColumnStretch(1, 1)
         self.source_label, self.save_label = QLabel(), QLabel()
@@ -205,19 +302,15 @@ class SimpleWindow(QWidget):
         self.start.setEnabled(not busy and ready)
         self.open_button.setEnabled(self.state == "done")
         hu = self.lang == "hu"
-        self.sample_button.setVisible(self.preview and self.sample is not None)
-        self.sample_button.setEnabled(not busy)
-        self.sample_button.setText("Hangpróba megnyitása" if hu else "Open voice sample")
+        self.voice_action.setText(self.tr_key("voice"))
+        self.voice_action.setEnabled(not busy)
         if self.preview:
             self.notice.setText(("Helyi teszt · Angol videóból magyar szinkron" if hu else
                                  "Local test · English video to Hungarian audio") if self.runtime else
                                 ("Telepítési próba · A videószinkron még nem érhető el." if hu else
                                  "Installer test · Video dubbing is unavailable."))
-            self.setup_button.setText("Imre hangpróba" if hu else "Test Imre’s voice")
             self.start.setEnabled(bool(self.runtime) and not busy and ready)
-            self.open_button.setVisible(self.output is not None and not self.testing_voice and self.state == "done")
-            if self.sample and self.state == "ready" and self.video is None:
-                self.status.setText("Elkészült a hangpróba." if hu else "Voice sample ready.")
+            self.open_button.setVisible(self.output is not None and self.state == "done")
         self.progress.setRange(0, 0 if self.state == "preparing" else 6)
         self.progress.setValue(6 if self.state == "done" else max(0, self.stage - 1))
         if self.state == "running" and self.stage:
@@ -226,7 +319,7 @@ class SimpleWindow(QWidget):
             label = "Eredeti hang maradt" if hu else "Original audio retained"
             self.status.setText(f"{label} ({len(self.original_times)}) · {self.original_times[0]}")
         self.progress.setVisible(busy or self.state == "done")
-        self.cancel_button.setVisible(self.state == "running" and not self.testing_voice)
+        self.cancel_button.setVisible(self.state == "running")
         self.cancel_button.setEnabled(busy and not self.stop_requested and self.stage < 6)
         if self.state == "running" and self.stop_requested:
             self.status.setText(self.tr_key("stopping"))
@@ -269,9 +362,11 @@ class SimpleWindow(QWidget):
                           '<h2>AI Video Dubber</h2>0.1.5-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
                           '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
 
-    def open_sample(self):
-        if self.sample and self.sample.is_file():
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.sample)))
+    def show_voice(self):
+        if self.voice_dialog is None:
+            self.voice_dialog = VoiceDialog(self)
+        self.voice_dialog.refresh()
+        self.voice_dialog.open()
 
     def source_changed(self, value):
         source = Path(value) if value.strip() else None
@@ -300,25 +395,6 @@ class SimpleWindow(QWidget):
             "MP4 (*.mp4)", options=QFileDialog.Option.DontConfirmOverwrite)
         if path:
             self.save_edit.setText(path if Path(path).suffix else path + ".mp4")
-
-    def test_voice(self):
-        model = (str(Path(self.runtime["assets"]) / "imre/hu_HU-imre-medium.onnx")
-                 if self.runtime else QFileDialog.getOpenFileName(self, "Imre", "", "Imre (*.onnx)")[0])
-        if not model:
-            return
-        path, _ = QFileDialog.getSaveFileName(self, "WAV", "Imre.wav", "WAV (*.wav)")
-        if not path:
-            return
-        self.testing_voice = True
-        self.pending_sample = Path(path)
-        self.stage = 0
-        self.process.setWorkingDirectory(str(ROOT))
-        self.process.setProcessEnvironment(QProcessEnvironment.systemEnvironment())
-        self.log.clear()
-        self.decoder.reset()
-        self.state = "running"
-        self.refresh()
-        self.process.start(sys.executable, ["-m", "source.voice_preview", model, path])
 
     def prepare_models(self):
         if self.state in ("running", "preparing"):
@@ -431,15 +507,6 @@ class SimpleWindow(QWidget):
     def finished(self, code, status):
         self.read_output()
         self.consume_output(self.decoder.decode(b"", final=True))
-        if self.testing_voice:
-            self.testing_voice = False
-            if code == 0 and status == QProcess.ExitStatus.NormalExit and self.pending_sample.is_file():
-                self.sample = self.pending_sample
-                self.state = "done" if self.output and self.output.is_file() else "ready"
-            else:
-                self.state = "failed"
-            self.refresh()
-            return
         if self.state == "preparing":
             self.state = ("models_ready" if code == 0 and status == QProcess.ExitStatus.NormalExit
                           else "setup_failed")
@@ -454,7 +521,6 @@ class SimpleWindow(QWidget):
 
     def process_error(self, error):
         if error == QProcess.ProcessError.FailedToStart:
-            self.testing_voice = False
             self.log.appendPlainText(self.process.errorString())
             self.state = "setup_failed" if self.state == "preparing" else "failed"
             self.cleanup_cancel()
@@ -465,7 +531,7 @@ class SimpleWindow(QWidget):
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.output.resolve())))
 
     def closeEvent(self, event):
-        if self.state in ("running", "preparing"):
+        if self.state in ("running", "preparing") or (self.voice_dialog and self.voice_dialog.busy):
             QMessageBox.information(self, "AI Video Dubber", self.tr_key("busy"))
             event.ignore()
         else:

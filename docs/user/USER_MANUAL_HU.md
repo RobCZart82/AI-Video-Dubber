@@ -12,6 +12,10 @@ telepítési próbát ír-e az ablak. Ebben a változatban a hangpróba működi
 a teljes szinkronhoz [helyi beállítás](../development/GUIDE_HU.md) szükséges.
 Csak olyan videót használj, amelyet jogosult vagy feldolgozni. Tartsd meg az eredetit.
 
+**Hangpróba a fejlesztői változatban**
+
+A fogaskerék menüben válaszd az **Imre hangpróba** pontot. Kattints a **Hangminta készítése…** gombra, majd válassz mentési helyet a WAV-fájlnak. A **Hangminta megnyitása** gombbal meghallgathatod az eredményt. Videót ehhez nem kell kiválasztanod.
+
 ## 2. Szinkronizálás egyszerű módban
 
 1. A jobb felső fogaskeréknél válaszd a **Beállítások** menüt. Az angol vagy magyar felület kiválasztása a szinkron nyelvét nem változtatja meg.
