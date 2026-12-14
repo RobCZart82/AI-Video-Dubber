@@ -14,7 +14,7 @@ Use a video you are entitled to process and keep the original.
 ## 2. Create a dub in Simple Mode
 
 1. Open **Settings** from the gear at the top right. English and Hungarian change the interface language only.
-2. Choose an English MP4, select **Dub video…** and choose a new output filename.
+2. Enter the English MP4 path under **Source video** or use **Browse…**. Check the suggested `-HU.mp4` path under **Save as**. Edit it or use the second **Browse…** button to choose a new file. A custom path stays in place when you change the source. Select **Dub video…**.
 3. Wait for all six steps. A stop request takes effect after the current step. Select **Technical details** to show or hide the log.
 4. Select **Open video**. If you see “Original audio retained”, the number counts affected passages. The first timestamp appears in the window. Look for `AVD_ORIGINAL` in the log for all intervals.
 

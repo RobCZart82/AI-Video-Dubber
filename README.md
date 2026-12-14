@@ -15,8 +15,8 @@ It is designed for tutorials, educational videos, interviews and demonstrations.
 With the local tools and models set up, Simple Mode creates a Hungarian dub
 of an English MP4 on your computer. No paid AI subscription is required.
 
-1. Choose an English MP4 and select **Dub video…**.
-2. Choose a new filename and let the six steps finish.
+1. Browse for an English MP4 and check the suggested output path.
+2. Select **Dub video…** and let the six steps finish.
 3. Open the video. Hungarian plays by default. Switch to the original
    English track in a compatible player to compare.
 

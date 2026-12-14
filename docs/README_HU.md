@@ -15,8 +15,8 @@ Oktatóvideókhoz, bemutatókhoz, interjúkhoz és ismeretterjesztő filmekhez k
 A helyi eszközök és modellek beállítása után az egyszerű mód angol MP4-videóból
 magyar szinkront készít a gépeden. Fizetős AI-előfizetésre nincs szükség.
 
-1. Válassz angol MP4-et, majd kattints a **Videó szinkronizálása…** gombra.
-2. Adj meg új fájlnevet, és várd meg a hat lépés végét.
+1. Tallózd be az angol MP4-et, majd ellenőrizd a mentési útvonalat.
+2. Kattints a **Videó szinkronizálása…** gombra, és várd meg a hat lépés végét.
 3. Nyisd meg a videót. Alapból magyarul szól. Több hangsávot kezelő
    lejátszóban átválthatsz az eredeti angol hangra.
 

@@ -12,10 +12,16 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QToolButton,
                                QMenu, QVBoxLayout, QHBoxLayout, QFileDialog, QDialog,
                                QFormLayout, QComboBox, QDialogButtonBox, QMessageBox,
-                               QPlainTextEdit, QProgressBar)
+                               QPlainTextEdit, QProgressBar, QGridLayout, QLineEdit)
 
 ROOT = Path(__file__).resolve().parent.parent
 STRINGS = {
+    "source_path": ("Source video", "Forrásvideó"),
+    "save_path": ("Save as", "Mentés helye"),
+    "browse": ("Browse…", "Tallózás…"),
+    "bad_source": ("Choose an existing MP4 file.", "Válassz létező MP4-fájlt."),
+    "bad_target": ("Choose a new MP4 filename in an existing folder.",
+                   "Adj meg új MP4-fájlnevet egy létező mappában."),
     "video": ("Choose English MP4…", "Angol MP4 kiválasztása…"),
     "target": ("Target language: Hungarian", "Célnyelv: magyar"),
     "start": ("Dub video…", "Videó szinkronizálása…"),
@@ -83,7 +89,7 @@ class SimpleWindow(QWidget):
         self.process.finished.connect(self.finished)
         self.process.errorOccurred.connect(self.process_error)
         self.setWindowTitle("AI Video Dubber")
-        self.resize(460, 300)
+        self.resize(540, 300)
         layout = QVBoxLayout(self)
         header = QHBoxLayout()
         title = QLabel("<b>AI Video Dubber</b>")
@@ -92,7 +98,7 @@ class SimpleWindow(QWidget):
         header.addStretch()
         self.gear = QToolButton()
         self.gear.setText("⚙")
-        self.gear.setStyleSheet("QToolButton {font-size: 20px; padding: 4px; border: none} QToolButton::menu-indicator {image: none}")
+        self.gear.setStyleSheet("QToolButton {font-size: 24px; padding: 4px; border: none} QToolButton::menu-indicator {image: none}")
         self.menu = QMenu(self.gear)
         self.settings_action = self.menu.addAction("", self.preferences)
         self.about_action = self.menu.addAction("", self.about)
@@ -109,9 +115,24 @@ class SimpleWindow(QWidget):
         self.sample_button = QPushButton()
         self.sample_button.clicked.connect(self.open_sample)
         layout.addWidget(self.sample_button)
-        self.choose = QPushButton()
+        paths = QGridLayout()
+        paths.setColumnStretch(1, 1)
+        self.source_label, self.save_label = QLabel(), QLabel()
+        self.source_edit, self.save_edit = QLineEdit(), QLineEdit()
+        self.choose, self.browse_save = QPushButton(), QPushButton()
+        for row, (label, field, button) in enumerate((
+                (self.source_label, self.source_edit, self.choose),
+                (self.save_label, self.save_edit, self.browse_save))):
+            label.setBuddy(field)
+            paths.addWidget(label, row, 0)
+            paths.addWidget(field, row, 1)
+            paths.addWidget(button, row, 2)
+        layout.addLayout(paths)
+        self.suggested_path = ""
+        self.source_edit.textChanged.connect(self.source_changed)
+        self.save_edit.textChanged.connect(self.paths_changed)
         self.choose.clicked.connect(self.choose_video)
-        layout.addWidget(self.choose)
+        self.browse_save.clicked.connect(self.choose_output)
         self.target = QLabel()
         layout.addWidget(self.target)
         self.start = QPushButton()
@@ -166,12 +187,22 @@ class SimpleWindow(QWidget):
                             (self.settings_action, "settings"), (self.about_action, "about")):
             widget.setText(self.tr_key(key))
         self.gear.setAccessibleName(self.tr_key("settings"))
-        self.choose.setText(self.video.name if self.video else self.tr_key("video"))
+        for label, field, button, key, dialog in (
+                (self.source_label, self.source_edit, self.choose, "source_path", "video"),
+                (self.save_label, self.save_edit, self.browse_save, "save_path", "output")):
+            label.setText(self.tr_key(key))
+            field.setAccessibleName(label.text())
+            field.setPlaceholderText(self.tr_key(dialog))
+            field.setToolTip(field.text())
+            button.setText(self.tr_key("browse"))
+            button.setAccessibleName(self.tr_key(dialog))
+        ready = self.video is not None and bool(self.save_edit.text().strip())
         busy = self.state in ("running", "preparing")
         self.setup_button.setEnabled(not busy)
-        self.choose.setEnabled(not busy)
+        for control in (self.choose, self.source_edit, self.browse_save, self.save_edit):
+            control.setEnabled(not busy)
         self.gear.setEnabled(not busy)
-        self.start.setEnabled(not busy and self.video is not None)
+        self.start.setEnabled(not busy and ready)
         self.open_button.setEnabled(self.state == "done")
         hu = self.lang == "hu"
         self.sample_button.setVisible(self.preview and self.sample is not None)
@@ -183,7 +214,7 @@ class SimpleWindow(QWidget):
                                 ("Telepítési próba · A videószinkron még nem érhető el." if hu else
                                  "Installer test · Video dubbing is unavailable."))
             self.setup_button.setText("Imre hangpróba" if hu else "Test Imre’s voice")
-            self.start.setEnabled(bool(self.runtime) and not busy and self.video is not None)
+            self.start.setEnabled(bool(self.runtime) and not busy and ready)
             self.open_button.setVisible(self.output is not None and not self.testing_voice and self.state == "done")
             if self.sample and self.state == "ready" and self.video is None:
                 self.status.setText("Elkészült a hangpróba." if hu else "Voice sample ready.")
@@ -242,13 +273,33 @@ class SimpleWindow(QWidget):
         if self.sample and self.sample.is_file():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.sample)))
 
+    def source_changed(self, value):
+        source = Path(value) if value.strip() else None
+        self.video = source if source and source.suffix.lower() == ".mp4" else None
+        auto = self.save_edit.text() in ("", self.suggested_path)
+        self.suggested_path = (str(self.video.with_name(self.video.stem + "-HU.mp4"))
+                               if self.video else "")
+        if auto:
+            self.save_edit.setText(self.suggested_path)
+        self.paths_changed()
+
+    def paths_changed(self):
+        self.output = None
+        self.state = "ready"
+        self.refresh()
+
     def choose_video(self):
-        path, _ = QFileDialog.getOpenFileName(self, self.tr_key("video"), "", "MP4 (*.mp4)")
+        path, _ = QFileDialog.getOpenFileName(self, self.tr_key("video"),
+                                              self.source_edit.text(), "MP4 (*.mp4)")
         if path:
-            self.video = Path(path).resolve()
-            self.output = None
-            self.state = "ready"
-            self.refresh()
+            self.source_edit.setText(path)
+
+    def choose_output(self):
+        path, _ = QFileDialog.getSaveFileName(
+            self, self.tr_key("output"), self.save_edit.text() or self.suggested_path,
+            "MP4 (*.mp4)", options=QFileDialog.Option.DontConfirmOverwrite)
+        if path:
+            self.save_edit.setText(path if Path(path).suffix else path + ".mp4")
 
     def test_voice(self):
         model = (str(Path(self.runtime["assets"]) / "imre/hu_HU-imre-medium.onnx")
@@ -296,12 +347,20 @@ class SimpleWindow(QWidget):
             return
         if self.video is None or self.state in ("running", "preparing"):
             return
-        path, _ = QFileDialog.getSaveFileName(self, self.tr_key("output"),
-                                              str(self.video.with_name(self.video.stem + "-HU.mp4")),
-                                              "MP4 (*.mp4)")
-        if not path:
+        error = "bad_source"
+        try:
+            source = self.video.expanduser().absolute()
+            if not source.is_file():
+                raise ValueError
+            error = "bad_target"
+            target = Path(self.save_edit.text()).expanduser().absolute()
+            if (target.suffix.lower() != ".mp4" or not target.parent.is_dir()
+                    or target.exists() or target.is_symlink()):
+                raise ValueError
+        except (ValueError, RuntimeError, OSError):
+            QMessageBox.warning(self, self.windowTitle(), self.tr_key(error))
             return
-        self.output = Path(path).resolve()
+        self.output = target
         try:
             self.cancel_dir = tempfile.TemporaryDirectory(prefix="avd-stop-")
         except OSError as exc:
@@ -330,7 +389,7 @@ class SimpleWindow(QWidget):
             env.insert("PYTHONUNBUFFERED", "1")
             self.process.setProcessEnvironment(env)
             self.process.setWorkingDirectory(str(ROOT / "worker"))
-        self.process.start(python, ["-m", "source.pipeline", str(self.video),
+        self.process.start(python, ["-m", "source.pipeline", str(source),
                            str(Path(assets).resolve()), str(Path(mrx).resolve()), str(self.output),
                            "--resume", "--cancel-file", str(Path(self.cancel_dir.name) / "stop")])
 

@@ -15,7 +15,7 @@ Csak olyan videót használj, amelyet jogosult vagy feldolgozni. Tartsd meg az e
 ## 2. Szinkronizálás egyszerű módban
 
 1. A jobb felső fogaskeréknél válaszd a **Beállítások** menüt. Az angol vagy magyar felület kiválasztása a szinkron nyelvét nem változtatja meg.
-2. Válaszd ki az angol MP4-et. Kattints a **Videó szinkronizálása…** gombra, és adj meg új fájlnevet.
+2. A **Forrásvideó** sorba írd be az angol MP4 elérési útját, vagy használd a **Tallózás…** gombot. A **Mentés helye** sorban ellenőrizd a javasolt `-HU.mp4` végű útvonalat. Átírhatod, vagy a második **Tallózás…** gombbal új fájlt választhatsz. A kézzel megadott útvonal forrásváltáskor megmarad. Kattints a **Videó szinkronizálása…** gombra.
 3. Várd meg a hat lépést. A leállítás a folyamatban lévő lépés után történik. A **Műszaki részletek** gombbal nyithatod és csukhatod a naplót.
 4. Kattints a **Videó megnyitása** gombra. Ha az „Eredeti hang maradt” üzenetet látod, a szám az érintett szakaszok darabszáma. Az első időpont a főablakban, a teljes lista a naplóban található az `AVD_ORIGINAL` sorokban.
 
