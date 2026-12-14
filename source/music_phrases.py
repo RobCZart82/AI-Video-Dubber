@@ -2,6 +2,8 @@
 """Reviewed music idioms for local English-to-Hungarian translation."""
 import re
 
+from .sentence_context import marked, neighbours
+
 _MUSIC = re.compile(
     r"\b(?:guitars?|piano|pianist|chords?|melody|tunes?|bassline|strumming|"
     r"fingerpicking|banjo|violin|ukulele|harmonica|keyboards)\b", re.I)
@@ -10,18 +12,10 @@ _MARKER = ("-", "–", "—", "[", "(", "♪", "♫")
 
 def music_context(items, index):
     """Use immediate neighbours for meaning only, never merge their audio."""
-    start, end, text = items[index]
-    if text.startswith(_MARKER):
-        return False
-    if _MUSIC.search(text):
-        return True
-    for pos in (index - 1, index + 1):
-        if 0 <= pos < len(items):
-            a, b, words = items[pos]
-            if max(a - end, start - b) <= 3000 and not words.startswith(_MARKER):
-                if _MUSIC.search(words):
-                    return True
-    return False
+    text = items[index][2]
+    return not marked(text) and any(
+        _MUSIC.search(line) for line in (text, *neighbours(items, index).values())
+    )
 
 
 def music_phrase(unit, music):
