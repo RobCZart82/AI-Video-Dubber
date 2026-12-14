@@ -290,3 +290,11 @@ changes. Disconnect or quit to clear them. The file check covers presence
 and executable permissions, not authenticity or Python dependency versions.
 Verify the model set separately. The optional private build still uses its
 embedded configuration. Windows installers remain voice-only.
+
+### CI triggers
+
+Core tests and Native preview run for pull requests and pushes to main.
+For a branch without a PR, choose Run workflow and select the branch.
+A new commit supersedes the older run of the same workflow on that PR.
+Manual and main runs are independent. Only manual and main native runs
+upload installers. Check the run and commit before using any preview.
