@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from .dub import cues
+from .sentence_context import join_text
 
 
 def stamp(ms):
@@ -30,13 +31,11 @@ def group_cues(items):
     for start, end, words in items:
         if groups:
             a, b, previous = groups[-1]
-            terminal = previous.rstrip("\"'”’»)]").endswith((".", "!", "?", "…"))
-            marker = any(t.startswith(("[", "(", "♪", "♫", "-", "–", "—"))
-                         for t in (previous, words))
-            if (start == b and not terminal and not marker
-                    and end - a <= 12000 and len(previous) + len(words) + 1 <= 240):
-                groups[-1] = (a, end, previous + " " + words)
-                continue
+            if start == b and end - a <= 12000 and len(previous) + len(words) + 1 <= 240:
+                joined = join_text(previous, words)
+                if joined is not None:
+                    groups[-1] = (a, end, joined)
+                    continue
         groups.append((start, end, words))
     return groups
 

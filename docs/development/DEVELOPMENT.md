@@ -509,3 +509,19 @@ A szóhasználat részben javult, a jelentéshűség bizonytalan. A lektor kül�
 kísérlet marad. Az időzítés-ellenőrző most jelzi a gain és a gitárhang
 kitisztulásának egyes szó szerinti félrefordításait. A jelzés nem állítja
 le az exportot. Helyben 153 teszt sikerült.
+
+### 2026-12-14 – 0.1.7, mondathatárok és kontextus
+
+Az összeérő angol feliratokban a fordítás előtt javítjuk a téves pontot
+néhány befejezetlen szerkezet után, ha kisbetűs folytatás következik.
+A „Turn the. gain down.” így egyetlen fordítási egység lesz.
+A 12 másodperces és 240 karakteres korlát változatlan. Már 1 ms szünet
+is külön időablakot jelent. A felismerhető beszélőcímkék és zenei jelölések
+a csoportosítást és a narráció közös időkeretét is megszakítják.
+Jelöletlen beszélőváltást a szabály nem ismer fel.
+
+A kísérleti lektor a `--context` kapcsolóval oldalanként egy szomszédos
+angol egységet kap, legfeljebb 3 másodperc távolságból és 200 karakterben.
+A modell szövegét továbbra is kézzel kell ellenőrizni. A fordításellenőrző
+a „by 7” és „7-kor” típusú eltérést külön jelzi. A szöveges teszt után
+következik a modellválaszok és a hallható eredmény összehasonlítása.

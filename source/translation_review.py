@@ -91,6 +91,14 @@ def language_warnings(source, target):
                 and re.search(r"\bcleans? up\b", left, re.I)
                 and re.search(r"\b(?:fel)?takarít\w*", right, re.I)):
             flags.append("check_term:clean_tone")
+        # Identical digits can hide a deadline changed into an exact time.
+        for clock in re.findall(r"\bby\s+(\d{1,2}(?::[0-5]\d)?)(?![\d:])", left, re.I):
+            prefix = r"(?<![\d:])" + re.escape(clock)
+            if (re.search(prefix + r"-kor\b", right, re.I)
+                    and not re.search(prefix + r"-(?:ra|re|ig)\b", right, re.I)
+                    and not re.search(r"\blegkésőbb\b", right, re.I)):
+                flags.append("check_deadline")
+                break
         if guitar:
             for term in ("stratocaster", "humbucker", "single-coil"):
                 pattern = r"\b" + term.replace("-", "[ -]")

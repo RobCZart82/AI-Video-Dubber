@@ -14,6 +14,7 @@ from pathlib import Path
 
 from .audio_preserve import build_background
 from .speech_mask import detect
+from .sentence_context import marked
 from .pronunciation import hungarian_pronunciation
 
 
@@ -123,8 +124,7 @@ def pool_short_cues(items):
             a, b, previous = groups[-1]
             if (start == b and end - a <= 12000 and min(b - a, end - start) < 3500
                     and len(previous) + len(words) < 240
-                    and not any(t.startswith(("-", "–", "—", "[", "(", "♪", "♫"))
-                                for t in (previous, words))):
+                    and not marked(previous) and not marked(words)):
                 groups[-1] = (a, end, previous + " " + words)
                 continue
         groups.append((start, end, words))
