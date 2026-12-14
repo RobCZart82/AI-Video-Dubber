@@ -10,7 +10,7 @@ It is designed for tutorials, educational videos, interviews and demonstrations.
 
 ## What can I try?
 
-**0.1.7-dev · Development preview**
+**0.1.8-dev · Development preview**
 
 With the local tools and models set up, Simple Mode creates a Hungarian dub
 of an English MP4 on your computer. No paid AI subscription is required.
@@ -27,10 +27,9 @@ Use the separate developer workflow to edit subtitles before narration.
 
 ## Availability
 
-There is no public full-dubbing installer yet. Windows x64 and Apple Silicon
-test installers support a voice sample. Full dubbing requires a configured
-[source setup](docs/development/DEVELOPER_GUIDE.md) or a machine-specific
-Mac test build with its local tools and models.
+The Apple Silicon test installer can connect to a trusted, prepared local
+engine in Settings. Models and external tools are still required. The Windows
+x64 installer supports voice tests. See [setup](docs/development/DEVELOPER_GUIDE.md).
 
 ## Documentation
 
