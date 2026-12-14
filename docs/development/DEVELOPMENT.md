@@ -2,7 +2,56 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
-## Hol tartunk 2026. december 13-án?
+## Hol tartunk 2026. december 14-én?
+
+**0.1.8-dev · fejlesztői előzetes.** A [#78-as változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/78) óta az Apple Silicon előzeteshez munkamenetenként csatlakoztatható egy előkészített helyi motor. A Windows-telepítőben egyelőre hangpróba érhető el. A nyilvános béta időpontja nyitott.
+
+A [0.1.8-dev auditja](https://github.com/RobCZart82/AI-Video-Dubber/tree/07723cbc8636acfb6bdbbff4e2d105613800b8e7) során 172 helyi teszt sikerült. A 14 másodperces Testing3-próbában az eredeti kép és az angol hangfolyam SHA-256 értéke egyezett, a magyar sáv lett az alapértelmezett. A megszakítás utáni folytatás is működött. A hosszú videók, a hallható áthallás és a teljes Windows-folyamat külön ellenőrzést igényelnek.
+
+## Következő mérföldkövek
+
+A 2026. december 14-i tervben minden alábbi feladat nyitott. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
+
+### 0.1.9-dev – Téves eredmények és félrevezető visszajelzések
+
+| Tétel | Teendő és elfogadási feltétel |
+|---|---|
+| AVD-003 · magas | A kézi fordítási kulcs és a tartalmi ellenőrzés őrizze meg a zenei és műszaki jeleket. A „Play C#.” fordítása ne illeszkedjen a „Play C.” mondatra. Külön tesztelje a rendszer az 5% és 5, 1/2 és 1 2, ≥ és ≤, 10+3 és 10-3 párokat. A korábbi ±6 dB és 20–40 Hz próbák is maradjanak meg. |
+| AVD-005 · közepes | Sikeres, majd sikertelen Imre-hangpróba után a régi minta ne nyílhasson meg az új eredményeként. Újabb siker után a gomb az új WAV-ot nyissa meg. |
+| AVD-006 · közepes | Ha az exportált fájl eltűnik vagy az operációs rendszer elutasítja a megnyitást, jelenjen meg érthető hiba és a fájl útvonala. Mindkét hibát és a sikeres megnyitást is teszteljük. |
+| AVD-007 · közepes | Az egyszerű mód továbbra is védje a szüneteket. A magyar és angol kézikönyv csak olyan módban ígérjen oldalanként 300 ms bővítést, ahol az engedélyezett. Teszt igazolja, hogy a narráció nem nyúlik bele a hangszerbemutatóba. |
+
+### 0.1.10-dev – A forráshang kiválasztása és a munka folytatása
+
+1. **AVD-004 · magas.** Még a modellek indítása és a mentések betöltése előtt ellenőrizzük a képet, a hangsávokat, az időtartamot, a kezdő időbélyeget és a becsült tárhelyigényt. Hang nélküli, illetve csak 5.1 vagy 7.1 hangot tartalmazó videónál azonnal jelezzük a korlátot. A többcsatornás munkapéldány sztereóra keverése későbbi lehetőség.
+2. **AVD-002 · magas.** A támogatott sávok közül ajánljuk fel az egyértelműen angol sávot. Hiányos vagy többértelmű címkézésnél kérjünk választást. Ugyanazt a sávot használja a felismerés, a háttérszétválasztás és az export. Magyar–angol és angol–magyar sorrendnél is egyezzen a kiválasztott eredeti hang és a kép ellenőrzőösszege, a magyar szinkron legyen az alapértelmezett. Az összes további sáv megtartása külön bővítés.
+3. **AVD-008 · közepes.** A folytatás azonosítója tartalmazza a kiválasztott sávot, a feldolgozási beállításokat, valamint a Python, FFmpeg, Whisper, Piper, Torch és Transformers verzióját vagy ellenőrzőösszegét. Sáv- vagy motorváltáskor ne töltsünk vissza elavult részeredményt. Változatlan környezetben működjön a folytatás és a siker utáni takarítás.
+
+### 0.1.11-dev – A kimaradt beszéd kimutatása
+
+**AVD-001 · magas.** Őrizzük meg a beszéddetektor (VAD) időablakait a folytatáshoz is. Külön mutassuk a felismert időt a detektált időhöz, majd a lefordított időt a felismert időhöz képest. Az üres felismerést próbáljuk újra. Külön jelöljük a bizonytalan, a zeneként azonosított és az időhiány miatt eredeti hangon maradt részeket.
+
+**Elfogadási próba.** Három egyenként 900 ms-os ablakból a középső üres. A felismerési lefedettség 1800/2700 ms, a fordításé lehet 1800/1800 ms. A hiány időpontja és oka a felületen és a naplóban újraindítás után is visszakereshető. A VAD által fel sem ismert beszédet külön, kézzel jelölt mintán mérjük.
+
+### 0.1.12–0.2.0 – Hangminőség, fordítás és telepítés
+
+| Szakasz | Feladat | Elfogadási próba |
+|---|---|---|
+| 0.1.12 | [Háttérhang és áthallás](AUDIO_PRESERVATION.md) | Az AVD-001 jelentésével különítsük el a kihagyott beszédet az MRX után megmaradó hangtól. Azonos részleteken hasonlítsuk össze a jelenlegi −6 dB és 35 ms beállítást az adaptív változattal. Jegyezzük fel az angol szóvégeket, a zene halkulását és a hangszerhangok sérülését. |
+| 0.1.13 | Összefüggő fordítás és helyi AI-lektor próbája | A korábbi teljes mintamondatokat különítsük el az általános szabályoktól. Folytassuk a [modellmérést](TRANSLATION_EVAL.md) Windows x64-en és M1-en. Vakpróbán ellenőrizzük az új anyagokat, a beszélőváltást, a töredékek összekapcsolását és a kézi javítások megőrzését. Lektorhiba esetén maradjon a fordítás figyelmeztetéssel. |
+| 0.1.14 | Időhöz igazított rövidítés és exportellenőrzés | Rövidítés előtt és után ellenőrizzük a tagadást, számokat, árakat, egységeket, neveket, kihagyásokat és hozzáadott állításokat. Időponttal jelöljük az eltéréseket. Mérjük a hangerőt, csúcsszintet és időbeli elcsúszást, majd hallgassuk meg a problémás részeket. |
+| 0.2.0 | Teljes egyszerű mód macOS és Windows alatt | Tiszta telepítésből, dokumentált modellbeállítással és rögzített platformfüggőségekkel induljon új, offline feldolgozás rövid oktatóvideón, a 14:24-es és az 55:21-es interjún. Mérjük a futásidőt, csúcsmemóriát és tárhelyet. Ellenőrizzük a megszakítást, a hangsávváltást, a kép és az eredeti hang egyezését, valamint a magyar beszéd természetességét. |
+
+A telepítés előkészítése a hangminőségi munkával párhuzamosan indulhat. Rögzítsük a modellek verzióját, licencét és ellenőrzőösszegét. Nyilvános terjesztés előtt komponensenként ellenőrizzük a [terjesztési feltételeket](DEPENDENCIES.md). A gyors automatikus tesztek mellett külön futtassunk valós modellekkel végzett próbát mindkét platformon.
+
+### A nyelvi próba menete
+
+1. A Knopfler-részlet maradjon ismert hibákat ellenőrző minta. A döntéshez külön, a szabályok írásakor nem használt interjú, műszaki oktatóanyag és hétköznapi beszélgetés is kell.
+2. Azonos átiratból, azonos hanggal készüljön minden változat. Külön jegyezzük fel a felismerési, fordítási, kiejtési és időzítési hibákat. A teljes átiratból tervezett témavázlat és névjegyzék segítse a következetes szóhasználatot.
+3. A hallgató jelölje meg, melyik változat természetesebb, majd az angol eredetivel is ellenőrizze a jelentést. A jelentést megfordító hibát akkor is rögzítsük, ha a mondat szépen hangzik.
+4. A naplóba a verzió, mintaazonosító, időpont, tapasztalat és döntés kerüljön. A privát média és a géphez kötött konfiguráció maradjon a repository-n kívül.
+
+## Korábbi állapot – 2026. december 13.
 
 **0.1.6 – első mérés.** Elkészült a [helyi fordítómodellek összehasonlítása](TRANSLATION_EVAL.md). A Windows-próba és a független vakértékelés még nyitott.
 
@@ -15,25 +64,6 @@
 | [#66](https://github.com/RobCZart82/AI-Video-Dubber/pull/66) · 0.1.5 | A 43 másodperces összehasonlítás hat beszédablaka elfért. 145 helyi teszt és hat GitHub-ellenőrzés sikerült. | Meghallgatás, új témák, teljes hosszúságú fordítás. Az 55:21-es interjúból eddig csak résztesztek készültek. |
 
 **Döntés.** A megfelelő időzítés önmagában nem igazolja a fordítás minőségét. A 0.1.4-es videó hangját a felhasználó jónak találta, de a mondatok töredezettek voltak. A „hordóházi zongorajátékos” helyett ebben a szövegben a „blueszongorista” természetesebb. A 0.1.5 szótári szabályokkal javít néhány esetet. Az OPUS-MT továbbra is az elsődleges fordító. Általános AI-lektor még nincs.
-
-## Következő mérföldkövek
-
-A verziószámok tervezett munkaszakaszok. A modellválasztás és a kiadás időpontja a mérésektől függ.
-
-| Terv | Feladat | Hogyan döntünk az eredményről? |
-|---|---|---|
-| 0.1.6 | Helyi modellek összehasonlítása az OPUS-MT alapváltozattal és a jelenlegi szabályokkal | Ugyanazon angol átiraton vak A/B értékelés. Mérjük a futásidőt, csúcsmemóriát és tárhelyet M1-en és Windows x64-en. Rögzítjük a modellt, verziót, licencet, ellenőrzőösszeget és az offline próba eredményét. |
-| 0.1.7 | Félbeszakított mondatok helyreállítása | A tartalmilag összetartozó részeket együtt értelmezzük. Az eredeti időpontok visszakereshetők, nincs beszélőváltáson át összevont mondat vagy kitöltött hangszerbemutató. |
-| 0.1.8 | Helyi AI-lektor kipróbálása | Az angol eredeti, a magyar vázlat és a környező mondatok alapján felolvasásra alkalmas változat készül. A lektor megőrzi a beszélő stílusát és a kézi javításokat. Hiba esetén marad az eredeti fordítás és figyelmeztetés készül. |
-| 0.1.9 | Tartalmi ellenőrzés és időhöz igazított tömörítés | Teszteljük a tagadást, számokat, árakat, egységeket, neveket, kihagyásokat és kitalált állításokat. A gyanús rész időponttal visszakereshető. A rövidítés után újra ellenőrizzük a jelentést. |
-| 0.2.0 | Összefüggő fordítás egyszerű módban | Teljes, új feldolgozás rövid oktatóvideón, a 14:24-es és az 55:21-es interjún. Összevetjük a beszéd érthetőségét, hangsúlyait, tempóját, az angolul maradt részeket és a bemutatóhangokat. |
-
-### A nyelvi próba menete
-
-1. A Knopfler-részlet maradjon ismert hibákat ellenőrző minta. A döntéshez külön, a szabályok írásakor nem használt interjú, műszaki oktatóanyag és hétköznapi beszélgetés is kell.
-2. Azonos átiratból, azonos hanggal készüljön minden változat. Külön jegyezzük fel a felismerési, fordítási, kiejtési és időzítési hibákat. A teljes átiratból tervezett témavázlat és névjegyzék segítse a következetes szóhasználatot.
-3. A hallgató jelölje meg, melyik változat természetesebb, majd az angol eredetivel is ellenőrizze a jelentést. A jelentést megfordító hibát akkor is rögzítsük, ha a mondat szépen hangzik.
-4. A naplóba a verzió, mintaazonosító, időpont, tapasztalat és döntés kerüljön. A privát média és a géphez kötött konfiguráció maradjon a repository-n kívül.
 
 ## Projektcél
 
