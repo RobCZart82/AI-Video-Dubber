@@ -264,7 +264,7 @@ Do not distribute it as an installer. Only manual workflow runs retain installer
 After building, use `bash packaging/mac.sh` on macOS or compile
 `packaging/windows.iss` with Inno Setup 6 on Windows. Test only on a
 development machine. Do not publish these unsigned engineering previews.
-For a voice test select the verified Imre ONNX file beside its matching
+Open **Test Imre’s voice** from the gear menu. If prompted, select the verified Imre ONNX file beside its matching
 .onnx.json and choose a new WAV filename. The video picker is available
 for UI testing only. Full dubbing is disabled.
 

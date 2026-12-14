@@ -534,3 +534,7 @@ egy -HU.mp4 végű fájl. A saját mentési útvonal megmarad forrásváltáskor
 A program indítás előtt ellenőrzi a fájlokat, a kimeneti mappát és a
 kiterjesztést. Meglévő fájlt nem ír felül. A korábbi eredmény megnyitása
 útvonalmódosításkor inaktívvá válik.
+
+## 2026-12-14 — Imre voice test
+
+Moved WAV creation and playback into a separate dialog in the gear menu. Independent process and status handling preserve the video result and log. Regression tests cover the dialog with simulated synthesis.

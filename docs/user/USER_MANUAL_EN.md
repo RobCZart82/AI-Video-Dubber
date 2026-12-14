@@ -11,6 +11,10 @@ If **Dub video…** stays grey after you select a file, look for the installer
 test message. Full dubbing requires a [configured local setup](../development/DEVELOPER_GUIDE.md).
 Use a video you are entitled to process and keep the original.
 
+**Voice test in the development build**
+
+Open the gear menu and choose **Test Imre’s voice**. Click **Create voice sample…**, choose where to save the WAV file, then click **Open voice sample** to listen. No video is required.
+
 ## 2. Create a dub in Simple Mode
 
 1. Open **Settings** from the gear at the top right. English and Hungarian change the interface language only.
