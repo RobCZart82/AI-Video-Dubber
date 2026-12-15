@@ -1,6 +1,6 @@
 # AI Video Dubber — Felhasználói kézikönyv (magyar)
 
-**0.1.8-dev · 2026-12-14 · Előzetes kézikönyv**
+**0.1.9-dev · 2026-12-15 · Előzetes kézikönyv**
 
 [Főoldal](../README_HU.md) | [English manual](USER_MANUAL_EN.md)
 
@@ -28,11 +28,13 @@ A fogaskerék menüben válaszd az **Imre hangpróba** pontot. Kattints a **Hang
 
 Az egyszerű mód a felismert beszédszakaszok közötti szüneteket szabadon hagyja. Emiatt hosszabb mondatoknál gyakrabban maradhat meg az eredeti beszéd. A feldolgozás végén a Műszaki részletek alján megtalálod az összes érintett időszakot.
 
+Ha a videó nem nyílik meg, ellenőrizd a hibaüzenetben látható útvonalat. Új hangpróba indításakor a korábbi minta kijelölése megszűnik.
+
 ### Miért maradhat angol beszéd?
 
-A program rövidebb megfogalmazást próbálhat ki, a mondat előtt és után legfeljebb
-0,3–0,3 másodperc szabad időt használhat, és legfeljebb 25%-kal gyorsíthatja
-a beszédet. Ha a mondat így sem fér el, ott az eredeti hang marad.
+Az egyszerű mód megőrzi a beszédszakaszok közötti szüneteket. Rövidebb
+megfogalmazást próbálhat ki, és legfeljebb 25%-kal gyorsíthatja a beszédet.
+Ha a mondat így sem fér el, ott az eredeti hang marad.
 Ha egyetlen rész sem fér el, a feldolgozás leáll. A halk angol áthallás
 ettől különböző jelenség, amelyet a háttérhang szétválasztása okozhat.
 

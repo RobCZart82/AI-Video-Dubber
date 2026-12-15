@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from .dub import cues
-from .numeric_text import NUMBER, normalize_token
+from .numeric_text import NUMBER, SYMBOL, normalize_symbol
 from .sentence_context import join_text
 
 
@@ -19,8 +19,8 @@ def stamp(ms):
 
 
 def key(text):
-    tokens = re.findall(NUMBER + r"|\w+|[<>]", text.casefold())
-    return " ".join(map(normalize_token, tokens))
+    tokens = re.findall(NUMBER + r"|\w+|" + SYMBOL, text.casefold())
+    return " ".join(map(normalize_symbol, tokens))
 
 
 def load_phrases(path):

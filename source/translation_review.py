@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from .dub import cues
-from .numeric_text import numbers
+from .numeric_text import NUMBER, SYMBOL, normalize_symbol
 from .term_candidates import candidates
 
 
@@ -35,7 +35,7 @@ def difference(left, right):
 
 
 def number_tokens(text):
-    return Counter(numbers(text))
+    return Counter(normalize_symbol(m.group()) for m in re.finditer(NUMBER + "|" + SYMBOL, text))
 
 
 def overlap_groups(source, target):

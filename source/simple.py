@@ -80,6 +80,7 @@ STRINGS = {
     "sample_ready": ("Voice sample ready.", "Elkészült a hangminta."),
     "sample_failed": ("Could not create sample. Check the Imre model and save location.",
                       "A hangpróba sikertelen. Ellenőrizd az Imre modellt és a mentési helyet."),
+    "video_open_failed": ("Could not open the video.", "A videót nem sikerült megnyitni."),
     "sample_open_failed": ("Cannot open this WAV file.", "A WAV-fájl nem nyitható meg."),
     "new_wav": ("Choose an unused WAV filename.", "Adj meg új WAV-fájlnevet."),
     "close_voice": ("Close", "Bezárás"),
@@ -98,7 +99,7 @@ class AboutDialog(QDialog):
         self.logo.setAccessibleName("AI Video Dubber")
         self.logo.setFixedSize(324, 74)
         layout.addWidget(self.logo, alignment=Qt.AlignmentFlag.AlignCenter)
-        info = QLabel('0.1.8-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
+        info = QLabel('0.1.9-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
                       '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
         info.setAlignment(Qt.AlignmentFlag.AlignCenter)
         info.setOpenExternalLinks(True)
@@ -183,6 +184,7 @@ class VoiceDialog(QDialog):
         if target.suffix.lower() != ".wav" or target.exists() or target.is_symlink():
             QMessageBox.warning(self, self.windowTitle(), window.tr_key("new_wav"))
             return
+        self.sample = None
         self.pending = target
         self.busy = True
         self.state = "sample_running"
@@ -623,7 +625,10 @@ class SimpleWindow(QWidget):
 
     def open_video(self):
         if self.state == "done" and self.output:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.output.resolve())))
+            if not self.output.is_file() or not QDesktopServices.openUrl(
+                    QUrl.fromLocalFile(str(self.output.absolute()))):
+                QMessageBox.warning(self, self.windowTitle(),
+                                    self.tr_key("video_open_failed") + "\n" + str(self.output))
 
     def closeEvent(self, event):
         if self.state in ("running", "preparing") or (self.voice_dialog and self.voice_dialog.busy):
