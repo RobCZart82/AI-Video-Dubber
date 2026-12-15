@@ -12,3 +12,12 @@ def normalize_token(token):
 
 def numbers(text):
     return (normalize_token(m.group()) for m in re.finditer(NUMBER, text))
+
+
+# Keep binary operators separate from signed numbers. Leave ordinary
+# hyphenated words alone, including Hungarian suffixes after digits.
+SYMBOL = r"[%#♯♭±≥≤<>/=+×÷]|(?<=\d)[−–-](?=\s*\d)"
+
+
+def normalize_symbol(token):
+    return normalize_token(token).replace("♯", "#").replace("–", "-")

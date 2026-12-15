@@ -1,6 +1,6 @@
 # AI Video Dubber — User manual (English)
 
-**0.1.8-dev · 2026-12-14 · Preview manual**
+**0.1.9-dev · 2026-12-15 · Preview manual**
 
 [Home](../../README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
 
@@ -27,10 +27,12 @@ Open the gear menu and choose **Test Imre’s voice**. Click **Create voice samp
 
 Simple Mode keeps gaps between detected speech segments clear. More long sentences may retain the original speech as a result. After processing, the complete list of affected intervals appears at the end of Technical details.
 
+If the video cannot be opened, check the path shown in the error message. Starting a new voice test clears the previous sample selection.
+
 ### Why might I hear English?
 
-Simple Mode can try shorter wording, use up to 0.3 seconds of free time on
-each side and speed speech up by up to 25%. If a passage still does not fit,
+Simple Mode protects pauses between speech segments. It can shorten wording
+and speed up speech by up to 25%. If a passage still does not fit,
 you hear the original audio there. Processing stops if no passage fits.
 Faint English behind Hungarian speech can also come from imperfect separation.
 

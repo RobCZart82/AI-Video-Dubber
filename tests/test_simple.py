@@ -112,3 +112,51 @@ class SimpleTests(unittest.TestCase):
                 self.assertIsNone(w.output)
                 self.assertFalse(w.open_button.isEnabled())
             w.close()
+
+
+@unittest.skipIf(SimpleWindow is None, "Qt unavailable")
+class OutputTests(unittest.TestCase):
+    def setUp(self):
+        self.app = QApplication.instance() or QApplication([])
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.window = SimpleWindow(QSettings(str(self.root / "settings.ini"), QSettings.Format.IniFormat))
+        self.addCleanup(self.window.close)
+
+    def test_open_video_errors_and_success(self):
+        from unittest.mock import patch
+        w = self.window
+        w.output = self.root / "árvíz.mp4"
+        w.state = "done"
+        with patch("source.simple.QDesktopServices") as desktop, patch("source.simple.QMessageBox") as box:
+            w.open_video()
+            desktop.openUrl.assert_not_called()
+            self.assertIn(str(w.output), box.warning.call_args.args[-1])
+            w.output.touch()
+            desktop.openUrl.side_effect = [False, True]
+            w.open_video()
+            self.assertEqual(box.warning.call_count, 2)
+            w.open_video()
+            self.assertEqual(box.warning.call_count, 2)
+            self.assertEqual(desktop.openUrl.call_count, 2)
+
+    def test_failed_sample_then_retry(self):
+        from unittest.mock import patch
+        from source.simple import QProcess, VoiceDialog
+        d = VoiceDialog(self.window)
+        d.sample = self.root / "old.wav"
+        d.sample.touch()
+        target = self.root / "new.wav"
+        with patch("source.simple.QFileDialog") as files, patch.object(QProcess, "start"):
+            files.getOpenFileName.return_value = (str(self.root / "model.onnx"), "")
+            files.getSaveFileName.return_value = (str(target), "")
+            d.generate()
+            d.finished_sample(1, QProcess.ExitStatus.NormalExit)
+            self.assertFalse(d.listen.isEnabled())
+            self.assertIsNone(d.sample)
+            d.generate()
+            target.touch()
+            d.finished_sample(0, QProcess.ExitStatus.NormalExit)
+            self.assertTrue(d.listen.isEnabled())
+            self.assertEqual(d.sample, target)

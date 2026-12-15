@@ -2,17 +2,17 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
-## Hol tartunk 2026. december 14-én?
+## Hol tartunk 2026. december 15-én?
 
-**0.1.8-dev · fejlesztői előzetes.** A [#78-as változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/78) óta az Apple Silicon előzeteshez munkamenetenként csatlakoztatható egy előkészített helyi motor. A Windows-telepítőben egyelőre hangpróba érhető el. A nyilvános béta időpontja nyitott.
+**0.1.9-dev · fejlesztői előzetes.** A [#78-as változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/78) óta az Apple Silicon előzeteshez munkamenetenként csatlakoztatható egy előkészített helyi motor. A Windows-telepítőben egyelőre hangpróba érhető el. A nyilvános béta időpontja nyitott.
 
 A [0.1.8-dev auditja](https://github.com/RobCZart82/AI-Video-Dubber/tree/07723cbc8636acfb6bdbbff4e2d105613800b8e7) során 172 helyi teszt sikerült. A 14 másodperces Testing3-próbában az eredeti kép és az angol hangfolyam SHA-256 értéke egyezett, a magyar sáv lett az alapértelmezett. A megszakítás utáni folytatás is működött. A hosszú videók, a hallható áthallás és a teljes Windows-folyamat külön ellenőrzést igényelnek.
 
 ## Következő mérföldkövek
 
-A 2026. december 14-i tervben minden alábbi feladat nyitott. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
+A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
 
-### 0.1.9-dev – Téves eredmények és félrevezető visszajelzések
+### 0.1.9-dev – Javítások és ellenőrzési feltételek
 
 | Tétel | Teendő és elfogadási feltétel |
 |---|---|
@@ -637,3 +637,9 @@ futnak. A fejlesztői ág önálló push eseménye nem kér újabb gépet.
 Új PR-commit esetén az adott PR korábbi futását megszakítjuk.
 A főág és a kézi indítások önállóak. A teszttelepítők megőrzése három nap.
 Ez csökkenti a gépigényt, a GitHub kapacitását nem garantálja.
+
+## 2026-12-15 — 0.1.9-dev · Az audit első javításai
+
+A kézi szótár és a fordítás ellenőrzése megkülönbözteti a vizsgált zenei és matematikai jeleket (AVD-003). A szimbólumeltérés figyelmeztetés, a jelentést továbbra is embernek kell ellenőriznie. Új hangpróba indításakor töröljük az előző mintára mutató hivatkozást (AVD-005). A videó megnyitási hibájánál megjelenik az útvonal (AVD-006). Mindkét kézikönyvben pontosítottuk a szünetvédelmet (AVD-007).
+
+Helyben 19 célzott teszt sikerült, köztük a korábbi szünetvédelmi próba. A két új Qt-próba a GitHub Actions alaptesztjeiben fut. A kézi asztali ellenőrzés még nyitott.
