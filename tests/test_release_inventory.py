@@ -37,15 +37,35 @@ class InventoryTests(unittest.TestCase):
             binary = Path(tmp) / "ffmpeg"
             binary.write_bytes(b"sample executable")
             completed = SimpleNamespace(stdout="ffmpeg version 7.0\n", stderr="", returncode=0)
+            build = SimpleNamespace(stdout="configuration: --enable-gpl\n", stderr="",
+                                    returncode=0)
             with patch("source.release_inventory.shutil.which",
                        side_effect=lambda name: str(binary) if name == "ffmpeg" else None), \
-                 patch("source.release_inventory.subprocess.run", return_value=completed):
+                 patch("source.release_inventory.subprocess.run",
+                       side_effect=[completed, build]) as run:
                 records = tool_inventory()
         ffmpeg = records[0]
         self.assertEqual(ffmpeg["status"], "found")
         self.assertEqual(ffmpeg["sha256"], hashlib.sha256(b"sample executable").hexdigest())
         self.assertEqual(ffmpeg["version_output"], "ffmpeg version 7.0")
+        self.assertIn("--enable-gpl", ffmpeg["build_configuration_output"])
+        self.assertFalse(ffmpeg["nonfree_enabled"])
+        self.assertEqual(run.call_args_list[1].args[0][-1], "-buildconf")
         self.assertTrue(all(item["status"] == "not_found" for item in records[1:]))
+
+    def test_external_tool_marks_nonfree_ffmpeg_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / "ffmpeg"
+            binary.write_bytes(b"sample executable")
+            version = SimpleNamespace(stdout="ffmpeg version 7.0", stderr="", returncode=0)
+            build = SimpleNamespace(stdout="configuration: --enable-nonfree", stderr="",
+                                    returncode=0)
+            with patch("source.release_inventory.shutil.which",
+                       side_effect=lambda name: str(binary) if name == "ffmpeg" else None), \
+                 patch("source.release_inventory.subprocess.run",
+                       side_effect=[version, build]):
+                records = tool_inventory()
+        self.assertTrue(records[0]["nonfree_enabled"])
 
 
 class NoticeTests(unittest.TestCase):
