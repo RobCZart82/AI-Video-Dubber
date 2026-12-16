@@ -53,6 +53,12 @@ run does not authorize distribution. Review local paths before sharing reports.
 | [FFmpeg](https://ffmpeg.org/legal.html) | Record both executable hashes, version and build configuration. Reject nonfree builds. Review enabled libraries individually. |
 | MRX, Whisper, VAD and OPUS | Archive pinned license texts and notices alongside the applicable weights, converted files and source revisions. |
 
-The Python inventory covers the active environment. Compare it with the
-staged installer contents, including non-Python executables, before preparing
-the corresponding source ZIP. Keep private backups and test videos out of it.
+The inventory covers the active Python environment and records whether the
+local `ffmpeg`, `ffprobe`, `whisper-cli` and
+`whisper-vad-speech-segments` executables are available. For each found tool it
+captures the resolved path, file size, SHA-256 and `--version` output. Missing
+tools are reported as `not_found` evidence and do not fail the inventory;
+compare this report with the actual staged installer contents on each target
+platform. Reports contain local absolute paths, so review them before sharing.
+This evidence does not establish license compliance or prove that a binary is
+included in an installer. Keep private backups and test videos out of it.
