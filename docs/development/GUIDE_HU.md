@@ -82,6 +82,18 @@ A grafikus felületen is van külön választható lépés. Az eredmény ellenő
 a detektor nem különbözteti meg biztosan a zenében szereplő éneket a beszédtől.
 A kész maszk az export beszédmaszk mezőjében használható.
 
+A kihagyott és többlet beszédablakok méréséhez készíts kézzel jelölt, azonos
+idővonalú `reference.srt` fájlt, majd hasonlítsd össze a detektor kimenetével:
+
+```sh
+python -m source.vad_eval reference.srt speech.srt
+```
+
+A JSON-jelentés megadja az időbeli visszahívást, pontosságot, F1-et, valamint
+a pontosan kihagyott és többlet intervallumokat. Ez csak az időbeli átfedést
+méri; nem bizonyítja, hogy a detektor megkülönbözteti a beszédet az énektől
+vagy zenétől. A privát hangot és jelölését ne tedd a repository-ba.
+
 
 ### AI háttérszeparáció (kísérleti)
 

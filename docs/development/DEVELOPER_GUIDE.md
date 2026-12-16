@@ -94,6 +94,18 @@ mask-detection step; after detection it returns to export with the mask filled.
 Review `speech.srt` before using it as `--speech-mask`. This is not a transcript,
 language detector, singer classifier or separation model. A zero-cue mask is valid.
 
+To measure missed and extra speech windows, create a manually annotated reference
+SRT on the same timeline and compare it with the detector output:
+
+```sh
+python -m source.vad_eval reference.srt speech.srt
+```
+
+The JSON report includes interval recall, precision, F1 and the exact missing and
+extra intervals. These figures measure timing overlap only; they do not prove
+that the detector distinguishes speech from singing or music. Keep private audio
+and its annotation outside the repository.
+
 ### Preserve original demonstrations (experimental)
 
 Use a reviewed **source speech** SRT, with only the intervals to be replaced:
