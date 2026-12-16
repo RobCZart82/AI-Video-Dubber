@@ -59,6 +59,8 @@ local `ffmpeg`, `ffprobe`, `whisper-cli` and
 captures the resolved path, file size, SHA-256 and `--version` output. Missing
 tools are reported as `not_found` evidence and do not fail the inventory;
 compare this report with the actual staged installer contents on each target
-platform. Reports contain local absolute paths, so review them before sharing.
+platform. For FFmpeg it also records `-buildconf` output and whether that output
+contains `--enable-nonfree`; treat a true value as a release blocker. Reports
+contain local absolute paths, so review them before sharing.
 This evidence does not establish license compliance or prove that a binary is
 included in an installer. Keep private backups and test videos out of it.

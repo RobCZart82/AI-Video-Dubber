@@ -42,6 +42,20 @@ def tool_inventory():
             record["version_exit_code"] = version.returncode
         except (OSError, subprocess.TimeoutExpired) as exc:
             record["version_error"] = str(exc)
+        if name == "ffmpeg":
+            try:
+                build = subprocess.run([str(path), "-buildconf"], capture_output=True,
+                                       text=True, timeout=10, check=False)
+                configuration = (build.stdout + "\n" + build.stderr).strip()
+                record["build_configuration_output"] = configuration[:8192] or None
+                record["build_configuration_exit_code"] = build.returncode
+                record["nonfree_enabled"] = (
+                    "--enable-nonfree" in configuration.split()
+                    if build.returncode == 0 and configuration else None
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                record["build_configuration_error"] = str(exc)
+                record["nonfree_enabled"] = None
         result.append(record)
     return result
 

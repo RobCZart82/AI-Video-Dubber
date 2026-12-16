@@ -18,7 +18,9 @@ A [#86-os változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/86) 
 
 A [#87-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/87) kézi beszédjelölés és a VAD kimenete összehasonlítására ad parancssori mérést: időbeli visszahívás, pontosság, F1, kihagyott és többlet időpontok. A PR minden CI-ellenőrzéssel zölden beolvadt; a privát hangmintán végzett mérés és meghallgatás még hátra van.
 
-A [#88-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/88) a kiadási leltárhoz hozzáadja a helyi FFmpeg-, ffprobe- és Whisper-futtatható fájlok jelenlétét, verziókimenetét, méretét és SHA-256 ujjlenyomatát. A dokumentáció és célzott teszt is frissült; a Core, macOS és Windows CI-ellenőrzések zöldek.
+A [#88-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/88) a kiadási leltárhoz hozzáadja a helyi FFmpeg-, ffprobe- és Whisper-futtatható fájlok jelenlétét, verziókimenetét, méretét és SHA-256 ujjlenyomatát. A dokumentáció és célzott teszt is frissült; a Core, macOS és Windows CI-ellenőrzések zöldek, a PR beolvadt.
+
+A [#89-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/89) az FFmpeg leltári adatát a `-buildconf` kimenetével bővíti, és külön jelzi a `--enable-nonfree` beállítást. Ezzel a kiadási útmutató kizárási feltétele automatikusan ellenőrizhető; a PR-ellenőrzés folyamatban van.
 
 ## Következő mérföldkövek
 
