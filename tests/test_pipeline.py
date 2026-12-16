@@ -3,7 +3,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from source.pipeline import Cancelled, run_pipeline
 
@@ -15,6 +15,12 @@ class PipelineTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.video = self.root / "input.mp4"
         self.video.write_bytes(b"original")
+        media_check = patch("source.media_preflight.inspect_media", return_value={
+            "duration_seconds": 3, "audio_channels": 2,
+            "audio_sample_rate": 48000, "estimated_bytes": 1000, "free_bytes": 10000,
+        })
+        media_check.start()
+        self.addCleanup(media_check.stop)
         self.output = self.root / "output.mp4"
         self.assets = self.root / "assets"
         self.mrx = self.root / "mrx"
