@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""AI Video Dubber 0.1.9-dev. Local narration and MP4 export."""
+"""AI Video Dubber 0.1.10-dev. Local narration and MP4 export."""
 
 import argparse
 import json
