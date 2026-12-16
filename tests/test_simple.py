@@ -120,6 +120,57 @@ class SimpleTests(unittest.TestCase):
                 self.assertFalse(w.open_button.isEnabled())
             w.close()
 
+    def test_selects_english_track_in_either_stream_order(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        english = {"language": "eng", "title": "English"}
+        hungarian = {"language": "hun", "title": "Magyar"}
+        for tracks, selected_index in (
+            ([dict(english, index=2, ordinal=1, codec="aac", channels=2, sample_rate=48000),
+             dict(hungarian, index=3, ordinal=2, codec="aac", channels=2, sample_rate=48000)], 2),
+            ([dict(hungarian, index=2, ordinal=1, codec="aac", channels=2, sample_rate=48000),
+             dict(english, index=3, ordinal=2, codec="aac", channels=2, sample_rate=48000)], 3),
+        ):
+            with self.subTest(selected_index=selected_index), tempfile.TemporaryDirectory() as folder:
+                w = SimpleWindow()
+                source = Path(folder) / "input.mp4"
+                source.touch()
+                w.source_edit.setText(str(source))
+                with patch.object(w.process, "start") as launch, \
+                     patch("source.media_preflight.probe_audio_tracks", return_value=tracks), \
+                     patch("source.simple.QInputDialog.getItem") as choose:
+                    w.start.click()
+                    self.assertEqual(launch.call_args.args[1][-2:],
+                                     ["--audio-stream-index", str(selected_index)])
+                    choose.assert_not_called()
+                w.cleanup_cancel()
+                w.close()
+
+    def test_asks_when_audio_language_tags_are_missing(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        tracks = [
+            {"index": 1, "ordinal": 1, "language": "und", "title": "", "codec": "aac",
+             "channels": 2, "sample_rate": 48000},
+            {"index": 2, "ordinal": 2, "language": "und", "title": "", "codec": "aac",
+             "channels": 2, "sample_rate": 48000},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            w = SimpleWindow()
+            source = Path(folder) / "input.mp4"
+            source.touch()
+            w.source_edit.setText(str(source))
+            selected_label = "Track 2 · und · aac · 2 ch"
+            with patch.object(w.process, "start") as launch, \
+                 patch("source.media_preflight.probe_audio_tracks", return_value=tracks), \
+                 patch("source.simple.QInputDialog.getItem",
+                       return_value=(selected_label, True)) as choose:
+                w.start.click()
+                choose.assert_called_once()
+                self.assertEqual(launch.call_args.args[1][-2:], ["--audio-stream-index", "2"])
+            w.cleanup_cancel()
+            w.close()
+
 
 @unittest.skipIf(SimpleWindow is None, "Qt unavailable")
 class OutputTests(unittest.TestCase):
