@@ -18,6 +18,14 @@ def _probe(video, ffprobe="ffprobe"):
         raise ValueError(f"Could not inspect video with ffprobe: {exc}") from exc
 
 
+def _duration(value):
+    try:
+        duration = float(value)
+    except (TypeError, ValueError):
+        return None
+    return duration if math.isfinite(duration) and duration > 0 else None
+
+
 def probe_audio_tracks(video, ffprobe="ffprobe"):
     """Return audio stream descriptors for a pre-processing selection dialog."""
     video = Path(video).resolve()
@@ -82,12 +90,22 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe")
         if not math.isfinite(start) or abs(start) > 0.001:
             raise ValueError(f"Simple Mode requires zero-start {label.lower()} (found {start:.3f} s)")
 
-    try:
-        duration = float(metadata.get("format", {}).get("duration") or picture["duration"])
-    except (KeyError, TypeError, ValueError):
+    format_duration = _duration((metadata.get("format") or {}).get("duration"))
+    video_duration = _duration(picture.get("duration")) or format_duration
+    audio_duration = _duration(audio.get("duration")) or format_duration or video_duration
+    if video_duration is None:
         raise ValueError("Could not read the video duration")
-    if not math.isfinite(duration) or duration <= 0:
-        raise ValueError("Could not read a valid video duration")
+    if audio_duration is None:
+        raise ValueError("Could not read the selected audio duration")
+    duration_difference = abs(video_duration - audio_duration)
+    if duration_difference > 1.0:
+        raise ValueError(
+            "The selected audio track duration differs from the video by more than "
+            f"1 second ({audio_duration:.3f} s audio, {video_duration:.3f} s video). "
+            "Choose a matching track or prepare a synchronized MP4."
+        )
+    # Account for the longest selected stream when estimating temporary files.
+    duration = max(video_duration, audio_duration)
 
     rate = int(audio.get("sample_rate", 0) or 0)
     if rate <= 0:
@@ -108,7 +126,8 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe")
         )
 
     return {
-        "duration_seconds": duration,
+        "duration_seconds": video_duration,
+        "audio_duration_seconds": audio_duration,
         "audio_channels": channels,
         "audio_sample_rate": rate,
         "audio_stream_index": int(audio["index"]),
