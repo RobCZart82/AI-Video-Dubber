@@ -90,7 +90,11 @@ class SimpleTests(unittest.TestCase):
             src = Path(folder) / "gitár próba.mp4"
             src.touch()
             w.source_edit.setText(str(src))
-            with patch.object(w.process, "start") as launch, patch("source.simple.QMessageBox.warning") as warn:
+            tracks = [{"index": 1, "ordinal": 1, "language": "eng", "title": "",
+                       "codec": "aac", "channels": 2, "sample_rate": 48000}]
+            with patch.object(w.process, "start") as launch, \
+                    patch("source.simple.QMessageBox.warning") as warn, \
+                    patch("source.media_preflight.probe_audio_tracks", return_value=tracks):
                 for target in (src, src.with_suffix(".wav"), src / "missing.mp4"):
                     w.save_edit.setText(str(target))
                     w.start.click()
@@ -104,6 +108,7 @@ class SimpleTests(unittest.TestCase):
                 args = launch.call_args.args[1]
                 self.assertIn(str(src), args)
                 self.assertIn(str(output), args)
+                self.assertEqual(args[-2:], ["--audio-stream-index", "1"])
                 for widget in (w.source_edit, w.save_edit, w.choose, w.browse_save):
                     self.assertFalse(widget.isEnabled())
                 w.cleanup_cancel()

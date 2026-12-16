@@ -20,7 +20,7 @@ of an English MP4 on your computer. No paid AI subscription is required.
 3. Open the video. Hungarian plays by default. Switch to the original
    English track in a compatible player to compare.
 
-The original file stays intact. The picture and first audio stream are copied.
+The original file stays intact. The picture and selected original audio track are copied.
 Check names, numbers and technical terms by ear. Translation can sound literal.
 Music may change under speech, and short passages may remain in English.
 Use the separate developer workflow to edit subtitles before narration.

@@ -14,7 +14,8 @@ from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QToolButton,
                                QMenu, QVBoxLayout, QHBoxLayout, QFileDialog, QDialog,
                                QFormLayout, QComboBox, QDialogButtonBox, QMessageBox,
-                               QPlainTextEdit, QProgressBar, QGridLayout, QLineEdit)
+                               QPlainTextEdit, QProgressBar, QGridLayout, QLineEdit,
+                               QInputDialog)
 
 from .local_engine import load_engine
 
@@ -37,6 +38,8 @@ STRINGS = {
     "bad_target": ("Choose a new MP4 filename in an existing folder.",
                    "Adj meg új MP4-fájlnevet egy létező mappában."),
     "video": ("Choose English MP4…", "Angol MP4 kiválasztása…"),
+    "audio_track": ("Choose source audio", "Forráshangsáv kiválasztása"),
+    "choose_audio_track": ("Choose the English source audio track:", "Válaszd ki az angol forráshangsávot:"),
     "target": ("Target language: Hungarian", "Célnyelv: magyar"),
     "start": ("Dub video…", "Videó szinkronizálása…"),
     "settings": ("Settings", "Beállítások"),
@@ -516,6 +519,39 @@ class SimpleWindow(QWidget):
         except (ValueError, RuntimeError, OSError):
             QMessageBox.warning(self, self.windowTitle(), self.tr_key(error))
             return
+        try:
+            from .media_preflight import probe_audio_tracks
+            ffprobe = "ffprobe"
+            if self.runtime:
+                ffprobe = next((str(Path(folder) / "ffprobe") for folder in self.runtime["bins"]
+                                if (Path(folder) / "ffprobe").is_file()), ffprobe)
+            tracks = probe_audio_tracks(source, ffprobe)
+            supported = [track for track in tracks if track["channels"] in (1, 2)]
+            if not supported:
+                raise ValueError("No mono or stereo audio track is available")
+            english = [track for track in supported
+                       if track["language"].lower() in {"en", "eng", "en-us", "en-gb"}]
+            selected = english[0] if len(english) == 1 else None
+            if selected is None and len(supported) == 1:
+                selected = supported[0]
+            if selected is None:
+                labels = [
+                    f"Track {track['ordinal']} · {track['language']} · "
+                    f"{track['title'] or track['codec']} · {track['channels']} ch"
+                    for track in supported
+                ]
+                default = next((i for i, track in enumerate(supported)
+                                if track["language"].lower() in {"en", "eng", "en-us", "en-gb"}), 0)
+                label, accepted = QInputDialog.getItem(
+                    self, self.tr_key("audio_track"), self.tr_key("choose_audio_track"),
+                    labels, default, False)
+                if not accepted:
+                    return
+                selected = supported[labels.index(label)]
+            audio_stream_index = selected["index"]
+        except (OSError, ValueError, KeyError) as exc:
+            QMessageBox.warning(self, self.windowTitle(), str(exc))
+            return
         self.output = target
         try:
             self.cancel_dir = tempfile.TemporaryDirectory(prefix="avd-stop-")
@@ -547,7 +583,8 @@ class SimpleWindow(QWidget):
             self.process.setWorkingDirectory(str(ROOT / "worker"))
         self.process.start(python, ["-m", "source.pipeline", str(source),
                            str(Path(assets).resolve()), str(Path(mrx).resolve()), str(self.output),
-                           "--resume", "--cancel-file", str(Path(self.cancel_dir.name) / "stop")])
+                           "--resume", "--cancel-file", str(Path(self.cancel_dir.name) / "stop"),
+                           "--audio-stream-index", str(audio_stream_index)])
 
     def request_stop(self):
         if self.state != "running" or self.stop_requested or self.stage >= 6 or self.cancel_dir is None:

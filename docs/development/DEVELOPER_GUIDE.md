@@ -62,8 +62,8 @@ Without this flag, the CLI starts Piper once per synthesis attempt.
 Both paths reuse a single temporary clip. By default the manual CLI rejects overlong speech so you can shorten
 the text or extend the interval. Keep cues ordered and non-overlapping.
 
-Export copies the first video and first audio stream (assumed English), adding Hungarian
-AAC as default. Other streams and subtitles are omitted. Use MP4-compatible
+Export copies the first video and selected original audio stream, adding Hungarian
+AAC as default. Other audio streams and subtitles are omitted. Use MP4-compatible
 inputs starting at zero. The Hungarian track contains narration only unless
 you pass `--bed background.wav` with an aligned dialogue-free mix. The original
 English track retains all sounds. Experimental separation is described below. Embedded subtitles and standalone full-dubbing installers are future work.
@@ -229,8 +229,15 @@ checks for a video stream, a first mono/stereo audio stream, zero start times,
 duration and approximate free-space needs beside the output. The estimate is
 not a guaranteed upper bound. The six stages are transcription, translation, timing review, narration,
 background separation and export. Simple Mode uses a single Hungarian voice.
-Choose an input whose first audio track is English. There is no automatic
-speaker or language selection.
+Simple Mode uses the only English-tagged mono/stereo track when there is one.
+When the choice is ambiguous, the desktop asks you to select a track. The
+selected absolute ffprobe stream index is passed through transcription,
+separation and export. `source.pipeline` accepts `--audio-stream-index INDEX`;
+without it, the pipeline uses the uniquely English-tagged track when available,
+otherwise the first audio track. Individual `source.dub` commands also accept
+the option and default to the first audio track. Other audio tracks and
+subtitles are omitted from export.
+There is no automatic speaker recognition.
 
 - Translation uses `--group-cues --technical-glossary`. Touching unfinished
   fragments can share a window. Some music rules consult the adjacent cue

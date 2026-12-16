@@ -7,8 +7,41 @@ import subprocess
 from pathlib import Path
 
 
-def inspect_media(video, output_dir):
-    """Return basic media details and reject inputs the pipeline cannot handle."""
+def _probe(video, ffprobe="ffprobe"):
+    try:
+        result = subprocess.run(
+            [str(ffprobe), "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)],
+            check=True, capture_output=True, text=True, timeout=30,
+        )
+        return json.loads(result.stdout)
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Could not inspect video with ffprobe: {exc}") from exc
+
+
+def probe_audio_tracks(video, ffprobe="ffprobe"):
+    """Return audio stream descriptors for a pre-processing selection dialog."""
+    video = Path(video).resolve()
+    if not video.is_file() or video.suffix.lower() != ".mp4":
+        raise ValueError("Choose an existing MP4 video")
+    metadata = _probe(video, ffprobe)
+    tracks = []
+    for ordinal, stream in enumerate((s for s in metadata.get("streams", [])
+                                      if s.get("codec_type") == "audio"), 1):
+        tags = stream.get("tags") or {}
+        tracks.append({
+            "index": int(stream["index"]),
+            "ordinal": ordinal,
+            "language": str(tags.get("language", "und")),
+            "title": str(tags.get("title", "")),
+            "codec": str(stream.get("codec_name", "unknown")),
+            "channels": int(stream.get("channels", 0) or 0),
+            "sample_rate": int(stream.get("sample_rate", 0) or 0),
+        })
+    return tracks
+
+
+def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe"):
+    """Return media details and reject inputs unsupported by the pipeline."""
     video = Path(video).resolve()
     output_dir = Path(output_dir).resolve()
     if not video.is_file() or video.suffix.lower() != ".mp4":
@@ -16,23 +49,24 @@ def inspect_media(video, output_dir):
     if not output_dir.is_dir():
         raise ValueError("Choose an existing output folder")
 
-    try:
-        result = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)],
-            check=True, capture_output=True, text=True, timeout=30,
-        )
-        metadata = json.loads(result.stdout)
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
-        raise ValueError(f"Could not inspect video with ffprobe: {exc}") from exc
+    metadata = _probe(video, ffprobe)
 
     streams = metadata.get("streams", [])
     picture = next((s for s in streams if s.get("codec_type") == "video"
                     and not (s.get("disposition") or {}).get("attached_pic")), None)
-    audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    audio_tracks = [s for s in streams if s.get("codec_type") == "audio"]
     if picture is None:
         raise ValueError("The MP4 has no video stream")
-    if audio is None:
+    if not audio_tracks:
         raise ValueError("The MP4 has no audio stream")
+    if audio_stream_index is None:
+        english = [s for s in audio_tracks if str((s.get("tags") or {}).get("language", "")).lower()
+                   in {"en", "eng", "en-us", "en-gb"}]
+        audio = english[0] if len(english) == 1 else audio_tracks[0]
+    else:
+        audio = next((s for s in audio_tracks if int(s.get("index", -1)) == audio_stream_index), None)
+        if audio is None:
+            raise ValueError(f"Selected audio stream {audio_stream_index} does not exist")
     try:
         channels = int(audio.get("channels", 0))
     except (TypeError, ValueError):
@@ -77,6 +111,15 @@ def inspect_media(video, output_dir):
         "duration_seconds": duration,
         "audio_channels": channels,
         "audio_sample_rate": rate,
+        "audio_stream_index": int(audio["index"]),
+        "audio_tracks": [
+            {"index": int(s["index"]), "ordinal": i,
+             "language": str((s.get("tags") or {}).get("language", "und")),
+             "title": str((s.get("tags") or {}).get("title", "")),
+             "codec": str(s.get("codec_name", "unknown")),
+             "channels": int(s.get("channels", 0) or 0)}
+            for i, s in enumerate(audio_tracks, 1)
+        ],
         "estimated_bytes": estimated_bytes,
         "free_bytes": free_bytes,
     }

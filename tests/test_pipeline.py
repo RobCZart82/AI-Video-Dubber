@@ -15,10 +15,14 @@ class PipelineTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.video = self.root / "input.mp4"
         self.video.write_bytes(b"original")
-        media_check = patch("source.media_preflight.inspect_media", return_value={
-            "duration_seconds": 3, "audio_channels": 2,
-            "audio_sample_rate": 48000, "estimated_bytes": 1000, "free_bytes": 10000,
-        })
+        def media_result(video, output_dir, audio_stream_index=None):
+            selected = audio_stream_index if audio_stream_index is not None else 1
+            return {"duration_seconds": 3, "audio_channels": 2,
+                    "audio_sample_rate": 48000, "audio_stream_index": selected,
+                    "audio_tracks": [{"index": 1, "language": "eng"},
+                                     {"index": 2, "language": "fra"}],
+                    "estimated_bytes": 1000, "free_bytes": 10000}
+        media_check = patch("source.media_preflight.inspect_media", side_effect=media_result)
         media_check.start()
         self.addCleanup(media_check.stop)
         self.output = self.root / "output.mp4"
@@ -45,7 +49,7 @@ class PipelineTests(unittest.TestCase):
             stage = cmd[3] if cmd[2] == "source.dub" else cmd[2]
             calls.append(stage)
             if stage != "source.translation_review":
-                index = {"source.translate": 5, "separate-background": -1}.get(stage, 6)
+                index = {"source.translate": 5}.get(stage, 6)
                 Path(cmd[index]).write_bytes(stage.encode())
 
         def job(stop):
@@ -77,6 +81,25 @@ class PipelineTests(unittest.TestCase):
                              resume=True, cancelled=lambda: runner.called, progress=lambda _: None)
             self.assertEqual(runner.call_args.args[0][3], "transcribe")
 
+    def test_resume_invalidates_changed_audio_selection(self):
+        calls = []
+
+        def run(command, **kwargs):
+            calls.append(command[3])
+            Path(command[6]).write_bytes(b"source")
+
+        def job(index):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                         resume=True, audio_stream_index=index, progress=lambda _: None,
+                         cancelled=lambda: len(calls) >= 1)
+
+        with self.assertRaises(Cancelled):
+            job(1)
+        calls.clear()
+        with self.assertRaises(Cancelled):
+            job(2)
+        self.assertEqual(calls, ["transcribe"])
+
     def test_order_and_mask(self):
         run = Mock()
         self.invoke(run)
@@ -87,17 +110,20 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual([c[2] for c in commands],
                          ["source.dub", "source.translate", "source.translation_review",
                           "source.dub", "source.dub", "source.dub"])
-        self.assertEqual(commands[0][-2:], ["--vad-model", str((self.assets / "vad/ggml-silero-v5.1.2.bin").resolve())])
+        self.assertEqual(commands[0][-4:], ["--audio-stream-index", "1", "--vad-model",
+                                           str((self.assets / "vad/ggml-silero-v5.1.2.bin").resolve())])
         self.assertEqual(commands[1][-2:], ["--group-cues", "--technical-glossary"])
         self.assertIn("--strict-timing", commands[2])
         self.assertIn("--reuse-voice", commands[3])
         self.assertIn("--share-time", commands[3])
         self.assertIn("--protect-gaps", commands[3])
         self.assertEqual(commands[3][-3:], ["--max-tempo", "1.25", "--compact-hu"])
-        self.assertEqual(commands[-1][-6], "--speech-mask")
-        self.assertEqual(commands[-1][-5], commands[0][6])
-        self.assertEqual(commands[-1][-3], commands[-2][-1])
-        self.assertEqual(commands[-1][-2:], ["--bed-gain-db", "-6.0"])
+        self.assertIn("--audio-stream-index", commands[-1])
+        self.assertEqual(commands[-1][-2:], ["--audio-stream-index", "1"])
+        self.assertIn("--speech-mask", commands[-1])
+        self.assertIn(commands[0][6], commands[-1])
+        self.assertEqual(commands[-1][commands[-1].index("--bed") + 1], commands[-2][-3])
+        self.assertIn("-6.0", commands[-1])
         self.assertFalse(Path(commands[0][6]).parent.exists())
         self.assertEqual(self.video.read_bytes(), b"original")
 
@@ -169,7 +195,7 @@ class PipelineTests(unittest.TestCase):
                    "-c:a", "pcm_s16le", command[6])
             elif command[3] == "separate-background":
                 ff("-i", self.video, "-map", "0:a:0", "-af", "volume=0.5",
-                   "-c:a", "pcm_s16le", command[-1])
+                   "-c:a", "pcm_s16le", command[6])
             else:
                 subprocess.run(command, **kwargs)
 

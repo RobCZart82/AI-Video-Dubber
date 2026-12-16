@@ -20,7 +20,7 @@ magyar szinkront készít a gépeden. Fizetős AI-előfizetésre nincs szükség
 3. Nyisd meg a videót. Alapból magyarul szól. Több hangsávot kezelő
    lejátszóban átválthatsz az eredeti angol hangra.
 
-Az eredeti fájl megmarad. A program átkódolás nélkül másolja a képet és az első hangsávot.
+Az eredeti fájl megmarad. A program átkódolás nélkül másolja a képet és a kiválasztott eredeti hangsávot.
 A fordítás néha szó szerinti, ezért ellenőrizd a neveket, számokat és szakkifejezéseket.
 A beszéd alatti zene megváltozhat, egyes részletek angolul maradhatnak.
 A feliratot a külön fejlesztői munkafolyamatban javíthatod a felolvasás előtt.

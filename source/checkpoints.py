@@ -25,8 +25,9 @@ def transfer(source, target):
 
 
 class Checkpoints:
-    def __init__(self, output, inputs):
+    def __init__(self, output, inputs, *, namespace=""):
         identity = hashlib.sha256()
+        identity.update(namespace.encode("utf-8") + b"\0")
         for path in inputs:
             identity.update(str(path).encode("utf-8") + b"\0")
             identity.update(digest(path).encode("ascii"))

@@ -100,6 +100,30 @@ class Tests(unittest.TestCase):
             )
             self.assertEqual(o.read_bytes(), old)
 
+    def test_export_selected_audio_stream(self):
+        with tempfile.TemporaryDirectory() as d:
+            v, w, o = [Path(d) / n for n in ("multi.mp4", "voice.wav", "selected.mp4")]
+            ff("-f", "lavfi", "-i", "color=s=128x72:d=2",
+               "-f", "lavfi", "-i", "sine=frequency=440:d=2",
+               "-f", "lavfi", "-i", "sine=frequency=880:d=2",
+               "-map", "0:v:0", "-map", "1:a:0", "-map", "2:a:0",
+               "-metadata:s:a:0", "language=fra", "-metadata:s:a:1", "language=eng",
+               "-c:v", "mpeg4", "-c:a", "aac", v)
+            ff("-f", "lavfi", "-i", "sine=frequency=800:d=1", w)
+            source_audio = [t for t in probe(v) if t["codec_type"] == "audio"]
+            selected = source_audio[1]
+            export(v, w, o, audio_stream_index=selected["index"])
+            output_audio = [t for t in probe(o) if t["codec_type"] == "audio"]
+            self.assertEqual(len(output_audio), 2)
+            self.assertEqual(output_audio[0]["tags"]["language"], "eng")
+            self.assertEqual(output_audio[1]["tags"]["language"], "hun")
+
+            def digest(path, stream):
+                return sp.check_output(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path),
+                    "-map", stream, "-c", "copy", "-f", "hash", "-"])
+
+            self.assertEqual(digest(v, f"0:{selected['index']}"), digest(o, "0:a:0"))
+
     def test_preserved_export(self):
         import wave
         with tempfile.TemporaryDirectory() as d:
