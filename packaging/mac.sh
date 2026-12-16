@@ -10,7 +10,7 @@ plutil -replace 0.BundleIsRelocatable -bool NO "$stage/components.plist"
 pkg="dist/AI-Video-Dubber-Preview-arm64.pkg"
 pkgbuild --root "$stage/root" --component-plist "$stage/components.plist" \
   --install-location /Applications --identifier hu.robczart.aivideodubber.preview \
-  --version 0.1.9 "$pkg"
+  --version 0.1.10 "$pkg"
 pkgutil --expand "$pkg" "$stage/check"
 python3 - "$stage/check/PackageInfo" <<'PY'
 import sys

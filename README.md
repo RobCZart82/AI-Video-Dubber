@@ -10,7 +10,7 @@ It is designed for tutorials, educational videos, interviews and demonstrations.
 
 ## What can I try?
 
-**0.1.9-dev · Development preview**
+**0.1.10-dev · Development preview**
 
 With the local tools and models set up, Simple Mode creates a Hungarian dub
 of an English MP4 on your computer. No paid AI subscription is required.

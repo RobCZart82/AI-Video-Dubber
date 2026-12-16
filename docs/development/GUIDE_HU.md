@@ -1,4 +1,4 @@
-# AI Video Dubber · 0.1.9-dev
+# AI Video Dubber · 0.1.10-dev
 
 A [technikai útmutató](DEVELOPER_GUIDE.md) parancsait a projekt mappájában futtasd, aktivált Python-környezetben.
 A gyári teszttelepítő hangpróbát kínál. A teljes egyszerű módot beállított

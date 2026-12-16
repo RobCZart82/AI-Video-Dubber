@@ -20,7 +20,9 @@ A [#87-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/87) 
 
 A [#88-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/88) a kiadási leltárhoz hozzáadja a helyi FFmpeg-, ffprobe- és Whisper-futtatható fájlok jelenlétét, verziókimenetét, méretét és SHA-256 ujjlenyomatát. A dokumentáció és célzott teszt is frissült; a Core, macOS és Windows CI-ellenőrzések zöldek, a PR beolvadt.
 
-A [#89-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/89) az FFmpeg leltári adatát a `-buildconf` kimenetével bővíti, és külön jelzi a `--enable-nonfree` beállítást. Ezzel a kiadási útmutató kizárási feltétele automatikusan ellenőrizhető; a PR-ellenőrzés folyamatban van.
+A [#89-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/89) az FFmpeg leltári adatát a `-buildconf` kimenetével bővíti, és külön jelzi a `--enable-nonfree` beállítást. Ezzel a kiadási útmutató kizárási feltétele ellenőrizhető; a Core, macOS és Windows CI zöld lett, a PR beolvadt.
+
+A [#90-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/90) egységesíti a felhasználói felület, a telepítőcsomagok és a kézikönyvek verziójelzését a 0.1.10-dev állapottal. A névjegy verziószámára regressziós ellenőrzés készült; a PR-ellenőrzés folyamatban van.
 
 ## Következő mérföldkövek
 

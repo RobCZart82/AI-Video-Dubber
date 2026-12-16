@@ -104,7 +104,7 @@ class AboutDialog(QDialog):
         self.logo.setAccessibleName("AI Video Dubber")
         self.logo.setFixedSize(324, 74)
         layout.addWidget(self.logo, alignment=Qt.AlignmentFlag.AlignCenter)
-        info = QLabel('0.1.9-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
+        info = QLabel('0.1.10-dev · RobCZart<br>GPL-3.0-or-later<br><br>'
                       '<a href="https://github.com/RobCZart82/AI-Video-Dubber">GitHub</a>')
         info.setAlignment(Qt.AlignmentFlag.AlignCenter)
         info.setOpenExternalLinks(True)

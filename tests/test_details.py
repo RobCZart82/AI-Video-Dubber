@@ -50,10 +50,13 @@ class DetailsTests(unittest.TestCase):
 
     def test_about_logo_tracks_palette(self):
         from PySide6.QtGui import QColor, QPalette
+        from PySide6.QtWidgets import QLabel
         from source.simple import AboutDialog, QApplication, SimpleWindow
         app = QApplication.instance() or QApplication([])
         window = SimpleWindow()
         dialog = AboutDialog(window)
+        about_labels = [label.text() for label in dialog.findChildren(QLabel)]
+        self.assertTrue(any("0.1.10-dev · RobCZart" in label for label in about_labels))
         for background, ink in (("black", "#f0f5fc"), ("white", "#18243a")):
             palette = dialog.palette()
             palette.setColor(QPalette.ColorRole.Window, QColor(background))
