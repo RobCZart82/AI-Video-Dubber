@@ -183,7 +183,7 @@ class Window(QWidget):
             lambda: QMessageBox.about(
                 self,
                 "About AI Video Dubber",
-                "AI Video Dubber  0.1.0-dev\nRobCZart\n\nLocal English to Hungarian dubbing\nGPL-3.0-or-later",
+                "AI Video Dubber  0.1.9-dev\nRobCZart\n\nLocal English to Hungarian dubbing\nGPL-3.0-or-later",
             )
         )
         header.addWidget(about)

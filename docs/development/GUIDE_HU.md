@@ -1,4 +1,4 @@
-# AI Video Dubber · 0.1.8-dev
+# AI Video Dubber · 0.1.9-dev
 
 A [technikai útmutató](DEVELOPER_GUIDE.md) parancsait a projekt mappájában futtasd, aktivált Python-környezetben.
 A gyári teszttelepítő hangpróbát kínál. A teljes egyszerű módot beállított
@@ -24,7 +24,8 @@ A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét
 átadja a következő lépésnek. A magyar feliratot a beszéd előállítása előtt
 ellenőrizd szövegszerkesztőben. Új videónál ellenőrizd a korábbi fájlútvonalakat.
-Minden mentéshez új fájlnevet válassz. Az About ablak egyelőre szöveges.
+Minden mentéshez új fájlnevet válassz. A Névjegy az aktuális színsémához
+illő világos vagy sötét SVG-arculatot jelenít meg.
 
 ## Rövid próba
 

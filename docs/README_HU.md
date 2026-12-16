@@ -46,7 +46,7 @@ is szükségesek. A Windows x64 telepítő hangpróbát kínál.
 - Egyszerű telepítés és áttekinthetőbb kezelőfelület.
 - Pontosabb fordítás és természetesebb szinkronhang.
 - Eredeti zene és hanghatások jobb megőrzése.
-- Több beszélő külön hanggal.
+- Automatikus beszélőfelismerés és külön hang hozzárendelése a beszélőkhöz.
 - Több forrás- és célnyelv támogatása.
 
 ## Licenc

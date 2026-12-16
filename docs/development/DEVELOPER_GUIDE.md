@@ -1,6 +1,6 @@
 # AI Video Dubber — Developer setup and technical guide
 
-RobCZart · 0.1.8-dev · GPL-3.0-or-later
+RobCZart · 0.1.9-dev · GPL-3.0-or-later
 
 Create an English/Hungarian MP4 with selectable audio tracks. The desktop and command-line
 prototype runs locally after setup. Use the manual workflow for pre-render subtitle review.
@@ -40,7 +40,8 @@ filename for every render. Recheck input paths when switching projects.
 
 The UI is constructed in Python with Qt widgets and code-defined styling.
 Keep the interface scalable and free of bitmap skins, generated UI files and
-external layout templates. About is currently text-only; author-supplied SVG artwork is available for future integration.
+external layout templates. The About dialog displays the supplied light or
+dark SVG artwork to match the current color scheme.
 Review Qt module licenses and platform plugins before packaging.
 
 ## Dub an English MP4
@@ -223,7 +224,10 @@ warranty. See [LICENSE](../../LICENSE). External assets retain their own terms.
 
 `python -m source.pipeline input.mp4 assets /path/to/extracted-MRX bilingual.mp4`
 
-The six stages are transcription, translation, timing review, narration,
+Before loading models or restoring checkpoints, Simple Mode probes the MP4 and
+checks for a video stream, a first mono/stereo audio stream, zero start times,
+duration and approximate free-space needs beside the output. The estimate is
+not a guaranteed upper bound. The six stages are transcription, translation, timing review, narration,
 background separation and export. Simple Mode uses a single Hungarian voice.
 Choose an input whose first audio track is English. There is no automatic
 speaker or language selection.

@@ -1,6 +1,6 @@
 # AI Video Dubber — Felhasználói kézikönyv (magyar)
 
-**0.1.9-dev · 2026-12-15 · Előzetes kézikönyv**
+**0.1.9-dev · 2026-12-16 · Előzetes kézikönyv**
 
 [Főoldal](../README_HU.md) | [English manual](USER_MANUAL_EN.md)
 
@@ -23,7 +23,7 @@ A fogaskerék menüben válaszd az **Imre hangpróba** pontot. Kattints a **Hang
 
 1. A jobb felső fogaskeréknél válaszd a **Beállítások** menüt. Az angol vagy magyar felület kiválasztása a szinkron nyelvét nem változtatja meg.
 2. A **Forrásvideó** sorba írd be az angol MP4 elérési útját, vagy használd a **Tallózás…** gombot. A **Mentés helye** sorban ellenőrizd a javasolt `-HU.mp4` végű útvonalat. Átírhatod, vagy a második **Tallózás…** gombbal új fájlt választhatsz. A kézzel megadott útvonal forrásváltáskor megmarad. Kattints a **Videó szinkronizálása…** gombra.
-3. Várd meg a hat lépést. A leállítás a folyamatban lévő lépés után történik. A **Műszaki részletek** gombbal nyithatod és csukhatod a naplót.
+3. A feldolgozás előtt az egyszerű mód ellenőrzi, hogy van-e kép és mono/sztereó hangsáv, nulláról indul-e a videó, és elegendő-e a becsült szabad tárhely. A tárhelyadat közelítés. Várd meg a hat lépést. A leállítás a folyamatban lévő lépés után történik. A **Műszaki részletek** gombbal nyithatod és csukhatod a naplót.
 4. Kattints a **Videó megnyitása** gombra. Ha az „Eredeti hang maradt” üzenetet látod, a szám az érintett szakaszok darabszáma. Az első időpont a főablakban, a teljes lista a naplóban található az `AVD_ORIGINAL` sorokban.
 
 Az egyszerű mód a felismert beszédszakaszok közötti szüneteket szabadon hagyja. Emiatt hosszabb mondatoknál gyakrabban maradhat meg az eredeti beszéd. A feldolgozás végén a Műszaki részletek alján megtalálod az összes érintett időszakot.

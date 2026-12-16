@@ -1,6 +1,6 @@
 # AI Video Dubber — User manual (English)
 
-**0.1.9-dev · 2026-12-15 · Preview manual**
+**0.1.9-dev · 2026-12-16 · Preview manual**
 
 [Home](../../README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
 
@@ -22,7 +22,7 @@ Open the gear menu and choose **Test Imre’s voice**. Click **Create voice samp
 
 1. Open **Settings** from the gear at the top right. English and Hungarian change the interface language only.
 2. Enter the English MP4 path under **Source video** or use **Browse…**. Check the suggested `-HU.mp4` path under **Save as**. Edit it or use the second **Browse…** button to choose a new file. A custom path stays in place when you change the source. Select **Dub video…**.
-3. Wait for all six steps. A stop request takes effect after the current step. Select **Technical details** to show or hide the log.
+3. Before processing, Simple Mode checks that the video has a picture and mono/stereo audio, starts at zero, and has enough estimated free space. The space figure is an approximation. Wait for all six steps. A stop request takes effect after the current step. Select **Technical details** to show or hide the log.
 4. Select **Open video**. If you see “Original audio retained”, the number counts affected passages. The first timestamp appears in the window. Look for `AVD_ORIGINAL` in the log for all intervals.
 
 Simple Mode keeps gaps between detected speech segments clear. More long sentences may retain the original speech as a result. After processing, the complete list of affected intervals appears at the end of Technical details.

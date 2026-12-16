@@ -1,0 +1,67 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from source.media_preflight import inspect_media
+
+
+class MediaPreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.video = self.root / "input.mp4"
+        self.video.write_bytes(b"video")
+        self.metadata = {
+            "streams": [
+                {"codec_type": "video", "start_time": "0", "duration": "10",
+                 "disposition": {"attached_pic": 0}},
+                {"codec_type": "audio", "start_time": "0", "duration": "10",
+                 "channels": 2, "sample_rate": "48000"},
+            ],
+            "format": {"duration": "10"},
+        }
+        self.probe = patch("source.media_preflight.subprocess.run",
+                           side_effect=lambda *args, **kwargs: SimpleNamespace(
+                               stdout=json.dumps(self.metadata)))
+        self.probe.start()
+        self.addCleanup(self.probe.stop)
+        self.space = patch("source.media_preflight.shutil.disk_usage", return_value=SimpleNamespace(
+            free=10_000_000_000
+        ))
+        self.space.start()
+        self.addCleanup(self.space.stop)
+
+    def test_accepts_supported_media_and_returns_estimate(self):
+        result = inspect_media(self.video, self.root)
+        self.assertEqual(result["duration_seconds"], 10)
+        self.assertEqual(result["audio_channels"], 2)
+        self.assertGreater(result["estimated_bytes"], self.video.stat().st_size)
+
+    def test_rejects_missing_audio(self):
+        self.metadata["streams"] = self.metadata["streams"][:1]
+        with self.assertRaisesRegex(ValueError, "no audio"):
+            inspect_media(self.video, self.root)
+
+    def test_rejects_multichannel_audio(self):
+        self.metadata["streams"][1]["channels"] = 6
+        with self.assertRaisesRegex(ValueError, "mono or stereo"):
+            inspect_media(self.video, self.root)
+
+    def test_rejects_nonzero_start(self):
+        self.metadata["streams"][1]["start_time"] = "0.01"
+        with self.assertRaisesRegex(ValueError, "zero-start audio"):
+            inspect_media(self.video, self.root)
+
+    def test_rejects_insufficient_space(self):
+        with patch("source.media_preflight.shutil.disk_usage",
+                   return_value=SimpleNamespace(free=1)):
+            with self.assertRaisesRegex(ValueError, "Not enough free space"):
+                inspect_media(self.video, self.root)
+
+
+if __name__ == "__main__":
+    unittest.main()

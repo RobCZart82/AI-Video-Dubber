@@ -47,7 +47,7 @@ See the [repository layout](docs/README.md).
 - Easier installation and a more intuitive interface.
 - More accurate translations and natural-sounding voices.
 - Better preservation of original music and sound effects.
-- Different voices for multiple speakers.
+- Automatic speaker recognition and assigning different voices to speakers.
 - Support for more source and target languages.
 
 ## License

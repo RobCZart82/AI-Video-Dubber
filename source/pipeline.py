@@ -33,10 +33,13 @@ def fallback_mask(target, missed, mask, progress):
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
                  cancelled=lambda: False, resume=False):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
-    if not video.is_file() or video.suffix.lower() != ".mp4":
-        raise ValueError("Choose an existing MP4 video")
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
+    from .media_preflight import inspect_media
+    media = inspect_media(video, output.parent)
+    progress(f"Input checked: {media['duration_seconds'] / 60:.1f} min, "
+             f"{media['audio_channels']} audio channel(s); "
+             f"estimated free-space need about {media['estimated_bytes'] / 1_000_000_000:.1f} GB")
     whisper = assets / "whisper/ggml-base.en.bin"
     vad = assets / "vad/ggml-silero-v5.1.2.bin"
     opus = assets / "opus"
