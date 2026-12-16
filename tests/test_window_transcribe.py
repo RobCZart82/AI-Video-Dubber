@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import json
 import tempfile
 import unittest
 import wave
@@ -20,7 +21,7 @@ class WindowTests(unittest.TestCase):
             w.setparams((1, 2, 16000, 0, "NONE", ""))
             w.writeframes(b"\x01\x00" * 48000)
 
-    def invoke(self, windows, texts):
+    def invoke(self, windows, texts, report=None):
         lengths = []
         answers = iter(texts)
         def recognize(args, **kwargs):
@@ -31,13 +32,13 @@ class WindowTests(unittest.TestCase):
         with patch("source.window_transcribe.detect", return_value=windows), \
              patch("source.window_transcribe.subprocess.run", side_effect=recognize):
             transcribe_windows(self.wav, self.root / "model", self.root / "vad",
-                               self.out, self.root)
+                               self.out, self.root, audit_report=report)
         return lengths
 
     def test_windows_preserve_gaps(self):
         lengths = self.invoke([(100, 500), (1200, 1600), (2000, 2500)],
-                              ["first", "[Music]", "last"])
-        self.assertEqual(lengths, [6400, 6400, 8000])
+                              ["first", "[Music]", "[Music]", "last"])
+        self.assertEqual(lengths, [6400, 6400, 6400, 8000])
         self.assertEqual(cues(self.out.read_text()), [(100, 500, "first"),
                                                    (2000, 2500, "last")])
 
@@ -46,7 +47,7 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(cues(self.out.read_text()), [(100, 500, "[Music] Hello")])
 
     def test_no_words_fails(self):
-        for windows, texts in [([], []), ([(100, 500)], ["(music)"])]:
+        for windows, texts in [([], []), ([(100, 500)], ["(music)", "(music)"])]:
             with self.assertRaises(ValueError):
                 self.invoke(windows, texts)
             self.assertFalse(self.out.exists())
@@ -69,3 +70,42 @@ class WindowTests(unittest.TestCase):
         self.invoke([(1000, 14000)], [
             "1\n00:00:12,000 --> 00:00:12,000\nInvalid", "Recovered words"])
         self.assertEqual(cues(self.out.read_text()), [(1000, 14000, "Recovered words")])
+
+    def test_empty_recognition_retries_and_writes_coverage_report(self):
+        report = self.root / "audit.json"
+        self.invoke([(100, 1000), (1200, 2100), (2300, 3200)],
+                    ["first", "", "recovered middle", "second"], report)
+        self.assertEqual(cues(self.out.read_text()), [
+            (100, 1000, "first"), (1200, 2100, "recovered middle"),
+            (2300, 3200, "second")])
+        data = json.loads(report.read_text())
+        self.assertEqual(data["detected_duration_ms"], 2700)
+        self.assertEqual(data["recognized_duration_ms"], 2700)
+        self.assertEqual([row["status"] for row in data["windows"]],
+                         ["recognized", "recognized", "recognized"])
+
+    def test_music_and_uncertain_windows_are_reported_separately(self):
+        report = self.root / "audit.json"
+        self.invoke([(100, 1000), (1200, 2100), (2300, 3200)],
+                    ["first", "[Music]", "[Music]", "(unclear)", "(unclear)"], report)
+        data = json.loads(report.read_text())
+        self.assertEqual([row["status"] for row in data["windows"]],
+                         ["recognized", "music", "uncertain"])
+
+    def test_persists_three_window_coverage_when_retry_stays_empty(self):
+        report = self.root / "audit.json"
+        self.invoke([(100, 1000), (1200, 2100), (2300, 3200)],
+                    ["first", "", "", "last"], report)
+        data = json.loads(report.read_text())
+        self.assertEqual(data["detected_duration_ms"], 2700)
+        self.assertEqual(data["recognized_duration_ms"], 1800)
+        self.assertEqual(data["windows"][1]["status"], "uncertain")
+
+    def test_all_unrecognized_windows_still_write_zero_coverage_report(self):
+        report = self.root / "audit.json"
+        with self.assertRaises(ValueError):
+            self.invoke([(100, 1000)], ["", ""], report)
+        data = json.loads(report.read_text())
+        self.assertEqual(data["detected_duration_ms"], 900)
+        self.assertEqual(data["recognized_duration_ms"], 0)
+        self.assertFalse(self.out.exists())

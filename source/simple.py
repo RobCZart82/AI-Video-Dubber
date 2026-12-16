@@ -62,6 +62,8 @@ STRINGS = {
     "stage4": ("Generating voice", "Szinkronhang készítése"),
     "stage5": ("Separating background", "Háttérhang elkülönítése"),
     "stage6": ("Exporting video", "Videó exportálása"),
+    "coverage_recognized": ("Recognized / detected speech", "Felismert / észlelt beszéd"),
+    "coverage_translated": ("Translated / recognized speech", "Lefordított / felismert beszéd"),
     "cancel": ("Stop after current stage", "Leállítás a jelenlegi lépés után"),
     "stopping": ("Stopping after current stage…", "Leállítás a jelenlegi lépés után…"),
     "cancelled": ("Processing cancelled", "Feldolgozás megszakítva"),
@@ -627,6 +629,12 @@ class SimpleWindow(QWidget):
         lines = (self.pending + data).split("\n")
         self.pending = lines.pop()[-4096:]
         for line in lines:
+            coverage = re.fullmatch(
+                r"AVD_COVERAGE (recognized|translated) (\d+)/(\d+) ms \(([\d.]+)%\)\r?", line)
+            if coverage:
+                kind, numerator, denominator, percent = coverage.groups()
+                self.status.setText(f"{self.tr_key('coverage_' + kind)}: "
+                                    f"{numerator}/{denominator} ms ({percent}%)")
             warning = re.fullmatch(r"AVD_ORIGINAL (\d+:\d\d:\d\d,\d{3} - \d+:\d\d:\d\d,\d{3})\r?", line)
             if warning and self.state == "running":
                 self.original_times.append(warning.group(1))

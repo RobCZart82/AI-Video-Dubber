@@ -39,6 +39,8 @@ class SimpleTests(unittest.TestCase):
             window.consume_output("AVD_STAGE 2/6\n")
             self.assertEqual(window.progress.value(), 1)
             self.assertIn("Translating", window.status.text())
+            window.consume_output("AVD_COVERAGE recognized 1800/2700 ms (66.7%)\n")
+            self.assertIn("1800/2700 ms", window.status.text())
             window.lang = "hu"
             window.refresh()
             self.assertIn("Fordítás", window.status.text())

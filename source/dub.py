@@ -415,6 +415,8 @@ def main():
         if name == "transcribe":
             p.add_argument("--vad-model", type=Path,
                            help="Experimental: transcribe detected speech windows separately")
+            p.add_argument("--audit-report", type=Path,
+                           help="Write VAD and recognition coverage as JSON")
         if name in ("export", "transcribe", "detect-speech", "separate-background"):
             p.add_argument("--audio-stream-index", type=int,
                            help="Absolute ffprobe stream index for the selected source audio")
@@ -522,7 +524,8 @@ def main():
                     detect(tmp / "input.wav", a.model, out)
                 elif a.vad_model:
                     from .window_transcribe import transcribe_windows
-                    transcribe_windows(tmp / "input.wav", a.model, a.vad_model, out, tmp)
+                    transcribe_windows(tmp / "input.wav", a.model, a.vad_model, out, tmp,
+                                       audit_report=a.audit_report)
                     cues(out.read_text(encoding="utf-8-sig"))
                 else:
                     sp.run(
