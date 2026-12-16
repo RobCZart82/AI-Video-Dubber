@@ -98,3 +98,43 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(window.state, "done")
             self.assertEqual(window.log.toPlainText(), "video log")
             window.close()
+
+    @unittest.skipUnless(importlib.util.find_spec("PySide6"), "Qt unavailable")
+    def test_failed_voice_retry_cannot_reopen_stale_sample(self):
+        from source.simple import QApplication, QProcess, SimpleWindow
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            window = SimpleWindow(preview=True, runtime={"assets": folder})
+            model = root / "imre/hu_HU-imre-medium.onnx"
+            model.parent.mkdir()
+            model.touch()
+            window.voice_action.trigger()
+            dialog = window.voice_dialog
+            previous = root / "previous.wav"
+            failed = root / "failed.wav"
+            latest = root / "latest.wav"
+            samples = [previous, failed, latest]
+            with patch.object(dialog.worker, "start") as launch, \
+                    patch("source.simple.QDesktopServices.openUrl", return_value=True) as open_url:
+                for index, sample in enumerate(samples):
+                    with patch("source.simple.QFileDialog.getSaveFileName",
+                               return_value=(str(sample), "")):
+                        dialog.create.click()
+                    self.assertIsNone(dialog.sample)
+                    self.assertFalse(dialog.listen.isEnabled())
+                    launch.assert_called()
+                    if index != 1:
+                        sample.touch()
+                        dialog.finished_sample(0, QProcess.ExitStatus.NormalExit)
+                        self.assertEqual(dialog.sample, sample)
+                        self.assertTrue(dialog.listen.isEnabled())
+                    else:
+                        dialog.finished_sample(1, QProcess.ExitStatus.NormalExit)
+                        self.assertIsNone(dialog.sample)
+                        self.assertFalse(dialog.listen.isEnabled())
+                dialog.listen.click()
+                open_url.assert_called_once()
+                self.assertEqual(open_url.call_args.args[0].toLocalFile(), str(latest))
+            dialog.reject()
+            window.close()

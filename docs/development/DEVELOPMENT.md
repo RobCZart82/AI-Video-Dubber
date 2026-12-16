@@ -12,7 +12,9 @@ A [#81-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/81) 
 
 A [#84-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/84) az AVD-008 részeként a folytatási mentést a Python, a Piper/Torch/Transformers csomagok és a helyi FFmpeg/Whisper/Piper eszközök verziójához köti. A PR zöld Core, macOS és Windows ellenőrzésekkel beolvadt a főágba. Célzott regressziós próba igazolja, hogy környezet-, bemenet- vagy hangsávváltáskor új feldolgozás indul, míg változatlan környezetben megmarad a folytatás.
 
-A [#85-ös változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) az AVD-001 első részét valósítja meg: megőrzi a VAD-ablakokat a folytatási mentésben, egyszer újrapróbálja az üres felismerést, és külön időbeli lefedettséget mutat felismert/észlelt, majd lefordított/felismert bontásban. A hiányzó ablakokat zenei vagy bizonytalan címkével és időponttal naplózza. A célzott 19 teszt sikeres; a GitHub CI még fut. Teljes valós anyagos meghallgatás és a hiányzó beszéd mérési mintája még szükséges.
+A [#85-ös változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) az AVD-001 első részét valósítja meg: megőrzi a VAD-ablakokat a folytatási mentésben, egyszer újrapróbálja az üres felismerést, és külön időbeli lefedettséget mutat felismert/észlelt, majd lefordított/felismert bontásban. A hiányzó ablakokat zenei vagy bizonytalan címkével és időponttal naplózza. A Core tesztek, valamint a macOS és Windows előnézet ellenőrzései zöldek, a PR beolvadt. Teljes valós anyagos meghallgatás és a hiányzó beszéd mérési mintája még szükséges.
+
+A [#86-os változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/86) az AVD-005 sikeres–sikertelen–sikeres hangpróba-sorozatát ellenőrzi. Az új futtatás indításakor a korábbi WAV már most törlődik az aktív eredményből; a PR regressziós próbája igazolja, hogy hiba után a régi minta nem nyitható meg, az újabb siker pedig a friss WAV-ot nyitja. A CI folyamatban van.
 
 ## Következő mérföldkövek
 
@@ -22,10 +24,10 @@ A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verz
 
 | Tétel | Teendő és elfogadási feltétel |
 |---|---|
-| AVD-003 · magas | A kézi fordítási kulcs és a tartalmi ellenőrzés őrizze meg a zenei és műszaki jeleket. A „Play C#.” fordítása ne illeszkedjen a „Play C.” mondatra. Külön tesztelje a rendszer az 5% és 5, 1/2 és 1 2, ≥ és ≤, 10+3 és 10-3 párokat. A korábbi ±6 dB és 20–40 Hz próbák is maradjanak meg. |
-| AVD-005 · közepes | Sikeres, majd sikertelen Imre-hangpróba után a régi minta ne nyílhasson meg az új eredményeként. Újabb siker után a gomb az új WAV-ot nyissa meg. |
-| AVD-006 · közepes | Ha az exportált fájl eltűnik vagy az operációs rendszer elutasítja a megnyitást, jelenjen meg érthető hiba és a fájl útvonala. Mindkét hibát és a sikeres megnyitást is teszteljük. |
-| AVD-007 · közepes | Az egyszerű mód továbbra is védje a szüneteket. A magyar és angol kézikönyv csak olyan módban ígérjen oldalanként 300 ms bővítést, ahol az engedélyezett. Teszt igazolja, hogy a narráció nem nyúlik bele a hangszerbemutatóba. |
+| AVD-003 · magas · kódszinten kész | A [#81-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/81) teszteli a zenei és műszaki jelek megőrzését a kézi fordítási kulcsban és tartalmi ellenőrzésben, köztük a „Play C#.” / „Play C.”, 5% / 5, 1/2 / 1 2, ≥ / ≤ és 10+3 / 10-3 párokat. Kézi, új témájú vakpróba továbbra is szükséges. |
+| AVD-005 · közepes · PR-ellenőrzés alatt | A [#86-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/86) automatizált próbája lefuttatja a sikeres, sikertelen, majd újra sikeres hangmintát; hiba után a régi WAV nem választható ki, a következő siker az új fájlt nyitja meg. |
+| AVD-006 · közepes · kódszinten kész | Az eltűnt kimenet, az operációs rendszer elutasító válasza és a sikeres megnyitás eseteit a `tests/test_simple.py` ellenőrzi; kézi macOS/Windows próba még szükséges. |
+| AVD-007 · közepes · kódszinten kész | Az egyszerű mód `--protect-gaps` kapcsolóval nem engedi a narrációt a szünetekbe. Az időzítési tesztek és mindkét kézikönyv ezt a korlátot követi; valós hangszerbemutatón kézi meghallgatás még szükséges. |
 
 ### 0.1.10-dev – A forráshang kiválasztása és a munka folytatása
 
@@ -35,7 +37,7 @@ A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verz
 
 ### 0.1.11-dev – A kimaradt beszéd kimutatása
 
-**AVD-001 · magas · első rész PR-ellenőrzés alatt.** A VAD-ablakok a folytatási mentésbe kerülnek. Az üres felismerés egy ismételt próbát kap; a felismert/észlelt és lefordított/felismert időarány külön jelenik meg. A zenei és bizonytalan ablakok, valamint az időkorlát miatt eredeti hangon maradó szakaszok időbélyeggel naplózódnak. A [#85-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) célzott helyi tesztjei sikeresek; még hiányzik a kézzel jelölt, VAD által elnézett beszéd mintáján végzett mérés és valós anyagos meghallgatás.
+**AVD-001 · magas · első kódrész beolvadt.** A VAD-ablakok a folytatási mentésbe kerülnek. Az üres felismerés egy ismételt próbát kap; a felismert/észlelt és lefordított/felismert időarány külön jelenik meg. A zenei és bizonytalan ablakok, valamint az időkorlát miatt eredeti hangon maradó szakaszok időbélyeggel naplózódnak. A [#85-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) minden CI-ellenőrzése sikeres. Még hiányzik a kézzel jelölt, VAD által elnézett beszéd mintáján végzett mérés és valós anyagos meghallgatás.
 
 **Elfogadási próba.** Három egyenként 900 ms-os ablakból a középső üres. A felismerési lefedettség 1800/2700 ms, a fordításé lehet 1800/1800 ms. A hiány időpontja és oka a felületen és a naplóban újraindítás után is visszakereshető. A VAD által fel sem ismert beszédet külön, kézzel jelölt mintán mérjük.
 
