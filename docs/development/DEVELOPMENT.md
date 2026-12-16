@@ -4,7 +4,7 @@
 
 ## Hol tartunk 2026. december 17-én?
 
-**0.1.9-dev · fejlesztői előzetes.** A [#78-as változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/78) óta az Apple Silicon előzeteshez munkamenetenként csatlakoztatható egy előkészített helyi motor. A Windows-telepítőben egyelőre hangpróba érhető el. A nyilvános béta időpontja nyitott.
+**0.1.10-dev · fejlesztői előzetes.** A [#78-as változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/78) óta az Apple Silicon előzeteshez munkamenetenként csatlakoztatható egy előkészített helyi motor. A Windows-telepítőben egyelőre hangpróba érhető el. A nyilvános béta időpontja nyitott.
 
 A [0.1.8-dev auditja](https://github.com/RobCZart82/AI-Video-Dubber/tree/07723cbc8636acfb6bdbbff4e2d105613800b8e7) során 172 helyi teszt sikerült. A 14 másodperces Testing3-próbában az eredeti kép és az angol hangfolyam SHA-256 értéke egyezett, a magyar sáv lett az alapértelmezett. A megszakítás utáni folytatás is működött. A hosszú videók, a hallható áthallás és a teljes Windows-folyamat külön ellenőrzést igényelnek.
 
@@ -16,7 +16,9 @@ A [#85-ös változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/85)
 
 A [#86-os változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/86) az AVD-005 sikeres–sikertelen–sikeres hangpróba-sorozatát ellenőrzi. A hiba utáni állapot nem nyitja meg a régi mintát, az újabb siker pedig a friss WAV-ra állítja a gombot. A regressziós próba Core, macOS és Windows CI-n zöld lett; a PR beolvadt.
 
-A [#87-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/87) kézi beszédjelölés és a VAD kimenete összehasonlítására ad parancssori mérést: időbeli visszahívás, pontosság, F1, kihagyott és többlet időpontok. Ezzel végrehajtható az AVD-001 kézzel jelölt mintás ellenőrzése; a PR CI-je folyamatban van, a privát hangmintán végzett mérés még hátra van.
+A [#87-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/87) kézi beszédjelölés és a VAD kimenete összehasonlítására ad parancssori mérést: időbeli visszahívás, pontosság, F1, kihagyott és többlet időpontok. A PR minden CI-ellenőrzéssel zölden beolvadt; a privát hangmintán végzett mérés és meghallgatás még hátra van.
+
+A [#88-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/88) a kiadási leltárhoz hozzáadja a helyi FFmpeg-, ffprobe- és Whisper-futtatható fájlok jelenlétét, verziókimenetét, méretét és SHA-256 ujjlenyomatát. A dokumentáció és célzott teszt is frissült; a Core, macOS és Windows CI-ellenőrzések zöldek.
 
 ## Következő mérföldkövek
 
@@ -39,7 +41,7 @@ A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verz
 
 ### 0.1.11-dev – A kimaradt beszéd kimutatása
 
-**AVD-001 · magas · mérőeszköz PR-ellenőrzés alatt.** A VAD-ablakok a folytatási mentésbe kerülnek. Az üres felismerés egy ismételt próbát kap; a felismert/észlelt és lefordított/felismert időarány külön jelenik meg. A zenei és bizonytalan ablakok, valamint az időkorlát miatt eredeti hangon maradó szakaszok időbélyeggel naplózódnak. A [#85-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) minden CI-ellenőrzése sikeres. A [#87-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/87) hozzáadja a kézi annotáció mérését; valós mintán végzett futás és meghallgatás még hiányzik.
+**AVD-001 · magas · implementálva, valós mintán ellenőrizendő.** A VAD-ablakok a folytatási mentésbe kerülnek. Az üres felismerés egy ismételt próbát kap; a felismert/észlelt és lefordított/felismert időarány külön jelenik meg. A zenei és bizonytalan ablakok, valamint az időkorlát miatt eredeti hangon maradó szakaszok időbélyeggel naplózódnak. A [#85-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) és a [#87-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/87) beolvadtak zöld CI-vel. A kézi annotációs mérőeszköz elérhető; valós mintán futtatás és meghallgatás még hiányzik.
 
 **Elfogadási próba.** Három egyenként 900 ms-os ablakból a középső üres. A felismerési lefedettség 1800/2700 ms, a fordításé lehet 1800/1800 ms. A hiány időpontja és oka a felületen és a naplóban újraindítás után is visszakereshető. A VAD által fel sem ismert beszédet külön, kézzel jelölt mintán mérjük.
 

@@ -4,8 +4,9 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
-from source.release_inventory import inventory
+from source.release_inventory import inventory, tool_inventory
 
 
 class InventoryTests(unittest.TestCase):
@@ -30,6 +31,21 @@ class InventoryTests(unittest.TestCase):
         self.assertTrue(report["issues"])
         self.assertEqual(report["assets"][0]["integrity"], "not_checked")
         self.assertEqual(report["packages"][0]["notice_files"], ["demo/LICENSE.txt"])
+
+    def test_external_tool_fingerprint_and_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / "ffmpeg"
+            binary.write_bytes(b"sample executable")
+            completed = SimpleNamespace(stdout="ffmpeg version 7.0\n", stderr="", returncode=0)
+            with patch("source.release_inventory.shutil.which",
+                       side_effect=lambda name: str(binary) if name == "ffmpeg" else None), \
+                 patch("source.release_inventory.subprocess.run", return_value=completed):
+                records = tool_inventory()
+        ffmpeg = records[0]
+        self.assertEqual(ffmpeg["status"], "found")
+        self.assertEqual(ffmpeg["sha256"], hashlib.sha256(b"sample executable").hexdigest())
+        self.assertEqual(ffmpeg["version_output"], "ffmpeg version 7.0")
+        self.assertTrue(all(item["status"] == "not_found" for item in records[1:]))
 
 
 class NoticeTests(unittest.TestCase):

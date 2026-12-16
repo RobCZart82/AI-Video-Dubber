@@ -6,13 +6,47 @@ from importlib import metadata
 import json
 from pathlib import Path
 import platform
+import shutil
+import subprocess
 import sys
 
 ROOT = Path(__file__).parent
 GROUPS = {"imre", "opus", "vad", "whisper", "sources"}
+TOOLS = ("ffmpeg", "ffprobe", "whisper-cli", "whisper-vad-speech-segments")
 
 
-def inventory(entries, folder, packages):
+def tool_inventory():
+    """Record local runtime executables as release evidence, without requiring them."""
+    result = []
+    for name in TOOLS:
+        found = shutil.which(name)
+        if found is None:
+            result.append({"name": name, "status": "not_found"})
+            continue
+        path = Path(found).resolve()
+        record = {"name": name, "status": "found", "path": str(path)}
+        try:
+            record["size"] = path.stat().st_size
+            checksum = hashlib.sha256()
+            with path.open("rb") as stream:
+                for part in iter(lambda: stream.read(1024 * 1024), b""):
+                    checksum.update(part)
+            record["sha256"] = checksum.hexdigest()
+        except OSError as exc:
+            record["inspection_error"] = str(exc)
+        try:
+            version = subprocess.run([str(path), "--version"], capture_output=True,
+                                      text=True, timeout=10, check=False)
+            output = (version.stdout + "\n" + version.stderr).strip()
+            record["version_output"] = output[:4096] if output else None
+            record["version_exit_code"] = version.returncode
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            record["version_error"] = str(exc)
+        result.append(record)
+    return result
+
+
+def inventory(entries, folder, packages, tools=None):
     assets = []
     issues = []
     for name, entry in sorted(entries.items()):
@@ -49,6 +83,7 @@ def inventory(entries, folder, packages):
     return {"platform": platform.system(), "machine": platform.machine(),
             "python": platform.python_version(), "assets": assets,
             "packages": sorted(installed, key=lambda x: x["name"].casefold()),
+            "external_tools": tool_inventory() if tools is None else tools,
             "issues": issues, "redistribution_review": "manual_review_required"}
 
 
