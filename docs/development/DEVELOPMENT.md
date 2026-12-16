@@ -2,11 +2,13 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
-## Hol tartunk 2026. december 15-én?
+## Hol tartunk 2026. december 16-án?
 
 **0.1.9-dev · fejlesztői előzetes.** A [#78-as változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/78) óta az Apple Silicon előzeteshez munkamenetenként csatlakoztatható egy előkészített helyi motor. A Windows-telepítőben egyelőre hangpróba érhető el. A nyilvános béta időpontja nyitott.
 
 A [0.1.8-dev auditja](https://github.com/RobCZart82/AI-Video-Dubber/tree/07723cbc8636acfb6bdbbff4e2d105613800b8e7) során 172 helyi teszt sikerült. A 14 másodperces Testing3-próbában az eredeti kép és az angol hangfolyam SHA-256 értéke egyezett, a magyar sáv lett az alapértelmezett. A megszakítás utáni folytatás is működött. A hosszú videók, a hallható áthallás és a teljes Windows-folyamat külön ellenőrzést igényelnek.
+
+A [#81-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/81) a 0.1.9-dev részeként megőrzi a zenei és műszaki szimbólumokat a kézi fordítási kulcsokban és az ellenőrzési jelzésekben, valamint pontosítja az egyszerű mód visszajelzését. A főág ezt a változatot tartalmazza. A tiszta telepítés, a teljes hosszú videós futás, a kézi meghallgatás és a Windows-folyamat továbbra is külön ellenőrzést igényel.
 
 ## Következő mérföldkövek
 
@@ -23,7 +25,7 @@ A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verz
 
 ### 0.1.10-dev – A forráshang kiválasztása és a munka folytatása
 
-1. **AVD-004 · magas.** Még a modellek indítása és a mentések betöltése előtt ellenőrizzük a képet, a hangsávokat, az időtartamot, a kezdő időbélyeget és a becsült tárhelyigényt. Hang nélküli, illetve csak 5.1 vagy 7.1 hangot tartalmazó videónál azonnal jelezzük a korlátot. A többcsatornás munkapéldány sztereóra keverése későbbi lehetőség.
+1. **AVD-004 · magas · folyamatban.** Az egyszerű mód most, a modellek és mentések ellenőrzése előtt vizsgálja az MP4 kép- és első hangsávját, hosszát, kezdőidőpontját, mono/sztereó csatornaszámát és becsült szabadhely-igényét. Hang nélküli, többcsatornás vagy nem nulláról induló bemenetnél megáll. A becslés konzervatív közelítés, nem garantált felső korlát. Még ellenőrizni kell a hiányos metaadatokat, eltérő sávhosszakat, valós tárhelyigényt és a hibaüzeneteket mindkét platformon. A többcsatornás munkapéldány sztereóra keverése későbbi lehetőség.
 2. **AVD-002 · magas.** A támogatott sávok közül ajánljuk fel az egyértelműen angol sávot. Hiányos vagy többértelmű címkézésnél kérjünk választást. Ugyanazt a sávot használja a felismerés, a háttérszétválasztás és az export. Magyar–angol és angol–magyar sorrendnél is egyezzen a kiválasztott eredeti hang és a kép ellenőrzőösszege, a magyar szinkron legyen az alapértelmezett. Az összes további sáv megtartása külön bővítés.
 3. **AVD-008 · közepes.** A folytatás azonosítója tartalmazza a kiválasztott sávot, a feldolgozási beállításokat, valamint a Python, FFmpeg, Whisper, Piper, Torch és Transformers verzióját vagy ellenőrzőösszegét. Sáv- vagy motorváltáskor ne töltsünk vissza elavult részeredményt. Változatlan környezetben működjön a folytatás és a siker utáni takarítás.
 
@@ -643,3 +645,15 @@ Ez csökkenti a gépigényt, a GitHub kapacitását nem garantálja.
 A kézi szótár és a fordítás ellenőrzése megkülönbözteti a vizsgált zenei és matematikai jeleket (AVD-003). A szimbólumeltérés figyelmeztetés, a jelentést továbbra is embernek kell ellenőriznie. Új hangpróba indításakor töröljük az előző mintára mutató hivatkozást (AVD-005). A videó megnyitási hibájánál megjelenik az útvonal (AVD-006). Mindkét kézikönyvben pontosítottuk a szünetvédelmet (AVD-007).
 
 Helyben 19 célzott teszt sikerült, köztük a korábbi szünetvédelmi próba. A két új Qt-próba a GitHub Actions alaptesztjeiben fut. A kézi asztali ellenőrzés még nyitott.
+
+## 2026-12-16 — 0.1.9-dev · Szimbólumok és visszajelzés (#81)
+
+A kézi fordítási kulcsok és az ellenőrző megkülönböztetik a zenei és műszaki
+jeleket, így például a `C#` nem illeszkedik a `C` alakra. A számellenőrzés
+az előjelet és az összehasonlító jeleket is megőrzi. Az egyszerű mód
+feldolgozási visszajelzése a teljes, akár a gördülő naplónál hosszabb
+`AVD_ORIGINAL` időpontlistát a munka végén is megmutatja.
+
+A PR regressziós teszteket tartalmaz. Ez a naplóbejegyzés nem helyettesíti a
+tiszta telepítésen és teljes videókon végzett kézi próbát; ezek továbbra is
+nyitottak.
