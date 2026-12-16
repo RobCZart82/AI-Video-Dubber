@@ -1,6 +1,6 @@
 # Documentation
 
-**0.1.9-dev · 2026-12-16** · [English home](../README.md)
+**0.1.9-dev · 2026-12-17** · [English home](../README.md)
 
 Start with the manual in your language. For release readiness and planned
 translation experiments see the [current status and roadmap](development/DEVELOPMENT.md).
