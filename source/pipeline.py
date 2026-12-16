@@ -73,9 +73,40 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         source, target = tmp / "source.srt", tmp / "target.srt"
         narration, bed = tmp / "voice.wav", tmp / "bed.wav"
         report = tmp / "fallback.json"
+        transcription_audit = tmp / "transcription-audit.json"
+        transcription_cache = tmp / "transcription-cache.json"
+
+        def emit_coverage(stage, *, restored=False):
+            if not transcription_audit.is_file():
+                return
+            if stage == 1:
+                audit = json.loads(transcription_audit.read_text(encoding="utf-8"))
+                detected = audit["detected_duration_ms"]
+                recognized = audit["recognized_duration_ms"]
+                percent = round(100 * recognized / detected, 1) if detected else 0.0
+                progress(f"AVD_COVERAGE recognized {recognized}/{detected} ms ({percent}%)")
+                if restored:
+                    from .speech_mask import stamp
+                    for window in audit["windows"]:
+                        if window["status"] != "recognized":
+                            progress(f"AVD_MISSED {window['status']} "
+                                     f"{stamp(window['start_ms'])} - {stamp(window['end_ms'])} "
+                                     f"(window {window['index']}, {window['attempts']} attempts)")
+            elif stage == 2:
+                from .translation_review import review_files
+                try:
+                    timing = review_files(source, target)
+                except (OSError, ValueError):
+                    return
+                translated = timing["source_ms"] - timing["uncovered_source_ms"]
+                source_duration = timing["source_ms"]
+                percent = round(100 * translated / source_duration, 1) if source_duration else 0.0
+                progress(f"AVD_COVERAGE translated {translated}/{source_duration} ms ({percent}%)")
+
         steps = [
             ("Transcribing speech", "source.dub", "transcribe", video, whisper, source,
-             "--audio-stream-index", str(audio_stream_index), "--vad-model", vad),
+             "--audio-stream-index", str(audio_stream_index), "--vad-model", vad,
+             "--audit-report", transcription_audit),
             ("Translating speech", "source.translate", source, opus, target, "--group-cues", "--technical-glossary"),
             ("Checking translation timing", "source.translation_review", source, target, "--strict-timing"),
             ("Generating narration", "source.dub", "speak", target, voice, narration,
@@ -92,11 +123,25 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 raise Cancelled("Cancelled before next stage")
             progress(f"AVD_STAGE {i}/{len(steps)}")
             progress(f"{i}/{len(steps)} {label}")
-            artifact = {1: source, 2: target, 4: narration, 5: bed}.get(i)
-            if cache and artifact and cache.restore(artifact):
+            artifact = {1: transcription_cache, 2: target, 4: narration, 5: bed}.get(i)
+            restored = bool(cache and artifact and cache.restore(artifact))
+            if restored:
+                if i == 1:
+                    saved = json.loads(transcription_cache.read_text(encoding="utf-8"))
+                    source.write_text(saved["transcript"], encoding="utf-8")
+                    transcription_audit.write_text(json.dumps(saved["audit"]), encoding="utf-8")
+                if i in (1, 2):
+                    emit_coverage(i, restored=(i == 1))
                 progress(f"Reused {artifact.name}")
                 continue
             run([sys.executable, "-m", script, *map(str, args)], check=True, cwd=ROOT)
+            if i == 1 and transcription_audit.is_file():
+                audit = json.loads(transcription_audit.read_text(encoding="utf-8"))
+                transcription_cache.write_text(json.dumps({
+                    "transcript": source.read_text(encoding="utf-8"), "audit": audit,
+                }, ensure_ascii=False), encoding="utf-8")
+            if i in (1, 2):
+                emit_coverage(i)
             if i == 4 and report.exists():
                 missed = json.loads(report.read_text(encoding="utf-8"))
                 if missed:

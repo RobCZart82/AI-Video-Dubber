@@ -47,25 +47,41 @@ class PipelineTests(unittest.TestCase):
 
     def test_resume_after_cancel_and_corruption(self):
         calls = []
+        progress_messages = []
 
         def run(cmd, **kwargs):
             stage = cmd[3] if cmd[2] == "source.dub" else cmd[2]
             calls.append(stage)
-            if stage != "source.translation_review":
-                index = {"source.translate": 5}.get(stage, 6)
+            if stage == "transcribe":
+                Path(cmd[6]).write_text("1\n00:00:00,000 --> 00:00:00,100\nHello\n")
+            elif stage == "source.translate":
+                Path(cmd[5]).write_text("1\n00:00:00,000 --> 00:00:00,100\nSzia\n")
+            elif stage != "source.translation_review":
+                index = 6
                 Path(cmd[index]).write_bytes(stage.encode())
+            if stage == "transcribe":
+                Path(cmd[cmd.index("--audit-report") + 1]).write_text(
+                    '{"detected_duration_ms": 200, "recognized_duration_ms": 100, '
+                    '"detected_windows": [[0, 100], [200, 300]], "windows": ['
+                    '{"index": 1, "start_ms": 0, "end_ms": 100, "status": "recognized", "attempts": 1}, '
+                    '{"index": 2, "start_ms": 200, "end_ms": 300, "status": "music", "attempts": 2}]}')
 
         def job(stop):
             run_pipeline(self.video, self.assets, self.mrx, self.output,
-                         progress=lambda _: None, run=run, resume=True,
+                         progress=progress_messages.append, run=run, resume=True,
                          cancelled=lambda: len(calls) == stop)
 
         with self.assertRaises(Cancelled):
             job(5)
         calls.clear()
+        progress_messages.clear()
         with self.assertRaises(Cancelled):
             job(1)
         self.assertEqual(calls, ["source.translation_review"])
+        self.assertIn("AVD_COVERAGE recognized 100/200 ms (50.0%)", progress_messages)
+        self.assertIn("AVD_COVERAGE translated 100/100 ms (100.0%)", progress_messages)
+        self.assertIn("AVD_MISSED music 00:00:00,200 - 00:00:00,300 (window 2, 2 attempts)",
+                      progress_messages)
         folder = next(self.root.glob(".avd-*"))
         next(p for p in folder.iterdir() if p.read_bytes() == b"speak").write_bytes(b"bad")
         calls.clear()
@@ -76,6 +92,9 @@ class PipelineTests(unittest.TestCase):
     def test_resume_invalidates_changed_input(self):
         def run(cmd, **kwargs):
             Path(cmd[6]).write_bytes(b"source")
+            Path(cmd[cmd.index("--audit-report") + 1]).write_text(
+                '{"detected_duration_ms": 100, "recognized_duration_ms": 100, '
+                '"detected_windows": [[0, 100]], "windows": []}')
         for data in (b"first", b"second"):
             self.video.write_bytes(data)
             runner = Mock(side_effect=run)
@@ -90,6 +109,9 @@ class PipelineTests(unittest.TestCase):
         def run(command, **kwargs):
             calls.append(command[3])
             Path(command[6]).write_bytes(b"source")
+            Path(command[command.index("--audit-report") + 1]).write_text(
+                '{"detected_duration_ms": 100, "recognized_duration_ms": 100, '
+                '"detected_windows": [[0, 100]], "windows": []}')
 
         def job(index):
             run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
@@ -109,6 +131,9 @@ class PipelineTests(unittest.TestCase):
         def run(command, **kwargs):
             calls.append(command[3])
             Path(command[6]).write_bytes(b"source")
+            Path(command[command.index("--audit-report") + 1]).write_text(
+                '{"detected_duration_ms": 100, "recognized_duration_ms": 100, '
+                '"detected_windows": [[0, 100]], "windows": []}')
 
         fingerprint = "runtime-a"
 
@@ -136,8 +161,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual([c[2] for c in commands],
                          ["source.dub", "source.translate", "source.translation_review",
                           "source.dub", "source.dub", "source.dub"])
-        self.assertEqual(commands[0][-4:], ["--audio-stream-index", "1", "--vad-model",
-                                           str((self.assets / "vad/ggml-silero-v5.1.2.bin").resolve())])
+        self.assertEqual(commands[0][-6:-2], ["--audio-stream-index", "1", "--vad-model",
+                                             str((self.assets / "vad/ggml-silero-v5.1.2.bin").resolve())])
+        self.assertEqual(commands[0][-2], "--audit-report")
         self.assertEqual(commands[1][-2:], ["--group-cues", "--technical-glossary"])
         self.assertIn("--strict-timing", commands[2])
         self.assertIn("--reuse-voice", commands[3])

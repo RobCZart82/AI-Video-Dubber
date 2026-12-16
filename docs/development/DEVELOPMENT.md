@@ -2,7 +2,7 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
-## Hol tartunk 2026. december 16-án?
+## Hol tartunk 2026. december 17-én?
 
 **0.1.9-dev · fejlesztői előzetes.** A [#78-as változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/78) óta az Apple Silicon előzeteshez munkamenetenként csatlakoztatható egy előkészített helyi motor. A Windows-telepítőben egyelőre hangpróba érhető el. A nyilvános béta időpontja nyitott.
 
@@ -10,7 +10,9 @@ A [0.1.8-dev auditja](https://github.com/RobCZart82/AI-Video-Dubber/tree/07723cb
 
 A [#81-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/81) a 0.1.9-dev részeként megőrzi a zenei és műszaki szimbólumokat a kézi fordítási kulcsokban és az ellenőrzési jelzésekben, valamint pontosítja az egyszerű mód visszajelzését. A főág ezt a változatot tartalmazza. A tiszta telepítés, a teljes hosszú videós futás, a kézi meghallgatás és a Windows-folyamat továbbra is külön ellenőrzést igényel.
 
-A [#84-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/84) az AVD-008 részeként a folytatási mentést a Python, a Piper/Torch/Transformers csomagok és a helyi FFmpeg/Whisper/Piper eszközök verziójához köti. A PR ellenőrzése folyamatban van; változatlan környezetű folytatásra, illetve bemenet-, hangsáv- és futtatókörnyezet-váltásra célzott regressziós próbák készültek.
+A [#84-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/84) az AVD-008 részeként a folytatási mentést a Python, a Piper/Torch/Transformers csomagok és a helyi FFmpeg/Whisper/Piper eszközök verziójához köti. A PR zöld Core, macOS és Windows ellenőrzésekkel beolvadt a főágba. Célzott regressziós próba igazolja, hogy környezet-, bemenet- vagy hangsávváltáskor új feldolgozás indul, míg változatlan környezetben megmarad a folytatás.
+
+A [#85-ös változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) az AVD-001 első részét valósítja meg: megőrzi a VAD-ablakokat a folytatási mentésben, egyszer újrapróbálja az üres felismerést, és külön időbeli lefedettséget mutat felismert/észlelt, majd lefordított/felismert bontásban. A hiányzó ablakokat zenei vagy bizonytalan címkével és időponttal naplózza. A célzott 18 teszt sikeres; a GitHub CI még fut. Teljes valós anyagos meghallgatás és a hiányzó beszéd mérési mintája még szükséges.
 
 ## Következő mérföldkövek
 
@@ -29,11 +31,11 @@ A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verz
 
 1. **AVD-004 · magas · folyamatban.** Az egyszerű mód most, a modellek és mentések ellenőrzése előtt vizsgálja az MP4 kép- és kiválasztott hangsávját, hosszát, kezdőidőpontját, mono/sztereó csatornaszámát és becsült szabadhely-igényét. Hang nélküli, többcsatornás vagy nem nulláról induló bemenetnél megáll. Az előellenőrzésre öt célzott próba készült; a teljes Core tests workflow_dispatch futás sikeres. A becslés közelítés, nem garantált felső korlát. Még ellenőrizni kell a hiányos metaadatokat, eltérő sávhosszakat, valós tárhelyigényt és a hibaüzeneteket mindkét platformon. A többcsatornás munkapéldány sztereóra keverése későbbi lehetőség.
 2. **AVD-002 · magas · folyamatban.** Az egyszerű mód most az egyetlen angol címkéjű mono/sztereó sávot választja, egyébként pedig felajánlja a támogatott sávokat. A kiválasztott abszolút stream indexet az átirat, a szeparáció, a háttérmegőrzés és az export is használja; a folytatási mentés az indexhez kötött. A parancssori pipeline-on `--audio-stream-index` adható meg. Még ellenőrizni kell a magyar–angol és angol–magyar sáv-sorrendet, a hiányos címkézést, a kép és kiválasztott hangfolyam bitazonosságát és a két platform teljes felületét. Az összes további sáv megtartása külön bővítés.
-3. **AVD-008 · közepes · PR-ellenőrzés alatt.** A folytatás azonosítója tartalmazza a kiválasztott sávot, a feldolgozási beállításokat, valamint a Python, FFmpeg, Whisper, Piper, Torch és Transformers verzióját. Sáv- vagy motorváltáskor ne töltsünk vissza elavult részeredményt. Változatlan környezetben működjön a folytatás és a siker utáni takarítás. A [#84-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/84) célzott helyi folytatási tesztjei sikeresek; a GitHub CI még fut.
+3. **AVD-008 · közepes · kódszinten kész.** A folytatás azonosítója tartalmazza a kiválasztott sávot, a feldolgozási beállításokat, valamint a Python, FFmpeg, Whisper, Piper, Torch és Transformers verzióját. Sáv- vagy motorváltáskor ne töltsünk vissza elavult részeredményt. Változatlan környezetben működjön a folytatás és a siker utáni takarítás. A [#84-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/84) célzott folytatási próbái, a Core tesztek és a macOS/Windows előnézet zöldek; kézi hosszú videós próba továbbra is szükséges.
 
 ### 0.1.11-dev – A kimaradt beszéd kimutatása
 
-**AVD-001 · magas.** Őrizzük meg a beszéddetektor (VAD) időablakait a folytatáshoz is. Külön mutassuk a felismert időt a detektált időhöz, majd a lefordított időt a felismert időhöz képest. Az üres felismerést próbáljuk újra. Külön jelöljük a bizonytalan, a zeneként azonosított és az időhiány miatt eredeti hangon maradt részeket.
+**AVD-001 · magas · első rész PR-ellenőrzés alatt.** A VAD-ablakok a folytatási mentésbe kerülnek. Az üres felismerés egy ismételt próbát kap; a felismert/észlelt és lefordított/felismert időarány külön jelenik meg. A zenei és bizonytalan ablakok, valamint az időkorlát miatt eredeti hangon maradó szakaszok időbélyeggel naplózódnak. A [#85-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) célzott helyi tesztjei sikeresek; még hiányzik a kézzel jelölt, VAD által elnézett beszéd mintáján végzett mérés és valós anyagos meghallgatás.
 
 **Elfogadási próba.** Három egyenként 900 ms-os ablakból a középső üres. A felismerési lefedettség 1800/2700 ms, a fordításé lehet 1800/1800 ms. A hiány időpontja és oka a felületen és a naplóban újraindítás után is visszakereshető. A VAD által fel sem ismert beszédet külön, kézzel jelölt mintán mérjük.
 
