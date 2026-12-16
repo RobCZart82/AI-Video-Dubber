@@ -10,6 +10,8 @@ A [0.1.8-dev auditja](https://github.com/RobCZart82/AI-Video-Dubber/tree/07723cb
 
 A [#81-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/81) a 0.1.9-dev részeként megőrzi a zenei és műszaki szimbólumokat a kézi fordítási kulcsokban és az ellenőrzési jelzésekben, valamint pontosítja az egyszerű mód visszajelzését. A főág ezt a változatot tartalmazza. A tiszta telepítés, a teljes hosszú videós futás, a kézi meghallgatás és a Windows-folyamat továbbra is külön ellenőrzést igényel.
 
+A [#84-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/84) az AVD-008 részeként a folytatási mentést a Python, a Piper/Torch/Transformers csomagok és a helyi FFmpeg/Whisper/Piper eszközök verziójához köti. A PR ellenőrzése folyamatban van; változatlan környezetű folytatásra, illetve bemenet-, hangsáv- és futtatókörnyezet-váltásra célzott regressziós próbák készültek.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
@@ -27,7 +29,7 @@ A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verz
 
 1. **AVD-004 · magas · folyamatban.** Az egyszerű mód most, a modellek és mentések ellenőrzése előtt vizsgálja az MP4 kép- és kiválasztott hangsávját, hosszát, kezdőidőpontját, mono/sztereó csatornaszámát és becsült szabadhely-igényét. Hang nélküli, többcsatornás vagy nem nulláról induló bemenetnél megáll. Az előellenőrzésre öt célzott próba készült; a teljes Core tests workflow_dispatch futás sikeres. A becslés közelítés, nem garantált felső korlát. Még ellenőrizni kell a hiányos metaadatokat, eltérő sávhosszakat, valós tárhelyigényt és a hibaüzeneteket mindkét platformon. A többcsatornás munkapéldány sztereóra keverése későbbi lehetőség.
 2. **AVD-002 · magas · folyamatban.** Az egyszerű mód most az egyetlen angol címkéjű mono/sztereó sávot választja, egyébként pedig felajánlja a támogatott sávokat. A kiválasztott abszolút stream indexet az átirat, a szeparáció, a háttérmegőrzés és az export is használja; a folytatási mentés az indexhez kötött. A parancssori pipeline-on `--audio-stream-index` adható meg. Még ellenőrizni kell a magyar–angol és angol–magyar sáv-sorrendet, a hiányos címkézést, a kép és kiválasztott hangfolyam bitazonosságát és a két platform teljes felületét. Az összes további sáv megtartása külön bővítés.
-3. **AVD-008 · közepes.** A folytatás azonosítója tartalmazza a kiválasztott sávot, a feldolgozási beállításokat, valamint a Python, FFmpeg, Whisper, Piper, Torch és Transformers verzióját vagy ellenőrzőösszegét. Sáv- vagy motorváltáskor ne töltsünk vissza elavult részeredményt. Változatlan környezetben működjön a folytatás és a siker utáni takarítás.
+3. **AVD-008 · közepes · PR-ellenőrzés alatt.** A folytatás azonosítója tartalmazza a kiválasztott sávot, a feldolgozási beállításokat, valamint a Python, FFmpeg, Whisper, Piper, Torch és Transformers verzióját. Sáv- vagy motorváltáskor ne töltsünk vissza elavult részeredményt. Változatlan környezetben működjön a folytatás és a siker utáni takarítás. A [#84-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/84) célzott helyi folytatási tesztjei sikeresek; a GitHub CI még fut.
 
 ### 0.1.11-dev – A kimaradt beszéd kimutatása
 

@@ -59,14 +59,15 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         raise ValueError(f"Missing local translation model: {opus}")
     cache = None
     if resume:
-        from .checkpoints import Checkpoints
+        from .checkpoints import Checkpoints, runtime_fingerprint
         progress("Checking local checkpoints")
         cache = Checkpoints(output, [
             video, whisper, vad, voice, voice.with_suffix(".onnx.json"),
             mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth",
             *sorted(p for p in opus.rglob("*") if p.is_file()),
             *sorted(Path(__file__).parent.glob("*.py")),
-        ], namespace=f"audio-stream-{audio_stream_index}")
+        ], namespace=(f"audio-stream-{audio_stream_index}-"
+                      f"runtime-{runtime_fingerprint()}"))
     with tempfile.TemporaryDirectory(prefix="avd-", dir=output.parent) as folder:
         tmp = Path(folder)
         source, target = tmp / "source.srt", tmp / "target.srt"
