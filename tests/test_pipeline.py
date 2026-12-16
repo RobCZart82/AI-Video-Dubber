@@ -195,7 +195,7 @@ class PipelineTests(unittest.TestCase):
                    "-c:a", "pcm_s16le", command[6])
             elif command[3] == "separate-background":
                 ff("-i", self.video, "-map", "0:a:0", "-af", "volume=0.5",
-                   "-c:a", "pcm_s16le", command[-1])
+                   "-c:a", "pcm_s16le", command[6])
             else:
                 subprocess.run(command, **kwargs)
 
