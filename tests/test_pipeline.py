@@ -25,6 +25,9 @@ class PipelineTests(unittest.TestCase):
         media_check = patch("source.media_preflight.inspect_media", side_effect=media_result)
         media_check.start()
         self.addCleanup(media_check.stop)
+        runtime_check = patch("source.checkpoints.runtime_fingerprint", return_value="runtime-a")
+        runtime_check.start()
+        self.addCleanup(runtime_check.stop)
         self.output = self.root / "output.mp4"
         self.assets = self.root / "assets"
         self.mrx = self.root / "mrx"
@@ -98,6 +101,29 @@ class PipelineTests(unittest.TestCase):
         calls.clear()
         with self.assertRaises(Cancelled):
             job(2)
+        self.assertEqual(calls, ["transcribe"])
+
+    def test_resume_invalidates_changed_runtime(self):
+        calls = []
+
+        def run(command, **kwargs):
+            calls.append(command[3])
+            Path(command[6]).write_bytes(b"source")
+
+        fingerprint = "runtime-a"
+
+        def job():
+            with patch("source.checkpoints.runtime_fingerprint", return_value=fingerprint):
+                run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                             resume=True, progress=lambda _: None,
+                             cancelled=lambda: len(calls) >= 1)
+
+        with self.assertRaises(Cancelled):
+            job()
+        calls.clear()
+        fingerprint = "runtime-b"
+        with self.assertRaises(Cancelled):
+            job()
         self.assertEqual(calls, ["transcribe"])
 
     def test_order_and_mask(self):

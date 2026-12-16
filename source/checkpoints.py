@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Local stage checkpoints for long Simple Mode jobs."""
 import hashlib
+import importlib.metadata
+import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 
 
 def digest(path):
@@ -12,6 +16,43 @@ def digest(path):
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             result.update(chunk)
     return result.hexdigest()
+
+
+def runtime_fingerprint():
+    """Return a stable hash of the runtimes that can change stage output."""
+    runtime = {
+        "python": sys.version,
+        "packages": {},
+        "executables": {},
+    }
+    for package in ("piper-tts", "torch", "transformers"):
+        try:
+            runtime["packages"][package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            runtime["packages"][package] = None
+
+    for name in ("ffmpeg", "ffprobe", "whisper-cli",
+                 "whisper-vad-speech-segments", "piper"):
+        executable = shutil.which(name)
+        if executable is None:
+            runtime["executables"][name] = None
+            continue
+        try:
+            result = subprocess.run([executable, "--version"], capture_output=True,
+                                    text=True, timeout=10, check=False)
+            version = (result.stdout + "\n" + result.stderr).strip()[:4096]
+            runtime["executables"][name] = {
+                "path": str(Path(executable).resolve()),
+                "returncode": result.returncode,
+                "version": version,
+            }
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            runtime["executables"][name] = {
+                "path": str(Path(executable).resolve()),
+                "error": type(exc).__name__,
+            }
+    encoded = json.dumps(runtime, sort_keys=True, ensure_ascii=True).encode("ascii")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def transfer(source, target):
