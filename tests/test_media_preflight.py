@@ -45,6 +45,27 @@ class MediaPreflightTests(unittest.TestCase):
         self.assertEqual(len(result["audio_tracks"]), 2)
         self.assertGreater(result["estimated_bytes"], self.video.stat().st_size)
 
+    def test_estimate_uses_longer_selected_audio_within_sync_tolerance(self):
+        self.metadata["streams"][1]["duration"] = "10.5"
+        result = inspect_media(self.video, self.root)
+        self.assertEqual(result["duration_seconds"], 10)
+        self.assertEqual(result["audio_duration_seconds"], 10.5)
+        expected = int(10.5 * 48000 * 2 * 2 + 10.5 * 44100 * 2 * 2 * 3
+                       + self.video.stat().st_size * 1.1)
+        self.assertEqual(result["estimated_bytes"], expected)
+
+    def test_rejects_audio_duration_far_from_video(self):
+        self.metadata["streams"][1]["duration"] = "12"
+        with self.assertRaisesRegex(ValueError, "differs from the video by more than 1 second"):
+            inspect_media(self.video, self.root)
+
+    def test_uses_format_duration_when_stream_durations_are_missing(self):
+        for stream in self.metadata["streams"]:
+            stream.pop("duration", None)
+        result = inspect_media(self.video, self.root)
+        self.assertEqual(result["duration_seconds"], 10)
+        self.assertEqual(result["audio_duration_seconds"], 10)
+
     def test_selects_requested_audio_stream(self):
         result = inspect_media(self.video, self.root, audio_stream_index=2)
         self.assertEqual(result["audio_stream_index"], 2)
