@@ -34,6 +34,13 @@ def probe(path):
     )["streams"]
 
 
+def audio_track(tracks, stream_index=None):
+    audio = [t for t in tracks if t["codec_type"] == "audio"]
+    if stream_index is None:
+        return audio[0] if audio else None
+    return next((t for t in audio if int(t["index"]) == stream_index), None)
+
+
 def cues(text):
     end = 0
     items = []
@@ -258,16 +265,17 @@ def validate_export_protection(speech, voice, protected):
                 a += count
 
 
-def preserved_bed(video, speech, destination, tmp, separated=None, *, bed_gain_db=0.0, protected=()):
+def preserved_bed(video, speech, destination, tmp, separated=None, *, bed_gain_db=0.0,
+                  protected=(), audio_stream_index=None):
     """Decode the original and build a speech-window-aware background."""
-    track = next((t for t in probe(video) if t["codec_type"] == "audio"), None)
+    track = audio_track(probe(video), audio_stream_index)
     if not track or int(track["channels"]) not in (1, 2):
         raise ValueError("Preservation requires mono or stereo source audio")
     if abs(float(track.get("start_time", 0))) > 0.001:
         raise ValueError("Preservation requires zero-start source audio")
     rate, channels = int(track["sample_rate"]), int(track["channels"])
     original = tmp / "original.wav"
-    ff("-i", video.resolve(), "-map", "0:a:0", "-ar", rate, "-ac", channels,
+    ff("-i", video.resolve(), "-map", f"0:{track['index']}", "-ar", rate, "-ac", channels,
        "-c:a", "pcm_s16le", original)
     replacement = None
     if separated:
@@ -289,7 +297,8 @@ def language_code(value):
     return value
 
 
-def export(video, voice, dest, bed=None, *, source_language="eng", target_language="hun"):
+def export(video, voice, dest, bed=None, *, source_language="eng", target_language="hun",
+           audio_stream_index=None):
     source_language = language_code(source_language)
     target_language = language_code(target_language)
     tracks = probe(video)
@@ -301,7 +310,7 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
         ),
         None,
     )
-    original = next((t for t in tracks if t["codec_type"] == "audio"), None)
+    original = audio_track(tracks, audio_stream_index)
     if not picture or not original:
         raise ValueError("Expected video with original audio")
     # The original audio is copied in full. Its final samples may outlast
@@ -342,7 +351,7 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
         "-map",
         f"0:{picture['index']}",
         "-map",
-        "0:a:0",
+        f"0:{original['index']}",
         "-map",
         "[hu]",
         "-c",
@@ -406,6 +415,9 @@ def main():
         if name == "transcribe":
             p.add_argument("--vad-model", type=Path,
                            help="Experimental: transcribe detected speech windows separately")
+        if name in ("export", "transcribe", "detect-speech", "separate-background"):
+            p.add_argument("--audio-stream-index", type=int,
+                           help="Absolute ffprobe stream index for the selected source audio")
         if name == "speak":
             p.add_argument("--fallback-report", type=Path,
                            help="Allow bounded timing shifts and list intervals requiring original audio")
@@ -458,19 +470,22 @@ def main():
                 bed = a.bed
                 if a.speech_mask is not None:
                     bed = tmp / "preserved.wav"
-                    preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed, bed_gain_db=a.bed_gain_db, protected=protected)
+                    preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed,
+                                  bed_gain_db=a.bed_gain_db, protected=protected,
+                                  audio_stream_index=a.audio_stream_index)
                 export(a.video, a.voice, out, bed, source_language=a.source_language,
-                       target_language=a.target_language)
+                       target_language=a.target_language,
+                       audio_stream_index=a.audio_stream_index)
             elif a.action == "separate-background":
                 from .separate_background import load_model, separate_wav
-                track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
+                track = audio_track(probe(a.video), a.audio_stream_index)
                 if not track or int(track["channels"]) not in (1, 2):
                     raise ValueError("Separation requires mono or stereo source audio")
                 if abs(float(track.get("start_time", 0))) > 0.001:
                     raise ValueError("Separation requires zero-start source audio")
                 rate, channels = int(track["sample_rate"]), int(track["channels"])
                 original = tmp / "original.wav"
-                ff("-i", a.video.resolve(), "-map", "0:a:0", "-ar", rate, "-ac", channels,
+                ff("-i", a.video.resolve(), "-map", f"0:{track['index']}", "-ar", rate, "-ac", channels,
                    "-c:a", "pcm_s16le", original)
                 with wave.open(str(original), "rb") as source:
                     frames = source.getnframes()
@@ -487,14 +502,14 @@ def main():
                 narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
-                    track = next((t for t in probe(a.video) if t["codec_type"] == "audio"), None)
+                    track = audio_track(probe(a.video), a.audio_stream_index)
                     if not track or abs(float(track.get("start_time", 0))) > 0.001:
                         raise ValueError("Detection requires zero-start source audio")
                 ff(
                     "-i",
                     a.video.resolve(),
                     "-map",
-                    "0:a:0",
+                    f"0:{a.audio_stream_index if a.audio_stream_index is not None else audio_track(probe(a.video))['index']}",
                     "-ar",
                     "16000",
                     "-ac",

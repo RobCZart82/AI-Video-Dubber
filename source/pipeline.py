@@ -31,12 +31,19 @@ def fallback_mask(target, missed, mask, progress):
 
 
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
-                 cancelled=lambda: False, resume=False):
+                 cancelled=lambda: False, resume=False, audio_stream_index=None):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
     from .media_preflight import inspect_media
-    media = inspect_media(video, output.parent)
+    media = inspect_media(video, output.parent, audio_stream_index)
+    audio_stream_index = media["audio_stream_index"]
+    tracks = media["audio_tracks"]
+    if len(tracks) > 1:
+        selected = next(track for track in tracks if track["index"] == audio_stream_index)
+        language = selected["language"].lower()
+        if language not in {"en", "eng", "en-us", "en-gb"}:
+            progress("Warning: selected source audio is not tagged as English")
     progress(f"Input checked: {media['duration_seconds'] / 60:.1f} min, "
              f"{media['audio_channels']} audio channel(s); "
              f"estimated free-space need about {media['estimated_bytes'] / 1_000_000_000:.1f} GB")
@@ -59,22 +66,25 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth",
             *sorted(p for p in opus.rglob("*") if p.is_file()),
             *sorted(Path(__file__).parent.glob("*.py")),
-        ])
+        ], namespace=f"audio-stream-{audio_stream_index}")
     with tempfile.TemporaryDirectory(prefix="avd-", dir=output.parent) as folder:
         tmp = Path(folder)
         source, target = tmp / "source.srt", tmp / "target.srt"
         narration, bed = tmp / "voice.wav", tmp / "bed.wav"
         report = tmp / "fallback.json"
         steps = [
-            ("Transcribing speech", "source.dub", "transcribe", video, whisper, source, "--vad-model", vad),
+            ("Transcribing speech", "source.dub", "transcribe", video, whisper, source,
+             "--audio-stream-index", str(audio_stream_index), "--vad-model", vad),
             ("Translating speech", "source.translate", source, opus, target, "--group-cues", "--technical-glossary"),
             ("Checking translation timing", "source.translation_review", source, target, "--strict-timing"),
             ("Generating narration", "source.dub", "speak", target, voice, narration,
              "--fallback-report", report, "--reuse-voice", "--share-time", "--protect-gaps", "--max-tempo", "1.25", "--compact-hu"),
-            ("Separating background", "source.dub", "separate-background", video, mrx, bed),
+            ("Separating background", "source.dub", "separate-background", video, mrx, bed,
+             "--audio-stream-index", str(audio_stream_index)),
             ("Exporting video", "source.dub", "export", video, narration, output,
              "--speech-mask", source, "--bed", bed,
-             "--bed-gain-db", str(BALANCED_BED_GAIN_DB)),
+             "--bed-gain-db", str(BALANCED_BED_GAIN_DB),
+             "--audio-stream-index", str(audio_stream_index)),
         ]
         for i, (label, script, *args) in enumerate(steps, 1):
             if cancelled():
@@ -110,11 +120,14 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument("--cancel-file", type=Path, help="Stop before next stage if this file exists")
     parser.add_argument("--resume", action="store_true", help="Keep and reuse verified stage outputs")
+    parser.add_argument("--audio-stream-index", type=int,
+                        help="Absolute ffprobe stream index selected for source audio")
     args = parser.parse_args()
     try:
         run_pipeline(args.video, args.assets, args.mrx, args.output,
                      resume=args.resume, progress=lambda message: print(message, flush=True),
-                     cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists())
+                     cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists(),
+                     audio_stream_index=args.audio_stream_index)
     except Cancelled:
         parser.exit(3, "Cancelled before next stage\n")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

@@ -17,10 +17,12 @@ class MediaPreflightTests(unittest.TestCase):
         self.video.write_bytes(b"video")
         self.metadata = {
             "streams": [
-                {"codec_type": "video", "start_time": "0", "duration": "10",
+                {"codec_type": "video", "index": 0, "start_time": "0", "duration": "10",
                  "disposition": {"attached_pic": 0}},
-                {"codec_type": "audio", "start_time": "0", "duration": "10",
-                 "channels": 2, "sample_rate": "48000"},
+                {"codec_type": "audio", "index": 1, "start_time": "0", "duration": "10",
+                 "channels": 2, "sample_rate": "48000", "tags": {"language": "eng"}},
+                {"codec_type": "audio", "index": 2, "start_time": "0", "duration": "10",
+                 "channels": 1, "sample_rate": "48000", "tags": {"language": "fra"}},
             ],
             "format": {"duration": "10"},
         }
@@ -39,7 +41,14 @@ class MediaPreflightTests(unittest.TestCase):
         result = inspect_media(self.video, self.root)
         self.assertEqual(result["duration_seconds"], 10)
         self.assertEqual(result["audio_channels"], 2)
+        self.assertEqual(result["audio_stream_index"], 1)
+        self.assertEqual(len(result["audio_tracks"]), 2)
         self.assertGreater(result["estimated_bytes"], self.video.stat().st_size)
+
+    def test_selects_requested_audio_stream(self):
+        result = inspect_media(self.video, self.root, audio_stream_index=2)
+        self.assertEqual(result["audio_stream_index"], 2)
+        self.assertEqual(result["audio_channels"], 1)
 
     def test_rejects_missing_audio(self):
         self.metadata["streams"] = self.metadata["streams"][:1]
