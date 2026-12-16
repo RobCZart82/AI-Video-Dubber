@@ -12,7 +12,7 @@ A [#81-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/81) 
 
 A [#84-es változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/84) az AVD-008 részeként a folytatási mentést a Python, a Piper/Torch/Transformers csomagok és a helyi FFmpeg/Whisper/Piper eszközök verziójához köti. A PR zöld Core, macOS és Windows ellenőrzésekkel beolvadt a főágba. Célzott regressziós próba igazolja, hogy környezet-, bemenet- vagy hangsávváltáskor új feldolgozás indul, míg változatlan környezetben megmarad a folytatás.
 
-A [#85-ös változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) az AVD-001 első részét valósítja meg: megőrzi a VAD-ablakokat a folytatási mentésben, egyszer újrapróbálja az üres felismerést, és külön időbeli lefedettséget mutat felismert/észlelt, majd lefordított/felismert bontásban. A hiányzó ablakokat zenei vagy bizonytalan címkével és időponttal naplózza. A célzott 18 teszt sikeres; a GitHub CI még fut. Teljes valós anyagos meghallgatás és a hiányzó beszéd mérési mintája még szükséges.
+A [#85-ös változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/85) az AVD-001 első részét valósítja meg: megőrzi a VAD-ablakokat a folytatási mentésben, egyszer újrapróbálja az üres felismerést, és külön időbeli lefedettséget mutat felismert/észlelt, majd lefordított/felismert bontásban. A hiányzó ablakokat zenei vagy bizonytalan címkével és időponttal naplózza. A célzott 19 teszt sikeres; a GitHub CI még fut. Teljes valós anyagos meghallgatás és a hiányzó beszéd mérési mintája még szükséges.
 
 ## Következő mérföldkövek
 

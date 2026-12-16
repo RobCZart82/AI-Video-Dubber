@@ -103,6 +103,17 @@ def transcribe_windows(wav, model, vad_model, destination, tmp, audit_report=Non
                                   "status": "recognized" if recognized else label,
                                   "attempts": attempts})
     if not result:
+        detected_ms = sum(b - a for a, b in windows)
+        if audit_report is not None:
+            empty_report = {
+                "detected_duration_ms": detected_ms,
+                "recognized_duration_ms": 0,
+                "detected_windows": [[a, b] for a, b in windows],
+                "windows": window_report,
+            }
+            Path(audit_report).write_text(json.dumps(empty_report, indent=2) + "\n",
+                                          encoding="utf-8")
+        print(f"AVD_COVERAGE recognized 0/{detected_ms} ms (0.0%)", flush=True)
         raise ValueError("No transcribed speech in detected windows")
     content = "\n\n".join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{t}"
                              for i, (a, b, t) in enumerate(result, 1))

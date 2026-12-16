@@ -100,3 +100,12 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(data["detected_duration_ms"], 2700)
         self.assertEqual(data["recognized_duration_ms"], 1800)
         self.assertEqual(data["windows"][1]["status"], "uncertain")
+
+    def test_all_unrecognized_windows_still_write_zero_coverage_report(self):
+        report = self.root / "audit.json"
+        with self.assertRaises(ValueError):
+            self.invoke([(100, 1000)], ["", ""], report)
+        data = json.loads(report.read_text())
+        self.assertEqual(data["detected_duration_ms"], 900)
+        self.assertEqual(data["recognized_duration_ms"], 0)
+        self.assertFalse(self.out.exists())
