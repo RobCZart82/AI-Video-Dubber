@@ -77,3 +77,6 @@ relative-path, size and SHA-256 manifest of its regular files. Expand package
 formats such as `.pkg` first. This records the staged bytes for comparison; it
 does not identify every component's license or prove that staging matches an
 installed application.
+The native preview build writes this manifest beside the app and the CI
+packaging workflow writes a SHA-256 file beside each preview installer. These
+are engineering-preview evidence artifacts, not release authorization.

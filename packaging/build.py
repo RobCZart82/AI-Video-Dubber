@@ -64,6 +64,17 @@ def main():
     exe = (ROOT / "dist" / (NAME + ".app") / "Contents/MacOS" / NAME if mac
            else ROOT / "dist" / NAME / (NAME + ".exe"))
     smoke(exe)
+    bundle = ROOT / "dist" / (NAME + ".app" if mac else NAME)
+    platform_tag = "macOS-arm64" if mac else "Windows-x64"
+    report = ROOT / "dist" / f"AI-Video-Dubber-Preview-{platform_tag}-inventory.json"
+    with report.open("w", encoding="utf-8") as output:
+        inventory = subprocess.run(
+            [sys.executable, "-m", "source.release_inventory", "--bundle", str(bundle)],
+            cwd=ROOT, stdout=output, check=False)
+    if inventory.returncode not in (0, 1):
+        raise RuntimeError(f"Release inventory failed with exit code {inventory.returncode}")
+    if inventory.returncode:
+        print(f"Release inventory needs manual review: {report.name}", flush=True)
 
 
 if __name__ == "__main__":
