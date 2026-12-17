@@ -64,6 +64,11 @@ jobs:
           }
           $test = Start-Process $app -ArgumentList '--smoke-test' -Wait -PassThru
           if ($test.ExitCode) { exit $test.ExitCode }
+          $uninstaller = Join-Path (Split-Path $app) 'unins000.exe'
+          if (!(Test-Path $uninstaller)) { throw "Installer did not create its uninstaller" }
+          $uninstall = Start-Process $uninstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($uninstall.ExitCode) { exit $uninstall.ExitCode }
+          if (Test-Path $app) { throw "Uninstall left the preview executable behind" }
       - if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
