@@ -81,6 +81,7 @@ class ConnectionTests(unittest.TestCase):
             worker.touch()
             settings = ui.QSettings(str(Path(tmp)/"test.ini"), ui.QSettings.Format.IniFormat)
             window = ui.SimpleWindow(settings, preview=True)
+            self.assertFalse(window.setup_button.isHidden())
             window.source_edit.setText("test.mp4")
             self.assertFalse(window.start.isEnabled())
 
@@ -100,6 +101,8 @@ class ConnectionTests(unittest.TestCase):
                 result = ui.QDialog.DialogCode.Accepted
                 window.preferences()
                 self.assertTrue(window.start.isEnabled())
+                self.assertTrue(window.setup_button.isHidden())
                 self.assertIsNone(ui.SimpleWindow(settings, preview=True).runtime)
                 window.preferences()
                 self.assertFalse(window.start.isEnabled())
+                self.assertFalse(window.setup_button.isHidden())

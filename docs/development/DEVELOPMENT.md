@@ -56,6 +56,8 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A [#107-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/107) kiegészíti a #104–#106 naplóbejegyzéseit a zöld CI és a beolvasztás tényleges eredményével.
 
+2026-12-17 — Helyi motor nélkül az előzetesben látható az **AI-modellek előkészítése…** gomb; csatlakozáskor eltűnik. Így a rögzített modellcsomag és MRX forrás az eredeti helyükről, ellenőrzéssel letölthető. Három helyi motorpróba sikerült, a nyolc felületpróba Qt hiányában kimaradt. A [#108-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/108) mindkét kézikönyvet és a fejlesztői útmutatót frissíti; a Python-környezet és médiaeszközök telepítése továbbra is külső lépés.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
@@ -392,7 +394,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 
 | Terület | Beolvasztott bizonyíték | Kiadás előtt nyitott |
 |---|---|---|
-| Egyszerű mód és feldolgozás | Két nyelvű kompakt felület és hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. A két preview a helyi motor csatlakoztatására készül. Core, macOS és Windows CI zöld. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon; különösen a Windows fizikai gépes próbája. |
+| Egyszerű mód és feldolgozás | Két nyelvű kompakt felület és hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. A két preview helyi motort csatlakoztathat és ellenőrzött modelleket készíthet elő. Core, macOS és Windows CI zöld. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon; különösen a Windows fizikai gépes próbája. A külső Python-környezet és médiaeszközök továbbra sem részei a preview telepítőnek. |
 | Fordítás és Imre hangja | Szótár, kiejtési szabályok, korlátozott magyar tömörítés és időzítési ellenőrzés. | Új, vakon értékelt oktatóanyagokon teljes mondat-, név-, szám-, tagadás- és kiejtésellenőrzés; eredmény meghallgatása. |
 | Zene, beszéd és beszélők | Silero/MRX pipeline, −6 dB háttérpróba, legfeljebb 1,25× tempó, kihagyott ablakok jelentése; a felület egyhangosként jelöli magát. | Valós zenei mintán A/B meghallgatás, beszédmaradék, hangszerhang, átmenet és hangerő ellenőrzése. A kiadási korlátot több beszélő esetére egyértelműen rögzíteni. |
 | Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; mindkettő külön előkészített helyi motort csatlakoztathat. Az előnézetek csomagolási smoke tesztje CI-ben fut. | A tényleges szinkronmotor tiszta gépen történő telepítése és futtatása; modell-előkészítés, offline újrafuttatás, eltávolítás és frissítés. A Windows videós folyamat fizikai gépen még nem igazolt. |

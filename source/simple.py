@@ -362,6 +362,7 @@ class SimpleWindow(QWidget):
         self.voice_action.setText(self.tr_key("voice"))
         self.voice_action.setEnabled(not busy)
         if self.preview:
+            self.setup_button.setVisible(not self.runtime)
             self.notice.setText(("Helyi teszt · Angol videóból magyar szinkron" if hu else
                                  "Local test · English video to Hungarian audio") if self.runtime else
                                 ("Telepítési próba · A videószinkron még nem érhető el." if hu else

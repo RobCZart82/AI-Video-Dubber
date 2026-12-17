@@ -13,6 +13,10 @@ machine. After [local setup](../development/DEVELOPER_GUIDE.md), choose
 **Settings → Local dubbing engine → Connect…**. Select only your own trusted
 `local-runtime.json` because its paths determine which programs run. Confirm
 with **OK**. Reconnect after restarting. **Disconnect** keeps your files.
+Before connecting, **Prepare AI models…** can download and verify the pinned
+models and MRX source (about 1 GB) from their original sources; an internet
+connection is required. The preview does not install the external Python
+runtime or media tools, which must be prepared separately.
 
 Use a video you are entitled to process and keep the original.
 
