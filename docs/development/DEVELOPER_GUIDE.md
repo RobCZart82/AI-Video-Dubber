@@ -171,7 +171,7 @@ When controlled source stems are available, provide the clean speech stem too:
 
 ```sh
 python -m source.audio_quality reference.wav mixture.wav background.wav \
-  --speech-reference speech.wav
+  --speech-reference speech.wav --speech-windows reviewed.srt
 ```
 
 The JSON report measures error reduction against the reference (positive is
@@ -184,7 +184,10 @@ not an independent speech-leakage score. With `--speech-reference`, the report
 also estimates the speech-correlated component of the residual relative to the
 speech present in the mixture. This projection is useful only for aligned,
 controlled stems; correlated background changes can affect it, and it does not
-measure intelligibility or replace listening.
+measure intelligibility or replace listening. `--speech-windows` takes a
+reviewed SRT and adds the same leakage estimate per cue and channel, so a short
+bad interval is not hidden by a clip-wide average. It requires the aligned
+speech reference.
 No AI dependency is required to run the evaluation itself.
 
 ## Translation timing review

@@ -9,6 +9,8 @@ from contextlib import ExitStack
 from pathlib import Path
 import sys
 
+from .dub import cues
+
 
 def db_ratio(numerator, denominator):
     return 10 * math.log10(numerator / denominator) if numerator > 0 and denominator > 0 else None
@@ -23,8 +25,19 @@ def speech_leakage(mixture_projection, estimate_projection):
     return gain, level_db
 
 
-def evaluate(reference, mixture, estimate, speech_reference=None):
+def speech_report(mixture_projection, estimate_projection, speech_energy, samples):
+    gain, level_db = speech_leakage(mixture_projection, estimate_projection)
+    return {
+        "speech_reference_rms": math.sqrt(speech_energy / samples) / 32768,
+        "speech_leakage_gain_relative_to_mixture": gain,
+        "speech_leakage_db_relative_to_mixture": level_db,
+    }
+
+
+def evaluate(reference, mixture, estimate, speech_reference=None, speech_windows=None):
     """Compare strictly aligned 16-bit PCM files, without fitting gain or delay."""
+    if speech_windows is not None and speech_reference is None:
+        raise ValueError("Speech windows require an aligned speech reference")
     with ExitStack() as stack:
         paths = [reference, mixture, estimate]
         if speech_reference is not None:
@@ -42,10 +55,32 @@ def evaluate(reference, mixture, estimate, speech_reference=None):
              "estimate_speech_projection": 0, "speech_energy": 0}
             for _ in range(channels)
         ]
+        window_frames = []
+        previous_end = 0
+        for start_ms, end_ms in speech_windows or ():
+            if (not isinstance(start_ms, int) or not isinstance(end_ms, int)
+                    or start_ms < 0 or end_ms <= start_ms):
+                raise ValueError("Speech windows must be positive integer millisecond intervals")
+            start = round(start_ms * rate / 1000)
+            end = round(end_ms * rate / 1000)
+            if start < previous_end or end > frames or end <= start:
+                raise ValueError("Speech windows must be ordered, non-overlapping and within audio")
+            window_frames.append({
+                "start_ms": start_ms, "end_ms": end_ms, "start_frame": start,
+                "end_frame": end, "mixture_projection": 0, "estimate_projection": 0,
+                "speech_energy": 0,
+                "per_channel": [
+                    {"mixture_projection": 0, "estimate_projection": 0, "speech_energy": 0}
+                    for _ in range(channels)
+                ],
+            })
+            previous_end = end
+        current_window = 0
         mixture_speech_projection = estimate_speech_projection = speech_energy = 0
         remaining = frames
         while remaining:
             n = min(remaining, 16384)
+            chunk_start = frames - remaining
             samples = []
             for stream in streams:
                 raw = stream.readframes(n)
@@ -79,6 +114,20 @@ def evaluate(reference, mixture, estimate, speech_reference=None):
                     metrics["speech_energy"] += speech * speech
                     metrics["mixture_speech_projection"] += (mix - ref) * speech
                     metrics["estimate_speech_projection"] += (est - ref) * speech
+                    frame = chunk_start + index // channels
+                    while (current_window < len(window_frames)
+                           and frame >= window_frames[current_window]["end_frame"]):
+                        current_window += 1
+                    if (current_window < len(window_frames)
+                            and window_frames[current_window]["start_frame"] <= frame):
+                        window = window_frames[current_window]
+                        window["speech_energy"] += speech * speech
+                        window["mixture_projection"] += (mix - ref) * speech
+                        window["estimate_projection"] += (est - ref) * speech
+                        window_channel = window["per_channel"][index % channels]
+                        window_channel["speech_energy"] += speech * speech
+                        window_channel["mixture_projection"] += (mix - ref) * speech
+                        window_channel["estimate_projection"] += (est - ref) * speech
             remaining -= n
         count = frames * channels
         channel_results = []
@@ -106,22 +155,30 @@ def evaluate(reference, mixture, estimate, speech_reference=None):
             "per_channel": channel_results,
         }
         if speech_reference is not None:
-            speech_gain, speech_db = speech_leakage(
-                mixture_speech_projection, estimate_speech_projection)
-            result.update({
-                "speech_reference_rms": math.sqrt(speech_energy / count) / 32768,
-                "speech_leakage_gain_relative_to_mixture": speech_gain,
-                "speech_leakage_db_relative_to_mixture": speech_db,
-            })
+            result.update(speech_report(
+                mixture_speech_projection, estimate_speech_projection, speech_energy, count))
             for metrics, channel in zip(per_channel, channel_results):
-                channel_gain, channel_db = speech_leakage(
-                    metrics["mixture_speech_projection"],
-                    metrics["estimate_speech_projection"])
-                channel.update({
-                    "speech_reference_rms": math.sqrt(metrics["speech_energy"] / frames) / 32768,
-                    "speech_leakage_gain_relative_to_mixture": channel_gain,
-                    "speech_leakage_db_relative_to_mixture": channel_db,
-                })
+                channel.update(speech_report(
+                    metrics["mixture_speech_projection"], metrics["estimate_speech_projection"],
+                    metrics["speech_energy"], frames))
+            if speech_windows is not None:
+                reports = []
+                for window in window_frames:
+                    window_samples = (window["end_frame"] - window["start_frame"]) * channels
+                    report = {
+                        "start_ms": window["start_ms"], "end_ms": window["end_ms"],
+                    }
+                    report.update(speech_report(
+                        window["mixture_projection"], window["estimate_projection"],
+                        window["speech_energy"], window_samples))
+                    report["per_channel"] = [
+                        {"channel": i, **speech_report(
+                            channel["mixture_projection"], channel["estimate_projection"],
+                            channel["speech_energy"], window["end_frame"] - window["start_frame"])}
+                        for i, channel in enumerate(window["per_channel"], start=1)
+                    ]
+                    reports.append(report)
+                result["speech_windows"] = reports
         return result
 
 
@@ -133,10 +190,18 @@ def main():
         "--speech-reference", type=Path,
         help="Optional aligned clean speech stem for projected residual-speech measurement",
     )
+    parser.add_argument(
+        "--speech-windows", type=Path,
+        help="Optional SRT of reviewed speech intervals; requires --speech-reference",
+    )
     args = parser.parse_args()
     try:
+        windows = None
+        if args.speech_windows is not None:
+            items = cues(args.speech_windows.read_text(encoding="utf-8-sig"))
+            windows = [(start, end) for start, end, _ in items]
         print(json.dumps(evaluate(
-            args.reference, args.mixture, args.estimate, args.speech_reference),
+            args.reference, args.mixture, args.estimate, args.speech_reference, windows),
             indent=2, allow_nan=False))
     except (ValueError, OSError, EOFError, wave.Error) as exc:
         parser.exit(2, f"{exc}\n")
