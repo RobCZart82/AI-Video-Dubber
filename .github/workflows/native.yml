@@ -29,6 +29,21 @@ jobs:
       - run: python packaging/build.py
       - if: runner.os == 'macOS'
         run: bash packaging/mac.sh
+      - if: runner.os == 'macOS'
+        name: Install and smoke-test packaged app
+        run: |
+          set -euo pipefail
+          pkg='dist/AI-Video-Dubber-Preview-arm64.pkg'
+          app='/Applications/AI Video Dubber.app'
+          cleanup() {
+            sudo rm -rf "$app"
+            sudo pkgutil --forget hu.robczart.aivideodubber.preview >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          sudo installer -pkg "$pkg" -target /
+          test -d "$app"
+          pkgutil --pkg-info hu.robczart.aivideodubber.preview >/dev/null
+          QT_QPA_PLATFORM=offscreen "$app/Contents/MacOS/AI Video Dubber" --smoke-test
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
