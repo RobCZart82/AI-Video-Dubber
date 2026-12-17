@@ -64,7 +64,7 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A macOS natív CI most a becsomagolt PKG-t is telepíti, ellenőrzi a telepítő nyugtáját és a telepített alkalmazás indítását, majd eltávolítja a próbatelepítést. A Windows telepítés utáni indítási próbája már korábban bekerült. A [#111-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/111) Core, macOS és Windows CI-ellenőrzései zöldek, beolvasztható; ez továbbra sem helyettesíti a tiszta fizikai gépen végzett videós próbát.
 
-2026-12-17 — A Windows natív CI a telepítés és indítás után csendes eltávolítást futtat, majd ellenőrzi, hogy az alkalmazás futtatható fájlja eltűnt. Ezzel az előnézeti telepítő eltávolítási útvonala is automatikusan ellenőrizhető; a teljes motor fizikai gépes telepítése, frissítése és offline újrafuttatása továbbra is nyitott. A módosítást a [#112-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/112) tartalmazza; az ellenőrzések futnak.
+2026-12-17 — A Windows natív CI a telepítés és indítás után csendes eltávolítást futtat, majd ellenőrzi, hogy az alkalmazás futtatható fájlja eltűnt. Ezzel az előnézeti telepítő eltávolítási útvonala is automatikusan ellenőrizhető; a teljes motor fizikai gépes telepítése, frissítése és offline újrafuttatása továbbra is nyitott. A [#112-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/112) Core, macOS és Windows CI-ellenőrzései zöldek, beolvasztható.
 
 ## Következő mérföldkövek
 
