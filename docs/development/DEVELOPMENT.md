@@ -36,6 +36,8 @@ A [#95-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/95) valós FFm
 
 A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a naplóbejegyzést igazította a #95 végleges eredményéhez; Core, macOS és Windows CI-n zöld lett és beolvadt.
 
+2026-12-17 — A felhasználói kézikönyvek most már leírják az előellenőrzés egy másodperces hangsáv–videó hossztűrését, a nagyobb eltérésnél történő leállást és a hosszabb sávon alapuló tárhelybecslést. A tárhelybecslés közelítő jellegét is jelzik. A változtatás PR-ja: folyamatban.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
