@@ -76,7 +76,7 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A kiadási kapuk táblázata jelzi az új offline hangmérő képességeit és azt a korlátot, hogy valós, szétválasztott referenciaanyagon még nincs eredmény. Így a kód eszközének megléte nem számít minőségi igazolásnak. Dokumentációs pontosítás; programteszt nem szükséges, `git diff --check` sikeres. A [#117-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/117) minden CI-ellenőrzéssel zölden beolvadt az `1861c36` commitban.
 
-2026-12-17 — A hangminőség-mérő a felülvizsgált SRT-beszédablakokhoz külön, csatornánkénti beszédmaradék-vetületet is ad. Ez segít, hogy egy rövid rossz szakaszt ne fedjen el a teljes videó átlaga. Az ablakméréshez pontosan igazított beszédreferencia szükséges; ez továbbra sem hallásminőségi vagy érthetőségi mérce. A kezdeti CLI-próba a tesztben hiányzó útvonalattribútumot jelezte; javítás után 10 célzott teszt, fordítás, CLI-súgó és `git diff --check` sikeres Python 3.9.6 alatt. Valós hangmintás vizsgálat nyitott. A következő PR fogja rögzíteni.
+2026-12-17 — A hangminőség-mérő a felülvizsgált SRT-beszédablakokhoz külön, csatornánkénti beszédmaradék-vetületet is ad. Ez segít, hogy egy rövid rossz szakaszt ne fedjen el a teljes videó átlaga. Az ablakméréshez pontosan igazított beszédreferencia szükséges; ez továbbra sem hallásminőségi vagy érthetőségi mérce. A kezdeti CLI-próba a tesztben hiányzó útvonalattribútumot jelezte; javítás után 10 célzott teszt, fordítás, CLI-súgó és `git diff --check` sikeres Python 3.9.6 alatt. Valós hangmintás vizsgálat nyitott. A [#118-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/118) megnyitva; az ellenőrzések futnak.
 
 ## Következő mérföldkövek
 
