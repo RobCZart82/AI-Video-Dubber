@@ -27,9 +27,10 @@ Use the separate developer workflow to edit subtitles before narration.
 
 ## Availability
 
-The Apple Silicon test installer can connect to a trusted, prepared local
-engine in Settings. Models and external tools are still required. The Windows
-x64 installer supports voice tests. See [setup](docs/development/DEVELOPER_GUIDE.md).
+The Apple Silicon and Windows x64 engineering previews can connect to a
+trusted, prepared local engine in Settings. Models and external tools are still
+required, and the complete Windows workflow has not yet been validated on a
+physical machine. See [setup](docs/development/DEVELOPER_GUIDE.md).
 
 ## Documentation
 

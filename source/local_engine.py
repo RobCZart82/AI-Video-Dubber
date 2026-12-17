@@ -5,7 +5,20 @@ import os
 from pathlib import Path
 
 
-def load_engine(path):
+def tool_path(bins, name, *, windows=None):
+    """Find a required tool, including the executable suffix on Windows."""
+    if windows is None:
+        windows = os.name == "nt"
+    candidates = (name, name + ".exe") if windows and not name.lower().endswith(".exe") else (name,)
+    for folder in bins:
+        for candidate in candidates:
+            path = Path(folder) / candidate
+            if path.is_file() and os.access(path, os.X_OK):
+                return path
+    return None
+
+
+def load_engine(path, *, windows=None):
     if path.name != "local-runtime.json" or path.stat().st_size > 65536:
         raise ValueError("local-runtime.json")
     config = json.loads(path.read_text(encoding="utf-8"))
@@ -24,7 +37,7 @@ def load_engine(path):
         if os.pathsep in folder or not Path(folder).is_dir():
             raise ValueError(folder)
     for tool in ("whisper-cli", "whisper-vad-speech-segments", "ffmpeg", "ffprobe"):
-        if not any((Path(b) / tool).is_file() and os.access(Path(b) / tool, os.X_OK) for b in bins):
+        if tool_path(bins, tool, windows=windows) is None:
             raise ValueError(tool)
     assets = Path(config["assets"])
     for base, names in (

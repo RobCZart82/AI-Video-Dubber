@@ -50,6 +50,8 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A kiadási kapuk táblázata elválasztja a beolvasztott kódot és CI-bizonyítékot a még nyitott valós videós, natív telepítési, licenc- és kézikönyv-ellenőrzésektől. A [#104-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/104) naprakésszé teszi az első béta aktuális állapotát; nem jelöli késznek a kiadást.
 
+2026-12-17 — A Windows x64 előnézeti csomag is tartalmazza a helyi motorkapcsolathoz szükséges worker forrásokat; a motorleltár és az ffprobe-kiválasztás `.exe` végű eszközöket kezel. Mindkét kézikönyv és a fejlesztői útmutató pontosítja a külön előkészített Windows-motor csatlakozását. Három helyi motorpróba sikerült; a nyolc Qt-felületpróba Qt hiányában kimaradt. A [#105-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/105) CI-je ellenőrzi a csomagolást és a felületet; valós Windows videós folyamat még nincs igazolva.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
@@ -386,10 +388,10 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 
 | Terület | Beolvasztott bizonyíték | Kiadás előtt nyitott |
 |---|---|---|
-| Egyszerű mód és feldolgozás | Két nyelvű kompakt felület és hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. Core, macOS és Windows CI zöld. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon. |
+| Egyszerű mód és feldolgozás | Két nyelvű kompakt felület és hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. A két preview a helyi motor csatlakoztatására készül. Core, macOS és Windows CI zöld. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon; különösen a Windows fizikai gépes próbája. |
 | Fordítás és Imre hangja | Szótár, kiejtési szabályok, korlátozott magyar tömörítés és időzítési ellenőrzés. | Új, vakon értékelt oktatóanyagokon teljes mondat-, név-, szám-, tagadás- és kiejtésellenőrzés; eredmény meghallgatása. |
 | Zene, beszéd és beszélők | Silero/MRX pipeline, −6 dB háttérpróba, legfeljebb 1,25× tempó, kihagyott ablakok jelentése; a felület egyhangosként jelöli magát. | Valós zenei mintán A/B meghallgatás, beszédmaradék, hangszerhang, átmenet és hangerő ellenőrzése. A kiadási korlátot több beszélő esetére egyértelműen rögzíteni. |
-| Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; az előnézet csomagolási smoke tesztje. A Mac helyi motort csatlakoztathat; a Windows csomag hangpróbára használható. | A tényleges szinkronmotor tiszta gépen történő telepítése és futtatása; modell-előkészítés, offline újrafuttatás, eltávolítás és frissítés. |
+| Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; mindkettő külön előkészített helyi motort csatlakoztathat. Az előnézetek csomagolási smoke tesztje CI-ben fut. | A tényleges szinkronmotor tiszta gépen történő telepítése és futtatása; modell-előkészítés, offline újrafuttatás, eltávolítás és frissítés. A Windows videós folyamat fizikai gépen még nem igazolt. |
 | Licencek és kiadási csomag | Függőségi leltár, forrásértesítések és kibontott staging SHA-256 jegyzéke. | Az Imre ONNX terjesztési jogának igazolása, Piper bináris-forrás egyezése, valamint a tényleges Qt/FFmpeg/native komponensek ellenőrzése. A helyi leltárban a setuptools licence `UNKNOWN`. Forrás-ZIP és végleges csomag-ellenőrzőösszegek. |
 | Felhasználói dokumentáció | Angol és magyar kézikönyv az aktuális működésről és korlátokról; mindkettő előzetes. | Tesztelt felületről képernyőképek, felülvizsgált külön EN/HU PDF, telepítési hibaelhárítás és béta kiadási jegyzetek. |
 

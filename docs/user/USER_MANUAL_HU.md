@@ -6,12 +6,14 @@
 
 ## 1. Mielőtt elkezded
 
-Mindkét telepítőben elérhető Imre hangpróbája. A Windows x64 előzetesben a
-videószinkron még nem aktív. Apple Silicon Macen a [helyi motor](../development/GUIDE_HU.md)
-előkészítése után válaszd a **Beállítások → Helyi szinkronmotor → Csatlakoztatás…**
-lehetőséget. Csak saját, megbízható `local-runtime.json` fájlt válassz, mert a
-program az ott felsorolt eszközöket futtatja. Kattints az **OK** gombra.
-Újraindítás után ismét csatlakoztatni kell a motort. A **Leválasztás** nem töröl fájlokat.
+Mindkét telepítőben elérhető Imre hangpróbája. A mérnöki előzetes Apple
+Silicon Macen és Windows x64-en is csatlakozhat külön előkészített helyi
+motorhoz; a teljes Windows-folyamatot fizikai gépen még nem ellenőriztük.
+A [helyi motor](../development/GUIDE_HU.md) előkészítése után válaszd a
+**Beállítások → Helyi szinkronmotor → Csatlakoztatás…** lehetőséget. Csak
+saját, megbízható `local-runtime.json` fájlt válassz, mert a program az ott
+felsorolt eszközöket futtatja. Kattints az **OK** gombra. Újraindítás után
+ismét csatlakoztatni kell a motort. A **Leválasztás** nem töröl fájlokat.
 
 Csak olyan videót használj, amelyet jogosult vagy feldolgozni. Tartsd meg az eredetit.
 
