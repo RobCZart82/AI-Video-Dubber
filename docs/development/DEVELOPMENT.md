@@ -48,6 +48,8 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A [#103-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/103) a #98–#102 PR-ok naplóbejegyzéseihez hozzáadja a beolvasztás és a zöld CI eredményét, a helyi ellenőrzéseket és a nyitott kiadási korlátokat.
 
+2026-12-17 — A kiadási kapuk táblázata elválasztja a beolvasztott kódot és CI-bizonyítékot a még nyitott valós videós, natív telepítési, licenc- és kézikönyv-ellenőrzésektől. A [#104-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/104) naprakésszé teszi az első béta aktuális állapotát; nem jelöli késznek a kiadást.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
@@ -380,13 +382,16 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 
 ## Az első nyilvános béta feltételei
 
-| Terület | Jelenlegi állapot | Kiadás előtt |
+**Állapot 2026-12-17.** A kód és a CI több kiadási kaput automatizáltan ellenőriz, de a teljes béta még nincs kész. A következő táblázat a beolvasztott implementációt választja el a nyitott, valós platform- és minőségellenőrzésektől.
+
+| Terület | Beolvasztott bizonyíték | Kiadás előtt nyitott |
 |---|---|---|
-| Egyszerű felület | Kódból épített Qt-felület, nyelvváltás, névjegy, hangpróba, folyamatjelzés, lépésenkénti leállítás és mentés. | Mindkét platformon ellenőrizzük az ikont, az első indítást, a beállítások megőrzését, a megszakítást és a folytatást. |
-| Fordítás és Imre hangja | Zenei szótár, kiejtési szabályok, szűk körű tömörítés, időzítési és számellenőrzés. | A fenti nyelvi próbák, külön figyelemmel a ragozott típusnevekre, a gyors hangmintára és a tartalmi hibákra. |
-| Zene és beszéd | Silero, MRX, kísérleti −6 dB háttérszint, legfeljebb 1,25× tempó. Kézi védelem a részletes munkafolyamatban. | Ellenőrizzük a gitárhangok kezdetét és végét, a téves beszédjelöléseket, az áthallást és a visszaállított angol részek jelzését. |
-| Telepítés | Windows x64 EXE és macOS ARM64 PKG próbacsomag, külön helyi Mac-integráció. | Teljes feldolgozás tiszta gépeken, modell-előkészítés, offline újrafuttatás, eltávolítás és frissítés. |
-| Terjesztés | [Függőséglista](DEPENDENCIES.md) és [külső komponensek](../../THIRD_PARTY_NOTICES.md) dokumentálva. | A tényleges csomagok és licencek egyeztetése, megfelelő forrás-ZIP, SHA-256, külön magyar és angol PDF a kipróbált felületről. |
+| Egyszerű mód és feldolgozás | Két nyelvű kompakt felület és hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. Core, macOS és Windows CI zöld. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon. |
+| Fordítás és Imre hangja | Szótár, kiejtési szabályok, korlátozott magyar tömörítés és időzítési ellenőrzés. | Új, vakon értékelt oktatóanyagokon teljes mondat-, név-, szám-, tagadás- és kiejtésellenőrzés; eredmény meghallgatása. |
+| Zene, beszéd és beszélők | Silero/MRX pipeline, −6 dB háttérpróba, legfeljebb 1,25× tempó, kihagyott ablakok jelentése; a felület egyhangosként jelöli magát. | Valós zenei mintán A/B meghallgatás, beszédmaradék, hangszerhang, átmenet és hangerő ellenőrzése. A kiadási korlátot több beszélő esetére egyértelműen rögzíteni. |
+| Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; az előnézet csomagolási smoke tesztje. A Mac helyi motort csatlakoztathat; a Windows csomag hangpróbára használható. | A tényleges szinkronmotor tiszta gépen történő telepítése és futtatása; modell-előkészítés, offline újrafuttatás, eltávolítás és frissítés. |
+| Licencek és kiadási csomag | Függőségi leltár, forrásértesítések és kibontott staging SHA-256 jegyzéke. | Az Imre ONNX terjesztési jogának igazolása, Piper bináris-forrás egyezése, valamint a tényleges Qt/FFmpeg/native komponensek ellenőrzése. A helyi leltárban a setuptools licence `UNKNOWN`. Forrás-ZIP és végleges csomag-ellenőrzőösszegek. |
+| Felhasználói dokumentáció | Angol és magyar kézikönyv az aktuális működésről és korlátokról; mindkettő előzetes. | Tesztelt felületről képernyőképek, felülvizsgált külön EN/HU PDF, telepítési hibaelhárítás és béta kiadási jegyzetek. |
 
 ### A béta után
 
