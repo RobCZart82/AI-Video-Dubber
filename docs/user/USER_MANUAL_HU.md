@@ -14,6 +14,10 @@ A [helyi motor](../development/GUIDE_HU.md) előkészítése után válaszd a
 saját, megbízható `local-runtime.json` fájlt válassz, mert a program az ott
 felsorolt eszközöket futtatja. Kattints az **OK** gombra. Újraindítás után
 ismét csatlakoztatni kell a motort. A **Leválasztás** nem töröl fájlokat.
+A csatlakozás előtt az **AI-modellek előkészítése…** letölti és ellenőrzi a
+rögzített modelleket és az MRX forrást (körülbelül 1 GB) az eredeti
+forrásokból; ehhez internetkapcsolat kell. Az előzetes nem telepíti a külső
+Python-környezetet vagy médiaeszközöket, ezeket külön kell előkészíteni.
 
 Csak olyan videót használj, amelyet jogosult vagy feldolgozni. Tartsd meg az eredetit.
 

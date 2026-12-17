@@ -281,8 +281,10 @@ python packaging/build.py
 
 This rebuilds the preview in dist and replaces previous build output of the
 same name. The preview exercises the Simple Mode window, the worker dispatch
-table, and a real subtitle review from a separate working directory. It does
-not include translation, separation, external media tools or models. Piper is included for a local voice test.
+table, and a real subtitle review from a separate working directory. Pinned
+models and MRX source can be prepared from the original sources in the preview,
+but external media tools and the Python runtime are not bundled. Piper is
+included for a local voice test.
 Do not distribute it as an installer. Manual workflow runs and main pushes retain installer artifacts for three days.
 
 After building, use `bash packaging/mac.sh` on macOS or compile
@@ -290,7 +292,7 @@ After building, use `bash packaging/mac.sh` on macOS or compile
 development machine. Do not publish these unsigned engineering previews.
 Open **Test Imre’s voice** from the gear menu. If prompted, select the verified Imre ONNX file beside its matching
 .onnx.json and choose a new WAV filename. The video picker is available
-for UI testing only. Full dubbing is disabled.
+for UI testing only until a local engine is connected in Settings.
 
 ### Machine-local integration test on Apple Silicon
 

@@ -27,7 +27,7 @@ class PreviewTests(unittest.TestCase):
             window.lang = lang
             window.refresh()
             self.assertFalse(window.start.isEnabled())
-            self.assertTrue(window.setup_button.isHidden())
+            self.assertFalse(window.setup_button.isHidden())
             self.assertIn("Imre", window.voice_action.text())
             window.voice_action.trigger()
             self.assertEqual(window.voice_dialog.windowTitle(), window.voice_action.text())
@@ -38,6 +38,10 @@ class PreviewTests(unittest.TestCase):
             window.voice_dialog.reject()
         self.assertEqual(window.state, "ready")
         window.close()
+
+        connected = SimpleWindow(preview=True, runtime={"assets": "example"})
+        self.assertTrue(connected.setup_button.isHidden())
+        connected.close()
 
     @unittest.skipUnless(importlib.util.find_spec("PySide6"), "Qt unavailable")
     def test_sample_survives_video_selection(self):
