@@ -58,6 +58,27 @@ class InventoryTests(unittest.TestCase):
                          "missing_or_unknown")
         self.assertIn("demo: missing or unknown license metadata", report["issues"])
 
+    def test_expanded_bundle_fingerprints_files_with_relative_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Contents" / "Frameworks").mkdir(parents=True)
+            payload = b"staged binary"
+            (root / "Contents" / "Frameworks" / "engine.dylib").write_bytes(payload)
+            report = inventory({}, None, [], tools=[], bundle=root)
+        self.assertEqual(report["bundle_files"], [{
+            "path": "Contents/Frameworks/engine.dylib", "size": len(payload),
+            "status": "hashed", "sha256": hashlib.sha256(payload).hexdigest(),
+        }])
+        self.assertFalse(report["issues"])
+
+    def test_non_directory_bundle_is_an_issue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file_path = Path(tmp) / "installer.pkg"
+            file_path.write_bytes(b"not expanded")
+            report = inventory({}, None, [], tools=[], bundle=file_path)
+        self.assertEqual(report["bundle_files"], [])
+        self.assertIn(f"Bundle path is not a directory: {file_path}", report["issues"])
+
     def test_external_tool_fingerprint_and_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             binary = Path(tmp) / "ffmpeg"

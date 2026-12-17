@@ -60,7 +60,38 @@ def tool_inventory():
     return result
 
 
-def inventory(entries, folder, packages, tools=None):
+def bundle_inventory(folder):
+    """Fingerprint every regular file in an expanded installer staging tree."""
+    files = []
+    issues = []
+    if folder is None:
+        return files, issues
+    folder = Path(folder)
+    if not folder.is_dir():
+        return files, [f"Bundle path is not a directory: {folder}"]
+    for path in sorted(folder.rglob("*")):
+        if path.is_symlink():
+            files.append({"path": path.relative_to(folder).as_posix(),
+                          "status": "symlink", "target": path.readlink().as_posix()})
+            continue
+        if not path.is_file():
+            continue
+        record = {"path": path.relative_to(folder).as_posix()}
+        try:
+            record["size"] = path.stat().st_size
+            checksum = hashlib.sha256()
+            with path.open("rb") as stream:
+                for part in iter(lambda: stream.read(1024 * 1024), b""):
+                    checksum.update(part)
+            record.update(status="hashed", sha256=checksum.hexdigest())
+        except OSError as exc:
+            record.update(status="inspection_error", inspection_error=str(exc))
+            issues.append(f"{record['path']}: bundle inspection failed")
+        files.append(record)
+    return files, issues
+
+
+def inventory(entries, folder, packages, tools=None, bundle=None):
     assets = []
     issues = []
     for name, entry in sorted(entries.items()):
@@ -121,9 +152,12 @@ def inventory(entries, folder, packages, tools=None):
             "license_metadata_status": "present" if usable_license else "missing_or_unknown",
             "notice_files": sorted(notices, key=lambda x: x["path"].casefold()),
         })
+    bundled_files, bundle_issues = bundle_inventory(bundle)
+    issues.extend(bundle_issues)
     return {"platform": platform.system(), "machine": platform.machine(),
             "python": platform.python_version(), "assets": assets,
             "packages": sorted(installed, key=lambda x: x["name"].casefold()),
+            "bundle_files": bundled_files,
             "external_tools": tool_inventory() if tools is None else tools,
             "issues": issues, "redistribution_review": "manual_review_required"}
 
@@ -131,9 +165,11 @@ def inventory(entries, folder, packages, tools=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, help="Verify a complete offline archive")
+    parser.add_argument("--bundle", type=Path,
+                        help="Fingerprint files in an expanded installer staging directory")
     args = parser.parse_args()
     entries = json.loads((ROOT / "assets.json").read_text(encoding="utf-8"))
-    report = inventory(entries, args.assets, metadata.distributions())
+    report = inventory(entries, args.assets, metadata.distributions(), bundle=args.bundle)
     print(json.dumps(report, indent=2))
     return int(bool(report["issues"]))
 
