@@ -34,7 +34,7 @@ A [#94-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/94) az előelle
 
 A [#95-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/95) valós FFmpeg/FFprobe által előállított két hangsávos MP4-en ellenőrizte a kijelölt stream indexet, csatornaszámot, nyelvcímkéket, hosszt és szabadhely-becslést. Az első Core-futásban a teszt a törölt ideiglenes fájl méretét kérte le; ezt javítottuk, majd a Core, macOS és Windows CI zöld lett és a PR beolvadt.
 
-A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a naplóbejegyzést igazítja a #95 végleges eredményéhez. A PR-ellenőrzés folyamatban van.
+A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a naplóbejegyzést igazította a #95 végleges eredményéhez; Core, macOS és Windows CI-n zöld lett és beolvadt.
 
 ## Következő mérföldkövek
 
