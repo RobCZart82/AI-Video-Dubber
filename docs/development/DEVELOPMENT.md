@@ -62,7 +62,7 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A natív előzetes build kibontott alkalmazásleltárt készít, a macOS PKG és Windows EXE mellé SHA-256 fájl kerül. A [#110-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/110) ezeket az előnézeti bizonyítékokat a CI-artifactokban teszi elérhetővé; nem igazolja a komponensek licenceit vagy a terjesztési jogokat.
 
-2026-12-17 — A macOS natív CI most a becsomagolt PKG-t is telepíti, ellenőrzi a telepítő nyugtáját és a telepített alkalmazás indítását, majd eltávolítja a próbatelepítést. A Windows telepítés utáni indítási próbája már korábban bekerült. A [PR ellenőrzései](https://github.com/RobCZart82/AI-Video-Dubber/pull/111) futnak; ez továbbra sem helyettesíti a tiszta fizikai gépen végzett videós próbát.
+2026-12-17 — A macOS natív CI most a becsomagolt PKG-t is telepíti, ellenőrzi a telepítő nyugtáját és a telepített alkalmazás indítását, majd eltávolítja a próbatelepítést. A Windows telepítés utáni indítási próbája már korábban bekerült. A [#111-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/111) Core, macOS és Windows CI-ellenőrzései zöldek, beolvasztható; ez továbbra sem helyettesíti a tiszta fizikai gépen végzett videós próbát.
 
 ## Következő mérföldkövek
 
