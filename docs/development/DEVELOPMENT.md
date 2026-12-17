@@ -52,6 +52,8 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A Windows x64 előnézeti csomag is tartalmazza a helyi motorkapcsolathoz szükséges worker forrásokat; a motorleltár és az ffprobe-kiválasztás `.exe` végű eszközöket kezel. Mindkét kézikönyv és a fejlesztői útmutató pontosítja a külön előkészített Windows-motor csatlakozását. Három helyi motorpróba sikerült; a nyolc Qt-felületpróba Qt hiányában kimaradt. A [#105-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/105) CI-je ellenőrzi a csomagolást és a felületet; valós Windows videós folyamat még nincs igazolva.
 
+2026-12-17 — A magyar repository-áttekintő és technikai útmutató is leírja a Windows x64 előzetes új helyimotor-kapcsolatát és annak `.exe` útvonalait. A [#106-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/106) megőrzi a fizikai Windows-integrációs próba nyitott státuszát.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
