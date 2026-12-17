@@ -116,3 +116,19 @@ whisper-vad-speech-segments, ffmpeg és ffprobe mappáinak listája.
 Windows alatt a futtatható fájlok neve általában `.exe` végű. Minden útvonal
 abszolút. A fájl kiválasztása csak az elérhetőséget vizsgálja. A modellek
 hitelességét külön ellenőrizd. Ne ossz meg gépspecifikus fájlt.
+
+A helyi környezetben telepítsd a `requirements.txt` csomagjait, és készítsd
+elő a whisper-cli, whisper-vad-speech-segments, ffmpeg és ffprobe eszközöket.
+Az előzetes **AI-modellek előkészítése…** gombja csak a rögzített modelleket és
+az MRX forrást tölti le, a Python-környezetet és az eszközöket nem.
+Windowsos `local-runtime.json` példa (a `bins` mappában mind a négy
+`.exe` legyen):
+
+```json
+{
+  "python": "C:/avd/.venv/Scripts/python.exe",
+  "assets": "D:/avd/assets",
+  "mrx": "D:/avd/mrx",
+  "bins": ["C:/avd/tools/bin"]
+}
+```
