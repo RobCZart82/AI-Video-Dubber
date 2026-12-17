@@ -48,11 +48,13 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A [#103-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/103) a #98–#102 PR-ok naplóbejegyzéseihez hozzáadja a beolvasztás és a zöld CI eredményét, a helyi ellenőrzéseket és a nyitott kiadási korlátokat.
 
-2026-12-17 — A kiadási kapuk táblázata elválasztja a beolvasztott kódot és CI-bizonyítékot a még nyitott valós videós, natív telepítési, licenc- és kézikönyv-ellenőrzésektől. A [#104-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/104) naprakésszé teszi az első béta aktuális állapotát; nem jelöli késznek a kiadást.
+2026-12-17 — A kiadási kapuk táblázata elválasztja a beolvasztott kódot és CI-bizonyítékot a még nyitott valós videós, natív telepítési, licenc- és kézikönyv-ellenőrzésektől. A [#104-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/104) Core, macOS és Windows CI-n zöld lett és beolvadt; nem jelöli késznek a kiadást.
 
-2026-12-17 — A Windows x64 előnézeti csomag is tartalmazza a helyi motorkapcsolathoz szükséges worker forrásokat; a motorleltár és az ffprobe-kiválasztás `.exe` végű eszközöket kezel. Mindkét kézikönyv és a fejlesztői útmutató pontosítja a külön előkészített Windows-motor csatlakozását. Három helyi motorpróba sikerült; a nyolc Qt-felületpróba Qt hiányában kimaradt. A [#105-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/105) CI-je ellenőrzi a csomagolást és a felületet; valós Windows videós folyamat még nincs igazolva.
+2026-12-17 — A Windows x64 előnézeti csomag is tartalmazza a helyi motorkapcsolathoz szükséges worker forrásokat; a motorleltár és az ffprobe-kiválasztás `.exe` végű eszközöket kezel. Mindkét kézikönyv és a fejlesztői útmutató pontosítja a külön előkészített Windows-motor csatlakozását. Három helyi motorpróba sikerült; a nyolc Qt-felületpróba Qt hiányában kimaradt. A [#105-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/105) Core, macOS és Windows CI-n zöld lett és beolvadt; valós Windows videós folyamat még nincs igazolva.
 
-2026-12-17 — A magyar repository-áttekintő és technikai útmutató is leírja a Windows x64 előzetes új helyimotor-kapcsolatát és annak `.exe` útvonalait. A [#106-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/106) megőrzi a fizikai Windows-integrációs próba nyitott státuszát.
+2026-12-17 — A magyar repository-áttekintő és technikai útmutató is leírja a Windows x64 előzetes új helyimotor-kapcsolatát és annak `.exe` útvonalait. A [#106-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/106) Core, macOS és Windows CI-n zöld lett és beolvadt; a fizikai Windows-integrációs próba nyitott.
+
+2026-12-17 — A [#107-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/107) kiegészíti a #104–#106 naplóbejegyzéseit a zöld CI és a beolvasztás tényleges eredményével.
 
 ## Következő mérföldkövek
 
