@@ -16,7 +16,7 @@ on previously unseen samples before proposing a new dependency.
 | [Silero VAD GGML](https://huggingface.co/ggml-org/whisper-vad) | Modellkártya: MIT; 5.1.2, rögzített revízió és SHA-256. A továbbterjesztés előtt a teljes származási lánc és licencek ellenőrizendők. |
 | [OPUS-MT](https://huggingface.co/Helsinki-NLP/opus-mt-en-hu) | Model marked Apache-2.0. Preserve license, notices and modification records. Load only trusted weights. |
 | [Piper](https://github.com/OHF-Voice/piper1-gpl) | GPL-3.0-or-later. Retain corresponding source for the exact distributed binary. The source snapshot may differ from the installed wheel. |
-| [Imre](https://huggingface.co/rhasspy/piper-voices/blob/main/hu/hu_HU/imre/medium/MODEL_CARD) | Pinned card names RDH and CC0 recordings. Hold public model bundling until weight redistribution rights are clear. |
+| [Imre](https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/hu/hu_HU/imre/medium/MODEL_CARD) | The manifest pins the model card, ONNX weights and config at this revision. The card names the RDH base and CC0 recordings; hold public model bundling until redistribution rights for the exact weights are clear. |
 | [MERL MRX](https://github.com/merlresearch/cocktail-fork-separation) | Required by the current Simple Mode pipeline. Source archive includes four MIT checkpoints per .reuse/dep5. Experimental runtime integration: separately extracted, SHA-256 checked source and default SNR weights; PyTorch 2.8 CPU. No upstream files bundled. |
 | [FFmpeg](https://ffmpeg.org/legal.html) | External executable. Review exact build, codec terms and source obligations before shipping. Exclude nonfree builds. |
 
@@ -47,7 +47,7 @@ run does not authorize distribution. Review local paths before sharing reports.
 
 | Evidence | Open task before bundling |
 | --- | --- |
-| [Imre card](https://huggingface.co/rhasspy/piper-voices/blob/main/hu/hu_HU/imre/medium/MODEL_CARD) | The repository displays MIT and the card describes CC0 data and base model. Archive evidence covering the exact pinned ONNX and config. Do not infer the final weight terms from training data. |
+| [Imre card at the pinned revision](https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/hu/hu_HU/imre/medium/MODEL_CARD) | The model repository labels the files MIT and the pinned card describes CC0 recordings and an RDH base. Archive and review the exact ONNX and config terms; do not infer the final weight terms from training data. |
 | [Piper 1.9.0](https://pypi.org/project/piper-tts/1.9.0/) | Match the GPL wheel to its exact source, local patches, native components and build instructions. |
 | [Qt for Python](https://doc.qt.io/qtforpython-6/licenses.html) | Inventory the actual Qt libraries and plugins shipped, their selected license options and third-party notices. |
 | [FFmpeg](https://ffmpeg.org/legal.html) | Record both executable hashes, version and build configuration. Reject nonfree builds. Review enabled libraries individually. |

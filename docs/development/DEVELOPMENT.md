@@ -44,6 +44,8 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A kiadási leltár `--bundle` kapcsolója egy kibontott telepítő-előkészítő mappa fájljairól relatív útvonalas méret- és SHA-256 jegyzéket készít. Kilenc célzott teszt sikerült. A [#101-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/101) dokumentálja, hogy ez a staging tartalmát azonosítja, de önmagában nem igazolja a telepített alkalmazást vagy a licenceket; natív `.pkg`/`.exe` csomagokat előbb ki kell bontani.
 
+2026-12-17 — A függőségi leltár Imre-hivatkozásai a változó `main` helyett az eszközmanifestben rögzített `7e394cbe8861b97c4b4bccbae60f2ce57dcd916f` modellkártyára mutatnak. A [#102-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/102) megőrzi a pontosan felülvizsgálandó állítást; a súlyok terjeszthetősége továbbra sem igazolt.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
