@@ -27,6 +27,20 @@ class QualityTests(unittest.TestCase):
         self.assertAlmostEqual(result["error_reduction_db"], 12.0412, places=4)
         self.assertEqual(result["frames"], 20000)
         self.assertFalse(result["exact_reference_match"])
+        self.assertEqual([channel["channel"] for channel in result["per_channel"]], [1, 2])
+        self.assertAlmostEqual(result["per_channel"][0]["reference_rms"], 1000 / 32768)
+
+    def test_per_channel_metrics_expose_stereo_damage(self):
+        ref = self.wav("ref.wav", [1000, -1000] * 100, channels=2)
+        mix = self.wav("mix.wav", [1400, -600] * 100, channels=2)
+        est = self.wav("est.wav", [1100, -2000] * 100, channels=2)
+
+        result = evaluate(ref, mix, est)
+
+        self.assertGreater(result["per_channel"][0]["error_reduction_db"], 0)
+        self.assertLess(result["per_channel"][1]["error_reduction_db"], 0)
+        self.assertTrue(result["per_channel"][0]["exact_reference_match"] is False)
+        self.assertFalse(result["per_channel"][1]["exact_reference_match"])
 
     def test_exact_and_silence(self):
         ref = self.wav("ref.wav", [0, 0])
@@ -35,6 +49,7 @@ class QualityTests(unittest.TestCase):
         self.assertTrue(result["exact_reference_match"])
         self.assertIsNone(result["error_reduction_db"])
         self.assertIsNone(result["background_level_change_db"])
+        self.assertEqual(len(result["per_channel"]), 1)
 
     def test_alignment(self):
         ref = self.wav("ref.wav", [100, 200])
