@@ -1,6 +1,6 @@
 # Eredeti hangok megőrzése szinkronizáláskor
 
-## Jelenlegi működés · 2026-12-14
+## Jelenlegi működés · 2026-12-17
 
 Az egyszerű mód a Silero beszédablakaiból készült átiratot használja maszkként.
 A cserélt szakaszokon az MRX által becsült háttér 6 dB-lel halkabb.
@@ -50,6 +50,7 @@ flowchart TD
 
 - A kézi exportnál az ellenőrzött beszédmaszk háttérsáv nélkül némítja a kijelölt beszédet. Külön háttérsávval ugyanott a becsült zene és az effektusok hallhatók.
 - Ismert referenciafelvételeken mérjük az átmeneteket, a sztereó egyensúlyt, a jelszintet és az időeltolódást. A 14:24-es export után is szükséges a teljes folyamat próbája friss bemenettel.
+- A fejlesztői útmutató `source.audio_quality` parancsa referencia-, kevert és becsült háttérből számol hibacsökkenést, jelszintváltozást, telített mintákat és PCM-egyezést; az új csatornánkénti eredmények segítenek észrevenni, ha a sztereó egyik oldala romlik. Ez mérnöki mérőszám, nem hallásminőségi vagy önálló beszédmaradék-pontszám.
 - A későbbi idővonalon lehessen megjelölni a fordítandó beszédet, a védett eredeti hangot és a bizonytalan részeket.
 
 ## Elfogadási kritériumok
