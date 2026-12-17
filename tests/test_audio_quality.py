@@ -1,10 +1,14 @@
+import io
+import json
 import struct
 import tempfile
 import unittest
 import wave
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
-from source.audio_quality import evaluate
+from source.audio_quality import evaluate, main
 
 
 class QualityTests(unittest.TestCase):
@@ -69,6 +73,61 @@ class QualityTests(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             evaluate(ref, ref, ref, speech)
+
+    def test_speech_windows_keep_localized_leakage_visible(self):
+        background = [1000, -1000] * 10
+        speech = [100, -200] * 10
+        mixture = [bed + voice for bed, voice in zip(background, speech)]
+        estimate = []
+        for frame in range(10):
+            factor = 0.1 if frame < 5 else 0.5
+            estimate.extend((1000 + round(100 * factor), -1000 - round(200 * factor)))
+        ref = self.wav("ref.wav", background, rate=1000, channels=2)
+        mix = self.wav("mix.wav", mixture, rate=1000, channels=2)
+        est = self.wav("est.wav", estimate, rate=1000, channels=2)
+        speech_ref = self.wav("speech.wav", speech, rate=1000, channels=2)
+
+        result = evaluate(ref, mix, est, speech_ref, [(0, 5), (5, 10)])
+
+        self.assertEqual(len(result["speech_windows"]), 2)
+        self.assertAlmostEqual(
+            result["speech_windows"][0]["speech_leakage_gain_relative_to_mixture"], 0.1)
+        self.assertAlmostEqual(
+            result["speech_windows"][1]["speech_leakage_gain_relative_to_mixture"], 0.5)
+        self.assertEqual(len(result["speech_windows"][0]["per_channel"]), 2)
+
+    def test_speech_windows_require_speech_reference_and_valid_ranges(self):
+        ref = self.wav("ref.wav", [100, 200], rate=1000)
+        speech = self.wav("speech.wav", [10, 20], rate=1000)
+        with self.assertRaises(ValueError):
+            evaluate(ref, ref, ref, speech_windows=[(0, 1)])
+        for windows in ([(1, 2), (0, 1)], [(0, 3)], [(1, 1)]):
+            with self.assertRaises(ValueError):
+                evaluate(ref, ref, ref, speech, windows)
+
+    def test_cli_reads_reviewed_speech_windows(self):
+        background = [1000, -1000] * 10
+        speech = [100, -200] * 10
+        mixture = [bed + voice for bed, voice in zip(background, speech)]
+        estimate = [1000 + voice // 10 for voice in speech]
+        ref = self.wav("ref.wav", background, rate=1000, channels=2)
+        mix = self.wav("mix.wav", mixture, rate=1000, channels=2)
+        est = self.wav("est.wav", estimate, rate=1000, channels=2)
+        speech_ref = self.wav("speech.wav", speech, rate=1000, channels=2)
+        windows = Path(self.tmp.name) / "windows.srt"
+        windows.write_text(
+            "1\n00:00:00,000 --> 00:00:00,005\nSpeech\n\n"
+            "2\n00:00:00,005 --> 00:00:00,010\nSpeech\n",
+            encoding="utf-8",
+        )
+        output = io.StringIO()
+        args = ["audio_quality", str(ref), str(mix), str(est),
+                "--speech-reference", str(speech_ref), "--speech-windows", str(windows)]
+
+        with mock.patch("sys.argv", args), redirect_stdout(output):
+            main()
+
+        self.assertEqual(len(json.loads(output.getvalue())["speech_windows"]), 2)
 
     def test_exact_and_silence(self):
         ref = self.wav("ref.wav", [0, 0])
