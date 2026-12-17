@@ -60,6 +60,8 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A Windows `local-runtime.json` teljes sémáját és egy másolható példát hozzáadtuk a magyar és angol technikai útmutatóhoz. A [#109-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/109) különválasztja a modellen belüli előkészítő gombot a külső Python-környezet és eszközök telepítésétől; a fizikai Windows-próba továbbra is nyitott.
 
+2026-12-17 — A natív előzetes build kibontott alkalmazásleltárt készít, a macOS PKG és Windows EXE mellé SHA-256 fájl kerül. A [#110-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/110) ezeket az előnézeti bizonyítékokat a CI-artifactokban teszi elérhetővé; nem igazolja a komponensek licenceit vagy a terjesztési jogokat.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

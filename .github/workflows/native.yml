@@ -35,6 +35,8 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = Resolve-Path dist\AI-Video-Dubber-Preview-x64.exe
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $([IO.Path]::GetFileName($exe))" | Out-File "$exe.sha256" -Encoding ascii
           $install = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
           if ($install.ExitCode) { exit $install.ExitCode }
           $env:QT_QPA_PLATFORM = 'offscreen'
