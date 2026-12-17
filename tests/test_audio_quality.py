@@ -42,6 +42,34 @@ class QualityTests(unittest.TestCase):
         self.assertTrue(result["per_channel"][0]["exact_reference_match"] is False)
         self.assertFalse(result["per_channel"][1]["exact_reference_match"])
 
+    def test_speech_reference_measures_residual_separately(self):
+        background = [1000, -1000] * 200
+        speech = [100, -200] * 200
+        mixture = [bed + voice for bed, voice in zip(background, speech)]
+        estimate = [bed + voice // 10 for bed, voice in zip(background, speech)]
+        ref = self.wav("ref.wav", background, channels=2)
+        mix = self.wav("mix.wav", mixture, channels=2)
+        est = self.wav("est.wav", estimate, channels=2)
+        speech_ref = self.wav("speech.wav", speech, channels=2)
+
+        result = evaluate(ref, mix, est, speech_ref)
+
+        self.assertAlmostEqual(result["speech_leakage_gain_relative_to_mixture"], 0.1)
+        self.assertAlmostEqual(result["speech_leakage_db_relative_to_mixture"], -20, places=5)
+        for channel in result["per_channel"]:
+            self.assertAlmostEqual(channel["speech_leakage_gain_relative_to_mixture"], 0.1)
+
+        clean = evaluate(ref, mix, ref, speech_ref)
+        self.assertEqual(clean["speech_leakage_gain_relative_to_mixture"], 0)
+        self.assertIsNone(clean["speech_leakage_db_relative_to_mixture"])
+
+    def test_speech_reference_requires_matching_format(self):
+        ref = self.wav("ref.wav", [100, 200])
+        speech = self.wav("speech.wav", [10], rate=48000)
+
+        with self.assertRaises(ValueError):
+            evaluate(ref, ref, ref, speech)
+
     def test_exact_and_silence(self):
         ref = self.wav("ref.wav", [0, 0])
         mix = self.wav("mix.wav", [100, 100])

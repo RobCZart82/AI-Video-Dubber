@@ -167,13 +167,24 @@ levels identical; avoid clipping when preparing the mixture.
 python -m source.audio_quality reference.wav mixture.wav background.wav
 ```
 
+When controlled source stems are available, provide the clean speech stem too:
+
+```sh
+python -m source.audio_quality reference.wav mixture.wav background.wav \
+  --speech-reference speech.wav
+```
+
 The JSON report measures error reduction against the reference (positive is
 better), background level change (near zero is desirable), full-scale sample
 count and exact PCM identity. It also reports these measurements separately
 for each channel, so a stereo problem on one side is not hidden by the combined
 result. Undefined dB ratios are null, not zero.
 The error includes both dialogue leakage and background distortion; it is
-not an independent speech-leakage score. Listen to the result as well.
+not an independent speech-leakage score. With `--speech-reference`, the report
+also estimates the speech-correlated component of the residual relative to the
+speech present in the mixture. This projection is useful only for aligned,
+controlled stems; correlated background changes can affect it, and it does not
+measure intelligibility or replace listening.
 No AI dependency is required to run the evaluation itself.
 
 ## Translation timing review
