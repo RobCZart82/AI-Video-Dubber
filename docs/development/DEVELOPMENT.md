@@ -74,7 +74,7 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A referenciaalapú hangminőség-mérő opcionális tiszta beszédsávval külön becsüli, hogy a kevert bemenet beszédkomponenséből mennyi vetül a háttérbecslésre; a teljes háttérhiba továbbra is külön marad. A mutató csatornánként is megjelenik, kizárólag mintapontosan igazított, kontrollált sávokon értelmezhető, és nem mér beszédérthetőséget. Hét célzott teszt sikerült Python 3.9.6 alatt; a CLI súgója és fordítása, valamint a whitespace-ellenőrzés rendben. Valós forrás-szétválasztott mintán és kézi meghallgatással még ellenőrizendő. A [#116-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/116) mindhárom CI-ellenőrzéssel zölden beolvadt az `1ac6c90` commitban.
 
-2026-12-17 — A kiadási kapuk táblázata jelzi az új offline hangmérő képességeit és azt a korlátot, hogy valós, szétválasztott referenciaanyagon még nincs eredmény. Így a kód eszközének megléte nem számít minőségi igazolásnak. Dokumentációs pontosítás; programteszt nem szükséges, `git diff --check` sikeres.
+2026-12-17 — A kiadási kapuk táblázata jelzi az új offline hangmérő képességeit és azt a korlátot, hogy valós, szétválasztott referenciaanyagon még nincs eredmény. Így a kód eszközének megléte nem számít minőségi igazolásnak. Dokumentációs pontosítás; programteszt nem szükséges, `git diff --check` sikeres. A [#117-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/117) megnyitva; az ellenőrzések futnak.
 
 ## Következő mérföldkövek
 
