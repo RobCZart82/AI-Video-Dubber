@@ -49,6 +49,15 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(record["size"], len(b"MIT License\n"))
         self.assertEqual(record["sha256"], hashlib.sha256(b"MIT License\n").hexdigest())
 
+    def test_unknown_license_metadata_is_a_release_inventory_issue(self):
+        package = SimpleNamespace(metadata={"Name": "demo", "License": "UNKNOWN"},
+                                  version="1", files=[], locate_file=lambda item: None)
+        report = inventory({}, None, [package])
+        self.assertIsNone(report["packages"][0]["license_metadata"])
+        self.assertEqual(report["packages"][0]["license_metadata_status"],
+                         "missing_or_unknown")
+        self.assertIn("demo: missing or unknown license metadata", report["issues"])
+
     def test_external_tool_fingerprint_and_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             binary = Path(tmp) / "ffmpeg"

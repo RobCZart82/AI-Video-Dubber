@@ -68,3 +68,7 @@ Recognized license and notice files in installed Python packages include their
 relative package path, presence status, size and SHA-256. This fingerprints the
 files available in the inspected environment; it does not prove which files or
 native libraries an installer contains, nor establish redistribution rights.
+Packages with missing or placeholder license metadata are listed as inventory
+issues and make the command return a nonzero status, so they receive explicit
+review before a report is treated as complete. Metadata presence alone is not
+license approval.

@@ -88,6 +88,12 @@ def inventory(entries, folder, packages, tools=None):
     for package in packages:
         info = package.metadata
         license_id = info.get("License-Expression") or info.get("License")
+        usable_license = bool(license_id and license_id.strip().upper() not in {
+            "UNKNOWN", "NONE", "NOASSERTION", "N/A",
+        })
+        package_name = info["Name"]
+        if not usable_license:
+            issues.append(f"{package_name}: missing or unknown license metadata")
         notices = []
         for item in package.files or ():
             if not item.name.lower().startswith(("license", "copying", "notice")):
@@ -110,8 +116,9 @@ def inventory(entries, folder, packages, tools=None):
                 notice["inspection_error"] = str(exc)
             notices.append(notice)
         installed.append({
-            "name": info["Name"], "version": package.version,
-            "license_metadata": license_id if license_id and len(license_id) <= 150 else None,
+            "name": package_name, "version": package.version,
+            "license_metadata": license_id if usable_license and len(license_id) <= 150 else None,
+            "license_metadata_status": "present" if usable_license else "missing_or_unknown",
             "notice_files": sorted(notices, key=lambda x: x["path"].casefold()),
         })
     return {"platform": platform.system(), "machine": platform.machine(),
