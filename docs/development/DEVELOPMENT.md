@@ -4,7 +4,7 @@
 
 ## Hol tartunk 2026. december 17-én?
 
-**0.1.10-dev · fejlesztői előzetes.** A [#78-as változtatás](https://github.com/RobCZart82/AI-Video-Dubber/pull/78) óta az Apple Silicon előzeteshez munkamenetenként csatlakoztatható egy előkészített helyi motor. A Windows-telepítőben egyelőre hangpróba érhető el. A nyilvános béta időpontja nyitott.
+**0.1.10-dev · fejlesztői előzetes.** Az Apple Silicon és Windows x64 előzetes is csatlakoztatható előkészített helyi motorhoz, és a modellek külön előkészíthetők. A telepítők nem tartalmazzák a külső Python-környezetet és médiaeszközöket. A Windows CI telepítést, indítást és eltávolítást ellenőriz, de a teljes videós folyamat fizikai Windows gépen még nyitott. A nyilvános béta időpontja nyitott.
 
 A [0.1.8-dev auditja](https://github.com/RobCZart82/AI-Video-Dubber/tree/07723cbc8636acfb6bdbbff4e2d105613800b8e7) során 172 helyi teszt sikerült. A 14 másodperces Testing3-próbában az eredeti kép és az angol hangfolyam SHA-256 értéke egyezett, a magyar sáv lett az alapértelmezett. A megszakítás utáni folytatás is működött. A hosszú videók, a hallható áthallás és a teljes Windows-folyamat külön ellenőrzést igényelnek.
 
@@ -67,6 +67,8 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 2026-12-17 — A Windows natív CI a telepítés és indítás után csendes eltávolítást futtat, majd ellenőrzi, hogy az alkalmazás futtatható fájlja eltűnt. Ezzel az előnézeti telepítő eltávolítási útvonala is automatikusan ellenőrizhető; a teljes motor fizikai gépes telepítése, frissítése és offline újrafuttatása továbbra is nyitott. A [#112-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/112) Core, macOS és Windows CI-ellenőrzései zöldek, beolvasztható.
 
 2026-12-17 — Egy helyi, 7,5 perces gitáros oktatóvideón kézzel felülvizsgált CLI-próba készült; a bemenetet és a kimenetet nem másoltuk a repository-ba. Az ASR 41/44 VAD-ablakot adott vissza, a három kihagyott ablakot zenének jelölte. A javított beszédmaszk és magyar szöveg időzítési ellenőrzése 100%-os lefedést és 0 ms-on kívüli célszöveget adott. A hangszeres szünetek védve maradtak, beszéd alatt MRX háttér −6 dB-lel szólt; a kimeneti H.264 képsáv és eredeti AAC hangsáv SHA-256 értéke egyezett a bemenettel. Ez kézi CLI-folyamat, nem Simple Mode vagy tiszta telepítés igazolása. A teljes meghallgatás még hátravan; beszéd alatti szeparációs műtermék és rövid, kimaradt angol beszéd lehetséges. A dokumentációs változtatást a [#113-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/113) tartalmazza; az ellenőrzések futnak.
+
+2026-12-17 — A P0 minőségi kapukhoz reprodukálható mérési rend készült: jogtisztán használható minták, vak A/B meghallgatás, kritikus fordítási hibák külön rögzítése és a teljes futás hardver-, modell-, idő- és tárhelyadatainak naplózása. A cél, hogy a CI-eredmény ne legyen összetévesztve a hallható minőség vagy a tiszta gépes folyamat bizonyítékával. A fejlécben elavult platformállapotot is frissítettük: már mindkét előzetes helyi motort csatlakoztat, de a telepítőn kívüli függőségek és a Windows fizikai gépes videópróba nyitottak. Dokumentációs módosítás; `git diff --check` sikeres, programteszt nem futott. PR: még nincs megnyitva.
 
 ## Következő mérföldkövek
 
@@ -410,6 +412,18 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 | Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; mindkettő külön előkészített helyi motort csatlakoztathat. A Windows CI telepíti az EXE-t, indítási próbát futtat és ellenőrzi az eltávolítást; a macOS CI telepíti a PKG-t, ellenőrzi a csomagnyugtát és indítási próbát futtat. | A tényleges szinkronmotor tiszta gépen történő telepítése és futtatása; modell-előkészítés, offline újrafuttatás és frissítés. A Windows videós folyamat fizikai gépen még nem igazolt. |
 | Licencek és kiadási csomag | Függőségi leltár, forrásértesítések és kibontott staging SHA-256 jegyzéke. | Az Imre ONNX terjesztési jogának igazolása, Piper bináris-forrás egyezése, valamint a tényleges Qt/FFmpeg/native komponensek ellenőrzése. A helyi leltárban a setuptools licence `UNKNOWN`. Forrás-ZIP és végleges csomag-ellenőrzőösszegek. |
 | Felhasználói dokumentáció | Angol és magyar kézikönyv az aktuális működésről és korlátokról; mindkettő előzetes. | Tesztelt felületről képernyőképek, felülvizsgált külön EN/HU PDF, telepítési hibaelhárítás és béta kiadási jegyzetek. |
+
+### Minőségi kapuk mérési rendje
+
+A CI a kód és a csomagolás automatizált regresszióit ellenőrzi; önmagában nem igazolja a fordítás vagy a hang hallható minőségét, és nem helyettesíti a tiszta gépes próbát. A P0 minőségi kapuk lezárásához az alábbi bizonyítékot rögzítsük:
+
+- A valós referenciaanyag felhasználási és terjesztési jogát előre tisztázzuk. A privát vagy jogvédett videókat, hangot és kész kimenetet ne tegyük a repository-ba; a reprodukálhatósághoz elég lehet a minta leírása, ellenőrzőösszege, időtartama, tesztesete és a futás paramétereinek jegyzéke.
+- A minták fedjenek le beszédmentes hangszeres részt, zene alatti beszédet, átfedést, neveket és szakkifejezéseket, valamint számot és tagadást. A rövid és hosszabb valós videó külön eset; egy szintetikus fájl nem helyettesíti a hallgatási próbát.
+- A forrás és a szinkron változatait vak A/B sorrendben értékeljük. Külön jegyezzük fel a beszédmaradékot, a bemutatott hangok megőrzését, az átmeneteket, a magyar szöveg jelentéshűségét és természetességét, az időzítést és a túlvezérlést. A tagadás, szám, név, műveleti irány, kihagyás és hozzáadott állítás kritikus fordítási hiba legyen külön jelölhető; ne rejtsük el az átlagpontszámban.
+- A küszöbértékeket a kiadás előtti első összehasonlítás előtt rögzítsük, a projekt és a felülvizsgálók által elfogadott alapmintákból. Ne nevezzük a minőséget igazoltnak utólag kitalált küszöb alapján; az eltérést, a felülvizsgálót és a megmaradt korlátot is naplózzuk.
+- A teljes folyamat próbáján rögzítsük az operációs rendszert és gépet, a commitot, a modell- és eszközverziókat/hash-eket, a bemenet hosszát és hangsávjait, a futásidőt, csúcsmemóriát, ideiglenes tárhelyet, valamint a megszakítás/folytatás és hibautak eredményét. Hiba esetén ne maradjon késznek látszó részleges export.
+
+Egy kapu csak akkor zárható le, ha a hozzá tartozó próba reprodukálható, az eredmény és a korlát dokumentált, valamint a releváns automatizált ellenőrzések is zöldek. Ez mérési és elfogadási rend, nem új termékfunkció; a minőségi és platformkapuk nyitott állapota a bizonyíték megszületéséig maradjon nyitott.
 
 ### A béta után
 
