@@ -64,3 +64,7 @@ contains `--enable-nonfree`; treat a true value as a release blocker. Reports
 contain local absolute paths, so review them before sharing.
 This evidence does not establish license compliance or prove that a binary is
 included in an installer. Keep private backups and test videos out of it.
+Recognized license and notice files in installed Python packages include their
+relative package path, presence status, size and SHA-256. This fingerprints the
+files available in the inspected environment; it does not prove which files or
+native libraries an installer contains, nor establish redistribution rights.
