@@ -56,7 +56,7 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A [#107-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/107) kiegészíti a #104–#106 naplóbejegyzéseit a zöld CI és a beolvasztás tényleges eredményével.
 
-2026-12-17 — Helyi motor nélkül az előzetesben látható az **AI-modellek előkészítése…** gomb; csatlakozáskor eltűnik. Így a rögzített modellcsomag és MRX forrás az eredeti helyükről, ellenőrzéssel letölthető. Három helyi motorpróba sikerült, a nyolc felületpróba Qt hiányában kimaradt. A [#108-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/108) mindkét kézikönyvet és a fejlesztői útmutatót frissíti; a Python-környezet és médiaeszközök telepítése továbbra is külső lépés.
+2026-12-17 — Helyi motor nélkül az előzetesben látható az **AI-modellek előkészítése…** gomb; csatlakozáskor eltűnik. Így a rögzített modellcsomag és MRX forrás az eredeti helyükről, ellenőrzéssel letölthető. Három helyi motorpróba sikerült, a nyolc felületpróba Qt hiányában kimaradt. Az első Core CI a régi, rejtett gombot váró előnézeti teszt miatt piros lett; a teszt az új láthatósági állapotot ellenőrzi. A [#108-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/108) mindkét kézikönyvet és a fejlesztői útmutatót frissíti; a Python-környezet és médiaeszközök telepítése továbbra is külső lépés.
 
 ## Következő mérföldkövek
 
