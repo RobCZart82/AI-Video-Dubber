@@ -42,7 +42,7 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A kiadási leltár hibaállapotot ad az ismeretlen vagy üres Python-csomag licencmetaadatokra. A [#100-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/100) célzott próbával és dokumentációval rögzíti, hogy a hiányos metaadat ne maradjon észrevétlen; a metaadat megléte önmagában nem terjesztési engedély. A helyi leltár 7 csomagból 1-nél, a setuptools-nél `UNKNOWN` licencadatot talált, ezért 1-es kilépési kódot ad; ezt kiadás előtt kézzel kell tisztázni.
 
-2026-12-17 — A kiadási leltár `--bundle` kapcsolója egy kibontott telepítő-előkészítő mappa fájljairól relatív útvonalas méret- és SHA-256 jegyzéket készít. A [#101-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/101) tesztekkel és dokumentációval rögzíti, hogy ez a staging tartalmát azonosítja, de önmagában nem igazolja a telepített alkalmazást vagy a licenceket.
+2026-12-17 — A kiadási leltár `--bundle` kapcsolója egy kibontott telepítő-előkészítő mappa fájljairól relatív útvonalas méret- és SHA-256 jegyzéket készít. Kilenc célzott teszt sikerült. A [#101-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/101) dokumentálja, hogy ez a staging tartalmát azonosítja, de önmagában nem igazolja a telepített alkalmazást vagy a licenceket; natív `.pkg`/`.exe` csomagokat előbb ki kell bontani.
 
 ## Következő mérföldkövek
 
