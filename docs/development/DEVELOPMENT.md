@@ -38,7 +38,7 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A [#98-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/98) a magyar és angol felhasználói kézikönyvben dokumentálja az előellenőrzés egy másodperces hangsáv–videó hossztűrését, a nagyobb eltérésnél történő leállást és a hosszabb sávon alapuló tárhelybecslést. A becslés közelítő jellegét is jelzi.
 
-2026-12-17 — A kiadási leltár a telepített Python-csomagokban talált licenc- és NOTICE-fájlok méretét és SHA-256 értékét is rögzíti, és hiányzó fájlt jelez. Ez a vizsgált környezet bizonyítéka, nem azonosítja az installer tartalmát, és nem igazolja a terjesztési jogokat. A változtatás PR-ja: folyamatban.
+2026-12-17 — A [#99-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/99) a kiadási leltárban rögzíti a telepített Python-csomagok licenc- és NOTICE-fájljainak jelenlétét, méretét és SHA-256 értékét. Hat célzott teszt sikerült; a helyi leltár hét csomagot és hét fájlt talált, leltárhibát nem jelzett. Ez a vizsgált környezet bizonyítéka, nem azonosítja az installer tartalmát, és nem igazolja a terjesztési jogokat.
 
 ## Következő mérföldkövek
 
