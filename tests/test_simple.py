@@ -138,13 +138,13 @@ class SimpleTests(unittest.TestCase):
                 w.source_edit.setText(str(source))
                 with patch.object(w.process, "start") as launch, \
                      patch("source.media_preflight.probe_audio_tracks", return_value=tracks), \
-                     patch("source.simple.QInputDialog.getItem") as choose, \
+                     patch("source.simple.QInputDialog") as choose_dialog, \
                      patch("source.simple.QMessageBox.warning") as warn:
                     w.start.click()
                     warn.assert_not_called()
                     self.assertEqual(launch.call_args.args[1][-2:],
                                      ["--audio-stream-index", str(selected_index)])
-                    choose.assert_not_called()
+                    choose_dialog.getItem.assert_not_called()
                 w.cleanup_cancel()
                 w.close()
 
@@ -165,12 +165,12 @@ class SimpleTests(unittest.TestCase):
             selected_label = "Track 2 · und · aac · 2 ch"
             with patch.object(w.process, "start") as launch, \
                  patch("source.media_preflight.probe_audio_tracks", return_value=tracks), \
-                 patch("source.simple.QInputDialog.getItem",
-                       return_value=(selected_label, True)) as choose, \
+                 patch("source.simple.QInputDialog") as choose_dialog, \
                  patch("source.simple.QMessageBox.warning") as warn:
+                choose_dialog.getItem.return_value = (selected_label, True)
                 w.start.click()
                 warn.assert_not_called()
-                choose.assert_called_once()
+                choose_dialog.getItem.assert_called_once()
                 self.assertEqual(launch.call_args.args[1][-2:], ["--audio-stream-index", "2"])
             w.cleanup_cancel()
             w.close()
