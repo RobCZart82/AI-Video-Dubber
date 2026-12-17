@@ -27,9 +27,10 @@ A feliratot a külön fejlesztői munkafolyamatban javíthatod a felolvasás el�
 
 ## Elérhetőség
 
-Az Apple Silicon teszttelepítőben a Beállítások menüből csatlakoztatható
-az előkészített helyi szinkronmotor. A modellek és a külső programok továbbra
-is szükségesek. A Windows x64 telepítő hangpróbát kínál.
+Az Apple Silicon és Windows x64 mérnöki előzetesben a Beállításokból
+csatlakoztatható az előkészített helyi szinkronmotor. A modellek és a külső
+programok továbbra is szükségesek; a teljes Windows-folyamatot fizikai gépen
+még nem ellenőriztük.
 [Lépések](user/USER_MANUAL_HU.md)
 
 ## Dokumentáció
