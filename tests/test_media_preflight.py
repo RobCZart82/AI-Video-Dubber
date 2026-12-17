@@ -66,10 +66,27 @@ class MediaPreflightTests(unittest.TestCase):
         self.assertEqual(result["duration_seconds"], 10)
         self.assertEqual(result["audio_duration_seconds"], 10)
 
+    def test_uses_picture_duration_when_format_duration_is_missing(self):
+        self.metadata["format"] = {}
+        self.metadata["streams"][1].pop("duration")
+        result = inspect_media(self.video, self.root)
+        self.assertEqual(result["duration_seconds"], 10)
+        self.assertEqual(result["audio_duration_seconds"], 10)
+
+    def test_rejects_missing_video_and_container_duration(self):
+        self.metadata["format"] = {}
+        self.metadata["streams"][0].pop("duration")
+        with self.assertRaisesRegex(ValueError, "Could not read the video duration"):
+            inspect_media(self.video, self.root)
+
     def test_selects_requested_audio_stream(self):
         result = inspect_media(self.video, self.root, audio_stream_index=2)
         self.assertEqual(result["audio_stream_index"], 2)
         self.assertEqual(result["audio_channels"], 1)
+
+    def test_rejects_missing_selected_audio_stream(self):
+        with self.assertRaisesRegex(ValueError, "Selected audio stream 99 does not exist"):
+            inspect_media(self.video, self.root, audio_stream_index=99)
 
     def test_rejects_missing_audio(self):
         self.metadata["streams"] = self.metadata["streams"][:1]

@@ -1,4 +1,4 @@
-# Dependency inventory · 2026-12-13
+# Dependency inventory · 2026-12-17
 
 The repository includes project sources, examples and selected third-party
 notices. Model weights and private backups are separate. See the

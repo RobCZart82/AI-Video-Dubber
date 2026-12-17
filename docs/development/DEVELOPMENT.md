@@ -28,7 +28,9 @@ A [#91-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/91) az előelle
 
 A [#92-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/92) grafikus felületi regressziókkal ellenőrizte, hogy az alkalmazás mindkét sáv-sorrendben az egyetlen angol címkéjű hangsávot választja, hiányzó nyelvcímkéknél pedig a felhasználó által választott abszolút stream indexet adja tovább. Az első Core-futás a feldolgozás állapotában bezárt tesztablak figyelmeztető párbeszédénél akadt el; a teszt lezárás előtt tiszta állapotba állítja az ablakot. A javított Core, macOS és Windows CI zöld lett, a PR beolvadt.
 
-A [#93-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/93) szintetikus, két hangsávos MP4-en ellenőrzi, hogy a megadott abszolút stream indexhez tartozó dekódolt PCM jut el a Whisper parancshoz. A próbában a két hangsáv PCM-je eltérő; a PR-ellenőrzés folyamatban van.
+A [#93-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/93) szintetikus, két hangsávos MP4-en ellenőrizte, hogy a megadott abszolút stream indexhez tartozó dekódolt PCM jut el a Whisper parancshoz. A két hangsáv PCM-je eltérő; a Core, macOS és Windows CI zöld lett, a PR beolvadt.
+
+A [#94-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/94) az előellenőrzés hiányos FFprobe-metaadatainak visszaesési és hibaeseteit ellenőrzi: fájlszintű, majd képsáv-hossz használata, hiányzó hossz és érvénytelen stream index. A függőségi leltár keltezése is frissült; a PR-ellenőrzés folyamatban van.
 
 ## Következő mérföldkövek
 
