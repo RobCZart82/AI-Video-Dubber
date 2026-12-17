@@ -26,7 +26,7 @@ A [#90-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/90) egységesí
 
 A [#91-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/91) az előellenőrzésben összeveti a kijelölt hangsáv és a videó hosszát: egy másodpercnél nagyobb eltérésnél érthető hibával leáll, kisebb eltérésnél pedig a hosszabb sávval számol a tárhelybecslés. Az FFprobe hiányos stream-metaadata esetén a fájl hosszára támaszkodik. A Core, macOS és Windows CI zöld lett, a PR beolvadt.
 
-A [#92-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/92) grafikus felületi regressziókkal ellenőrzi, hogy az alkalmazás mindkét sáv-sorrendben az egyetlen angol címkéjű hangsávot választja, hiányzó nyelvcímkéknél pedig a felhasználó által választott abszolút stream indexet adja tovább. Az első Core-futás a tesztben megnyílt Qt-választóablaknál elakadt; a teszt most a teljes párbeszédosztályt helyettesíti. A friss CI-futás eredménye még várat magára.
+A [#92-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/92) grafikus felületi regressziókkal ellenőrzi, hogy az alkalmazás mindkét sáv-sorrendben az egyetlen angol címkéjű hangsávot választja, hiányzó nyelvcímkéknél pedig a felhasználó által választott abszolút stream indexet adja tovább. Az első Core-futás a feldolgozás állapotában bezárt tesztablak figyelmeztető párbeszédénél akadt el. A teszt most lezárás előtt tiszta állapotba állítja az ablakot; az új CI-futás eredménye még várat magára.
 
 ## Következő mérföldkövek
 

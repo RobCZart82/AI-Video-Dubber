@@ -146,6 +146,7 @@ class SimpleTests(unittest.TestCase):
                                      ["--audio-stream-index", str(selected_index)])
                     choose_dialog.getItem.assert_not_called()
                 w.cleanup_cancel()
+                w.state = "done"
                 w.close()
 
     def test_asks_when_audio_language_tags_are_missing(self):
@@ -173,6 +174,7 @@ class SimpleTests(unittest.TestCase):
                 choose_dialog.getItem.assert_called_once()
                 self.assertEqual(launch.call_args.args[1][-2:], ["--audio-stream-index", "2"])
             w.cleanup_cancel()
+            w.state = "done"
             w.close()
 
 
