@@ -304,15 +304,17 @@ executables and embeds machine-specific paths. Never publish that package.
 The worker modules are staged in worker/source inside the app. Keep the
 external runtime and models in place for the lifetime of the test.
 
-### Session-only connection in the 0.1.8 Apple Silicon preview
+### Session-only connection in the native previews
 
-The normal Mac package includes the Python worker sources. In Settings,
-connect your own trusted local-runtime.json using the schema above and
-confirm with OK. Paths are read once and remain in memory. Cancel discards
-changes. Disconnect or quit to clear them. The file check covers presence
-and executable permissions, not authenticity or Python dependency versions.
-Verify the model set separately. The optional private build still uses its
-embedded configuration. Windows installers remain voice-only.
+The Mac and Windows packages include the Python worker sources. In Settings,
+connect your own trusted `local-runtime.json` using the schema above and confirm
+with OK. Windows tool files normally end in `.exe`; list the folders that
+contain those executables in `bins`. Paths are read once and remain in memory.
+Cancel discards changes. Disconnect or quit to clear them. The file check covers
+presence and executable permissions, not authenticity or Python dependency
+versions. Verify the model set separately. The optional private Mac build still
+uses its embedded configuration. Full Windows processing still requires a
+physical-machine integration test.
 
 ### CI triggers
 

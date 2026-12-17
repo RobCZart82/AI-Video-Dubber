@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from source.local_engine import load_engine
+from source.local_engine import load_engine, tool_path
 
 
 class EngineTests(unittest.TestCase):
@@ -45,6 +45,27 @@ class EngineTests(unittest.TestCase):
         (root / "ffprobe").unlink()
         with self.assertRaisesRegex(ValueError, "ffprobe"):
             load_engine(self.path)
+
+    def test_windows_executable_suffixes(self):
+        root = self.path.parent
+        config = dict(self.config, python=str(root / "python.exe"))
+        self.path.write_text(json.dumps(config))
+        (root / "python.exe").touch()
+        (root / "python.exe").chmod(0o755)
+        for name in ("whisper-cli", "whisper-vad-speech-segments", "ffmpeg", "ffprobe"):
+            binary = root / (name + ".exe")
+            binary.touch()
+            binary.chmod(0o755)
+        for name in ("whisper/ggml-base.en.bin", "vad/ggml-silero-v5.1.2.bin",
+                     "imre/hu_HU-imre-medium.onnx", "imre/hu_HU-imre-medium.onnx.json",
+                     "opus/config.json", "opus/pytorch_model.bin", "opus/source.spm",
+                     "opus/target.spm", "opus/vocab.json", "mrx.py",
+                     "checkpoints/default_mrx_pre_trained_weights.pth"):
+            file = root / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b"x")
+        self.assertEqual(load_engine(self.path, windows=True), config)
+        self.assertEqual(tool_path([str(root)], "ffprobe", windows=True), root / "ffprobe.exe")
 
 
 class ConnectionTests(unittest.TestCase):

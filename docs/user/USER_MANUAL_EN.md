@@ -6,11 +6,13 @@
 
 ## 1. Before you start
 
-Both installers support Imre voice tests. Windows x64 remains voice-only.
-On Apple Silicon, after [local setup](../development/DEVELOPER_GUIDE.md),
-choose **Settings → Local dubbing engine → Connect…**. Select only your
-own trusted `local-runtime.json` because its paths determine which programs
-run. Confirm with **OK**. Reconnect after restarting. **Disconnect** keeps your files.
+Both installers support Imre voice tests. The engineering previews can connect
+to a separately prepared local engine on Apple Silicon or Windows x64; the
+complete Windows video workflow has not yet been validated on a physical
+machine. After [local setup](../development/DEVELOPER_GUIDE.md), choose
+**Settings → Local dubbing engine → Connect…**. Select only your own trusted
+`local-runtime.json` because its paths determine which programs run. Confirm
+with **OK**. Reconnect after restarting. **Disconnect** keeps your files.
 
 Use a video you are entitled to process and keep the original.
 

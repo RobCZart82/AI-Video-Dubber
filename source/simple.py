@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QTool
                                QPlainTextEdit, QProgressBar, QGridLayout, QLineEdit,
                                QInputDialog)
 
-from .local_engine import load_engine
+from .local_engine import load_engine, tool_path
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -525,8 +525,7 @@ class SimpleWindow(QWidget):
             from .media_preflight import probe_audio_tracks
             ffprobe = "ffprobe"
             if self.runtime:
-                ffprobe = next((str(Path(folder) / "ffprobe") for folder in self.runtime["bins"]
-                                if (Path(folder) / "ffprobe").is_file()), ffprobe)
+                ffprobe = str(tool_path(self.runtime["bins"], "ffprobe") or ffprobe)
             tracks = probe_audio_tracks(source, ffprobe)
             supported = [track for track in tracks if track["channels"] in (1, 2)]
             if not supported:
