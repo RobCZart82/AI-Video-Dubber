@@ -80,6 +80,7 @@ installed application.
 The native preview build writes this manifest beside the app and the CI
 packaging workflow writes a SHA-256 file beside each preview installer. On
 macOS, CI also installs the PKG, checks its installer receipt and launches the
-installed app's smoke check; Windows CI installs the EXE and launches its
-smoke check. These are engineering-preview evidence artifacts, not release
-authorization or substitutes for clean physical-machine testing.
+installed app's smoke check; Windows CI installs the EXE, launches its smoke
+check and verifies that the uninstaller removes the app executable. These are
+engineering-preview evidence artifacts, not release authorization or
+substitutes for clean physical-machine testing.
