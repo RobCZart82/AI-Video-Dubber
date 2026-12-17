@@ -80,7 +80,7 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — Készült egy kitölthető, vak A/B hangértékelő lap az első béta minőségi próbáihoz. Rögzíti a jogtisztaságot, mintát és futási környezetet, az A/B sorrend elrejtését, az időponttal jelölt hallásészleléseket, a kritikus fordítási hibákat és a megmaradt korlátokat. A súlyos hibát külön kezeli, nem átlagolja el; a privát hang és kitöltött lap a repository-n kívül marad. Dokumentációs változtatás; `git diff --check` sikeres, programteszt nem alkalmazható. Valós értékelés még nem készült. A [#119-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/119) minden CI-ellenőrzéssel zölden beolvadt az `f98083c` commitban.
 
-2026-12-17 — A vak A/B értékelőlap bekerült a főágba. A kiadási hangminőségi kapu továbbra is nyitott: szükséges legalább egy jogtisztán használható, felülvizsgált valós mintán elvégzett és időpontokkal dokumentált emberi értékelés; a kiértékelőlap önmagában nem minőségi bizonyíték. Eddig ilyen értékelés nem készült, a magánmédia nem került a repository-ba. A [#120-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/120) rögzíti a naprakész állapotot; ellenőrzései futnak.
+2026-12-17 — A vak A/B értékelőlap bekerült a főágba. A kiadási hangminőségi kapu továbbra is nyitott: szükséges legalább egy jogtisztán használható, felülvizsgált valós mintán elvégzett és időpontokkal dokumentált emberi értékelés; a kiértékelőlap önmagában nem minőségi bizonyíték. Eddig ilyen értékelés nem készült, a magánmédia nem került a repository-ba. A [#120-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/120) minden ellenőrzése zölden beolvadt a `3ff7801` commitban.
 
 ## Következő mérföldkövek
 
