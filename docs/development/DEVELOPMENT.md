@@ -58,6 +58,8 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — Helyi motor nélkül az előzetesben látható az **AI-modellek előkészítése…** gomb; csatlakozáskor eltűnik. Így a rögzített modellcsomag és MRX forrás az eredeti helyükről, ellenőrzéssel letölthető. Három helyi motorpróba sikerült, a nyolc felületpróba Qt hiányában kimaradt. Az első Core CI a régi, rejtett gombot váró előnézeti teszt miatt piros lett; a teszt az új láthatósági állapotot ellenőrzi. A [#108-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/108) mindkét kézikönyvet és a fejlesztői útmutatót frissíti; a Python-környezet és médiaeszközök telepítése továbbra is külső lépés.
 
+2026-12-17 — A Windows `local-runtime.json` teljes sémáját és egy másolható példát hozzáadtuk a magyar és angol technikai útmutatóhoz. A [#109-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/109) különválasztja a modellen belüli előkészítő gombot a külső Python-környezet és eszközök telepítésétől; a fizikai Windows-próba továbbra is nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

@@ -308,15 +308,31 @@ external runtime and models in place for the lifetime of the test.
 
 ### Session-only connection in the native previews
 
-The Mac and Windows packages include the Python worker sources. In Settings,
-connect your own trusted `local-runtime.json` using the schema above and confirm
-with OK. Windows tool files normally end in `.exe`; list the folders that
-contain those executables in `bins`. Paths are read once and remain in memory.
-Cancel discards changes. Disconnect or quit to clear them. The file check covers
-presence and executable permissions, not authenticity or Python dependency
-versions. Verify the model set separately. The optional private Mac build still
-uses its embedded configuration. Full Windows processing still requires a
-physical-machine integration test.
+The Mac and Windows packages include the Python worker sources. Prepare a
+separate Python environment with `requirements.txt`, and install or build
+`whisper-cli`, `whisper-vad-speech-segments`, `ffmpeg` and `ffprobe`. The
+preview's **Prepare AI models…** action downloads only the pinned model files
+and MRX source; it does not install this environment or these tools.
+
+Create a trusted `local-runtime.json` with absolute paths. For example, on
+Windows:
+
+```json
+{
+  "python": "C:/avd/.venv/Scripts/python.exe",
+  "assets": "D:/avd/assets",
+  "mrx": "D:/avd/mrx",
+  "bins": ["C:/avd/tools/bin"]
+}
+```
+
+The `bins` folder must contain all four tools; Windows names normally end in
+`.exe`. In Settings, connect this file and confirm with **OK**. Paths are read
+once and remain in memory. Cancel discards changes. Disconnect or quit to clear
+them. The file check covers presence and executable permissions, not
+authenticity or Python dependency versions. Verify the model set separately.
+The optional private Mac build still uses its embedded configuration. Full
+Windows processing still requires a physical-machine integration test.
 
 ### CI triggers
 
