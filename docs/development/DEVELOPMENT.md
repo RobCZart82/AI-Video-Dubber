@@ -32,7 +32,7 @@ A [#93-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/93) szintetikus
 
 A [#94-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/94) az előellenőrzés hiányos FFprobe-metaadatainak visszaesési és hibaeseteit ellenőrizte: fájlszintű, majd képsáv-hossz használata, hiányzó hossz és érvénytelen stream index. A függőségi leltár keltezése is frissült; a Core, macOS és Windows CI zöld lett, a PR beolvadt.
 
-A [#95-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/95) valós FFmpeg/FFprobe által előállított két hangsávos MP4-en ellenőrzi a kijelölt stream indexet, csatornaszámot, nyelvcímkéket, hosszt és szabadhely-becslést. A PR-ellenőrzés folyamatban van.
+A [#95-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/95) valós FFmpeg/FFprobe által előállított két hangsávos MP4-en ellenőrzi a kijelölt stream indexet, csatornaszámot, nyelvcímkéket, hosszt és szabadhely-becslést. Az első Core-futásban a teszt a törölt ideiglenes fájl méretét kérte le; a javítás már bekerült, az új CI-ellenőrzések futnak.
 
 ## Következő mérföldkövek
 
