@@ -4,9 +4,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from source.assets import check
-from source.dub import cues, export, ff, probe, preserved_bed, language_code
+from source.dub import cues, export, ff, probe, preserved_bed, language_code, main as dub_main
 from source.translate import key, stamp
 
 
@@ -123,6 +124,39 @@ class Tests(unittest.TestCase):
                     "-map", stream, "-c", "copy", "-f", "hash", "-"])
 
             self.assertEqual(digest(v, f"0:{selected['index']}"), digest(o, "0:a:0"))
+
+    def test_transcribe_receives_selected_audio_stream(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            video, expected, output = (root / "multi.mp4", root / "expected.wav",
+                                       root / "selected.srt")
+            ff("-f", "lavfi", "-i", "color=s=128x72:d=2",
+               "-f", "lavfi", "-i", "sine=frequency=440:d=2",
+               "-f", "lavfi", "-i", "sine=frequency=880:d=2",
+               "-map", "0:v:0", "-map", "1:a:0", "-map", "2:a:0",
+               "-metadata:s:a:0", "language=fra", "-metadata:s:a:1", "language=eng",
+               "-c:v", "mpeg4", "-c:a", "aac", video)
+            selected = [track for track in probe(video) if track["codec_type"] == "audio"][1]
+            ff("-i", video, "-map", f"0:{selected['index']}", "-ar", "16000", "-ac", "1",
+               "-c:a", "pcm_s16le", expected)
+            observed = {}
+            real_run = sp.run
+
+            def run(command, *args, **kwargs):
+                if command[0] == "whisper-cli":
+                    base = Path(command[command.index("-of") + 1])
+                    observed["pcm"] = Path(command[command.index("-f") + 1]).read_bytes()
+                    base.with_suffix(".srt").write_text(
+                        "1\n00:00:00,000 --> 00:00:01,000\nhello\n", encoding="utf-8")
+                    return None
+                return real_run(command, *args, **kwargs)
+
+            with patch("source.dub.sp.run", side_effect=run), \
+                 patch("sys.argv", ["source.dub", "transcribe", str(video), "unused-model",
+                                    str(output), "--audio-stream-index", str(selected["index"])]):
+                dub_main()
+            self.assertEqual(observed["pcm"], expected.read_bytes())
+            self.assertIn("hello", output.read_text(encoding="utf-8"))
 
     def test_preserved_export(self):
         import wave
