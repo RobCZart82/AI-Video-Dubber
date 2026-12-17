@@ -26,11 +26,28 @@ class InventoryTests(unittest.TestCase):
 
     def test_unknown_group_and_metadata(self):
         package = SimpleNamespace(metadata={"Name": "demo", "License-Expression": "MIT"},
-                                  version="1", files=[Path("demo/LICENSE.txt")])
+                                  version="1", files=[Path("demo/LICENSE.txt")],
+                                  locate_file=lambda item: Path("/missing/LICENSE.txt"))
         report = inventory({"new/model": {}}, None, [package])
         self.assertTrue(report["issues"])
         self.assertEqual(report["assets"][0]["integrity"], "not_checked")
-        self.assertEqual(report["packages"][0]["notice_files"], ["demo/LICENSE.txt"])
+        self.assertEqual(report["packages"][0]["notice_files"], [
+            {"path": "demo/LICENSE.txt", "status": "missing"}
+        ])
+
+    def test_notice_files_include_size_and_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            notice = Path(tmp) / "LICENSE.txt"
+            notice.write_bytes(b"MIT License\n")
+            package = SimpleNamespace(
+                metadata={"Name": "demo", "License": "MIT"}, version="1",
+                files=[Path("demo/LICENSE.txt")], locate_file=lambda item: notice,
+            )
+            report = inventory({}, None, [package])
+        record = report["packages"][0]["notice_files"][0]
+        self.assertEqual(record["status"], "found")
+        self.assertEqual(record["size"], len(b"MIT License\n"))
+        self.assertEqual(record["sha256"], hashlib.sha256(b"MIT License\n").hexdigest())
 
     def test_external_tool_fingerprint_and_version(self):
         with tempfile.TemporaryDirectory() as tmp:

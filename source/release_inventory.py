@@ -88,11 +88,31 @@ def inventory(entries, folder, packages, tools=None):
     for package in packages:
         info = package.metadata
         license_id = info.get("License-Expression") or info.get("License")
+        notices = []
+        for item in package.files or ():
+            if not item.name.lower().startswith(("license", "copying", "notice")):
+                continue
+            notice = {"path": str(item)}
+            try:
+                path = package.locate_file(item)
+                if path.is_file():
+                    notice["status"] = "found"
+                    notice["size"] = path.stat().st_size
+                    checksum = hashlib.sha256()
+                    with path.open("rb") as stream:
+                        for part in iter(lambda: stream.read(1024 * 1024), b""):
+                            checksum.update(part)
+                    notice["sha256"] = checksum.hexdigest()
+                else:
+                    notice["status"] = "missing"
+            except OSError as exc:
+                notice["status"] = "inspection_error"
+                notice["inspection_error"] = str(exc)
+            notices.append(notice)
         installed.append({
             "name": info["Name"], "version": package.version,
             "license_metadata": license_id if license_id and len(license_id) <= 150 else None,
-            "notice_files": sorted(str(p) for p in package.files or ()
-                                   if p.name.lower().startswith(("license", "copying", "notice"))),
+            "notice_files": sorted(notices, key=lambda x: x["path"].casefold()),
         })
     return {"platform": platform.system(), "machine": platform.machine(),
             "python": platform.python_version(), "assets": assets,
