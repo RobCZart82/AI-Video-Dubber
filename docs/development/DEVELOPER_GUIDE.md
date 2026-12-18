@@ -405,6 +405,11 @@ completed transcription and translation stages can be reused after interruption.
 
 ### Using reviewed subtitles
 
+Simple Mode can also use the pair. Select the video, then choose **Choose
+reviewed subtitles…** from the gear menu. The selection is session-only and
+clears when the source video changes. Choose **Use automatic subtitles** to
+switch back. The pipeline checks the selected audio duration when processing starts.
+
 To prepare draft files with the local models, use
 
 ```sh

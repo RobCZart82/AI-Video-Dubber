@@ -61,6 +61,12 @@ STRINGS = {
     "target": ("Target language: Hungarian", "Célnyelv: magyar"),
     "start": ("Dub video…", "Videó szinkronizálása…"),
     "settings": ("Settings", "Beállítások"),
+    "review_files": ("Choose reviewed subtitles…", "Lektorált feliratok kiválasztása…"),
+    "review_source": ("Choose reviewed English SRT", "Lektorált angol SRT kiválasztása"),
+    "review_target": ("Choose reviewed Hungarian SRT", "Lektorált magyar SRT kiválasztása"),
+    "review_auto": ("Use automatic subtitles", "Automatikus feliratok használata"),
+    "review_active": ("Reviewed subtitles selected", "Lektorált feliratok kiválasztva"),
+    "review_invalid": ("The subtitle pair could not be used.", "A feliratpár nem használható."),
     "about": ("About", "Névjegy"),
     "language": ("Interface language", "Felület nyelve"),
     "assets": ("Local models folder", "Helyi modellek mappája"),
@@ -251,6 +257,7 @@ class SimpleWindow(QWidget):
         default = "hu" if QLocale.system().language() == QLocale.Language.Hungarian else "en"
         self.lang = self.settings.value("language", default)
         self.video = None
+        self.reviewed_pair = None
         self.output = None
         self.state = "ready"
         self.model_root = (Path(model_root) if model_root is not None else
@@ -298,6 +305,8 @@ class SimpleWindow(QWidget):
         self.menu = QMenu(self.gear)
         self.settings_action = self.menu.addAction("", self.preferences)
         self.voice_action = self.menu.addAction("", self.show_voice)
+        self.review_action = self.menu.addAction("", self.choose_reviewed_subtitles)
+        self.auto_action = self.menu.addAction("", self.use_automatic_subtitles)
         self.about_action = self.menu.addAction("", self.about)
         self.gear.setMenu(self.menu)
         self.gear.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -405,6 +414,10 @@ class SimpleWindow(QWidget):
         hu = self.lang == "hu"
         self.voice_action.setText(self.tr_key("voice"))
         self.voice_action.setEnabled(not busy)
+        self.review_action.setText(self.tr_key("review_files"))
+        self.review_action.setEnabled(not busy and self.video is not None)
+        self.auto_action.setText(self.tr_key("review_auto"))
+        self.auto_action.setEnabled(not busy and self.reviewed_pair is not None)
         if self.preview:
             self.setup_button.setVisible(not self.runtime and not self.bundle_error)
             self.notice.setText(("Helyi teszt · Angol → magyar · Minden beszélő ugyanazt a hangot kapja" if hu else
@@ -442,6 +455,8 @@ class SimpleWindow(QWidget):
         self.cancel_button.setEnabled(busy and not self.stop_requested and self.stage < 6)
         if self.state == "running" and self.stop_requested:
             self.status.setText(self.tr_key("stopping"))
+        if self.reviewed_pair and not busy:
+            self.status.setText(f"{self.status.text()}\n{self.tr_key('review_active')}")
 
     def preferences(self):
         dialog = QDialog(self)
@@ -539,7 +554,10 @@ class SimpleWindow(QWidget):
 
     def source_changed(self, value):
         source = Path(value) if value.strip() else None
-        self.video = source if source and source.suffix.lower() == ".mp4" else None
+        video = source if source and source.suffix.lower() == ".mp4" else None
+        if video != self.video:
+            self.reviewed_pair = None
+        self.video = video
         auto = self.save_edit.text() in ("", self.suggested_path)
         self.suggested_path = (str(self.video.with_name(self.video.stem + "-HU.mp4"))
                                if self.video else "")
@@ -551,6 +569,36 @@ class SimpleWindow(QWidget):
         self.output = None
         self.state = "bundle_failed" if self.bundle_error else "ready"
         self.refresh()
+
+    def choose_reviewed_subtitles(self):
+        if self.video is None or self.state in ("running", "preparing"):
+            return
+        initial = self.reviewed_pair or (self.video, self.video)
+        source, _ = QFileDialog.getOpenFileName(self, self.tr_key("review_source"),
+                                               str(initial[0]), "SRT (*.srt)")
+        if not source:
+            return
+        target, _ = QFileDialog.getOpenFileName(self, self.tr_key("review_target"),
+                                               str(initial[1]), "SRT (*.srt)")
+        if not target:
+            return
+        try:
+            pair = tuple(Path(p).expanduser().resolve() for p in (source, target))
+            if pair[0] == pair[1] or any(p.suffix.lower() != ".srt" for p in pair):
+                raise ValueError("Choose two different SRT files")
+            from .pipeline import reviewed_subtitles
+            reviewed_subtitles(*pair, None)
+        except (OSError, ValueError, RuntimeError) as exc:
+            QMessageBox.warning(self, self.tr_key("review_files"), self.tr_key("review_invalid") + "\n" + str(exc))
+            return
+        self.reviewed_pair = pair
+        self.paths_changed()
+
+    def use_automatic_subtitles(self):
+        if self.state in ("running", "preparing"):
+            return
+        self.reviewed_pair = None
+        self.paths_changed()
 
     def choose_video(self):
         path, _ = QFileDialog.getOpenFileName(self, self.tr_key("video"),
@@ -624,6 +672,13 @@ class SimpleWindow(QWidget):
         except (ValueError, RuntimeError, OSError):
             QMessageBox.warning(self, self.windowTitle(), self.tr_key(error))
             return
+        if self.reviewed_pair:
+            try:
+                from .pipeline import reviewed_subtitles
+                reviewed_subtitles(*self.reviewed_pair, None)
+            except (OSError, ValueError, RuntimeError) as exc:
+                QMessageBox.warning(self, self.tr_key("review_files"), self.tr_key("review_invalid") + "\n" + str(exc))
+                return
         try:
             from .media_preflight import probe_audio_tracks
             ffprobe = "ffprobe"
@@ -678,10 +733,14 @@ class SimpleWindow(QWidget):
             python = self.runtime["python"]
             assets, mrx = self.runtime["assets"], self.runtime["mrx"]
             self.configure_runtime_process(self.runtime)
-        self.process.start(python, ["-m", "source.pipeline", str(source),
-                           str(Path(assets).resolve()), str(Path(mrx).resolve()), str(self.output),
-                           "--resume", "--cancel-file", str(Path(self.cancel_dir.name) / "stop"),
-                           "--audio-stream-index", str(audio_stream_index)])
+        args = ["-m", "source.pipeline", str(source),
+                str(Path(assets).resolve()), str(Path(mrx).resolve()), str(self.output),
+                "--resume", "--cancel-file", str(Path(self.cancel_dir.name) / "stop")]
+        if self.reviewed_pair:
+            args.extend(("--reviewed-source", str(self.reviewed_pair[0]),
+                         "--reviewed-target", str(self.reviewed_pair[1])))
+        args.extend(("--audio-stream-index", str(audio_stream_index)))
+        self.process.start(python, args)
 
     def request_stop(self):
         if self.state != "running" or self.stop_requested or self.stage >= 6 or self.cancel_dir is None:

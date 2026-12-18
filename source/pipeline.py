@@ -81,7 +81,7 @@ def save_review_drafts(folder, source, target, transcription_audit):
 
 
 def reviewed_subtitles(source_path, target_path, audio_seconds):
-    """Load a reviewed pair and check its timing against the source audio."""
+    """Check a reviewed pair, including the audio duration when known."""
     from .dub import cues
     from .translation_review import review
 
@@ -92,7 +92,7 @@ def reviewed_subtitles(source_path, target_path, audio_seconds):
     source_text = Path(source_path).read_text(encoding="utf-8-sig")
     target_text = Path(target_path).read_text(encoding="utf-8-sig")
     source, target = cues(source_text), cues(target_text)
-    if source[-1][1] > round(audio_seconds * 1000):
+    if audio_seconds is not None and source[-1][1] > round(audio_seconds * 1000):
         raise ValueError("Reviewed subtitles extend beyond the selected audio")
     timing = review(source, target)
     if timing["uncovered_source_ms"] or timing["target_outside_source_ms"]:
