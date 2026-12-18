@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .translation_review import review_files
 from .dub import cues
+from .version import VERSION
 
 from PySide6.QtCore import QProcess, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -183,7 +184,7 @@ class Window(QWidget):
             lambda: QMessageBox.about(
                 self,
                 "About AI Video Dubber",
-                "AI Video Dubber  0.1.10-dev\nRobCZart\n\nLocal English to Hungarian dubbing\nGPL-3.0-or-later",
+                f"AI Video Dubber  {VERSION}\nRobCZart\n\nLocal English to Hungarian dubbing\nGPL-3.0-or-later",
             )
         )
         header.addWidget(about)

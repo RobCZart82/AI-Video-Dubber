@@ -202,6 +202,10 @@ A 298 helyi tesztből 297 sikerült, a külön modellfüggő beszélőpróba kim
 
 Apple Silicon gépen a valódi motorral és médiaeszközökkel épített PKG elkészült. A kibontott csomagból a felület és a beágyazott motor indítópróbája sikerült. A tényleges rendszerszintű telepítést a CI tiszta futtatója ellenőrzi. A CI beágyazott csomagjában a médiaeszközök tesztpéldányok, így ez a próba a telepítést és az indítást igazolja. A fizikai Windows-videópróba, a hallgatás és a terjesztési feltételek felülvizsgálata nyitott.
 
+2026-12-18 — A #152 PR mind az öt ellenőrzéssel zölden beolvadt a `4567509` commitban. A natív előnézet most megadott buildverziót jeleníthet meg. A telepítőépítő az elkészült alkalmazás verzióadatait használja. A macOS csomagnyugta a numerikus részt, a Windows telepítő a teljes verziót rögzíti. A telepítési próbák az alkalmazás verzióját és a telepítő verzióadatait is ellenőrzik. A módosítások a [#153-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/153) részei.
+
+Apple Silicon gépen a `0.1.0-beta.1` jelölésű előnézet és PKG elkészült. A kibontott alkalmazás helyes verzióval indult, eltérő elvárt verzióval a próba hibát jelzett. A csomagnyugta verziója `0.1.0`. A 302 helyi tesztből 301 sikerült, a külön modellfüggő beszélőpróba kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült. A verziójelölés nem hoz létre kiadási címkét, a teljes kiadási és minőségi ellenőrzés továbbra is nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

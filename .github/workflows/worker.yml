@@ -67,16 +67,16 @@ jobs:
         shell: bash
         run: |
           python packaging/build.py --worker-dir "$RUNNER_TEMP/avd-worker" \
-            --tools-dir "$RUNNER_TEMP/avd-tools"
+            --tools-dir "$RUNNER_TEMP/avd-tools" --build-version 0.1.0-beta.1
       - if: runner.os == 'macOS'
         name: Install and test the integrated preview package
         run: |
-          bash packaging/mac.sh
+          python packaging/build_installer.py
           bash packaging/test_installer.sh --bundled
       - if: runner.os == 'Windows'
         name: Install and test the integrated preview package
         shell: pwsh
         run: |
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows.iss
+          python packaging/build_installer.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & .\packaging\test_installer.ps1 -Bundled
