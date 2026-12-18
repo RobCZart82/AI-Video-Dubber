@@ -1,6 +1,6 @@
 # AI Video Dubber — User manual (English)
 
-**0.1.10-dev · 2026-12-17 · Preview manual**
+**0.1.10-dev · 2026-12-18 · Preview manual**
 
 [Home](../../README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
 
@@ -25,6 +25,8 @@ Use a video you are entitled to process and keep the original.
 Open the gear menu and choose **Test Imre’s voice**. Click **Create voice sample…**, choose where to save the WAV file, then click **Open voice sample** to listen. No video is required.
 
 ## 2. Create a dub in Simple Mode
+
+![Simple Mode in the development build, before selecting a video](images/simple-en.png)
 
 1. Open **Settings** from the gear at the top right. English and Hungarian change the interface language only.
 2. Enter the English MP4 path under **Source video** or use **Browse…**. Check the suggested `-HU.mp4` path under **Save as**. Edit it or use the second **Browse…** button to choose a new file. A custom path stays in place when you change the source. Select **Dub video…**.
@@ -122,10 +124,10 @@ automatically recognize multiple speakers or reliably separate overlapping voice
 
 ## 6. Planned manual additions
 
-Installer instructions for Windows/macOS, first-run model setup, illustrated
-screen-by-screen walkthrough, audio-preservation controls, voice and language
+Installer instructions for Windows/macOS, first-run model setup, additional
+illustrated walkthroughs, audio-preservation controls, voice and language
 selection, accessibility, troubleshooting and a glossary. Only released and
-tested functionality will be described as available. Publish a separate English PDF from the reviewed manual at release, retaining the limitations section.
+tested functionality will be described as available. The [English preview PDF](AI-Video-Dubber-Manual-EN.pdf) follows this text. Review it again before release, including the limitations and any new screenshots.
 
 ## Multiple speakers (experimental CLI)
 
