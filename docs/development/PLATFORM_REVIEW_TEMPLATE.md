@@ -2,6 +2,8 @@
 
 > Egy példányt töltsünk ki minden operációs rendszerhez és minden tiszta gépes próbához. A GitHub Actions telepítési/smoke tesztje önmagában nem helyettesíti ezt a teljes folyamatot. A kitöltött lapba ne kerüljön privát videó, hang, felhasználónév vagy teljes helyi elérési út.
 
+Az opcionális [erőforrásmérő](PIPELINE_BENCHMARK.md) a teljes futás idő- és mintavételezett erőforrásadatait külön JSON-ba írja. A jelentés hivatkozását és mérési korlátait itt rögzítsük.
+
 ## Próba azonosítása
 
 - Eredmény: **sikeres / sikertelen / blokkolt / nem futott**
