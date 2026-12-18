@@ -262,6 +262,23 @@ találatot adott. A teljes tesztkészlet 327 tesztből 324 sikeres és 3
 kihagyott eredményt adott. A riport nem igazolja a fordítás jelentéshűségét
 vagy a hangminőséget. A valós feliratok és riportok helyben maradtak.
 
+2026-12-18 — Hangszeres fordítási jelzések és márkanév
+
+A #162 PR mind az öt ellenőrzéssel zölden beolvadt a
+`bf537d6` commitban. Egy hosszú anyag teljes automatikus helyi futása
+elkészült, a forrásfelismerés időbeli lefedettsége 99,3%, a felismert
+szöveg fordításának időbeli lefedettsége 100% volt. A narráció 34
+ablaka összesen 247,3 másodpercig az eredeti hangon maradt. Mind a 34
+ablakhoz párosítható volt az angol és magyar felirat. Az időzítés a
+fordítás jelentéshűségét nem igazolja.
+
+A gitáros szótár a forrás alapján javítja a Fender név szó szerinti
+„lökhárító” fordítását, ha a szövegben nincs kifejezett autós környezet.
+A lektorjelentés jelzi a hang, a felső nyereg és a nyakhomorúság néhány
+félrefordítását, valamint a le nem fordított angol többes alakokat.
+A jelzések célzottak és kézi ellenőrzést igényelnek. A valós feliratok
+helyben maradtak, a teljes automatikus fordítás minősége továbbra is nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

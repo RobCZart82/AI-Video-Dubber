@@ -84,7 +84,7 @@ def negation_markers(english, hungarian):
 
 def language_warnings(source, target):
     """Advisory EN/HU heuristics. Never rewrite an ambiguous retained word."""
-    from .technical_glossary import guitar_context
+    from .technical_glossary import fender_brand, guitar_context
     guitar = guitar_context(source)
     for start, end, left, right in overlap_groups(source, target):
         if not left or not right:
@@ -123,6 +123,25 @@ def language_warnings(source, target):
                         flags.append("check_term:" + term)
                     elif term == "single-coil":
                         flags.append("review_pronunciation:" + term)
+            # These literal translations can be plausible Hungarian words
+            # while changing the meaning of guitar terminology.
+            checks = (
+                ("musical_note",
+                 r"\b(?:sustained|fretted|played|single|high|low|sharp|flat)\s+notes?\b|\bnotes?\s+(?:at|on|rings?|wavers?)\b",
+                 r"\b(?:jegyzet|megjegyzés)\w*"),
+                ("guitar_nut", r"\bnuts?\b", r"\bdió\w*"),
+                ("neck_relief", r"\brelief\b", r"\bmegkönnyebbül\w*"),
+                ("untranslated_pickups", r"\bpickups\b", r"\bpickups\b"),
+                ("untranslated_frets", r"\bfrets\b", r"\bfrets\b"),
+            )
+            for term, source_pattern, target_pattern in checks:
+                if term == "neck_relief" and not re.search(
+                        r"\b(?:neck|frets?|guitars?|check|measure|measuring)\b", left, re.I):
+                    continue
+                if re.search(source_pattern, left, re.I) and re.search(target_pattern, right, re.I):
+                    flags.append("check_term:" + term)
+            if fender_brand(left) and re.search(r"\blökhárít\w*", right, re.I):
+                flags.append("check_term:fender_brand")
         if flags:
             yield {"interval_ms": [start, end], "flags": flags}
 

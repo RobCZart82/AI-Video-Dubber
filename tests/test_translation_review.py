@@ -104,6 +104,32 @@ class AudioReviewTests(unittest.TestCase):
             warnings = review([(0, 100, english)], [(0, 100, hungarian)])["language_warnings"]
             self.assertEqual(warnings, [{"interval_ms": [0, 100], "flags": [flag]}] if flag else [])
 
+    def test_guitar_false_friends_and_untranslated_terms_are_advisory(self):
+        cases = (
+            ("Play a sustained note on the guitar.", "Játssz egy tartós jegyzetet.", "musical_note"),
+            ("Cut the guitar nut.", "Vágd meg a diót.", "guitar_nut"),
+            ("Check the neck relief on the guitar.", "Ellenőrizd a megkönnyebbülést.", "neck_relief"),
+            ("Fender guitar.", "Lökhárító gitár.", "fender_brand"),
+            ("Guitar pickups.", "A pickups itt vannak.", "untranslated_pickups"),
+            ("Guitar frets.", "A frets itt vannak.", "untranslated_frets"),
+        )
+        for english, hungarian, term in cases:
+            with self.subTest(term=term):
+                result = review([(0, 100, english)], [(0, 100, hungarian)])
+                self.assertEqual(result["coverage_percent"], 100)
+                self.assertIn("check_term:" + term, result["language_warnings"][0]["flags"])
+
+    def test_guitar_term_warnings_respect_context(self):
+        for english, hungarian in (
+            ("The car fender.", "A lökhárító."),
+            ("The guitar nut is properly cut.", "A felső nyereg jól van bevágva."),
+            ("A guitar plays a sustained note.", "A gitár kitartott hangot játszik."),
+            ("The guitarist felt relief.", "A gitáros megkönnyebbült."),
+        ):
+            with self.subTest(english=english):
+                self.assertEqual(review([(0, 100, english)], [(0, 100, hungarian)])
+                                 ["language_warnings"], [])
+
 
 class NarrationFallbackReviewTests(unittest.TestCase):
     def test_pairs_touching_and_partial_cues_without_including_neighbors(self):
