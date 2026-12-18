@@ -285,6 +285,20 @@ fordítás, a PDF-frissesség és a `git diff --check` sikerült.
 A jelzések célzottak és kézi ellenőrzést igényelnek. A valós feliratok
 helyben maradtak, a teljes automatikus fordítás minősége továbbra is nyitott.
 
+2026-12-18 — Squier márkanév a gitáros fordításban
+
+A #163 PR mind az öt ellenőrzéssel zölden beolvadt a `3f31ed6` commitban.
+Egy hosszú, helyi gitáros próba felirataiban az angol átiratban szereplő
+`Squire` több helyen köznévként jelent meg magyarul. A szótár most néhány
+ilyen alakot javít, ha ugyanabban az egységben gitáros kontextus is van.
+A személynévként felismerhető esetekre és a valódi köznévre külön teszt készült.
+A lektori jelentés a megmaradt, ismert alakokra figyelmeztet.
+
+A meglévő helyi feliratpáron a szabályokat újra ellenőriztük. A teljes
+hangsávot nem szintetizáltuk újra. A 332 helyi tesztből 329 sikerült,
+3 kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check`
+sikerült. A javítás nem igazolja a teljes fordítás jelentéshűségét.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

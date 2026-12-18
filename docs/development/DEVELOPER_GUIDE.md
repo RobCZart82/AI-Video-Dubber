@@ -257,7 +257,10 @@ In guitar material, term warnings can also identify likely literal translations
 of musical notes, the nut, neck relief and the Fender brand, plus untranslated
 English plurals such as `pickups` and `frets`. The technical glossary corrects
 literal Fender-to-bumper translations in guitar context when the cue has no
-explicit automotive wording. These checks cover selected terms only and do
+explicit automotive wording. It also corrects selected literal renderings of
+Squier and the ASR spelling `Squire` when the cue contains guitar-brand context.
+Explicitly named people and honorifics are excluded. Review warnings flag
+remaining selected literal renderings. These checks cover selected terms only and do
 not validate the whole sentence.
 
 For a randomized human comparison of translations, use the
