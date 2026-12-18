@@ -190,3 +190,26 @@ időzítését. Az export a jelölt részekben a narráció csendjét is ellenő
 A védelmi fájl változása érvényteleníti a folytatáshoz mentett eredményeket.
 Beszéddel egyidejű hangszerhangnál továbbra is szétválasztás és meghallgatás
 szükséges.
+
+### Több beszélő kézi lektorálással
+
+A külön telepíthető, helyi eszköz névtelen beszélőcímkéket javasol. A
+személyazonosságot nem állapítja meg. A [modell-előkészítés és a teljes
+parancssor](DEVELOPER_GUIDE.md#reviewing-multiple-speakers) ismerteti a
+szegmentáló és beszélőjellemző modellek kiválasztását. Feltételeiket
+terjesztés előtt ellenőrizd. Az eszköz modelleket nem tölt le.
+
+```sh
+python -m pip install -r requirements-diarization.txt
+python -m source.speaker_diarization analyze input.mp4 segmentation.onnx embedding.onnx review.json \
+  --cues reviewed-en.srt
+```
+
+Ismert beszélőszámnál add meg például a `--num-speakers 2` kapcsolót.
+Hallgasd meg a szakaszokat, majd minden feliratnál töltsd ki a `speaker`
+mezőt. A javaslat tévedhet, különösen zenénél és átfedő beszédnél. Az angol
+és magyar feliratok időhatárai egyezzenek. A kézikönyvben bemutatott
+hangtérképpel készíthető `speakers.json` fájl átadható a teljes folyamatnak
+a `--speaker-manifest` kapcsolóval. A többhangos futás megáll, ha egy
+szakasz nem fér el az engedélyezett tempóval. Ilyenkor ellenőrizd és rövidítsd
+a fordítást. Az egyszerű mód automatikus beszélőválasztása még nyitott.

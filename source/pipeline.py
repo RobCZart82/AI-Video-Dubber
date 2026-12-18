@@ -93,9 +93,31 @@ def check_demonstration_overlap(source, target, protected):
                              "Review the subtitle timings before continuing. " + str(exc)) from exc
 
 
+def reviewed_voice_models(manifest, reviewed, default_voice):
+    """Resolve the voices for an explicitly reviewed, cue-aligned multi-voice job."""
+    if manifest is None:
+        return []
+    if reviewed is None:
+        raise ValueError("A speaker manifest requires reviewed source and target subtitles")
+    from .dub import cues, speaker_models
+
+    source, target = map(cues, reviewed)
+    if [(a, b) for a, b, _ in source] != [(a, b) for a, b, _ in target]:
+        raise ValueError("Speaker assignments require identical source and target cue timings")
+    models = speaker_models(target, default_voice, Path(manifest))
+    files = [Path(manifest).resolve()]
+    for model in dict.fromkeys(models):
+        config = model.with_suffix(".onnx.json")
+        if model.suffix.lower() != ".onnx" or not config.is_file():
+            raise ValueError(f"Missing Piper model configuration: {config}")
+        files.extend((model, config))
+    return files
+
+
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
                  cancelled=lambda: False, resume=False, audio_stream_index=None,
-                 reviewed_source=None, reviewed_target=None, protected_srt=None):
+                 reviewed_source=None, reviewed_target=None, protected_srt=None,
+                 speaker_manifest=None):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
@@ -119,8 +141,10 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     vad = assets / "vad/ggml-silero-v5.1.2.bin"
     opus = assets / "opus"
     voice = assets / "imre/hu_HU-imre-medium.onnx"
-    model_files = [voice, voice.with_suffix(".onnx.json"), mrx / "mrx.py",
-                   mrx / "checkpoints/default_mrx_pre_trained_weights.pth"]
+    voice_files = reviewed_voice_models(speaker_manifest, reviewed, voice)
+    model_files = [mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth"]
+    model_files.extend(voice_files if speaker_manifest is not None
+                       else (voice, voice.with_suffix(".onnx.json")))
     if reviewed is None:
         model_files.extend((whisper, vad))
     for path in model_files:
@@ -179,6 +203,11 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 progress(f"AVD_COVERAGE translated {translated}/{source_duration} ms ({percent}%)")
                 report_translation_checks(timing, progress)
 
+        narration_options = ("--fallback-report", report, "--reuse-voice", "--share-time",
+                             "--protect-gaps", "--max-tempo", "1.25", "--compact-hu")
+        if speaker_manifest is not None:
+            narration_options = ("--speaker-manifest", Path(speaker_manifest).resolve(),
+                                 "--reuse-voice", "--max-tempo", "1.25", "--compact-hu")
         steps = [
             ("Transcribing speech", "source.dub", "transcribe", video, whisper, source,
              "--audio-stream-index", str(audio_stream_index), "--vad-model", vad,
@@ -186,7 +215,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             ("Translating speech", "source.translate", source, opus, target, "--group-cues", "--technical-glossary"),
             ("Checking translation timing", "source.translation_review", source, target, "--strict-timing"),
             ("Generating narration", "source.dub", "speak", target, voice, narration,
-             "--fallback-report", report, "--reuse-voice", "--share-time", "--protect-gaps", "--max-tempo", "1.25", "--compact-hu"),
+             *narration_options),
             ("Separating background", "source.dub", "separate-background", video, mrx, bed,
              "--audio-stream-index", str(audio_stream_index)),
             ("Exporting video", "source.dub", "export", video, narration, output,
@@ -261,6 +290,8 @@ def main():
                         help="Reviewed Hungarian translation matching the source intervals")
     parser.add_argument("--protected-srt", type=Path,
                         help="Manually marked demonstration intervals to keep free of narration")
+    parser.add_argument("--speaker-manifest", type=Path,
+                        help="Reviewed cue-to-voice assignments for aligned reviewed subtitles")
     args = parser.parse_args()
     try:
         run_pipeline(args.video, args.assets, args.mrx, args.output,
@@ -268,7 +299,7 @@ def main():
                      cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists(),
                      audio_stream_index=args.audio_stream_index,
                      reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target,
-                     protected_srt=args.protected_srt)
+                     protected_srt=args.protected_srt, speaker_manifest=args.speaker_manifest)
     except Cancelled:
         parser.exit(3, "Cancelled before next stage\n")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

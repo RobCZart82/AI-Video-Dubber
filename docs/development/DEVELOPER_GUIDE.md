@@ -375,6 +375,69 @@ The protection file is included in resume checks. Mark only intervals that
 are genuinely free of speech. Music played under speech still depends on
 background separation and listening review.
 
+### Reviewing multiple speakers
+
+The optional offline speaker tool proposes anonymous speaker turns. It does
+not identify people. Install its separate dependencies in the project
+environment and obtain compatible local segmentation and embedding models.
+The [upstream model instructions](https://k2-fsa.github.io/sherpa/onnx/speaker-diarization/index.html)
+describe the model choices. Review their terms before redistribution. No
+diarization models are bundled or downloaded by this tool.
+
+The local trial used the INT8 `model.int8.onnx` from the
+[segmentation archive](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-segmentation-models)
+and `3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx` from the
+[embedding releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models).
+The tested SHA-256 values were `d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d`
+and `f1ee61be04000b50392a63442e5dd9feaea7e81dddd494d3647cf1c3d88a1498`
+respectively. Model provenance and redistribution terms need separate review.
+
+```sh
+python -m pip install -r requirements-diarization.txt
+python -m source.speaker_diarization analyze input.mp4 segmentation.onnx embedding.onnx review.json \
+  --cues reviewed-en.srt
+```
+
+FFmpeg and ffprobe must be on PATH. The first audio stream is used unless
+`--audio-stream-index` selects an absolute stream index. Use
+`--num-speakers 2` when the count is known. The default `-1` estimates
+the count and can split or merge speakers incorrectly. Labels are anonymous
+within this run and can change on another run. Music and overlapping speech
+can affect the result. Long recordings require temporary disk space and
+additional memory for inference.
+
+Review the turns against the audio. Each cue has a suggested label when
+one speaker covers at least 80% of its duration. Multiple speakers, overlap
+and low coverage are flagged for review. Set the `speaker` field for every
+cue after listening. A suggestion alone is never used as an assignment.
+If a cue crosses a speaker change, split the source and translation at the
+same time and analyze the revised source again.
+
+Create a local `voices.json` mapping each reviewed label to a Piper ONNX
+file. Paths are relative to that JSON file. For example
+
+```json
+{
+  "speaker_00": "voices/first.onnx",
+  "speaker_01": "voices/second.onnx"
+}
+```
+
+```sh
+python -m source.speaker_diarization manifest reviewed-en.srt reviewed-hu.srt review.json voices.json speakers.json
+python -m source.pipeline input.mp4 assets /path/to/extracted-MRX bilingual.mp4 \
+  --reviewed-source reviewed-en.srt --reviewed-target reviewed-hu.srt \
+  --speaker-manifest speakers.json --resume
+```
+
+The two subtitle files must have identical cue times. Each selected voice
+needs its matching `.onnx.json` file. The pipeline uses strict timing for
+multiple voices and stops if a cue cannot fit within the 1.25× limit.
+Shorten the translation or review the timing and assignments before retrying.
+The manifest and voice files participate in resume checks. Automatic speaker
+selection in Simple Mode and quality validation on real multi-speaker
+recordings remain open.
+
 ## User manual PDFs
 
 The English and Hungarian preview PDFs in `docs/user/` are generated from the
