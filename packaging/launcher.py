@@ -15,9 +15,11 @@ def main():
             sys.stdout = open(os.devnull, "w", encoding="utf-8")
         if sys.stderr is None:
             sys.stderr = open(os.devnull, "w", encoding="utf-8")
-        from source import dub, model_setup, pipeline, translate, translation_review, voice_preview
+        from source import (dub, model_setup, pipeline, translate, translation_check,
+                            translation_review, voice_preview)
         workers = {m.__name__: m for m in
-                   (dub, model_setup, pipeline, translate, translation_review, voice_preview)}
+                   (dub, model_setup, pipeline, translate, translation_check,
+                    translation_review, voice_preview)}
         if len(sys.argv) < 3 or sys.argv[2] not in workers:
             return 2
         sys.argv = sys.argv[2:]

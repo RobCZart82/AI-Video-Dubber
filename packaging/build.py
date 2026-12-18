@@ -23,7 +23,7 @@ def smoke(exe):
 
         run("--smoke-test")
         run("-m", "unsupported", expected=2)
-        for module in ("model_setup", "pipeline", "translate", "dub"):
+        for module in ("model_setup", "pipeline", "translate", "translation_check", "dub"):
             run("-m", "source." + module, "--help")
         sample = Path(folder) / "árvíz test.srt"
         sample.write_text("1\n00:00:00,000 --> 00:00:01,000\nGuitar\n", encoding="utf-8")
