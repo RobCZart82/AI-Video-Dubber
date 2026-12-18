@@ -48,7 +48,7 @@ def probe_audio_tracks(video, ffprobe="ffprobe"):
     return tracks
 
 
-def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe"):
+def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe", *, drafts_only=False):
     """Return media details and reject inputs unsupported by the pipeline."""
     video = Path(video).resolve()
     output_dir = Path(output_dir).resolve()
@@ -122,12 +122,13 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe")
     if rate <= 0:
         raise ValueError("Could not read the source audio sample rate")
 
-    # Approximate peak scratch space for decoded input, stereo MRX work files,
-    # and the output. This is intentionally conservative and is not a promise.
+    # Approximate peak scratch space. Drafts only need decoded mono audio and
+    # a speech-window copy. Full processing also needs MRX and video output.
     source_pcm = duration * rate * channels * 2
     separation_pcm = duration * 44100 * 2 * 2 * 3
     output_bytes = video.stat().st_size
-    estimated_bytes = int(source_pcm + separation_pcm + output_bytes * 1.1)
+    estimated_bytes = (int(duration * 16000 * 2 * 2 + 4 * 1024 * 1024) if drafts_only else
+                       int(source_pcm + separation_pcm + output_bytes * 1.1))
     free_bytes = shutil.disk_usage(output_dir).free
     if free_bytes < estimated_bytes:
         raise ValueError(

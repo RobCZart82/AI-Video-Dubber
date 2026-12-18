@@ -299,6 +299,22 @@ hangsávot nem szintetizáltuk újra. A 332 helyi tesztből 329 sikerült,
 3 kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check`
 sikerült. A javítás nem igazolja a teljes fordítás jelentéshűségét.
 
+2026-12-18 — Helyi lektori vázlatok előkészítése
+
+A #164 PR mind az öt ellenőrzéssel zölden beolvadt a `822d4c2` commitban.
+A `source.pipeline --prepare-review-dir` a tényleges automatikus átiratot,
+magyar fordítást, fordítási jelentést és átirat-ellenőrző jelentést új helyi
+mappába menti. A hangképzés és videóexport kimarad. A meglévő mappát nem
+írja felül. A rövidített folyamat tárhelybecslése nem számol a szeparációval.
+A `--resume` megszakítás után újrahasználhatja a kész szakaszokat.
+
+Egy rövid valós videón a helyi Whisper, VAD és OPUS modellel mind a négy
+fájl elkészült, a feliratpárt a lektorált folyamat elfogadta. Az új tesztek
+az ütköző beállításokat, a meglévő mappát, a hibás futást, a hiányos időzítés
+jelentését és a folytatást is ellenőrzik. A 337 helyi tesztből 334 sikerült,
+3 kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check`
+sikerült. A vázlatok kézi ellenőrzése és a hangminőség próbája továbbra szükséges.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

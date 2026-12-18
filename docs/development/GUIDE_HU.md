@@ -173,6 +173,26 @@ Windowsos `local-runtime.json` példa (a `bins` mappában mind a négy
 }
 ```
 
+### Helyi lektori vázlatok előkészítése
+
+Az automatikus átiratot és fordítást a hang előállítása előtt külön is
+elmentheted. A projekt gyökeréből futtasd
+
+```sh
+python -m source.pipeline input.mp4 assets . unused-output.mp4 \
+  --prepare-review-dir review-drafts --resume
+```
+
+A megadott MP4-útvonal legyen új. Ebben a módban nem készül videó, az MRX és
+a hangmodell nem szükséges. A `review-drafts` új mappába kerül az angol és
+a magyar SRT, valamint a fordítási és átirat-ellenőrző jelentés. Több hangsávnál
+használd a `--audio-stream-index INDEX` kapcsolót. A feliratokat az eredeti
+hanggal összevetve javítsd, majd add meg őket a `--reviewed-source` és
+`--reviewed-target` kapcsolókkal. A szinkronhang időbeli illeszkedése csak a
+későbbi narrációs próbán derül ki. Meglévő mappát a program nem ír felül.
+Sikertelen mentés után maradhat hiányos mappa. A folytatásnál válassz új
+mappanevet, és a privát feliratokat tartsd helyben.
+
 ### Fordítási jelzések az egyszerű módban
 
 A feldolgozás után a felület megmutatja a lehetséges szám-, nyelvi és

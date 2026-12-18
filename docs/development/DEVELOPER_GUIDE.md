@@ -373,6 +373,31 @@ There is no automatic speaker recognition.
   hash also participate in checkpoint identity. Treat adjacent `.avd-*`
   directories as private media.
 
+### Preparing local review drafts
+
+To review the actual automatic transcript and translation before synthesis, run
+
+```sh
+python -m source.pipeline input.mp4 assets . unused-output.mp4 \
+  --prepare-review-dir review-drafts --resume
+```
+
+The fourth argument must be an unused MP4 path. No video is exported in this
+mode, and the third argument is unused, so `.` is sufficient. Whisper, VAD and
+the local translation model are required. The voice and MRX models are not used.
+For multiple tracks, pass `--audio-stream-index INDEX`.
+
+The new directory contains `source-en.srt`, `target-hu.srt`,
+`translation-review.json` and `transcription-audit.json`. The reports show
+timing and advisory checks, including any gaps to inspect. Review the English
+against the audio and the Hungarian against the English. Correct the timing
+and text before using the pair with `--reviewed-source` and `--reviewed-target`
+as shown below. This step does not synthesize narration or report which turns
+will fit the voice. Keep the directory private when the material is private.
+Existing directories are never overwritten. A failed write may leave a partial
+directory; inspect it and choose a new directory for the retry. With `--resume`,
+completed transcription and translation stages can be reused after interruption.
+
 ### Using reviewed subtitles
 
 To prepare draft files with the local models, use

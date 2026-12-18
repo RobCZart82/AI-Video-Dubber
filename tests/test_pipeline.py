@@ -17,7 +17,7 @@ class PipelineTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.video = self.root / "input.mp4"
         self.video.write_bytes(b"original")
-        def media_result(video, output_dir, audio_stream_index=None):
+        def media_result(video, output_dir, audio_stream_index=None, **kwargs):
             selected = audio_stream_index if audio_stream_index is not None else 1
             return {"duration_seconds": 3, "audio_duration_seconds": 3, "audio_channels": 2,
                     "audio_sample_rate": 48000, "audio_stream_index": selected,
@@ -59,6 +59,92 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(runner.call_args.args[0][2], "source.translation_check")
         self.assertEqual(runner.call_args.args[0][3], str((self.assets / "opus").resolve()))
         self.assertFalse(self.output.exists())
+
+    def test_prepare_review_saves_drafts_without_voice_or_video_export(self):
+        for path in (self.mrx / "mrx.py", self.mrx / "checkpoints/default_mrx_pre_trained_weights.pth",
+                     self.assets / "imre/hu_HU-imre-medium.onnx",
+                     self.assets / "imre/hu_HU-imre-medium.onnx.json"):
+            path.unlink()
+        calls = []
+        en = "1\n00:00:00,100 --> 00:00:01,000\nPlay 12.\n"
+        hu = "1\n00:00:00,100 --> 00:00:01,000\nJátssz.\n"
+
+        def run(command, **kwargs):
+            calls.append(command[2])
+            if command[2] == "source.dub":
+                Path(command[6]).write_text(en, encoding="utf-8")
+                Path(command[command.index("--audit-report") + 1]).write_text(json.dumps({
+                    "detected_duration_ms": 900, "recognized_duration_ms": 900,
+                    "detected_windows": [[100, 1000]], "windows": []}), encoding="utf-8")
+            elif command[2] == "source.translate":
+                Path(command[5]).write_text(hu, encoding="utf-8")
+
+        folder = self.root / "drafts"
+        run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                     prepare_review_dir=folder, progress=lambda _: None)
+        self.assertEqual(calls, ["source.dub", "source.translate"])
+        self.assertEqual((folder / "source-en.srt").read_text(encoding="utf-8"), en)
+        self.assertEqual((folder / "target-hu.srt").read_text(encoding="utf-8"), hu)
+        report = json.loads((folder / "translation-review.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["coverage_percent"], 100)
+        self.assertTrue(report["numeric_token_warnings"])
+        self.assertTrue((folder / "transcription-audit.json").is_file())
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.video.read_bytes(), b"original")
+
+    def test_prepare_review_rejects_existing_directory_and_conflicting_options(self):
+        folder = self.root / "drafts"
+        folder.mkdir()
+        marker = folder / "keep.txt"
+        marker.write_text("keep", encoding="utf-8")
+        runner = Mock()
+        with self.assertRaisesRegex(ValueError, "new review directory"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=runner,
+                         prepare_review_dir=folder)
+        with self.assertRaisesRegex(ValueError, "cannot use reviewed"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=runner,
+                         prepare_review_dir=self.root / "new", reviewed_source=marker)
+        runner.assert_not_called()
+        self.assertEqual(marker.read_text(encoding="utf-8"), "keep")
+
+    def test_prepare_review_failure_does_not_publish_drafts(self):
+        folder = self.root / "drafts"
+        runner = Mock(side_effect=subprocess.CalledProcessError(1, "transcribe"))
+        with self.assertRaises(subprocess.CalledProcessError):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=runner,
+                         prepare_review_dir=folder, progress=lambda _: None)
+        self.assertFalse(folder.exists())
+        self.assertFalse(self.output.exists())
+
+    def test_prepare_review_reports_timing_gaps_and_can_resume_after_save_failure(self):
+        calls = []
+        folder = self.root / "drafts"
+
+        def run(command, **kwargs):
+            calls.append(command[2])
+            if command[2] == "source.dub":
+                Path(command[6]).write_text("1\n00:00:00,100 --> 00:00:01,000\nHello.\n")
+                Path(command[command.index("--audit-report") + 1]).write_text(json.dumps({
+                    "detected_duration_ms": 900, "recognized_duration_ms": 900,
+                    "detected_windows": [[100, 1000]], "windows": []}))
+            elif command[2] == "source.translate":
+                Path(command[5]).write_text("1\n00:00:00,100 --> 00:00:00,800\nSzia.\n")
+
+        def prepare():
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=run, resume=True,
+                         prepare_review_dir=folder, progress=lambda _: None)
+
+        with patch("source.pipeline.save_review_drafts", side_effect=OSError("save failed")):
+            with self.assertRaisesRegex(OSError, "save failed"):
+                prepare()
+        self.assertEqual(calls, ["source.dub", "source.translate"])
+        self.assertFalse(folder.exists())
+        calls.clear()
+        prepare()
+        self.assertEqual(calls, [])
+        report = json.loads((folder / "translation-review.json").read_text())
+        self.assertEqual(report["uncovered_source_ms"], 200)
+        self.assertFalse(list(self.root.glob(".avd-*")))
 
     def test_reviewed_subtitles_do_not_need_translation_runtime(self):
         source, target = self.reviewed_pair()
