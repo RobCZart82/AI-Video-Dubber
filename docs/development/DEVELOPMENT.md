@@ -246,6 +246,22 @@ A #158 feldolgozójával egy 1151,5 másodperces anyagon készült helyi angol�
 
 A végső MP4-ben a magyar sztereó sáv az alapértelmezett, az angol sáv kapcsolható. Az eredeti képsáv és az angol hang kódolt adata ellenőrzőösszeg alapján egyezett. A magyar sáv mért hangossága −17,0 LUFS, valódi csúcsa −1,0 dBFS. A beszédablakokon kívüli, határátmenetektől 100 ms-ra levágott 30 résben (15,744 s) az eredeti és a magyar sáv összesített hullámforma-korrelációja 0,999852, szintkülönbsége −0,014 dB volt. Az exporthoz nem maradt kihagyottnak jelölt narrációs ablak. A próba kézi szövegjavítást és külön hang-összeállítást igényelt, így a teljesen automatikus Simple Mode azonos minőségét nem igazolja. A zenei áthallás, a kiejtés és a természetesség független meghallgatása továbbra is nyitott. A forrásanyag, a feliratok és a kész videó helyben maradtak.
 
+2026-12-18 — Eredeti hangon maradó narrációs ablakok lektori riportja ([#162](https://github.com/RobCZart82/AI-Video-Dubber/pull/162))
+
+A fordításellenőrző opcionálisan beolvassa a külön narrációs futás
+`--fallback-report` fájlját. Minden eredeti hangon maradó ablakhoz
+felsorolja az átfedő angol és magyar feliratokat teljes időbélyeggel.
+Az üres találat is látható, a hibás intervallumlista egyértelmű hibát ad.
+A két feliratot nem módosítja. A használat a
+[fejlesztői útmutatóban](DEVELOPER_GUIDE.md#translation-timing-review) olvasható.
+
+Négy új teszt ellenőrzi a részleges és érintkező ablakokat, a hiányzó
+feliratot, a hibás bemenetet és az opcionális parancssori riportot. A helyi
+próbában a korábbi naplóból visszaállított 18 ablak mindkét feliratban
+találatot adott. A teljes tesztkészlet 327 tesztből 324 sikeres és 3
+kihagyott eredményt adott. A riport nem igazolja a fordítás jelentéshűségét
+vagy a hangminőséget. A valós feliratok és riportok helyben maradtak.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

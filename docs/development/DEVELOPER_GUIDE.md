@@ -266,6 +266,22 @@ notation, spelled-out numbers and unit conversions may be legitimate. Matching
 tokens do not prove that the numbers have the same meaning. Exit status remains
 based on timing and input validity.
 
+To review turns that exceeded the narration time limit, keep the fallback
+report from a standalone narration run:
+
+```sh
+python -m source.dub speak hu.srt assets/imre/hu_HU-imre-medium.onnx hu.wav --reuse-voice --share-time --protect-gaps --max-tempo 1.25 --compact-hu --fallback-report fallback.json
+python -m source.translation_review en.srt hu.srt --narration-fallbacks fallback.json > review.json
+```
+
+The optional `narration_fallbacks` field pairs each fallback interval with
+all overlapping source and target cues, including their full timestamps and
+text. An empty cue list means no subtitle overlaps that interval. Review the
+phrasing in context before regenerating narration. The report can contain
+private subtitle text, so keep it with the local project. The pipeline uses a
+temporary fallback report and logs its intervals; use the standalone command
+above when you need to retain the JSON file.
+
 ## Protect demonstration intervals (experimental CLI)
 
 Create a separate ordered SRT containing manually reviewed speech-free

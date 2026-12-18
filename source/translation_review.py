@@ -127,7 +127,38 @@ def language_warnings(source, target):
             yield {"interval_ms": [start, end], "flags": flags}
 
 
-def review(source, target):
+def narration_fallback_details(source, target, windows):
+    """Pair original-audio fallback windows with overlapping subtitle cues."""
+    if not isinstance(windows, list):
+        raise ValueError("Narration fallbacks must be a list of millisecond intervals")
+    previous_end = 0
+    for window in windows:
+        if (not isinstance(window, list) or len(window) != 2
+                or any(not isinstance(value, int) or isinstance(value, bool) for value in window)
+                or window[0] < previous_end or window[1] <= window[0]):
+            raise ValueError("Narration fallback intervals must be ordered, positive and non-overlapping")
+        previous_end = window[1]
+
+    def matching(items):
+        result = []
+        cursor = 0
+        for start, end in windows:
+            while cursor < len(items) and items[cursor][1] <= start:
+                cursor += 1
+            matches = []
+            index = cursor
+            while index < len(items) and items[index][0] < end:
+                a, b, text = items[index]
+                matches.append({"interval_ms": [a, b], "text": text})
+                index += 1
+            result.append(matches)
+        return result
+
+    return [{"interval_ms": window, "source_cues": left, "target_cues": right}
+            for window, left, right in zip(windows, matching(source), matching(target))]
+
+
+def review(source, target, *, narration_fallbacks=None):
     """Timing and literal numeric hints; does not establish semantic accuracy."""
     a = [(s, e) for s, e, _ in source]
     b = [(s, e) for s, e, _ in target]
@@ -135,7 +166,7 @@ def review(source, target):
     extra = difference(b, a)
     total = sum(e - s for s, e in a)
     missing_ms = sum(e - s for s, e in missing)
-    return {
+    report = {
         "numeric_token_warnings": numeric_warnings(source, target),
         "language_warnings": list(language_warnings(source, target)),
         "pronunciation_candidates": candidates(overlap_groups(source, target)),
@@ -148,13 +179,16 @@ def review(source, target):
         "uncovered_source_intervals_ms": missing,
         "target_outside_source_intervals_ms": extra,
     }
+    if narration_fallbacks is not None:
+        report["narration_fallbacks"] = narration_fallback_details(source, target, narration_fallbacks)
+    return report
 
 
-def review_files(source_path, target_path):
+def review_files(source_path, target_path, *, narration_fallbacks=None):
     source = cues(source_path.read_text(encoding="utf-8-sig"))
     text = target_path.read_text(encoding="utf-8-sig")
     target = cues(text) if text.strip() else []
-    return review(source, target)
+    return review(source, target, narration_fallbacks=narration_fallbacks)
 
 
 def main():
@@ -163,9 +197,16 @@ def main():
     parser.add_argument("target", type=Path)
     parser.add_argument("--strict-timing", action="store_true",
                         help="Also reject narration outside source speech intervals")
+    parser.add_argument("--narration-fallbacks", type=Path,
+                        help="Include source and target cues overlapping a speak fallback report")
     args = parser.parse_args()
     try:
-        report = review_files(args.source, args.target)
+        fallbacks = None
+        if args.narration_fallbacks is not None:
+            fallbacks = json.loads(args.narration_fallbacks.read_text(encoding="utf-8-sig"))
+            if fallbacks is None:
+                raise ValueError("Narration fallbacks must be a list of millisecond intervals")
+        report = review_files(args.source, args.target, narration_fallbacks=fallbacks)
     except (OSError, ValueError) as exc:
         parser.exit(2, f"Error: {exc}\n")
     print(json.dumps(report, indent=2))
