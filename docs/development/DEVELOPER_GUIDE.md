@@ -190,6 +190,34 @@ bad interval is not hidden by a clip-wide average. It requires the aligned
 speech reference.
 No AI dependency is required to run the evaluation itself.
 
+## Compare audio in speech-free gaps
+
+After exporting a video, compare its Hungarian audio with the original in
+gaps outside a reviewed speech-mask SRT. FFmpeg and ffprobe must be on PATH.
+
+```sh
+python -m source.gap_quality input.mp4 bilingual.mp4 reviewed-speech.srt
+```
+
+By default the first original audio stream and the unique Hungarian stream
+are selected. Use `--source-stream` and `--dub-stream` with absolute ffprobe
+stream indices to select others. Both tracks must start at zero and have the
+same mono or stereo channel count. The tool decodes temporary 16-bit PCM at
+the source sample rate, so allow space for two WAV files.
+
+The JSON reports normalized sample correlation, level change and full-scale
+sample counts for each gap window and channel. By default it skips gaps shorter
+than 1.5 seconds, excludes 250 ms at each edge of the remaining gaps and splits
+long gaps into windows of at most 5 seconds. Adjust `--guard-ms`, `--minimum-ms` and
+`--maximum-ms` when needed. A `no_eligible_gaps` result has no measurement.
+Silence can produce undefined correlation or level values.
+
+The comparison assumes aligned audio and does not fit a delay or gain.
+Resampling and AAC can change samples. These measurements cover selected
+speech-free gaps only. They do not establish preservation of music under
+speech, translation accuracy or listening quality. Review the actual audio
+on both tracks as well.
+
 ## Translation timing review
 
 Before generating narration from reviewed subtitles, run:

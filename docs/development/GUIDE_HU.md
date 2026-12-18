@@ -147,3 +147,29 @@ kiejtési problémák számát és első időpontját. A teljes `AVD_REVIEW` lis
 a Műszaki részletek végén marad. A jelzések átfogalmazás miatt tévesek is
 lehetnek, és nem igazolják a fordítás helyességét. A feliratok kézi javításához
 használd a fejlesztői munkafolyamatot.
+
+### Beszédmentes részek összehasonlítása
+
+A kész videó magyar hangsávja az eredetivel összevethető egy ellenőrzött
+beszédmaszk alapján. Az FFmpeg és ffprobe legyen elérhető a PATH útvonalon.
+
+```sh
+python -m source.gap_quality input.mp4 bilingual.mp4 reviewed-speech.srt
+```
+
+Alapból az első eredeti és az egyetlen magyar hangsávot választja. Más
+sávhoz a `--source-stream` és `--dub-stream` az ffprobe szerinti abszolút
+indexet várja. Mindkét sáv nulláról induljon, azonos mono vagy sztereó
+csatornaszámmal. A méréshez két ideiglenes WAV-fájlnak kell hely.
+
+A JSON ablakonként és csatornánként normalizált mintakorrelációt,
+szintváltozást és teljes skálájú mintaszámot ad. Alapból legalább 1,5 s-os
+réseket vizsgál, a szélektől 250 ms kihagyással, legfeljebb 5 s-os ablakokban.
+A beállításokat a `--guard-ms`, `--minimum-ms` és `--maximum-ms` kapcsolók
+módosítják. A `no_eligible_gaps` állapotnál nincs mérhető rés. Csendben egyes
+értékek nem értelmezhetők.
+
+A mérés időben illesztett hangot feltételez, késleltetést és hangerőt nem
+illeszt. Az újramintavételezés és az AAC módosíthatja a mintákat. A beszéd
+alatti zenét, a fordítás jelentését és a hallható minőséget külön kell
+ellenőrizni.
