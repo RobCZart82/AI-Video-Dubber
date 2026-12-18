@@ -587,8 +587,24 @@ class SimpleWindow(QWidget):
                   self.settings.value("assets", str(self.model_root / "assets")))
         mrx = (self.bundled_config["mrx"] if self.bundled_config else
                self.settings.value("mrx", str(self.model_root / "mrx")))
-        self.process.start(sys.executable, ["-m", "source.model_setup",
+        python = sys.executable
+        if self.bundled_config:
+            python = self.bundled_config["python"]
+            self.configure_runtime_process(self.bundled_config)
+        self.process.start(python, ["-m", "source.model_setup",
                            str(Path(assets).resolve()), str(Path(mrx).resolve())])
+
+    def configure_runtime_process(self, runtime):
+        env = QProcessEnvironment.systemEnvironment()
+        env.remove("PYTHONPATH")
+        env.remove("PYTHONHOME")
+        env.insert("PATH", os.pathsep.join(runtime["bins"] + [env.value("PATH")]))
+        env.insert("PYTHONUNBUFFERED", "1")
+        env.insert("PYTHONDONTWRITEBYTECODE", "1")
+        if self.bundled_config:
+            env.insert("PYINSTALLER_RESET_ENVIRONMENT", "1")
+        self.process.setProcessEnvironment(env)
+        self.process.setWorkingDirectory(str(ROOT / "worker"))
 
     def start_job(self):
         if self.preview and not self.runtime:
@@ -661,16 +677,7 @@ class SimpleWindow(QWidget):
         if self.runtime:
             python = self.runtime["python"]
             assets, mrx = self.runtime["assets"], self.runtime["mrx"]
-            env = QProcessEnvironment.systemEnvironment()
-            env.remove("PYTHONPATH")
-            env.remove("PYTHONHOME")
-            env.insert("PATH", os.pathsep.join(self.runtime["bins"] + [env.value("PATH")]))
-            env.insert("PYTHONUNBUFFERED", "1")
-            env.insert("PYTHONDONTWRITEBYTECODE", "1")
-            if self.bundled_config:
-                env.insert("PYINSTALLER_RESET_ENVIRONMENT", "1")
-            self.process.setProcessEnvironment(env)
-            self.process.setWorkingDirectory(str(ROOT / "worker"))
+            self.configure_runtime_process(self.runtime)
         self.process.start(python, ["-m", "source.pipeline", str(source),
                            str(Path(assets).resolve()), str(Path(mrx).resolve()), str(self.output),
                            "--resume", "--cancel-file", str(Path(self.cancel_dir.name) / "stop"),

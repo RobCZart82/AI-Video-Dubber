@@ -79,12 +79,21 @@ def run_test(tools, worker, source, assets, mrx, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("tools", "worker", "source", "assets", "mrx", "output"):
+    for name in ("tools", "source", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
+    for name in ("worker", "assets", "mrx"):
+        parser.add_argument("--" + name, type=Path)
+    parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
+    if not args.verify_only and not all((args.worker, args.assets, args.mrx)):
+        parser.error("Running the worker requires --worker, --assets and --mrx")
     try:
-        run_test(*(getattr(args, name).resolve() for name in
-                   ("tools", "worker", "source", "assets", "mrx", "output")))
+        if args.verify_only:
+            check_output(args.tools.resolve(), args.source.resolve(), args.output.resolve())
+            print("Candidate video passed track, language, default and encoded-stream checks.")
+        else:
+            run_test(*(getattr(args, name).resolve() for name in
+                       ("tools", "worker", "source", "assets", "mrx", "output")))
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"Candidate video test failed: {exc}\n")
 

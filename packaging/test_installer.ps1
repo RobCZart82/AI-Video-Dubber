@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-param([switch]$Bundled, [string]$VideoRoot, [string]$Assets, [string]$Mrx)
+param([switch]$Bundled, [string]$VideoRoot)
 $ErrorActionPreference = 'Stop'
-if ($VideoRoot -and (-not $Bundled -or -not $Assets -or -not $Mrx)) {
-    throw 'Video testing requires a bundled installation and model paths'
+if ($VideoRoot -and -not $Bundled) {
+    throw 'Video testing requires a bundled installation'
 }
 Set-Location (Join-Path $PSScriptRoot '..')
 $metadata = Get-Content 'dist\native-preview.json' -Raw | ConvertFrom-Json
@@ -41,12 +41,21 @@ try {
     }
     if ($VideoRoot) {
         $runtime = Join-Path $installDir '_internal\avd-runtime'
-        $worker = Join-Path $runtime 'worker\avd-worker.exe'
         $tools = Join-Path $runtime 'tools'
         $video = Join-Path $VideoRoot 'source.mp4'
         $output = Join-Path $VideoRoot 'candidate.mp4'
-        python packaging/test_candidate_video.py --tools $tools --worker $worker --source $video `
-            --assets $Assets --mrx $Mrx --output $output
+        $models = Join-Path $VideoRoot 'first-run-models'
+        $report = Join-Path $VideoRoot 'workflow.json'
+        $workflow = Start-Process $app -ArgumentList '--workflow-smoke-test', "`"$video`"", `
+            "`"$output`"", "`"$models`"", "`"$report`"" -Wait -PassThru
+        if (Test-Path $report) { Get-Content $report -Raw }
+        if ($workflow.ExitCode -or -not (Test-Path $report)) {
+            throw "Installed first-run workflow returned $($workflow.ExitCode)"
+        }
+        if (-not (Get-Content $report -Raw | ConvertFrom-Json).success) {
+            throw 'Installed first-run workflow did not complete'
+        }
+        python packaging/test_candidate_video.py --verify-only --tools $tools --source $video --output $output
         if ($LASTEXITCODE) { throw "Installed candidate video test returned $LASTEXITCODE" }
     }
 } finally {
