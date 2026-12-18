@@ -315,7 +315,7 @@ jelentését és a folytatást is ellenőrzik. A 337 helyi tesztből 334 sikerü
 3 kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check`
 sikerült. A vázlatok kézi ellenőrzése és a hangminőség próbája továbbra szükséges.
 
-2026-12-18 — Egyeztetett angol lektori vázlat
+2026-12-18 — Egyeztetett angol lektori vázlat ([#166](https://github.com/RobCZart82/AI-Video-Dubber/pull/166))
 
 A #165 PR mind az öt ellenőrzéssel zölden beolvadt a `d7445a5` commitban.
 A hosszú helyi próba nyers angol felirata 316, a magyar fordítás 183 blokkot
