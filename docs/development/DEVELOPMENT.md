@@ -122,7 +122,7 @@ A helyi Qt-környezettel mind a 240 teszt sikerült, köztük 510 felismerési f
 
 A helyi Qt-ablakokat és mindkét PDF minden oldalát renderelve átnéztük. A 242 helyi tesztből 241 sikerült, egy folyamatfelsorolást igénylő próba a környezet korlátja miatt kimaradt. A PDF-ek ismételt előállítása és az elavult forrás felismerése is ellenőrzött. A képernyőképek üres fejlesztői nézetből készültek; natív telepítési képek, teljes platformos útmutató, kiadási jegyzetek és végső kézikönyv-felülvizsgálat még szükségesek. Nyilvános kiadás nem történt.
 
-2026-12-18 — A #135 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt a `b2c95e5` commitban. Elkészült az angol és magyar béta kiadási jegyzet tervezete és a külön hibaelhárítási útmutató. Az útmutató a motor csatlakoztatását, a modell-előkészítést, a bemenetet, a megszakítást és folytatást, valamint a hiányzó beszéd és a zenei részek ellenőrzését tárgyalja. A kézikönyvek és a PDF-ek hivatkozásai frissültek.
+2026-12-18 — A #135 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt a `b2c95e5` commitban. Elkészült az angol és magyar béta kiadási jegyzet tervezete és a külön hibaelhárítási útmutató. Az útmutató a motor csatlakoztatását, a modell-előkészítést, a bemenetet, a megszakítást és folytatást, valamint a hiányzó beszéd és a zenei részek ellenőrzését tárgyalja. A kézikönyvek és a PDF-ek hivatkozásai frissültek. A módosítások a [#136-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/136) részei.
 
 A kiadási jegyzetek a tervezett verziót és a jelenlegi korlátokat jelzik. A végleges csomagneveket, ellenőrzőösszegeket és platformeredményeket publikálás előtt kell egyeztetni. A teljes Windows-videófolyamat fizikai próbája és a végső kézikönyv-felülvizsgálat továbbra is nyitott.
 
