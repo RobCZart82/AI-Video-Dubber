@@ -84,9 +84,11 @@ class PipelineTests(unittest.TestCase):
                      prepare_review_dir=folder, progress=lambda _: None)
         self.assertEqual(calls, ["source.dub", "source.translate"])
         self.assertEqual((folder / "source-en.srt").read_text(encoding="utf-8"), en)
+        self.assertEqual((folder / "source-en-grouped.srt").read_text(encoding="utf-8"), en)
         self.assertEqual((folder / "target-hu.srt").read_text(encoding="utf-8"), hu)
         report = json.loads((folder / "translation-review.json").read_text(encoding="utf-8"))
         self.assertEqual(report["coverage_percent"], 100)
+        self.assertTrue(report["grouped_source_matches_target"])
         self.assertTrue(report["numeric_token_warnings"])
         self.assertTrue((folder / "transcription-audit.json").is_file())
         self.assertFalse(self.output.exists())
@@ -144,7 +146,26 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(calls, [])
         report = json.loads((folder / "translation-review.json").read_text())
         self.assertEqual(report["uncovered_source_ms"], 200)
+        self.assertFalse(report["grouped_source_matches_target"])
         self.assertFalse(list(self.root.glob(".avd-*")))
+
+    def test_review_grouping_preserves_raw_and_matches_translated_cues(self):
+        from source.pipeline import save_review_drafts
+        from source.dub import cues
+
+        source, target, audit = (self.root / name for name in ("en.srt", "hu.srt", "audit.json"))
+        original = ("1\n00:00:00,000 --> 00:00:00,400\nTurn the.\n\n"
+                    "2\n00:00:00,400 --> 00:00:01,000\ngain down.\n")
+        source.write_text(original, encoding="utf-8")
+        target.write_text("1\n00:00:00,000 --> 00:00:01,000\nVedd le az erősítést.\n", encoding="utf-8")
+        audit.write_text("{}\n", encoding="utf-8")
+        folder = self.root / "drafts"
+        save_review_drafts(folder, source, target, audit)
+        self.assertEqual((folder / "source-en.srt").read_text(encoding="utf-8"), original)
+        grouped = cues((folder / "source-en-grouped.srt").read_text(encoding="utf-8"))
+        self.assertEqual(grouped, [(0, 1000, "Turn the gain down.")])
+        self.assertTrue(json.loads((folder / "translation-review.json").read_text())
+                        ["grouped_source_matches_target"])
 
     def test_reviewed_subtitles_do_not_need_translation_runtime(self):
         source, target = self.reviewed_pair()

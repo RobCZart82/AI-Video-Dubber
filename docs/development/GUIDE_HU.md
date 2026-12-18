@@ -193,6 +193,11 @@ későbbi narrációs próbán derül ki. Meglévő mappát a program nem ír fe
 Sikertelen mentés után maradhat hiányos mappa. A folytatásnál válassz új
 mappanevet, és a privát feliratokat tartsd helyben.
 
+A `source-en-grouped.srt` az angol szöveget a fordításhoz használt blokkokban
+is megőrzi. A `grouped_source_matches_target` jelentésmező mutatja, hogy a
+magyar felirat időzítése egyezik-e vele. Több beszélőnél ebből indulj ki,
+és a beszélőváltásoknál mindkét feliratot együtt javítsd.
+
 ### Fordítási jelzések az egyszerű módban
 
 A feldolgozás után a felület megmutatja a lehetséges szám-, nyelvi és

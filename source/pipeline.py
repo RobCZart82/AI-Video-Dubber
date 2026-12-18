@@ -53,12 +53,24 @@ def report_translation_checks(review, progress):
 
 def save_review_drafts(folder, source, target, transcription_audit):
     """Save local drafts in a newly created directory for manual review."""
+    from .dub import cues
+    from .speech_mask import stamp
+    from .translate import group_cues
     from .translation_review import review_files
 
     report = review_files(source, target)
+    english = source.read_text(encoding="utf-8-sig")
+    hungarian = target.read_text(encoding="utf-8-sig")
+    grouped = group_cues(cues(english))
+    target_cues = cues(hungarian) if hungarian.strip() else []
+    report["grouped_source_matches_target"] = ([(a, b) for a, b, _ in grouped] ==
+                                               [(a, b) for a, b, _ in target_cues])
+    grouped_text = "\n".join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{text}\n"
+                             for i, (a, b, text) in enumerate(grouped, 1))
     files = {
-        "source-en.srt": source.read_text(encoding="utf-8-sig"),
-        "target-hu.srt": target.read_text(encoding="utf-8-sig"),
+        "source-en.srt": english,
+        "source-en-grouped.srt": grouped_text,
+        "target-hu.srt": hungarian,
         "translation-review.json": json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         "transcription-audit.json": transcription_audit.read_text(encoding="utf-8-sig"),
     }
