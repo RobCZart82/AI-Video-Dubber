@@ -67,6 +67,21 @@ def numeric_warnings(source, target):
     return result
 
 
+def negation_markers(english, hungarian):
+    """Detect explicit negation for advisory review, including contractions."""
+    # These additive constructions do not negate the statement on their own.
+    english = re.sub(r"\b(?:not (?:only|just|merely)|no (?:matter|doubt))\b|\bno\.\s*(?=\d)",
+                     "", english, flags=re.I)
+    hungarian = re.sub(r"\b(?:nemcsak|nem (?:csak|pusztán|kizárólag))\b", "", hungarian, flags=re.I)
+    # A sentence-final ', nem?' is a confirmation tag, as in English 'right?'.
+    hungarian = re.sub(r",\s*nem\s*\?", "?", hungarian, flags=re.I)
+    left = bool(re.search(r"\b(?:not|never|no|cannot|without|[a-z]+n['’]t)\b", english, re.I))
+    right = bool(re.search(r"\b(?:nem|ne|sem|se|nincs(?:en(?:ek)?)?|sincs(?:en(?:ek)?)?|"
+                           r"soha\w*|sosem|senki\w*|semmi\w*|sehol\w*|nélkül\w*|tilos)\b",
+                           hungarian, re.I))
+    return left, right
+
+
 def language_warnings(source, target):
     """Advisory EN/HU heuristics. Never rewrite an ambiguous retained word."""
     from .technical_glossary import guitar_context
@@ -80,6 +95,11 @@ def language_warnings(source, target):
             flags.append("possible_source_repetition")
         if len(left.split()) >= 20 and len(right.split()) * 2 < len(left.split()):
             flags.append("possible_omission")
+        source_negative, target_negative = negation_markers(left, right)
+        if source_negative and not target_negative:
+            flags.append("possible_missing_negation")
+        elif target_negative and not source_negative:
+            flags.append("possible_added_negation")
         if (re.search(r"\bturn (?:the gain (?:up|down)|(?:up|down) the gain)\b", left, re.I)
                 and re.search(r"\b(nyeremény\w*|nyerőt)\b", right, re.I)):
             flags.append("check_term:audio_gain")

@@ -207,6 +207,10 @@ cue extends outside source speech, including across a gap between cues.
 For manual review without that option, inspect gaps for demonstrations. The
 report does not change either file.
 
+Language warnings also flag possible missing or added negation in overlapping
+English and Hungarian cue groups. They are advisory and can miss paraphrases
+or mismatches within a group. Review the sentence in context before editing.
+
 `numeric_token_warnings` compares literal ASCII digit sequences (including
 internal decimal/grouping punctuation), with multiplicity, within connected
 overlapping cue groups. Differences are advisory, not errors: localized decimal
