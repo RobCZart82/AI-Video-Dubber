@@ -1,5 +1,51 @@
 # Helyi fordítómodellek próbája · 0.1.6 · 2026-12-13
 
+## Új, elkülönített szöveges próba · 2026-12-18
+
+A [v1 próbaszöveg](../../examples/translation_holdout_v1.srt) húsz új, saját
+példamondatot tartalmaz. Zenei és általános helyzetekben vizsgálható a tagadás,
+az irány, a számok, a nevek, a szakkifejezések és az állítások megőrzése.
+A mondatokat nem használtuk a korábbi szabályok hangolására. Az összehasonlítás
+előtt rögzítsük az elfogadási feltételeket, és a próbához ne igazítsuk utólag
+a szabályokat. Új hangoláshoz új próbakészlet kell. Ez szintetikus szövegminta,
+független valós videós és halláspróba továbbra is szükséges.
+
+Két helyi változat elkészítése és vak értékelőlap generálása a projekt gyökeréből
+
+```sh
+python -m source.translate examples/translation_holdout_v1.srt /path/to/opus base.srt --group-cues
+python -m source.translate examples/translation_holdout_v1.srt /path/to/opus glossary.srt --group-cues --technical-glossary
+python -m source.blind_review examples/translation_holdout_v1.srt review base.srt glossary.srt --key /path/to/answer.csv
+```
+
+A kimeneti fájlok és a `review` mappa még ne létezzenek. Az `answer.csv` fájlt
+az értékelés végéig külön őrizzük. A bíráló csak a `review/review.csv` fájlt
+kapja meg. A `meaning` és `naturalness` mezőbe külön 1–5 közötti egész pontszám
+kerül. A `critical_errors` mezőbe `none` vagy `nincs` kerüljön, ha nincs súlyos
+hiba. Egyébként az alábbi neveket használjuk, több hibát `|` jellel elválasztva
+
+- `negation` — hiányzó vagy hozzáadott tagadás
+- `direction` — megfordított művelet vagy irány
+- `number` — téves szám vagy mértékegység
+- `name` — téves név
+- `omission` — kihagyott állítás
+- `addition` — hozzáadott állítás
+- `terminology` — jelentést módosító szakkifejezés
+- `other` — más súlyos hiba, magyarázattal a `notes` mezőben
+
+Az értékelés lezárása után a kulccsal készíthető összesítés
+
+```sh
+python -m source.translation_review_scores review/review.csv /path/to/answer.csv
+```
+
+Az összesítő változatonként közli a két átlagot, a súlyos hibás mondatok számát,
+a kategóriákat és az érintett azonosítókat. Hiányos vagy ismételt soroknál leáll.
+A pontszámok emberi értékelésből származnak. Az eszköz nem hoz automatikus
+kiadási döntést. Több bíráló eredményét külön őrizzük meg.
+
+## Korábbi modellpróba
+
 A vizsgálat kérdése, hogy érdemes-e lecserélni az egyszerű mód fordítóját.
 A [próbaszöveg](../../examples/translation_eval.srt) tíz angol feliratblokkjából
 kilenc fordítási egység lett. Az első kettő ismert zenei eset. A további hét

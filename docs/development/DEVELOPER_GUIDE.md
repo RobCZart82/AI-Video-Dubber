@@ -254,6 +254,11 @@ Language warnings also flag possible missing or added negation in overlapping
 English and Hungarian cue groups. They are advisory and can miss paraphrases
 or mismatches within a group. Review the sentence in context before editing.
 
+For a randomized human comparison of translations, use the
+[translation evaluation guide](TRANSLATION_EVAL.md#új-elkülönített-szöveges-próba--2026-12-18).
+Keep the answer key separate until the ratings are complete. The score summary
+reports critical errors separately from mean scores.
+
 `numeric_token_warnings` compares literal ASCII digit sequences (including
 internal decimal/grouping punctuation), with multiplicity, within connected
 overlapping cue groups. Differences are advisory, not errors: localized decimal

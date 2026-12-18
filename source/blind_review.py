@@ -23,9 +23,38 @@ def prepare(source, translations, rng):
         rng.shuffle(names)
         for letter, name in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", names):
             rows.append([i+1, stamp(start), stamp(end), text, letter,
-                         translations[name][i][2], "", "", ""])
+                         translations[name][i][2], "", "", "", ""])
             key.append([i+1, letter, name])
     return rows, key
+
+
+def write_review(folder, key_path, rows, key):
+    """Write a new review folder and optionally keep its key outside the folder."""
+    folder = folder.resolve()
+    key_path = key_path.resolve() if key_path else folder / "key.csv"
+    if folder.exists() or key_path.exists() or (key_path.is_relative_to(folder) and key_path != folder / "key.csv"):
+        raise ValueError("Choose a new review folder and a new key path")
+    if not folder.parent.is_dir() or (key_path.parent != folder and not key_path.parent.is_dir()):
+        raise ValueError("The output parent directories must exist")
+    folder.mkdir()
+    created = []
+    try:
+        for path, header, data in (
+            (folder / "review.csv", "id start end source option translation meaning naturalness critical_errors notes", rows),
+            (key_path, "id option file", key),
+        ):
+            with path.open("x", encoding="utf-8-sig", newline="") as out:
+                created.append(path)
+                writer = csv.writer(out)
+                writer.writerow(header.split())
+                for row in data:
+                    writer.writerow(["'" + v if isinstance(v, str) and v.lstrip().startswith(
+                        ("=", "+", "-", "@")) else v for v in row])
+    except BaseException:
+        for path in created:
+            path.unlink(missing_ok=True)
+        folder.rmdir()
+        raise
 
 
 def main():
@@ -33,6 +62,7 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("folder", type=Path)
     parser.add_argument("translations", nargs="+", type=Path)
+    parser.add_argument("--key", type=Path, help="New key file outside the review folder")
     args = parser.parse_args()
     def read(path):
         return cues(path.read_text(encoding="utf-8-sig"))
@@ -40,17 +70,12 @@ def main():
     if len(inputs) != len(args.translations):
         parser.error("Use distinct filenames")
     rows, key = prepare(read(args.source), inputs, random.SystemRandom())
-    args.folder.mkdir()
-    for name, header, data in (
-        ("review.csv", "id start end source option translation meaning naturalness notes", rows),
-        ("key.csv", "id option file", key),
-    ):
-        with (args.folder / name).open("x", encoding="utf-8-sig", newline="") as out:
-            writer = csv.writer(out)
-            writer.writerow(header.split())
-            for row in data:
-                writer.writerow(["'" + v if isinstance(v, str) and v.lstrip().startswith(
-                    ("=", "+", "-", "@")) else v for v in row])
+    if args.key and args.key.resolve().is_relative_to(args.folder.resolve()):
+        parser.error("Keep the key outside the review folder")
+    try:
+        write_review(args.folder, args.key, rows, key)
+    except (OSError, ValueError, csv.Error) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":
