@@ -51,6 +51,23 @@ def report_translation_checks(review, progress):
                  + json.dumps(detail, sort_keys=True))
 
 
+def save_review_drafts(folder, source, target, transcription_audit):
+    """Save local drafts in a newly created directory for manual review."""
+    from .translation_review import review_files
+
+    report = review_files(source, target)
+    files = {
+        "source-en.srt": source.read_text(encoding="utf-8-sig"),
+        "target-hu.srt": target.read_text(encoding="utf-8-sig"),
+        "translation-review.json": json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        "transcription-audit.json": transcription_audit.read_text(encoding="utf-8-sig"),
+    }
+    folder.mkdir(mode=0o700)
+    for name, content in files.items():
+        with (folder / name).open("x", encoding="utf-8") as stream:
+            stream.write(content)
+
+
 def reviewed_subtitles(source_path, target_path, audio_seconds):
     """Load a reviewed pair and check its timing against the source audio."""
     from .dub import cues
@@ -121,12 +138,20 @@ def reviewed_voice_models(manifest, reviewed, default_voice):
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
                  cancelled=lambda: False, resume=False, audio_stream_index=None,
                  reviewed_source=None, reviewed_target=None, protected_srt=None,
-                 speaker_manifest=None):
+                 speaker_manifest=None, prepare_review_dir=None):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
+    review_dir = Path(prepare_review_dir).absolute() if prepare_review_dir is not None else None
+    if review_dir is not None:
+        if any(value is not None for value in (reviewed_source, reviewed_target, protected_srt, speaker_manifest)):
+            raise ValueError("Draft preparation cannot use reviewed subtitles or protection settings")
+        if (review_dir.exists() or review_dir.is_symlink() or not review_dir.parent.is_dir()
+                or review_dir.resolve() == output):
+            raise ValueError("Choose a new review directory in an existing folder")
     from .media_preflight import inspect_media
-    media = inspect_media(video, output.parent, audio_stream_index)
+    media = (inspect_media(video, output.parent, audio_stream_index, drafts_only=True)
+             if review_dir is not None else inspect_media(video, output.parent, audio_stream_index))
     reviewed = reviewed_subtitles(reviewed_source, reviewed_target,
                                   media["audio_duration_seconds"] if reviewed_source is not None
                                   else media["duration_seconds"])
@@ -146,9 +171,11 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     opus = assets / "opus"
     voice = assets / "imre/hu_HU-imre-medium.onnx"
     voice_files = reviewed_voice_models(speaker_manifest, reviewed, voice)
-    model_files = [mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth"]
-    model_files.extend(voice_files if speaker_manifest is not None
-                       else (voice, voice.with_suffix(".onnx.json")))
+    model_files = []
+    if review_dir is None:
+        model_files.extend((mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth"))
+        model_files.extend(voice_files if speaker_manifest is not None
+                           else (voice, voice.with_suffix(".onnx.json")))
     if reviewed is None:
         model_files.extend((whisper, vad))
     for path in model_files:
@@ -234,6 +261,8 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         ]
         if protection is not None:
             steps[-1] += ("--protected-srt", protected)
+        if review_dir is not None:
+            steps = steps[:2]
         for i, (label, script, *args) in enumerate(steps, 1):
             if cancelled():
                 raise Cancelled("Cancelled before next stage")
@@ -277,6 +306,9 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     artifact = None
             if cache and artifact:
                 cache.save(artifact)
+        if review_dir is not None:
+            save_review_drafts(review_dir, source, target, transcription_audit)
+            progress(f"Review drafts prepared: {review_dir}")
     if cache:
         try:
             cache.cleanup()
@@ -301,6 +333,8 @@ def main():
                         help="Manually marked demonstration intervals to keep free of narration")
     parser.add_argument("--speaker-manifest", type=Path,
                         help="Reviewed cue-to-voice assignments for aligned reviewed subtitles")
+    parser.add_argument("--prepare-review-dir", type=Path,
+                        help="Save local subtitle drafts and reports in a new directory, then stop")
     args = parser.parse_args()
     try:
         run_pipeline(args.video, args.assets, args.mrx, args.output,
@@ -308,7 +342,8 @@ def main():
                      cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists(),
                      audio_stream_index=args.audio_stream_index,
                      reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target,
-                     protected_srt=args.protected_srt, speaker_manifest=args.speaker_manifest)
+                     protected_srt=args.protected_srt, speaker_manifest=args.speaker_manifest,
+                     prepare_review_dir=args.prepare_review_dir)
     except Cancelled:
         parser.exit(3, "Cancelled before next stage\n")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

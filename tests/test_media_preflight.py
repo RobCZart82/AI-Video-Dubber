@@ -45,6 +45,17 @@ class MediaPreflightTests(unittest.TestCase):
         self.assertEqual(len(result["audio_tracks"]), 2)
         self.assertGreater(result["estimated_bytes"], self.video.stat().st_size)
 
+    def test_draft_estimate_excludes_separation_and_video_export(self):
+        full = inspect_media(self.video, self.root)
+        draft = inspect_media(self.video, self.root, drafts_only=True)
+        self.assertLess(draft["estimated_bytes"], full["estimated_bytes"])
+        self.assertEqual(draft["audio_stream_index"], full["audio_stream_index"])
+        with patch("source.media_preflight.shutil.disk_usage", return_value=SimpleNamespace(
+                free=draft["estimated_bytes"])):
+            inspect_media(self.video, self.root, drafts_only=True)
+            with self.assertRaisesRegex(ValueError, "Not enough free space"):
+                inspect_media(self.video, self.root)
+
     def test_estimate_uses_longer_selected_audio_within_sync_tolerance(self):
         self.metadata["streams"][1]["duration"] = "10.5"
         result = inspect_media(self.video, self.root)
