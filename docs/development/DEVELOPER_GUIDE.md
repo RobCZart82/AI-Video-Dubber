@@ -253,6 +253,12 @@ report does not change either file.
 Language warnings also flag possible missing or added negation in overlapping
 English and Hungarian cue groups. They are advisory and can miss paraphrases
 or mismatches within a group. Review the sentence in context before editing.
+In guitar material, term warnings can also identify likely literal translations
+of musical notes, the nut, neck relief and the Fender brand, plus untranslated
+English plurals such as `pickups` and `frets`. The technical glossary corrects
+literal Fender-to-bumper translations in guitar context when the cue has no
+explicit automotive wording. These checks cover selected terms only and do
+not validate the whole sentence.
 
 For a randomized human comparison of translations, use the
 [translation evaluation guide](TRANSLATION_EVAL.md#új-elkülönített-szöveges-próba--2026-12-18).

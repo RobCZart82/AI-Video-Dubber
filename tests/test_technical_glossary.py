@@ -46,3 +46,13 @@ class GlossaryTests(unittest.TestCase):
         self.assertEqual(apply("A hammer-on.", "Egy kalapács.", False), "Egy kalapács.")
         self.assertEqual(apply("The dance shuffle.", "A csoszogás.", False), "A csoszogás.")
         self.assertEqual(apply("A short scale.", "Egy kis skála.", True), "Egy kis skála.")
+
+    def test_fender_brand_is_preserved_in_guitar_context(self):
+        self.assertEqual(apply("Fender's pickups", "A lökhárító hangszedői.", True),
+                         "A Fender hangszedői.")
+        self.assertEqual(apply("Compare a Fender", "Hasonlítsd a lökhárítóval.", True),
+                         "Hasonlítsd a Fenderrel.")
+        self.assertEqual(apply("A fender on a car", "Egy lökhárító az autón.", True),
+                         "Egy lökhárító az autón.")
+        self.assertEqual(apply("Fender", "A lökhárító.", False), "A lökhárító.")
+        self.assertEqual(apply("A guitar pickup", "A lökhárító.", True), "A lökhárító.")

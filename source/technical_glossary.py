@@ -13,6 +13,12 @@ def guitar_context(items):
                  re.search(r"\bdown strokes\b", text, re.IGNORECASE)))
 
 
+def fender_brand(source):
+    """Identify Fender in a guitar cue without an explicit automotive context."""
+    return bool(re.search(r"\bfender\b", source, re.I)
+                and not re.search(r"\b(?:cars?|trucks?|vehicles?|bumpers?|automotive)\b", source, re.I))
+
+
 def apply_technical_glossary(source, translation, guitar):
     if not guitar:
         return translation
@@ -56,6 +62,15 @@ def apply_technical_glossary(source, translation, guitar):
     if re.search(r"\bfrets?\b", source, re.I):
         replacements.update({"fret": "bund", "freten": "bundon", "fretet": "bundot",
                              "fretek": "bundok", "fretnek": "bundnak"})
+    # A guitar brand can be translated literally as a vehicle's bumper.
+    # Keep the automotive meaning when the same cue discusses a vehicle.
+    if fender_brand(source):
+        replacements.update({
+            "lökhárító": "Fender", "lökhárítót": "Fendert", "lökhárítónak": "Fendernek",
+            "lökhárítóval": "Fenderrel", "lökhárítón": "Fenderen", "lökhárítóra": "Fenderre",
+            "lökhárítóról": "Fenderről", "lökhárítótól": "Fendertől",
+            "lökhárítók": "Fenderek", "lökhárítókat": "Fendereket",
+        })
     if re.search(r"\bshuffle\b", source, re.I):
         replacements.update({"csoszogás": "shuffle ritmus", "csoszogást": "shuffle ritmust",
                              "csoszogásra": "shuffle ritmusra", "csoszogással": "shuffle ritmussal"})
