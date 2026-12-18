@@ -328,6 +328,31 @@ the source against the audio and the Hungarian text against the source before
 running. The reviewed path does not produce a VAD recognition-coverage report.
 Keep subtitle files and output private when the source material is private.
 
+## User manual PDFs
+
+The English and Hungarian preview PDFs in `docs/user/` are generated from the
+corresponding Markdown manuals. Install the optional documentation dependencies
+and rebuild both after editing either source or the PDF builder:
+
+```sh
+python -m pip install -r requirements-docs.txt
+python -m source.manual_pdf
+python -m source.manual_pdf --check
+```
+
+The check compares each PDF's source fingerprint with the Markdown, builder,
+dependency manifest, screenshots, fonts and font notice. The builder embeds DejaVu Sans for
+Hungarian characters and includes its notice. Review rendered pages after
+changes, especially tables, page breaks and links. These PDFs are previews.
+Final release review, installer screenshots and platform verification remain open.
+
+To refresh the clean Simple Mode screenshots, install the desktop dependencies
+and run `python -m source.manual_screenshots`. For a headless capture, set
+`QT_QPA_PLATFORM=offscreen` and `QT_SCALE_FACTOR=2` before running it. The
+current images show the development window with empty paths and no connected
+engine. Review them visually before rebuilding the PDFs. Physical installer
+screenshots and final platform walkthroughs remain pending.
+
 ## Native engineering preview
 
 Use native 64-bit Python 3.12 on Windows x64 or Apple Silicon in a fresh environment.

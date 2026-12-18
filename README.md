@@ -36,8 +36,8 @@ physical machine. See [setup](docs/development/DEVELOPER_GUIDE.md).
 
 | For users | For developers |
 |---|---|
-| [English user manual (preview)](docs/user/USER_MANUAL_EN.md) | [Developer setup and technical guide](docs/development/DEVELOPER_GUIDE.md) |
-| [Magyar felhasználói kézikönyv (előzetes)](docs/user/USER_MANUAL_HU.md) | [Development journal (Hungarian)](docs/development/DEVELOPMENT.md) |
+| [English manual (preview)](docs/user/USER_MANUAL_EN.md) · [PDF](docs/user/AI-Video-Dubber-Manual-EN.pdf) | [Developer setup and technical guide](docs/development/DEVELOPER_GUIDE.md) |
+| [Magyar kézikönyv (előzetes)](docs/user/USER_MANUAL_HU.md) · [PDF](docs/user/AI-Video-Dubber-Manual-HU.pdf) | [Development journal (Hungarian)](docs/development/DEVELOPMENT.md) |
 | | [Dependencies and distribution](docs/development/DEPENDENCIES.md) |
 | | [Audio preservation plan](docs/development/AUDIO_PRESERVATION.md) |
 

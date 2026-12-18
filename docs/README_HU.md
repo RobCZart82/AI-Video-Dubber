@@ -37,8 +37,8 @@ még nem ellenőriztük.
 
 | Felhasználóknak | Fejlesztőknek |
 |---|---|
-| [Magyar kézikönyv (előzetes)](user/USER_MANUAL_HU.md) | [Fejlesztési napló](development/DEVELOPMENT.md) |
-| [English user manual (preview)](user/USER_MANUAL_EN.md) | [Technikai útmutató (angol)](development/DEVELOPER_GUIDE.md) |
+| [Magyar kézikönyv (előzetes)](user/USER_MANUAL_HU.md) · [PDF](user/AI-Video-Dubber-Manual-HU.pdf) | [Fejlesztési napló](development/DEVELOPMENT.md) |
+| [English manual (preview)](user/USER_MANUAL_EN.md) · [PDF](user/AI-Video-Dubber-Manual-EN.pdf) | [Technikai útmutató (angol)](development/DEVELOPER_GUIDE.md) |
 | | [Technikai útmutató (magyar)](development/GUIDE_HU.md) |
 | | [Függőségek és terjesztés](development/DEPENDENCIES.md) |
 

@@ -1,6 +1,6 @@
 # AI Video Dubber — Felhasználói kézikönyv (magyar)
 
-**0.1.10-dev · 2026-12-17 · Előzetes kézikönyv**
+**0.1.10-dev · 2026-12-18 · Előzetes kézikönyv**
 
 [Főoldal](../README_HU.md) | [English manual](USER_MANUAL_EN.md)
 
@@ -26,6 +26,8 @@ Csak olyan videót használj, amelyet jogosult vagy feldolgozni. Tartsd meg az e
 A fogaskerék menüben válaszd az **Imre hangpróba** pontot. Kattints a **Hangminta készítése…** gombra, majd válassz mentési helyet a WAV-fájlnak. A **Hangminta megnyitása** gombbal meghallgathatod az eredményt. Videót ehhez nem kell kiválasztanod.
 
 ## 2. Szinkronizálás egyszerű módban
+
+![Egyszerű mód a fejlesztői változatban, videó kiválasztása előtt](images/simple-hu.png)
 
 1. A jobb felső fogaskeréknél válaszd a **Beállítások** menüt. Az angol vagy magyar felület kiválasztása a szinkron nyelvét nem változtatja meg.
 2. A **Forrásvideó** sorba írd be az angol MP4 elérési útját, vagy használd a **Tallózás…** gombot. A **Mentés helye** sorban ellenőrizd a javasolt `-HU.mp4` végű útvonalat. Átírhatod, vagy a második **Tallózás…** gombbal új fájlt választhatsz. A kézzel megadott útvonal forrásváltáskor megmarad. Kattints a **Videó szinkronizálása…** gombra.
@@ -125,10 +127,12 @@ a több beszélőt, és nem választja szét megbízhatóan az egymásra beszél
 
 ## 6. A végleges kézikönyv tervezett bővítése
 
-Windows/macOS telepítés, első indítás és modellek beállítása, képernyőképes
-lépésenkénti útmutató, háttérhang-megőrzés, hang- és nyelvválasztás,
+Windows/macOS telepítés, első indítás és modellek beállítása, további
+képernyőképes útmutatók, háttérhang-megőrzés, hang- és nyelvválasztás,
 akadálymentesség, hibaelhárítás és szószedet. Csak kiadott és tesztelt funkciókat
-mutatunk be elérhetőként. Kiadáskor az ellenőrzött kézikönyvből külön magyar PDF készül, a korlátok fejezetének megtartásával.
+mutatunk be elérhetőként. A [magyar előzetes PDF](AI-Video-Dubber-Manual-HU.pdf)
+ezt a szöveget követi. Kiadás előtt a korlátokat és az új képernyőképeket is
+újra ellenőrizni kell.
 
 ## Több beszélő (kísérleti parancssor)
 
