@@ -396,7 +396,7 @@ fizikai Windows-próba és független meghallgatás továbbra sem igazolt. A
 kiadási leltár kézi terjesztési felülvizsgálatot jelez. Kiadási címke és
 nyilvános kiadás nem készült.
 
-2026-12-18 — Windows-jelölt kézi letöltése
+2026-12-18 — Windows-jelölt kézi letöltése ([#171](https://github.com/RobCZart82/AI-Video-Dubber/pull/171))
 
 A #170 PR az elindult három ellenőrzéssel zölden beolvadt az `0589792`
 commitban. A Native worker smoke kézi indításakor külön beállítással
