@@ -126,7 +126,7 @@ A helyi Qt-ablakokat és mindkét PDF minden oldalát renderelve átnéztük. A 
 
 A kiadási jegyzetek a tervezett verziót és a jelenlegi korlátokat jelzik. A végleges csomagneveket, ellenőrzőösszegeket és platformeredményeket publikálás előtt kell egyeztetni. A teljes Windows-videófolyamat fizikai próbája és a végső kézikönyv-felülvizsgálat továbbra is nyitott.
 
-2026-12-18 — A #136 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt az `e016ca6` commitban. Elkészült a Git-commitból ismételhető forrás-ZIP és SHA-256 kísérőfájl előállítása. A csomag belső jegyzéke a commitot és a fájlok méretét, módját, hash-ét rögzíti. A kiadási mód egyező címkét követel; a helyi, nem verziózott modellek és médiafájlok nem kerülnek a csomagba. A CI egy próbaarchívumot is előállít és ellenőriz.
+2026-12-18 — A #136 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt az `e016ca6` commitban. Elkészült a Git-commitból ismételhető forrás-ZIP és SHA-256 kísérőfájl előállítása. A csomag belső jegyzéke a commitot és a fájlok méretét, módját, hash-ét rögzíti. A kiadási mód egyező címkét követel; a helyi, nem verziózott modellek és médiafájlok nem kerülnek a csomagba. A módosítások a [#137-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/137) részei. A CI egy próbaarchívumot is előállít és ellenőriz.
 
 A célzott próbák az ismételhetőséget, címkeegyezést, felülírás megakadályozását és sérült tartalom felismerését ellenőrzik. A forráscsomag nem tartalmazza a külső modelleket és nem igazolja azok terjesztési jogát. A végleges csomagokat a tényleges kiadási címkéről kell elkészíteni és ellenőrizni.
 
