@@ -9,14 +9,19 @@
 Both installers support Imre voice tests. The engineering previews can connect
 to a separately prepared local engine on Apple Silicon or Windows x64; the
 complete Windows video workflow has not yet been validated on a physical
-machine. After [local setup](../development/DEVELOPER_GUIDE.md), choose
-**Settings → Local dubbing engine → Connect…**. Select only your own trusted
-`local-runtime.json` because its paths determine which programs run. Confirm
-with **OK**. Reconnect after restarting. **Disconnect** keeps your files.
-Before connecting, **Prepare AI models…** can download and verify the pinned
-models and MRX source (about 1 GB) from their original sources; an internet
-connection is required. The preview does not install the external Python
-runtime or media tools, which must be prepared separately.
+machine. Prepare the external Python runtime and media tools using the
+[local setup guide](../development/DEVELOPER_GUIDE.md). The preview does not
+install them. Before connecting, **Prepare AI models…** downloads and verifies
+the pinned models and MRX source (about 1 GB) from their original sources;
+internet access is required.
+
+Open **Settings → Local dubbing engine → Create connection file…** to select
+your prepared Python, model folder, MRX folder and tool folders. If the four
+tools share a folder, selecting it fills the other tool fields. Choose a folder
+for the new `local-runtime.json`, then confirm Settings with **OK**. You can
+also use **Connect…** to select an existing file. Choose only your own trusted
+locations because the selected programs run during dubbing. Reconnect after
+restarting. **Disconnect** keeps your files.
 
 Use a video you are entitled to process and keep the original.
 

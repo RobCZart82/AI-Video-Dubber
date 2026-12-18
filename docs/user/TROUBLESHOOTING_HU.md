@@ -8,7 +8,8 @@ A **Beállítások** alatt ellenőrizd, csatlakozik-e helyi szinkronmotor.
 A mérnöki előzetes nem telepíti a külső Python-környezetet vagy a
 médiaeszközöket. Ezek előkészítéséhez kövesd a
 [helyi beállítási útmutatót](../development/DEVELOPER_GUIDE.md#session-only-connection-in-the-native-previews),
-majd csatlakoztasd a saját local-runtime.json fájlodat. Újraindítás után
+majd hozd létre a kapcsolatfájlt vagy csatlakoztasd a meglévő
+local-runtime.json fájlt. Fogadd el a Beállításokat, újraindítás után pedig
 csatlakoztasd ismét. Ellenőrizd a bemenetet és az új kimeneti útvonalat is.
 
 ## Sikertelen a modellek előkészítése

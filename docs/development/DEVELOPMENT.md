@@ -130,6 +130,10 @@ A kiadási jegyzetek a tervezett verziót és a jelenlegi korlátokat jelzik. A 
 
 A célzott próbák az ismételhetőséget, címkeegyezést, felülírás megakadályozását és sérült tartalom felismerését ellenőrzik. A forráscsomag nem tartalmazza a külső modelleket és nem igazolja azok terjesztési jogát. A végleges csomagokat a tényleges kiadási címkéről kell elkészíteni és ellenőrizni.
 
+2026-12-18 — A #137 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt az `5726b0b` commitban. Az előzetes Beállítások ablakába vezetett kapcsolatfájl-létrehozás került. A felhasználó kiválaszthatja a Python futtatható fájlt, a modell- és MRX-mappát, valamint a négy eszköz mappáit. Közös eszközmappa esetén a többi mező automatikusan kitöltődik. A program ellenőrzi az útvonalakat, meglévő fájlt nem ír felül, a kapcsolat pedig a Beállítások elfogadásakor lép életbe. Az útmutatók és a PDF-ek frissültek.
+
+A 254 helyi tesztből 253 sikerült, egy folyamatfelsorolást igénylő próba kimaradt. A célzott próbák ellenőrzik a létrehozást, a hiányos útvonalakat, a felülírás elutasítását és a Beállítások megszakítását. Mindkét PDF minden oldalát renderelve átnéztük. A külső Python-környezetet és médiaeszközöket továbbra is külön kell előkészíteni. A tiszta gépes és teljes Windows-videópróba továbbra is nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

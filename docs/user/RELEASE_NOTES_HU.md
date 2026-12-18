@@ -24,6 +24,9 @@ eredetivel.
   és külső médiaeszközök továbbra is szükségesek. A modell-előkészítés
   körülbelül 1 GB-ot tölt le az eredeti forrásokból, amihez internet kell.
   Az előkészítés után a feldolgozás helyben fut.
+- A vezetett csatlakoztatás az előkészített útvonalakból új
+  local-runtime.json fájlt készít. A külső környezetet és médiaeszközöket
+  továbbra is külön kell beállítani.
 - A külön fejlesztői munkafolyamatban a felolvasás előtt átnézhetők a feliratok.
 
 ## Ismert korlátok
