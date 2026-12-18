@@ -4,7 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from source.translation_review import review, difference, negation_markers
+from source.translation_review import review, difference, negation_markers, narration_fallback_details
 
 
 class TranslationReviewTests(unittest.TestCase):
@@ -103,3 +103,52 @@ class AudioReviewTests(unittest.TestCase):
         ):
             warnings = review([(0, 100, english)], [(0, 100, hungarian)])["language_warnings"]
             self.assertEqual(warnings, [{"interval_ms": [0, 100], "flags": [flag]}] if flag else [])
+
+
+class NarrationFallbackReviewTests(unittest.TestCase):
+    def test_pairs_touching_and_partial_cues_without_including_neighbors(self):
+        source = [(0, 100, "first"), (100, 200, "second"), (200, 300, "third")]
+        target = [(0, 150, "első kettő"), (150, 300, "második rész")]
+        details = narration_fallback_details(source, target, [[100, 200], [250, 280]])
+        self.assertEqual(details, [
+            {"interval_ms": [100, 200],
+             "source_cues": [{"interval_ms": [100, 200], "text": "second"}],
+             "target_cues": [{"interval_ms": [0, 150], "text": "első kettő"},
+                             {"interval_ms": [150, 300], "text": "második rész"}]},
+            {"interval_ms": [250, 280],
+             "source_cues": [{"interval_ms": [200, 300], "text": "third"}],
+             "target_cues": [{"interval_ms": [150, 300], "text": "második rész"}]},
+        ])
+
+    def test_missing_cues_and_empty_report(self):
+        self.assertEqual(narration_fallback_details([(0, 100, "a")], [], [[150, 200]]),
+                         [{"interval_ms": [150, 200], "source_cues": [], "target_cues": []}])
+        self.assertEqual(narration_fallback_details([], [], []), [])
+
+    def test_invalid_fallback_intervals(self):
+        for value in (None, {}, [[0]], [[0, 0]], [[-1, 2]], [[True, 2]],
+                      [[0, 2.5]], [[5, 10], [9, 15]], [[10, 20], [0, 5]]):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                narration_fallback_details([], [], value)
+
+    def test_cli_report_is_opt_in_and_does_not_change_inputs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source, target, fallback = (root / n for n in ("en.srt", "hu.srt", "fallback.json"))
+            source.write_text("1\n00:00:00,000 --> 00:00:01,000\nPlay softly.\n", encoding="utf-8")
+            target.write_text("1\n00:00:00,000 --> 00:00:01,000\nJátssz halkan.\n", encoding="utf-8")
+            fallback.write_text("[[0, 1000]]", encoding="utf-8")
+            original = [p.read_bytes() for p in (source, target, fallback)]
+            command = [sys.executable, "-m", "source.translation_review", str(source), str(target)]
+            plain = subprocess.run(command, capture_output=True, text=True, check=True)
+            self.assertNotIn("narration_fallbacks", json.loads(plain.stdout))
+            result = subprocess.run(command + ["--narration-fallbacks", str(fallback)],
+                                    capture_output=True, text=True, check=True)
+            detail = json.loads(result.stdout)["narration_fallbacks"][0]
+            self.assertEqual(detail["source_cues"][0]["text"], "Play softly.")
+            self.assertEqual(detail["target_cues"][0]["text"], "Játssz halkan.")
+            self.assertEqual([p.read_bytes() for p in (source, target, fallback)], original)
+            fallback.write_text("{}", encoding="utf-8")
+            invalid = subprocess.run(command + ["--narration-fallbacks", str(fallback)],
+                                     capture_output=True, text=True)
+            self.assertEqual(invalid.returncode, 2)
