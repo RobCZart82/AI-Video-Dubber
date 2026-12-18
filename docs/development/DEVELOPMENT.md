@@ -2,7 +2,7 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
-## Hol tartunk 2026. december 17-én?
+## Hol tartunk 2026. december 18-án?
 
 **0.1.10-dev · fejlesztői előzetes.** Az Apple Silicon és Windows x64 előzetes is csatlakoztatható előkészített helyi motorhoz, és a modellek külön előkészíthetők. A telepítők nem tartalmazzák a külső Python-környezetet és médiaeszközöket. A Windows CI telepítést, indítást és eltávolítást ellenőriz, de a teljes videós folyamat fizikai Windows gépen még nyitott. A nyilvános béta időpontja nyitott.
 
@@ -80,7 +80,9 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — Készült egy kitölthető, vak A/B hangértékelő lap az első béta minőségi próbáihoz. Rögzíti a jogtisztaságot, mintát és futási környezetet, az A/B sorrend elrejtését, az időponttal jelölt hallásészleléseket, a kritikus fordítási hibákat és a megmaradt korlátokat. A súlyos hibát külön kezeli, nem átlagolja el; a privát hang és kitöltött lap a repository-n kívül marad. Dokumentációs változtatás; `git diff --check` sikeres, programteszt nem alkalmazható. Valós értékelés még nem készült. A [#119-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/119) minden CI-ellenőrzéssel zölden beolvadt az `f98083c` commitban.
 
-2026-12-17 — A vak A/B értékelőlap bekerült a főágba. A kiadási hangminőségi kapu továbbra is nyitott: szükséges legalább egy jogtisztán használható, felülvizsgált valós mintán elvégzett és időpontokkal dokumentált emberi értékelés; a kiértékelőlap önmagában nem minőségi bizonyíték. Eddig ilyen értékelés nem készült, a magánmédia nem került a repository-ba. A [#120-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/120) minden ellenőrzése zölden beolvadt a `3ff7801` commitban; az állapotot a [#121-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/121) naplózza.
+2026-12-17 — A vak A/B értékelőlap bekerült a főágba. A kiadási hangminőségi kapu továbbra is nyitott: szükséges legalább egy jogtisztán használható, felülvizsgált valós mintán elvégzett és időpontokkal dokumentált emberi értékelés; a kiértékelőlap önmagában nem minőségi bizonyíték. Eddig ilyen értékelés nem készült, a magánmédia nem került a repository-ba. A [#120-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/120) minden ellenőrzése zölden beolvadt a `3ff7801` commitban; a naplóállapotot a [#121-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/121) frissítette, amely zöld CI-vel beolvadt az `e2119a9` commitban.
+
+2026-12-18 — Elkészült a tiszta platformtelepítési és teljes videós folyamat kitölthető értékelőlapja. Külön követi az installert, helyi motort, modelleket, offline futást, teljes videót, hibautakat, frissítést és eltávolítást, miközben kizárja a privát média és helyi útvonalak repository-ba másolását. A lap folyamatellenőrző eszköz, nem futási bizonyíték; valódi macOS és Windows teszt még nincs rögzítve.
 
 ## Következő mérföldkövek
 
@@ -414,14 +416,14 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 
 ## Az első nyilvános béta feltételei
 
-**Állapot 2026-12-17.** A kód és a CI több kiadási kaput automatizáltan ellenőriz, de a teljes béta még nincs kész. A következő táblázat a beolvasztott implementációt választja el a nyitott, valós platform- és minőségellenőrzésektől.
+**Állapot 2026-12-18.** A kód és a CI több kiadási kaput automatizáltan ellenőriz, de a teljes béta még nincs kész. A következő táblázat a beolvasztott implementációt választja el a nyitott, valós platform- és minőségellenőrzésektől.
 
 | Terület | Beolvasztott bizonyíték | Kiadás előtt nyitott |
 |---|---|---|
 | Egyszerű mód és feldolgozás | Két nyelvű kompakt felület és hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. A két preview helyi motort csatlakoztathat és ellenőrzött modelleket készíthet elő. Core, macOS és Windows CI zöld. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon; különösen a Windows fizikai gépes próbája. A külső Python-környezet és médiaeszközök továbbra sem részei a preview telepítőnek. |
 | Fordítás és Imre hangja | Szótár, kiejtési szabályok, korlátozott magyar tömörítés és időzítési ellenőrzés. Egy helyi gitáros anyagon a neveket és fogalmakat külön javítottuk; a lektorált beszédmaszk időzítése teljes. | Új, vakon értékelt oktatóanyagokon teljes mondat-, név-, szám-, tagadás- és kiejtésellenőrzés; természetesség és hangminőség meghallgatása. |
 | Zene, beszéd és beszélők | Silero/MRX pipeline, −6 dB háttérpróba, legfeljebb 1,25× tempó, kihagyott ablakok jelentése; a felület egyhangosként jelöli magát. Egy helyi 7,5 perces CLI-próbán a nem beszédablakok védettek maradtak, a forráskép és angol AAC sáv hash-e egyezett. A referenciaalapú offline mérő kontrollált, igazított sávokon külön mutatja a háttérhibát, a csatornánkénti eltérést és az SRT-ablakokra bontható, beszédhez korreláló maradék vetületét; valós, szétválasztott referenciaanyagon még nem futott. | A helyi minta és további valós anyag A/B meghallgatása: beszédmaradék, hangszerhang, átmenet és hangerő. Az ASR-ből kihagyott 3 ablak ellenőrzése; a kiadási korlátot több beszélő esetére egyértelműen rögzíteni. |
-| Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; mindkettő külön előkészített helyi motort csatlakoztathat. A Windows CI telepíti az EXE-t, indítási próbát futtat és ellenőrzi az eltávolítást; a macOS CI telepíti a PKG-t, ellenőrzi a csomagnyugtát és indítási próbát futtat. | A tényleges szinkronmotor tiszta gépen történő telepítése és futtatása; modell-előkészítés, offline újrafuttatás és frissítés. A Windows videós folyamat fizikai gépen még nem igazolt. |
+| Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; mindkettő külön előkészített helyi motort csatlakoztathat. A Windows CI telepíti az EXE-t, indítási próbát futtat és ellenőrzi az eltávolítást; a macOS CI telepíti a PKG-t, ellenőrzi a csomagnyugtát és indítási próbát futtat. | A tényleges szinkronmotor tiszta gépen történő telepítése és futtatása; modell-előkészítés, offline újrafuttatás és frissítés. A [platform értékelőlap](PLATFORM_REVIEW_TEMPLATE.md) a bizonyítékot rögzíti; a Windows videós folyamat fizikai gépen még nem igazolt. |
 | Licencek és kiadási csomag | Függőségi leltár, forrásértesítések és kibontott staging SHA-256 jegyzéke. | Az Imre ONNX terjesztési jogának igazolása, Piper bináris-forrás egyezése, valamint a tényleges Qt/FFmpeg/native komponensek ellenőrzése. A helyi leltárban a setuptools licence `UNKNOWN`. Forrás-ZIP és végleges csomag-ellenőrzőösszegek. |
 | Felhasználói dokumentáció | Angol és magyar kézikönyv az aktuális működésről és korlátokról; mindkettő előzetes. | Tesztelt felületről képernyőképek, felülvizsgált külön EN/HU PDF, telepítési hibaelhárítás és béta kiadási jegyzetek. |
 
