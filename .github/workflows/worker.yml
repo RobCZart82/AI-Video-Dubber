@@ -4,7 +4,10 @@ on:
   pull_request:
     paths:
       - 'packaging/build_worker.py'
+      - 'packaging/build.py'
+      - 'packaging/launcher.py'
       - 'packaging/worker.py'
+      - 'tests/fixtures/media_tool_stub.py'
       - 'requirements.txt'
       - 'requirements-packaging.txt'
       - 'source/**'
@@ -25,7 +28,7 @@ jobs:
       matrix:
         os: [macos-15, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -47,3 +50,24 @@ jobs:
           python packaging/build_worker.py --output "$RUNNER_TEMP/avd-worker" \
             --opus-model "$RUNNER_TEMP/avd-assets/opus" \
             --voice-model "$RUNNER_TEMP/avd-assets/imre/hu_HU-imre-medium.onnx"
+      - name: Install preview dependencies
+        run: python -m pip install -r requirements-desktop.txt
+      - name: Build media-tool fixtures for bundle layout testing
+        shell: bash
+        run: |
+          python -m PyInstaller --noconfirm --onedir --console --name media-tool-stub \
+            --distpath "$RUNNER_TEMP/fixture-dist" --workpath "$RUNNER_TEMP/fixture-build" \
+            --specpath "$RUNNER_TEMP" tests/fixtures/media_tool_stub.py
+          mkdir "$RUNNER_TEMP/avd-tools"
+          fixture="$RUNNER_TEMP/fixture-dist/media-tool-stub"
+          suffix=''
+          if [[ "$RUNNER_OS" == Windows ]]; then suffix='.exe'; fi
+          cp -R "$fixture/_internal" "$RUNNER_TEMP/avd-tools/"
+          for tool in ffmpeg ffprobe whisper-cli whisper-vad-speech-segments; do
+            cp "$fixture/media-tool-stub$suffix" "$RUNNER_TEMP/avd-tools/$tool$suffix"
+          done
+      - name: Build and smoke-test the integrated preview layout
+        shell: bash
+        run: |
+          python packaging/build.py --worker-dir "$RUNNER_TEMP/avd-worker" \
+            --tools-dir "$RUNNER_TEMP/avd-tools"

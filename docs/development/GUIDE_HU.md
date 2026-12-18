@@ -32,6 +32,12 @@ A [technikai útmutató](DEVELOPER_GUIDE.md#local-native-worker-bundle-experimen
 leírja az építést és a valódi modellpróbát. A médiaeszközök és modellek külön
 szükségesek. A csomag önmagában még nem teljes telepítő.
 
+Helyi integrációs próbához az előnézetbe a natív feldolgozó és a négy
+médiaeszköz is beépíthető. A buildet a célplatformon kell elkészíteni.
+Az előnézet első indításkor felajánlja a külön letöltött modellek előkészítését.
+A [technikai útmutató](DEVELOPER_GUIDE.md#optional-native-preview-with-a-bundled-worker)
+ismerteti a lépéseket és a terjesztés előtti korlátokat.
+
 A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 
 A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét

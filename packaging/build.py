@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build a native engineering preview and exercise its embedded workers."""
 from icons import build_icon
+import argparse
 import os
 from pathlib import Path
 import platform
@@ -12,16 +13,18 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "AI Video Dubber"
 
 
-def smoke(exe):
+def smoke(exe, *, bundled=False):
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", PYINSTALLER_RESET_ENVIRONMENT="1")
     env.pop("PYTHONPATH", None)
     with tempfile.TemporaryDirectory() as folder:
-        def run(*args, expected=0):
-            result = subprocess.run([exe, *args], cwd=folder, env=env, timeout=60)
+        def run(*args, expected=0, timeout=60):
+            result = subprocess.run([exe, *args], cwd=folder, env=env, timeout=timeout)
             if result.returncode != expected:
                 raise RuntimeError(f"{args} returned {result.returncode}")
 
         run("--smoke-test")
+        if bundled:
+            run("--bundle-smoke-test", timeout=180)
         run("-m", "unsupported", expected=2)
         for module in ("model_setup", "pipeline", "translate", "translation_check", "dub"):
             run("-m", "source." + module, "--help")
@@ -34,6 +37,14 @@ def smoke(exe):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--worker-dir", type=Path, help="Native onedir worker directory")
+    parser.add_argument("--tools-dir", type=Path, help="Native media tools and their libraries")
+    options = parser.parse_args()
+    if bool(options.worker_dir) != bool(options.tools_dir):
+        parser.error("--worker-dir and --tools-dir must be supplied together")
+    if options.worker_dir and os.environ.get("AVD_LOCAL_RUNTIME"):
+        parser.error("Choose either a bundled worker or AVD_LOCAL_RUNTIME")
     mac = sys.platform == "darwin" and platform.machine().lower() == "arm64"
     win = sys.platform == "win32" and platform.machine().lower() in ("amd64", "x86_64")
     if not (mac or win) or sys.maxsize <= 2**32:
@@ -43,6 +54,19 @@ def main():
             "--icon", icon, "--paths", str(ROOT), "--specpath", "build", "--noconfirm",
             "--add-data", str(ROOT / "source/branding") + ":source/branding",
             "--add-data", str(ROOT / "source/assets.json") + ":source"]
+    if options.worker_dir:
+        sys.path.insert(0, str(ROOT))
+        from source.local_engine import TOOLS, tool_path
+        worker = options.worker_dir.resolve(strict=True)
+        tools = options.tools_dir.resolve(strict=True)
+        executable = worker / ("avd-worker.exe" if win else "avd-worker")
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            parser.error(f"Missing native worker: {executable}")
+        for name in TOOLS:
+            if tool_path([tools], name, windows=win) is None:
+                parser.error(f"Missing native media tool: {name}")
+        args.extend(["--add-data", str(worker) + ":avd-runtime/worker",
+                     "--add-data", str(tools) + ":avd-runtime/tools"])
     if os.environ.get("AVD_LOCAL_RUNTIME"):
         config = Path(os.environ["AVD_LOCAL_RUNTIME"]).resolve(strict=True)
         if config.name != "local-runtime.json" or not mac:
@@ -63,7 +87,7 @@ def main():
     subprocess.run([*args, "packaging/launcher.py"], cwd=ROOT, check=True)
     exe = (ROOT / "dist" / (NAME + ".app") / "Contents/MacOS" / NAME if mac
            else ROOT / "dist" / NAME / (NAME + ".exe"))
-    smoke(exe)
+    smoke(exe, bundled=bool(options.worker_dir))
     bundle = ROOT / "dist" / (NAME + ".app" if mac else NAME)
     platform_tag = "macOS-arm64" if mac else "Windows-x64"
     report = ROOT / "dist" / f"AI-Video-Dubber-Preview-{platform_tag}-inventory.json"

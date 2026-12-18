@@ -4,6 +4,7 @@ import multiprocessing
 import os
 import sys
 import json
+import subprocess
 from pathlib import Path
 
 
@@ -25,6 +26,17 @@ def main():
         sys.argv = sys.argv[2:]
         return workers[sys.argv[0]].main()
 
+    resources = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else None
+    if sys.argv[1:] == ["--bundle-smoke-test"]:
+        if resources is None:
+            return 1
+        from source.bundled_runtime import smoke_bundle
+        try:
+            smoke_bundle(resources / "avd-runtime")
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return 1
+        return 0
+
     from source.simple import QApplication, SimpleWindow
     app = QApplication(sys.argv)
     if sys.platform == "win32" and getattr(sys, "frozen", False):
@@ -33,12 +45,16 @@ def main():
         if sys.argv[1:] == ["--smoke-test"] and icon.pixmap(16, 16).isNull():
             return 1
         app.setWindowIcon(icon)
-    config = Path(sys._MEIPASS) / "local-runtime.json" if getattr(sys, "frozen", False) else None
+    config = resources / "local-runtime.json" if resources else None
     runtime = json.loads(config.read_text(encoding="utf-8")) if config and config.is_file() else None
-    window = SimpleWindow(preview=True, runtime=runtime)
+    bundle = resources / "avd-runtime" if resources else None
+    window = SimpleWindow(preview=True, runtime=runtime,
+                          bundle=bundle if bundle and bundle.exists() else None)
     window.show()
     if sys.argv[1:] == ["--smoke-test"]:
         app.processEvents()
+        if bundle and bundle.exists() and (window.bundle_error or not window.bundled_config):
+            return 1
         if not window.isVisible() or not window.source_edit.isVisible() or not window.save_edit.isVisible():
             return 1
         window.source_edit.setText("Árvíz test.mp4")
