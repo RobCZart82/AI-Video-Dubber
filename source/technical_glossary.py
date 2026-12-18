@@ -19,6 +19,21 @@ def fender_brand(source):
                 and not re.search(r"\b(?:cars?|trucks?|vehicles?|bumpers?|automotive)\b", source, re.I))
 
 
+def squier_brand(source):
+    """Recognize the ASR spelling 'Squire' only with local guitar evidence."""
+    if not re.search(r"\bsqui(?:er|re)s?\b", source, re.I):
+        return False
+    # A surname can occur in a guitar history. Leave explicitly named people alone.
+    if (re.search(r"\b(?:mr\.?|mrs\.?|ms\.?|dr\.?)\s+squi(?:er|re)\b", source, re.I)
+            or re.search(r"\b[A-Z][a-z]+\s+[A-Z][a-z]+\s+Squi(?:er|re)\b", source)
+            or re.search(r"\b(?!(?:The|A|An|And|Fender)\b)[A-Z][a-z]+\s+Squire\s+"
+                         r"(?:founded|built|made|repaired|said|was)\b", source)):
+        return False
+    return bool(re.search(r"\b(?:fender|stratocasters?|strats?|guitars?|pickups?|frets?|"
+                          r"fretboards?|sonic|affinity|bullet|necks?|japanese|mexican)\b",
+                          source, re.I))
+
+
 def apply_technical_glossary(source, translation, guitar):
     if not guitar:
         return translation
@@ -71,6 +86,21 @@ def apply_technical_glossary(source, translation, guitar):
             "lökhárítóról": "Fenderről", "lökhárítótól": "Fendertől",
             "lökhárítók": "Fenderek", "lökhárítókat": "Fendereket",
         })
+    if squier_brand(source):
+        replacements["squire"] = "Squier"
+        # A hunter or landowner may be a real person in the same sentence.
+        # Do not replace those words when the brand is already present.
+        if not re.search(r"\bsquier\b", translation, re.I):
+            replacements.update({
+                "vadászokat": "Squier gitárokat", "vadászgépeket": "Squier gitárokat",
+                "harcosokra": "Squier gitárokra", "mestervadász": "Squier gitár",
+                "földesúr": "Squier", "földesurat": "Squier-t",
+            })
+        # A model name followed by 'úr' is a common literal rendering of Squire.
+        for model in ("Sonic Stratocaster", "Sonic", "Affinity", "Bullet"):
+            if re.search(r"\bsqui(?:er|re)\s+" + re.escape(model) + r"\b", source, re.I):
+                translation = re.sub(r"(?<!Squier )\b" + re.escape(model) + r"\s+úr\b",
+                                     "Squier " + model, translation, flags=re.I)
     if re.search(r"\bshuffle\b", source, re.I):
         replacements.update({"csoszogás": "shuffle ritmus", "csoszogást": "shuffle ritmust",
                              "csoszogásra": "shuffle ritmusra", "csoszogással": "shuffle ritmussal"})

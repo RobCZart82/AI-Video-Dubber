@@ -56,3 +56,33 @@ class GlossaryTests(unittest.TestCase):
                          "Egy lökhárító az autón.")
         self.assertEqual(apply("Fender", "A lökhárító.", False), "A lökhárító.")
         self.assertEqual(apply("A guitar pickup", "A lökhárító.", True), "A lökhárító.")
+
+    def test_squier_brand_and_asr_spelling_in_guitar_context(self):
+        cases = (
+            ("The factory built the first Mexican Squires.", "Az első mexikói vadászgépeket.",
+             "Az első mexikói Squier gitárokat."),
+            ("The factory built squires and Fender Stratocasters.", "Az első vadászokat.",
+             "Az első Squier gitárokat."),
+            ("A Squire Sonic Stratocaster.", "Egy Sonic Stratocaster úr.",
+             "Egy Squier Sonic Stratocaster."),
+            ("The squire and the Fender differ.", "A földesúr és a Fender eltér.",
+             "A Squier és a Fender eltér."),
+            ("Compare Squier guitars.", "Hasonlítsd össze a Squire-t.",
+             "Hasonlítsd össze a Squier-t."),
+        )
+        for source, target, expected in cases:
+            with self.subTest(source=source):
+                self.assertEqual(apply(source, target, True), expected)
+
+    def test_squire_is_left_alone_without_local_brand_evidence(self):
+        for source in ("The squire served the knight.", "Victor Carroll Squire founded a guitar company.",
+                       "Victor Squire repaired a Fender guitar.",
+                       "Mr Squire repaired a Fender guitar."):
+            with self.subTest(source=source):
+                self.assertEqual(apply(source, "A földesúr.", True), "A földesúr.")
+        self.assertEqual(apply("Squire Sonic guitar", "A Sonic úr.", False), "A Sonic úr.")
+        self.assertEqual(apply("The Squier guitar attracted hunters.",
+                               "A Squier gitár vadászokat vonzott.", True),
+                         "A Squier gitár vadászokat vonzott.")
+        self.assertEqual(apply("The Squier Sonic guitar.", "A Squier Sonic úr.", True),
+                         "A Squier Sonic úr.")

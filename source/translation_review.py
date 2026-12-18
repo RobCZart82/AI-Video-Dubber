@@ -84,7 +84,7 @@ def negation_markers(english, hungarian):
 
 def language_warnings(source, target):
     """Advisory EN/HU heuristics. Never rewrite an ambiguous retained word."""
-    from .technical_glossary import fender_brand, guitar_context
+    from .technical_glossary import fender_brand, guitar_context, squier_brand
     guitar = guitar_context(source)
     for start, end, left, right in overlap_groups(source, target):
         if not left or not right:
@@ -142,6 +142,12 @@ def language_warnings(source, target):
                     flags.append("check_term:" + term)
             if fender_brand(left) and re.search(r"\blökhárít\w*", right, re.I):
                 flags.append("check_term:fender_brand")
+            if squier_brand(left):
+                literal = re.search(
+                    r"\b(?:vadász(?:ok(?:at)?|t)?|vadászgép\w*|harcos\w*|földesúr\w*|mestervadász\w*)\b|"
+                    r"\b(?:sonic(?: stratocaster)?|affinity|bullet)\s+úr\b", right, re.I)
+                if re.search(r"\bsquire\b", right, re.I) or (literal and not re.search(r"\bsquier\b", right, re.I)):
+                    flags.append("check_term:squier_brand")
         if flags:
             yield {"interval_ms": [start, end], "flags": flags}
 

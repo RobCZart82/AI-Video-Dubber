@@ -110,6 +110,8 @@ class AudioReviewTests(unittest.TestCase):
             ("Cut the guitar nut.", "Vágd meg a diót.", "guitar_nut"),
             ("Check the neck relief on the guitar.", "Ellenőrizd a megkönnyebbülést.", "neck_relief"),
             ("Fender guitar.", "Lökhárító gitár.", "fender_brand"),
+            ("The Mexican Squires are guitars.", "A mexikói vadászgépek.", "squier_brand"),
+            ("A Squire Sonic guitar.", "A Sonic úr.", "squier_brand"),
             ("Guitar pickups.", "A pickups itt vannak.", "untranslated_pickups"),
             ("Guitar frets.", "A frets itt vannak.", "untranslated_frets"),
         )
@@ -125,6 +127,10 @@ class AudioReviewTests(unittest.TestCase):
             ("The guitar nut is properly cut.", "A felső nyereg jól van bevágva."),
             ("A guitar plays a sustained note.", "A gitár kitartott hangot játszik."),
             ("The guitarist felt relief.", "A gitáros megkönnyebbült."),
+            ("The squire served the knight.", "A földesúr szolgálta a lovagot."),
+            ("Mr Squire repaired a Fender guitar.", "Squire úr Fender gitárt javított."),
+            ("Collectors hunt for early Japanese Squires.", "A gyűjtők korai japán Squier gitárokra vadásznak."),
+            ("The Squier guitar attracted hunters.", "A Squier gitár vadászokat vonzott."),
         ):
             with self.subTest(english=english):
                 self.assertEqual(review([(0, 100, english)], [(0, 100, hungarian)])
