@@ -117,3 +117,15 @@ class BundledRuntimeTests(unittest.TestCase):
             self.assertIsNone(window.runtime)
             self.assertIn("missing model", window.log.toPlainText())
             window.close()
+
+    def test_candidate_identifies_the_bundled_mode(self):
+        try:
+            from source import simple as ui
+        except ImportError:
+            self.skipTest("Qt unavailable")
+        app = ui.QApplication.instance() or ui.QApplication([])
+        settings = ui.QSettings(str(self.root / "test.ini"), ui.QSettings.Format.IniFormat)
+        settings.setValue("language", "hu")
+        window = ui.SimpleWindow(settings, preview=True, runtime={"assets": "models"}, candidate=True)
+        self.assertIn("Kiadási jelölt", window.notice.text())
+        window.close()

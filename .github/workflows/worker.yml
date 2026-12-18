@@ -67,7 +67,7 @@ jobs:
         shell: bash
         run: |
           python packaging/build.py --worker-dir "$RUNNER_TEMP/avd-worker" \
-            --tools-dir "$RUNNER_TEMP/avd-tools" --build-version 0.1.0-beta.1
+            --tools-dir "$RUNNER_TEMP/avd-tools" --build-version 0.1.0-beta.1 --candidate
       - if: runner.os == 'macOS'
         name: Install and test the integrated preview package
         run: |

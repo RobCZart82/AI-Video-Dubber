@@ -44,6 +44,11 @@ elkészült build verzióadataiból készíti a telepítőt. A macOS csomagnyugt
 számrészt, a Windows telepítő a teljes verziót használja. A verzió megadása
 önmagában nem hoz létre kiadási címkét.
 
+A `--candidate` kapcsoló natív motorral és médiaeszközökkel kiadási jelöltet
+épít. A verziózott telepítőt a `python packaging/build_installer.py` készíti.
+A [technikai útmutató](DEVELOPER_GUIDE.md#native-release-candidate) leírja a
+feltételeket és a közzététel előtti ellenőrzéseket.
+
 A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 
 A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét

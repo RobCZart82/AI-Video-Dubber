@@ -240,9 +240,10 @@ class VoiceDialog(QDialog):
 
 
 class SimpleWindow(QWidget):
-    def __init__(self, settings=None, *, preview=False, runtime=None, bundle=None):
+    def __init__(self, settings=None, *, preview=False, runtime=None, bundle=None, candidate=False):
         super().__init__()
         self.preview = preview
+        self.candidate = candidate
         self.runtime = runtime
         self.embedded_runtime = runtime is not None or bundle is not None
         self.voice_dialog = None
@@ -409,6 +410,9 @@ class SimpleWindow(QWidget):
                                  "Local test · English → Hungarian · All speakers use the same voice") if self.runtime else
                                 ("Telepítési próba · A videószinkron még nem érhető el." if hu else
                                  "Installer test · Video dubbing is unavailable."))
+            if self.candidate and self.runtime:
+                self.notice.setText("Kiadási jelölt · Angol → magyar · Minden beszélő ugyanazt a hangot kapja" if hu else
+                                    "Release candidate · English → Hungarian · All speakers use the same voice")
             if self.bundled_config and not self.runtime:
                 self.notice.setText("A helyi motor készen áll. Készítsd elő a modelleket az induláshoz." if hu else
                                     "The local engine is included. Prepare the models to start.")
