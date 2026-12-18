@@ -285,7 +285,7 @@ fordítás, a PDF-frissesség és a `git diff --check` sikerült.
 A jelzések célzottak és kézi ellenőrzést igényelnek. A valós feliratok
 helyben maradtak, a teljes automatikus fordítás minősége továbbra is nyitott.
 
-2026-12-18 — Squier márkanév a gitáros fordításban
+2026-12-18 — Squier márkanév a gitáros fordításban ([#164](https://github.com/RobCZart82/AI-Video-Dubber/pull/164))
 
 A #163 PR mind az öt ellenőrzéssel zölden beolvadt a `3f31ed6` commitban.
 Egy hosszú, helyi gitáros próba felirataiban az angol átiratban szereplő
