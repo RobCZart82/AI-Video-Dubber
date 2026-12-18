@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "AI Video Dubber"
 sys.path.insert(0, str(ROOT))
 from source.version import VERSION, candidate_version, version_number
+from source.release_stage import source_state, stable_source
 
 
 def smoke(exe, *, bundled=False, version=VERSION, candidate=False):
@@ -93,6 +94,7 @@ def main():
     win = sys.platform == "win32" and platform.machine().lower() in ("amd64", "x86_64")
     if not (mac or win) or sys.maxsize <= 2**32:
         raise SystemExit("Expected native Apple Silicon or Windows x64 Python")
+    initial_source = source_state(ROOT)
     icon = build_icon(ROOT, mac)
     args = [sys.executable, "-m", "PyInstaller", "--onedir", "--windowed", "--name", NAME,
             "--icon", icon, "--paths", str(ROOT), "--specpath", "build", "--noconfirm",
@@ -159,7 +161,8 @@ def main():
     if inventory.returncode:
         print(f"Release inventory needs manual review: {report.name}", flush=True)
     metadata.write_text(json.dumps({"version": options.build_version, "platform": platform_tag,
-                                    "bundled": bool(options.worker_dir), "candidate": options.candidate}, indent=2) + "\n",
+                                    "bundled": bool(options.worker_dir), "candidate": options.candidate,
+                                    "source": stable_source(initial_source, source_state(ROOT))}, indent=2) + "\n",
                         encoding="utf-8")
 
 

@@ -593,6 +593,33 @@ Candidate construction does not publish a release or create a tag. Clean-machine
 video tests, listening review, distribution review and final source archive
 verification remain necessary before publication.
 
+### Assemble release files locally
+
+Build each native candidate from a clean checkout of the same commit. The
+installer builder writes a `.sha256` file and a `.build.json` record beside each
+installer. Keep both when transferring the files between machines. Build the
+source archive from the matching release tag using `--require-tag` as described
+above. The tag and final publication are separate steps.
+
+With the reviewed English and Hungarian PDFs and release notes available, run
+the following from the checkout. The output folder must be new.
+
+```sh
+python -m source.release_stage \
+  --source /path/to/AI-Video-Dubber-0.1.0-beta.1-source.zip \
+  --mac /path/to/AI-Video-Dubber-0.1.0-beta.1-macOS-arm64.pkg \
+  --windows /path/to/AI-Video-Dubber-0.1.0-beta.1-Windows-x64.exe \
+  --manual-en /path/to/manual-en.pdf --manual-hu /path/to/manual-hu.pdf \
+  --notes /path/to/release-notes.md --output /path/to/new-release-folder
+```
+
+The assembler checks the source archive, installer checksums and recorded commit
+and writes `SHA256SUMS` and a release manifest. Build records describe the local
+checkout observed during construction. They do not authenticate the builder or
+verify the contents of the supplied manuals and notes. Review the exact tools,
+licenses, platform results and listening results before publishing any files.
+The assembler never uploads or publishes them.
+
 ### Native installer checks
 
 The preview workflows install the generated package on a clean CI runner and

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from source.version import candidate_version, version_number
 from source.release_source import digest_file
+from source.release_stage import installer_name, record_installer, source_state, valid_source
 
 
 def native_platform():
@@ -24,9 +25,10 @@ def native_platform():
 
 
 def installer_command(root, metadata, target, env):
-    if (not isinstance(metadata, dict) or set(metadata) != {"version", "platform", "bundled", "candidate"}
+    if (not isinstance(metadata, dict) or set(metadata) != {"version", "platform", "bundled", "candidate", "source"}
             or metadata["platform"] != target or not isinstance(metadata["bundled"], bool)
             or not isinstance(metadata["candidate"], bool)
+            or not valid_source(metadata["source"])
             or (metadata["candidate"] and not metadata["bundled"])):
         raise ValueError("Preview metadata does not match this platform")
     number = (candidate_version if metadata["candidate"] else version_number)(metadata["version"])
@@ -55,8 +57,7 @@ def installer_command(root, metadata, target, env):
 def installer_path(root, metadata):
     version, target = metadata["version"], metadata["platform"]
     if metadata["candidate"]:
-        suffix = "macOS-arm64.pkg" if target == "macOS-arm64" else "Windows-x64.exe"
-        return root / "dist" / f"AI-Video-Dubber-{version}-{suffix}"
+        return root / "dist" / installer_name(version, target)
     name = "AI-Video-Dubber-Preview-arm64.pkg" if target == "macOS-arm64" else "AI-Video-Dubber-Preview-x64.exe"
     return root / "dist" / name
 
@@ -70,6 +71,8 @@ def main():
         checksum = digest_file(artifact)
         artifact.with_name(artifact.name + ".sha256").write_text(
             f"{checksum}  {artifact.name}\n", encoding="ascii")
+        if metadata["candidate"]:
+            record_installer(artifact, metadata, source_state(ROOT), checksum)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         raise SystemExit(f"Installer build failed: {exc}") from exc
 

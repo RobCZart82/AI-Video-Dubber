@@ -49,6 +49,11 @@ A `--candidate` kapcsoló natív motorral és médiaeszközökkel kiadási jelö
 A [technikai útmutató](DEVELOPER_GUIDE.md#native-release-candidate) leírja a
 feltételeket és a közzététel előtti ellenőrzéseket.
 
+A két natív telepítő mellé az építő ellenőrzőösszeget és építési adatlapot ír. A
+`source.release_stage` a címkézett forráscsomaggal, a kézikönyvekkel és a kiadási
+jegyzetekkel helyi kiadási mappát állít össze. A [technikai útmutató](DEVELOPER_GUIDE.md#assemble-release-files-locally)
+ismerteti az ellenőrzéseket. A mappa összeállítása nem teszi közzé a kiadást.
+
 A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 
 A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét

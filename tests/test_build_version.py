@@ -62,7 +62,8 @@ class BuildVersionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "dist/AI Video Dubber.app").mkdir(parents=True)
-            data = {"version": "0.1.0-beta.1", "platform": "macOS-arm64", "bundled": True, "candidate": True}
+            data = {"version": "0.1.0-beta.1", "platform": "macOS-arm64", "bundled": True,
+                    "candidate": True, "source": {"commit": None, "clean": False}}
             command, env = installer.installer_command(root, data, "macOS-arm64", {})
             self.assertEqual(command, ["bash", str(root / "packaging/mac.sh")])
             self.assertEqual(env["AVD_BUILD_VERSION"], "0.1.0-beta.1")
@@ -85,7 +86,8 @@ class BuildVersionTests(unittest.TestCase):
             compiler = root / "programs/Inno Setup 6/ISCC.exe"
             compiler.parent.mkdir(parents=True)
             compiler.touch()
-            data = {"version": "1.2.3", "platform": "Windows-x64", "bundled": False, "candidate": False}
+            data = {"version": "1.2.3", "platform": "Windows-x64", "bundled": False,
+                    "candidate": False, "source": {"commit": None, "clean": False}}
             env = {"PROGRAMFILES(X86)": str(root / "programs")}
             with self.assertRaisesRegex(ValueError, "preview"):
                 installer.installer_command(root, data, "Windows-x64", env)
