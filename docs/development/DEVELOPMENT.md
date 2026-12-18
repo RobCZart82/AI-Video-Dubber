@@ -102,6 +102,8 @@ Ugyanazon helyi videó teljes újrafutása 185,779 s alatt elkészült. A magyar
 
 A csúcshatár módosítása és a mérési eredmény a [#130-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/130) része.
 
+A szótár javítása és a szöveges próba a [#131-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/131) része.
+
 2026-12-18 — A #130 PR zöld CI-vel beolvadt az `e3d4934` commitban. A helyi videó szöveges átnézése után a gitáros szótár felismeri és javítja néhány jellegzetes félrefordítását a hangnemnek, hammer-onnak, kettősfogásnak, bundnak és shuffle ritmusnak. A javítás a forráskifejezéshez és a gitáros környezethez kötött. Huszonöt kapcsolódó próba sikerült, a valódi átiraton a fordítást megismételtük. Az átirat hibái, a mondatok teljes jelentéshűsége és a hallható minőség továbbra is ellenőrzendők.
 
 ## Következő mérföldkövek
