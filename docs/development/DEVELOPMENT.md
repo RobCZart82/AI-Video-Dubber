@@ -166,6 +166,12 @@ A PDF-frissességi ellenőrzés és a `git diff --check` sikerült. Mindkét hat
 
 A 276 helyi tesztből 274 sikerült, a folyamatfelsorolási és az opcionális modellpróba alapból kimaradt. A kétnyelvű feliratot a fejlesztői és a csatlakoztatott előzetes ablakán is ellenőriztük. A PDF-frissességi ellenőrzés és a `git diff --check` sikerült, a képernyőképeket és a PDF-ek érintett oldalait renderelve átnéztük. A több beszélő automatikus kezelése az egyszerű módban továbbra sincs engedélyezve.
 
+2026-12-18 — A #145 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt a `9c1c4ea` commitban. Egy frissen feloldott Python 3.11-es környezetben a PyTorch 2.16.0 és a Transformers 4.57.3 az OPUS régi modellfájlját nem tudta betölteni. A valódi fordítási próbát 2.16.0-val sikertelenül, 2.8.0-val sikeresen megismételtük. A `requirements.txt` most 2.8.0-ra rögzíti a PyTorchot. Opcionális, offline modellpróba és futtatási útmutató készült a későbbi verzióváltások ellenőrzésére. A módosítások a [#146-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/146) részei.
+
+A rögzített verzióval egy 451,8 s-os helyi oktatóvideó automatikus feldolgozása 181,597 s alatt elkészült. A folyamatfa mintavételezett RSS-összegének csúcsa 1 784 365 056 bájt volt, folyamat- és lemezolvasási hiba nélkül. A kép és az eredeti angol hangsáv kódolt adatának SHA-256 értéke egyezett, a magyar hangsáv alapértelmezett lett. A teljes tesztkészlet 277 próbájából 276 sikerült, a külön modellfüggő beszélőpróba kimaradt; az OPUS-próba lefutott. A Python-fordítás, a csomagfüggőségek ellenőrzése, a PDF-frissesség és a `git diff --check` sikerült.
+
+Ez egy meglévő Apple Silicon gépen létrehozott elkülönített Python-környezet mérése. Az RSS-érték mintavételezett összeg, a hallható minőség külön meghallgatást igényel. A tiszta telepítős és a fizikai Windows-videópróba továbbra is nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
