@@ -108,6 +108,13 @@ meghallgatandó; a modell nem garantálja a hangszerhangok hibátlan megőrzés�
 ### Helyi motor csatlakoztatása a Mac és Windows előzetesben
 
 A Mac- és Windows-előzeteshez már nem kell egyedi csomagot fordítani.
+A Beállítások **Kapcsolatfájl létrehozása…** lehetősége végigvezet a
+Python, a modellek, az MRX és az eszközmappák kiválasztásán. Közös eszközmappa
+kiválasztásakor a többi eszközmező is kitöltődik. Válassz helyet az új
+`local-runtime.json` fájlnak, majd fogadd el a Beállításokat. Meglévő
+fájlhoz a **Csatlakoztatás…** használható. A kapcsolat az alkalmazás
+bezárásáig él, a létrehozás meglévő fájlt nem ír felül.
+
 Az előkészített környezet saját `local-runtime.json` fájljában a `python`
 a virtuális környezet Python programja (Windows alatt például `python.exe`),
 az `assets` a modellek gyökérmappája,

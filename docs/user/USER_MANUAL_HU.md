@@ -9,15 +9,21 @@
 Mindkét telepítőben elérhető Imre hangpróbája. A mérnöki előzetes Apple
 Silicon Macen és Windows x64-en is csatlakozhat külön előkészített helyi
 motorhoz; a teljes Windows-folyamatot fizikai gépen még nem ellenőriztük.
-A [helyi motor](../development/GUIDE_HU.md) előkészítése után válaszd a
-**Beállítások → Helyi szinkronmotor → Csatlakoztatás…** lehetőséget. Csak
-saját, megbízható `local-runtime.json` fájlt válassz, mert a program az ott
-felsorolt eszközöket futtatja. Kattints az **OK** gombra. Újraindítás után
-ismét csatlakoztatni kell a motort. A **Leválasztás** nem töröl fájlokat.
-A csatlakozás előtt az **AI-modellek előkészítése…** letölti és ellenőrzi a
+A külső Python-környezetet és médiaeszközöket a
+[helyi útmutató](../development/GUIDE_HU.md) alapján külön kell előkészíteni.
+Csatlakozás előtt az **AI-modellek előkészítése…** letölti és ellenőrzi a
 rögzített modelleket és az MRX forrást (körülbelül 1 GB) az eredeti
-forrásokból; ehhez internetkapcsolat kell. Az előzetes nem telepíti a külső
-Python-környezetet vagy médiaeszközöket, ezeket külön kell előkészíteni.
+forrásokból; ehhez internetkapcsolat kell.
+
+A **Beállítások → Helyi szinkronmotor → Kapcsolatfájl létrehozása…** alatt
+válaszd ki az előkészített Pythont, a modellek és az MRX mappáját, valamint
+az eszközök mappáit. Ha a négy eszköz egy mappában van, annak kiválasztása
+kitölti a többi eszközmezőt is. Válassz helyet az új
+`local-runtime.json` fájlnak, majd a Beállítások ablakban kattints az
+**OK** gombra. Meglévő fájlhoz a **Csatlakoztatás…** is használható. Csak
+saját, megbízható helyeket válassz, mert a szinkronizálás futtatja a megadott
+programokat. Újraindítás után ismét csatlakoztatni kell a motort. A
+**Leválasztás** nem töröl fájlokat.
 
 Csak olyan videót használj, amelyet jogosult vagy feldolgozni. Tartsd meg az eredetit.
 

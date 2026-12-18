@@ -417,8 +417,16 @@ separate Python environment with `requirements.txt`, and install or build
 preview's **Prepare AI models…** action downloads only the pinned model files
 and MRX source; it does not install this environment or these tools.
 
-Create a trusted `local-runtime.json` with absolute paths. For example, on
-Windows:
+In Settings, **Create connection file…** guides selection of the Python
+executable, model and MRX folders, and the folders containing each of the four
+tools. A shared tools folder fills the remaining fields when browsed. Choose
+a folder for the new `local-runtime.json`, then accept Settings. Existing
+files can still be connected with **Connect…**. Creation checks the selected
+paths and refuses to overwrite an existing file. The connection is active
+only for the current session.
+
+Alternatively, create a trusted `local-runtime.json` with absolute paths.
+For example, on Windows:
 
 ```json
 {

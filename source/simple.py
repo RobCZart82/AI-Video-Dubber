@@ -18,11 +18,27 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QTool
                                QInputDialog)
 
 from .local_engine import load_engine, tool_path
+from .engine_setup_dialog import EngineSetupDialog
 
 ROOT = Path(__file__).resolve().parent.parent
 
 STRINGS = {
     "engine": ("Local dubbing engine", "Helyi szinkronmotor"),
+    "create_engine": ("Create connection file…", "Kapcsolatfájl létrehozása…"),
+    "create_connect": ("Create and connect", "Létrehozás és csatlakoztatás"),
+    "engine_setup_hint": ("Select your prepared Python, models and tools. These programs run "
+                          "when dubbing starts. Choose only locations you trust. The connection "
+                          "lasts until you quit.",
+                          "Válaszd ki az előkészített Pythont, modelleket és eszközöket. "
+                          "A programok a szinkron indításakor futnak. Csak megbízható "
+                          "helyeket válassz. A kapcsolat bezárásig él."),
+    "python_path": ("Python executable", "Python futtatható fájl"),
+    "tool_folder": ("folder", "mappája"),
+    "dialog_cancel": ("Cancel", "Mégse"),
+    "fill_engine_paths": ("Select all required paths.", "Válaszd ki az összes szükséges útvonalat."),
+    "connection_folder": ("Choose a folder for local-runtime.json", "Válassz mappát a local-runtime.json fájlnak"),
+    "connection_exists": ("This folder already contains local-runtime.json. Choose another folder or use Connect.",
+                          "Ebben a mappában már van local-runtime.json. Válassz másik mappát, vagy használd a Csatlakoztatás lehetőséget."),
     "connect": ("Connect…", "Csatlakoztatás…"),
     "disconnect": ("Disconnect", "Leválasztás"),
     "trust": ("Only select your own trusted local-runtime.json. Dubbing runs programs "
@@ -402,6 +418,27 @@ class SimpleWindow(QWidget):
         if self.preview and not self.embedded_runtime and (ROOT / "worker/source/pipeline.py").is_file():
             engine = QPushButton(self.tr_key("disconnect" if selected else "connect"))
             form.addRow(self.tr_key("engine"), engine)
+            setup = QPushButton(self.tr_key("create_engine"))
+            setup.setEnabled(not selected)
+            form.addRow(setup)
+
+            def create_engine_file():
+                nonlocal selected
+                assets = self.settings.value("assets", str(self.model_root / "assets"))
+                mrx = self.settings.value("mrx", str(self.model_root / "mrx"))
+                wizard = EngineSetupDialog(dialog, self.tr_key, assets, mrx)
+                if wizard.exec() != QDialog.DialogCode.Accepted:
+                    return
+                try:
+                    selected = load_engine(wizard.created_path)
+                except (OSError, ValueError, RecursionError) as exc:
+                    QMessageBox.warning(dialog, self.tr_key("engine"),
+                                        self.tr_key("invalid_engine") + "\n" + str(exc))
+                    return
+                engine.setText(self.tr_key("disconnect"))
+                setup.setEnabled(False)
+
+            setup.clicked.connect(create_engine_file)
 
             def connect_engine():
                 nonlocal selected
@@ -423,6 +460,7 @@ class SimpleWindow(QWidget):
                                             self.tr_key("invalid_engine") + "\n" + str(exc))
                         return
                 engine.setText(self.tr_key("disconnect" if selected else "connect"))
+                setup.setEnabled(not selected)
 
             engine.clicked.connect(connect_engine)
         paths = {}

@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 
+TOOLS = ("whisper-cli", "whisper-vad-speech-segments", "ffmpeg", "ffprobe")
+
 
 def tool_path(bins, name, *, windows=None):
     """Find a required tool, including the executable suffix on Windows."""
@@ -21,7 +23,10 @@ def tool_path(bins, name, *, windows=None):
 def load_engine(path, *, windows=None):
     if path.name != "local-runtime.json" or path.stat().st_size > 65536:
         raise ValueError("local-runtime.json")
-    config = json.loads(path.read_text(encoding="utf-8"))
+    return validate_engine(json.loads(path.read_text(encoding="utf-8")), windows=windows)
+
+
+def validate_engine(config, *, windows=None):
     if not isinstance(config, dict) or set(config) != {"python", "assets", "mrx", "bins"}:
         raise ValueError("python, assets, mrx, bins")
     bins = config["bins"]
@@ -36,7 +41,7 @@ def load_engine(path, *, windows=None):
     for folder in bins:
         if os.pathsep in folder or not Path(folder).is_dir():
             raise ValueError(folder)
-    for tool in ("whisper-cli", "whisper-vad-speech-segments", "ffmpeg", "ffprobe"):
+    for tool in TOOLS:
         if tool_path(bins, tool, windows=windows) is None:
             raise ValueError(tool)
     assets = Path(config["assets"])
@@ -51,3 +56,15 @@ def load_engine(path, *, windows=None):
             if not (base / name).is_file() or not (base / name).stat().st_size:
                 raise ValueError(name)
     return config
+
+
+def create_engine(path, config):
+    """Write a new session connection file after checking the selected paths."""
+    path = Path(path)
+    if path.name != "local-runtime.json":
+        raise ValueError("local-runtime.json")
+    validate_engine(config)
+    with path.open("x", encoding="utf-8") as out:
+        json.dump(config, out, ensure_ascii=False, indent=2)
+        out.write("\n")
+    return path

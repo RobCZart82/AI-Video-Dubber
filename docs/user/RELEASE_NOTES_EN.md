@@ -22,6 +22,8 @@ the default in the current export; use your player’s audio menu to compare.
   Models and external media tools are still required. Model preparation
   downloads approximately 1 GB from the original sources and needs internet
   access. The processing workflow runs locally after setup.
+- The guided connection dialog creates a new local-runtime.json from the
+  prepared paths. The external runtime and media tools still require setup.
 - A separate developer workflow supports reviewing subtitles before narration.
 
 ## Known limitations
