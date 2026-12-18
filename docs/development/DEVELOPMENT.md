@@ -92,6 +92,8 @@ Az erőforrásmérő és a hozzá tartozó próba, valamint útmutató a [#128-a
 
 2026-12-18 — A [#128-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/128) zöld CI-vel beolvadt az `5e2f882` commitban. Az új mérő egy helyi, korábban megadott videón a feldolgozás előtt hibát jelzett, mert az első képkocka 40 ms-nál indult, a hang pedig nullánál. Az előellenőrzés most legfeljebb egy másodperces képkocka-kezdést enged, a hang továbbra is nulláról indul. A sávok végét hasonlítja össze, az export időtartama figyelembe veszi a kép kezdetét. Negyven kapcsolódó teszt sikerült, köztük a késleltetett képet tartalmazó valódi FFmpeg export és az eredeti kép/hang bitazonossága. A teljes helyi videós mérés folyamatban van, a hallható minőség és a Windows-folyamat továbbra nincs igazolva.
 
+Az első képkocka kezdőidőzítésének javítása és a kézikönyvek frissítése a [#129-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/129) része.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
