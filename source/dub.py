@@ -17,6 +17,9 @@ from .speech_mask import detect
 from .sentence_context import marked
 from .pronunciation import hungarian_pronunciation
 
+# Leave room for peaks introduced by AAC encoding and decoding.
+MIX_PEAK_LIMIT = 0.85
+
 
 def probe(path):
     return json.loads(
@@ -339,7 +342,7 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
             # input rather than accidentally reducing stereo to mono.
             mix = "[2:a:0][1:a:0]" if bed_channels > voice_channels else "[1:a:0][2:a:0]"
         mix += ("amix=inputs=2:duration=longest:normalize=0,"
-                "alimiter=limit=0.95:level=0:latency=1,")
+                f"alimiter=limit={MIX_PEAK_LIMIT}:level=0:latency=1,")
     ff(
         "-i",
         video.resolve(),
