@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from source.version import candidate_version, version_number
+from source.build_components import valid_components
 from source.release_source import digest_file
 from source.release_stage import installer_name, record_installer, source_state, valid_source
 
@@ -25,12 +26,17 @@ def native_platform():
 
 
 def installer_command(root, metadata, target, env):
-    if (not isinstance(metadata, dict) or set(metadata) != {"version", "platform", "bundled", "candidate", "source"}
+    fields = {"version", "platform", "bundled", "candidate", "source"}
+    if isinstance(metadata, dict) and metadata.get("candidate") is True:
+        fields.add("components")
+    if (not isinstance(metadata, dict) or set(metadata) != fields
             or metadata["platform"] != target or not isinstance(metadata["bundled"], bool)
             or not isinstance(metadata["candidate"], bool)
             or not valid_source(metadata["source"])
             or (metadata["candidate"] and not metadata["bundled"])):
         raise ValueError("Preview metadata does not match this platform")
+    if metadata["candidate"] and not valid_components(metadata["components"], metadata["source"]):
+        raise ValueError("Candidate component records do not match the clean source")
     number = (candidate_version if metadata["candidate"] else version_number)(metadata["version"])
     env = dict(env, AVD_BUILD_VERSION=metadata["version"], AVD_VERSION_NUMBER=number,
                AVD_INSTALLER_CANDIDATE="1" if metadata["candidate"] else "0")

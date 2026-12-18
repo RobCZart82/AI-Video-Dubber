@@ -224,6 +224,10 @@ A 310 helyi tesztből 308 sikerült. A folyamatfelsorolási és az opcionális m
 
 A 314 helyi tesztből 312 sikerült, a folyamatfelsorolási és a külön modellfüggő beszélőpróba kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült. A helyi OPUS szótáras és szótár nélküli kimenete mind a húsz mondatban azonos volt. Külön, AI-segített szöveges lektorálással új összehasonlító változat és vaklap is készült. A lapok és a külön kulcsok a repository-n kívül maradtak. Független pontozás és valós videós meghallgatás még nem történt. A próbaszöveg új, szintetikus anyag, a későbbi szabályhangoláshoz új mintakészlet kell.
 
+2026-12-18 — A #157 PR mind az öt ellenőrzéssel zölden beolvadt a `ba6aaf6` commitban. A kiadási jelölt építése most ellenőrzi, hogy a natív munkafolyamat ugyanabból a tiszta forráscommitból készült-e. A munkafolyamat és a médiaeszközök könyvtárainak lenyomata a telepítő adatlapjára kerül. Az eltérő vagy hiányzó munkafolyamat-adatlap megállítja a jelölt építését. A használat a [fejlesztői útmutatóban](DEVELOPER_GUIDE.md#native-release-candidate) található. A változtatások a [#158-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/158) részei.
+
+A 317 helyi tesztből 315 sikerült, két opcionális próba kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült. A valódi macOS munkafolyamat és médiaeszközök lenyomatkészítése sikerült. A teljes platformellenőrzés és a terjesztési felülvizsgálat továbbra is szükséges.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

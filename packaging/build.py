@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "AI Video Dubber"
 sys.path.insert(0, str(ROOT))
 from source.version import VERSION, candidate_version, version_number
+from source.build_components import candidate_components
 from source.release_stage import source_state, stable_source
 
 
@@ -94,7 +95,12 @@ def main():
     win = sys.platform == "win32" and platform.machine().lower() in ("amd64", "x86_64")
     if not (mac or win) or sys.maxsize <= 2**32:
         raise SystemExit("Expected native Apple Silicon or Windows x64 Python")
+    metadata = ROOT / "dist/native-preview.json"
+    metadata.unlink(missing_ok=True)
     initial_source = source_state(ROOT)
+    if options.candidate and not initial_source["clean"]:
+        parser.error("A candidate needs a clean source checkout")
+    components = None
     icon = build_icon(ROOT, mac)
     args = [sys.executable, "-m", "PyInstaller", "--onedir", "--windowed", "--name", NAME,
             "--icon", icon, "--paths", str(ROOT), "--specpath", "build", "--noconfirm",
@@ -110,6 +116,11 @@ def main():
         for name in TOOLS:
             if tool_path([tools], name, windows=win) is None:
                 parser.error(f"Missing native media tool: {name}")
+        if options.candidate:
+            try:
+                components = candidate_components(worker, tools, initial_source)
+            except (OSError, ValueError) as exc:
+                parser.error(str(exc))
         args.extend(["--add-data", str(worker) + ":avd-runtime/worker",
                      "--add-data", str(tools) + ":avd-runtime/tools"])
     if os.environ.get("AVD_LOCAL_RUNTIME"):
@@ -129,8 +140,6 @@ def main():
         args.extend(["--target-arch", "arm64"])
     else:
         args.extend(["--add-data", icon + ":."])
-    metadata = ROOT / "dist/native-preview.json"
-    metadata.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory() as folder:
         stamp = Path(folder) / "build_version.json"
         stamp.write_text(json.dumps({"version": options.build_version, "candidate": options.candidate}),
@@ -148,6 +157,8 @@ def main():
                 or info.get("CFBundleVersion") != number):
             raise RuntimeError("Unexpected macOS application metadata")
     smoke(exe, bundled=bool(options.worker_dir), version=options.build_version, candidate=options.candidate)
+    if options.candidate and candidate_components(worker, tools, initial_source) != components:
+        raise RuntimeError("Candidate component inputs changed during the build")
     bundle = ROOT / "dist" / (NAME + ".app" if mac else NAME)
     platform_tag = "macOS-arm64" if mac else "Windows-x64"
     label = options.build_version if options.candidate else "Preview"
@@ -160,10 +171,14 @@ def main():
         raise RuntimeError(f"Release inventory failed with exit code {inventory.returncode}")
     if inventory.returncode:
         print(f"Release inventory needs manual review: {report.name}", flush=True)
-    metadata.write_text(json.dumps({"version": options.build_version, "platform": platform_tag,
-                                    "bundled": bool(options.worker_dir), "candidate": options.candidate,
-                                    "source": stable_source(initial_source, source_state(ROOT))}, indent=2) + "\n",
-                        encoding="utf-8")
+    final_source = stable_source(initial_source, source_state(ROOT))
+    if options.candidate and final_source != initial_source:
+        raise RuntimeError("Candidate source changed during the build")
+    record = {"version": options.build_version, "platform": platform_tag, "bundled": bool(options.worker_dir),
+              "candidate": options.candidate, "source": final_source}
+    if components:
+        record["components"] = components
+    metadata.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -44,9 +44,12 @@ class WorkerBuildTests(unittest.TestCase):
                 code = 2 if "source.unknown" in command else 0
                 return subprocess.CompletedProcess(command, code)
 
-            with patch.object(builder.subprocess, "run", side_effect=run):
+            state = {"commit": "a" * 40, "clean": True}
+            with patch.object(builder, "source_state", return_value=state), \
+                    patch.object(builder.subprocess, "run", side_effect=run):
                 builder.build(output, opus_model=opus, voice_model=voice)
             self.assertTrue((output / "marker").is_file())
+            self.assertTrue(output.with_name("worker.build.json").is_file())
             self.assertTrue(any("source.translation_check" in c for c in calls))
             self.assertTrue(any("source.voice_preview" in c for c in calls))
             with self.assertRaises(ValueError):
@@ -55,7 +58,8 @@ class WorkerBuildTests(unittest.TestCase):
     def test_failed_smoke_leaves_no_output(self):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / "worker"
-            with patch.object(builder.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)):
+            with patch.object(builder, "source_state", return_value={"commit": None, "clean": False}), \
+                    patch.object(builder.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)):
                 with self.assertRaises(RuntimeError):
                     builder.build(output)
             self.assertFalse(output.exists())

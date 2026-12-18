@@ -62,8 +62,11 @@ class BuildVersionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "dist/AI Video Dubber.app").mkdir(parents=True)
+            state = {"commit": "a" * 40, "clean": True}
             data = {"version": "0.1.0-beta.1", "platform": "macOS-arm64", "bundled": True,
-                    "candidate": True, "source": {"commit": None, "clean": False}}
+                    "candidate": True, "source": state, "components": {
+                        "worker": {"schema_version": 1, "source": state, "tree_sha256": "b" * 64},
+                        "tools": {"tree_sha256": "c" * 64}}}
             command, env = installer.installer_command(root, data, "macOS-arm64", {})
             self.assertEqual(command, ["bash", str(root / "packaging/mac.sh")])
             self.assertEqual(env["AVD_BUILD_VERSION"], "0.1.0-beta.1")
@@ -79,6 +82,9 @@ class BuildVersionTests(unittest.TestCase):
                 installer.installer_command(root, dict(data, bundled=False), "macOS-arm64", {})
             with self.assertRaises(ValueError):
                 installer.installer_command(root, dict(data, version=DEVELOPMENT_VERSION), "macOS-arm64", {})
+            with self.assertRaises(ValueError):
+                installer.installer_command(root, dict(data, source={"commit": "d" * 40, "clean": True}),
+                                            "macOS-arm64", {})
 
     def test_windows_compiler_and_missing_preview(self):
         with tempfile.TemporaryDirectory() as folder:
