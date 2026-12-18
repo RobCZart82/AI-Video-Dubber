@@ -246,7 +246,7 @@ A #158 feldolgozójával egy 1151,5 másodperces anyagon készült helyi angol�
 
 A végső MP4-ben a magyar sztereó sáv az alapértelmezett, az angol sáv kapcsolható. Az eredeti képsáv és az angol hang kódolt adata ellenőrzőösszeg alapján egyezett. A magyar sáv mért hangossága −17,0 LUFS, valódi csúcsa −1,0 dBFS. A beszédablakokon kívüli, határátmenetektől 100 ms-ra levágott 30 résben (15,744 s) az eredeti és a magyar sáv összesített hullámforma-korrelációja 0,999852, szintkülönbsége −0,014 dB volt. Az exporthoz nem maradt kihagyottnak jelölt narrációs ablak. A próba kézi szövegjavítást és külön hang-összeállítást igényelt, így a teljesen automatikus Simple Mode azonos minőségét nem igazolja. A zenei áthallás, a kiejtés és a természetesség független meghallgatása továbbra is nyitott. A forrásanyag, a feliratok és a kész videó helyben maradtak.
 
-2026-12-18 — Eredeti hangon maradó narrációs ablakok lektori riportja
+2026-12-18 — Eredeti hangon maradó narrációs ablakok lektori riportja ([#162](https://github.com/RobCZart82/AI-Video-Dubber/pull/162))
 
 A fordításellenőrző opcionálisan beolvassa a külön narrációs futás
 `--fallback-report` fájlját. Minden eredeti hangon maradó ablakhoz
