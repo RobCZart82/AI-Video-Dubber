@@ -132,9 +132,10 @@ Keep the original audio track. Compare the result with it, review the transcript
 and speech mask, protect speech-free demonstrations, and try a different
 background level if needed. Lowering the background also lowers wanted sounds
 during speech; it cannot recover sounds already lost during separation.
-If a result is unsuitable, retain the original or revise the settings rather
-than assuming the AI has recovered every sound. The present preview does not
-automatically recognize multiple speakers or reliably separate overlapping voices.
+If a result is unsuitable, retain the original or revise the settings. Simple
+Mode uses one Hungarian voice. The experimental command-line tool can suggest
+anonymous speaker turns for review. It can misclassify music and overlapping
+speech, and cannot reliably separate voices speaking at the same time.
 
 ## 6. Planned manual additions
 
@@ -145,7 +146,14 @@ tested functionality will be described as available. The [English preview PDF](A
 
 ## Multiple speakers (experimental CLI)
 
-Use `python -m source.dub speak translated.srt fallback.onnx narration.wav --speaker-manifest speakers.json`. The JSON contains a speaker-to-local-model map and one speaker ID per translated subtitle cue, in file order. Relative model paths are resolved beside the JSON. The fallback model is unused in manifest mode. No automatic speaker recognition yet.
+An optional local tool can suggest speaker turns for reviewed subtitles. It does
+not identify people. Review every suggestion against the audio and assign
+each cue a speaker manually. Music can produce incorrect suggestions. The
+models and optional dependencies are prepared separately. See the
+[developer guide](../development/DEVELOPER_GUIDE.md#reviewing-multiple-speakers)
+for setup and the full pipeline command.
+
+For narration alone, use `python -m source.dub speak translated.srt fallback.onnx narration.wav --speaker-manifest speakers.json`. The JSON contains a speaker-to-local-model map and one speaker ID per translated subtitle cue, in file order. Relative model paths are resolved beside the JSON. The fallback model is unused in manifest mode. In the full pipeline, source and translated cues must have identical timings. Multi-voice narration stops if a cue cannot fit the time limit.
 
 ```json
 {"speakers":{"A":"voice-a.onnx","B":"voice-b.onnx"},"cues":["A","B","A"]}
