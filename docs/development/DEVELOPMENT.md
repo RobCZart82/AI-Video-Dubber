@@ -182,6 +182,10 @@ A helyi videón a 2.16.0 PyTorch-verzióval a próba az első feldolgozási lép
 
 Az előzetes próba csak a fordítómodell működését igazolja. A fordítás és a hang hallható minősége, valamint a tiszta telepítős és a fizikai Windows-próba továbbra is külön ellenőrzést igényel.
 
+2026-12-18 — A #148 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt az `1a60fa9` commitban. A natív előzetes indítója most az új fordítási próbát is továbbítja a megfelelő munkafolyamatnak. A csomagolt alkalmazás füsttesztje az új parancs súgóját is ellenőrzi, és külön próba vizsgálja az ismeretlen parancs elutasítását. A módosítások a [#149-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/149) részei.
+
+A 288 helyi tesztből 287 sikerült, a külön modellfüggő beszélőpróba kimaradt. A helyi indítópróba ellenőrzi a továbbítást. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült. A teljes modellfuttatáshoz továbbra is a külön előkészített helyi motor szükséges. A natív telepítők ellenőrzését a PR macOS és Windows CI-feladatai végzik.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
