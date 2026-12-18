@@ -353,6 +353,26 @@ current images show the development window with empty paths and no connected
 engine. Review them visually before rebuilding the PDFs. Physical installer
 screenshots and final platform walkthroughs remain pending.
 
+## Reproducible source archive
+
+From a Git checkout, build a preview archive from a specific commit and
+verify the archive and its adjacent SHA-256 file.
+
+```sh
+python -m source.release_source build --ref HEAD --version 0.1.0-beta.1 --output-dir /path/to/new-output
+python -m source.release_source verify /path/to/new-output/AI-Video-Dubber-0.1.0-beta.1-source.zip
+```
+
+For the final release, use the actual release tag as the reference and add
+`--require-tag`. This checks that `v0.1.0-beta.1` points to the selected commit.
+The archive contains the committed regular files, including build scripts,
+manifests, documentation and notices. Untracked files, local models and private
+media are excluded. The embedded manifest records the commit, file sizes,
+modes and hashes. The sidecar covers the complete ZIP. Verification checks the
+archive against these records; it does not independently prove who published it.
+Builds refuse to overwrite existing output files. Symlinks and submodules
+require a separate review and are rejected.
+
 ## Native engineering preview
 
 Use native 64-bit Python 3.12 on Windows x64 or Apple Silicon in a fresh environment.
