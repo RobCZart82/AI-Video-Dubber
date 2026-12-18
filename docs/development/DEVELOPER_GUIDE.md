@@ -22,6 +22,12 @@ be run with `AVD_OPUS_TEST_MODEL=assets/opus python -m unittest -v tests.test_tr
 on macOS/Linux. In PowerShell, set `$env:AVD_OPUS_TEST_MODEL = 'assets/opus'`
 first, then run `python -m unittest -v tests.test_translation_runtime`.
 
+Automatic dubbing first loads the local translation model and translates a
+short sentence before transcription starts. This adds a brief model load to
+each automatic run and catches incompatible runtimes early. Reviewed subtitle
+inputs skip this check. To run it separately, use
+`python -m source.translation_check assets/opus`.
+
 For transcription, install whisper-cli or extract the pinned whisper.cpp source,
 run the following in its folder and put the built executable on PATH.
 

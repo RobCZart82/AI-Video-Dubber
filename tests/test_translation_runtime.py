@@ -23,6 +23,11 @@ class TranslationRuntimeTests(unittest.TestCase):
                 encoding="utf-8",
             )
             env = dict(os.environ, HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+            check = subprocess.run(
+                [sys.executable, "-m", "source.translation_check", str(model)],
+                env=env, capture_output=True, text=True, timeout=180,
+            )
+            self.assertEqual(check.returncode, 0, check.stderr[-3000:])
             result = subprocess.run(
                 [sys.executable, "-m", "source.translate", str(source), str(model), str(output)],
                 env=env, capture_output=True, text=True, timeout=180,

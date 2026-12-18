@@ -24,6 +24,8 @@ python -m source.simple
 A helyi OPUS modellhez a `requirements.txt` PyTorch 2.8.0-t rögzít.
 A 2.16.0 verzióval a régi modellfájl betöltése nem sikerült. A valódi
 modell fordítási próbáját a [technikai útmutató](DEVELOPER_GUIDE.md) ismerteti.
+Az automatikus feldolgozás az átirat előtt rövid helyi fordítási próbát futtat.
+Lektorált feliratpár használatakor erre nincs szükség.
 
 A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 
