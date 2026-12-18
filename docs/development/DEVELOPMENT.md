@@ -381,6 +381,21 @@ korrelációja 0,999853 volt. A mérés beszéd alatti hangszerhangot és hallha
 minőséget nem igazol; független meghallgatás továbbra is szükséges.
 A videó és a feliratok helyben maradtak.
 
+2026-12-18 — macOS ARM64 kiadási jelölt ellenőrzése ([#170](https://github.com/RobCZart82/AI-Video-Dubber/pull/170))
+
+A #169 PR mind az öt ellenőrzéssel zölden beolvadt a `387eca1` commitban.
+Ebből a tiszta főági állapotból helyben elkészült a `0.1.0-beta.1` macOS
+ARM64 jelölt munkafolyamat, alkalmazás és PKG. Az ellenőrzőösszeg egyezett.
+A csomag kibontott alkalmazásának indító- és motorpróbája sikerült. A kibontott
+munkafolyamat valódi helyi modellekkel egy rövid videón lektorált, védett
+szinkront és feliratvázlatokat is készített. A csomag és a részletes próbaanyag
+helyben maradt.
+
+A próba csomagkibontás és helyi feldolgozás volt. Tiszta gépes telepítés,
+fizikai Windows-próba és független meghallgatás továbbra sem igazolt. A
+kiadási leltár kézi terjesztési felülvizsgálatot jelez. Kiadási címke és
+nyilvános kiadás nem készült.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
@@ -720,7 +735,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 | Egyszerű mód és feldolgozás | Két nyelvű kompakt felület, helyi lektori vázlatkészítés, feliratpár- és védettidőszak-választás, valamint hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. A két preview helyi motort csatlakoztathat és ellenőrzött modelleket készíthet elő. Opcionális natív buildben a motor és a médiaeszközök is beágyazhatók. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon; különösen a Windows fizikai gépes próbája. Az alapértelmezett preview továbbra is külső motort használ. |
 | Fordítás és Imre hangja | Szótár, kiejtési szabályok, korlátozott magyar tömörítés és időzítési ellenőrzés. Egy helyi gitáros anyagon a neveket és fogalmakat külön javítottuk; a lektorált beszédmaszk időzítése teljes. | Új, vakon értékelt oktatóanyagokon teljes mondat-, név-, szám-, tagadás- és kiejtésellenőrzés; természetesség és hangminőség meghallgatása. |
 | Zene, beszéd és beszélők | Silero/MRX pipeline, −6 dB háttérpróba, legfeljebb 1,25× tempó, kihagyott ablakok jelentése; a felület egyhangosként jelöli magát. Az opcionális helyi beszélőelemzés lektori címkéket javasol, a pipeline kézzel ellenőrzött hang-hozzárendelést fogad. A zenés próbán 19 csoport keletkezett, ezért a becslés nem igazolt. Egy helyi 7,5 perces CLI-próbán a nem beszédablakok védettek maradtak, a forráskép és angol AAC sáv hash-e egyezett. A referenciaalapú offline mérő kontrollált, igazított sávokon külön mutatja a háttérhibát, a csatornánkénti eltérést és az SRT-ablakokra bontható, beszédhez korreláló maradék vetületét; valós, szétválasztott referenciaanyagon még nem futott. A lektorált videó 65 beszédközi ablakának külön mérője 0,999612 összesített korrelációt adott. | A helyi minta és további valós anyag A/B meghallgatása: beszédmaradék, hangszerhang, átmenet és hangerő. Az ASR-ből kihagyott 3 ablak ellenőrzése; a kiadási korlátot több beszélő esetére egyértelműen rögzíteni. |
-| Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; az opcionális kiadási jelölt a natív motort és a médiaeszközöket is tartalmazza. A CI telepítési és indítási próbákat futtat, a Windows eltávolítását is ellenőrzi. Windows CI-ben rövid tesztvideóval a telepített Simple Mode első indítása és feldolgozása is vizsgálható. Az Apple Silicon jelölt valódi eszközökkel helyben elkészült. | Tiszta gépes teljes videófeldolgozás, modell-előkészítés, offline újrafuttatás és frissítés. A [platform értékelőlap](PLATFORM_REVIEW_TEMPLATE.md) a bizonyítékot rögzíti; a Windows videós folyamat fizikai gépen még nem igazolt. |
+| Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; az opcionális kiadási jelölt a natív motort és a médiaeszközöket is tartalmazza. A CI telepítési és indítási próbákat futtat, a Windows eltávolítását is ellenőrzi. Windows CI-ben rövid tesztvideóval a telepített Simple Mode első indítása és feldolgozása is vizsgálható. A `387eca1` főági állapot Apple Silicon jelöltje helyben elkészült, a kibontott alkalmazás és munkafolyamat próbái sikerültek. | Tiszta gépes teljes videófeldolgozás, modell-előkészítés, offline újrafuttatás és frissítés. A [platform értékelőlap](PLATFORM_REVIEW_TEMPLATE.md) a bizonyítékot rögzíti; a Windows videós folyamat fizikai gépen még nem igazolt. |
 | Licencek és kiadási csomag | Függőségi leltár, forrásértesítések, kibontott staging SHA-256 jegyzéke és ellenőrizhető, commitból készülő forrás-ZIP. | Az Imre rögzített kártyája és a Piper jegyzéke RDH/CC0 származást jelez, a helyi fájlok egyeztek. A tényleges terjesztési feltételek felülvizsgálata, Piper bináris-forrás egyezése, valamint a tényleges Qt/FFmpeg/native komponensek ellenőrzése. A helyi leltárban a setuptools licence `UNKNOWN`. A tényleges kiadási címkéről készült forrás-ZIP és végleges csomag-ellenőrzőösszegek. |
 | Felhasználói dokumentáció | Angol és magyar kézikönyv, hibaelhárítás és béta jegyzettervezet. A PDF-ek forrása ellenőrizhető, a jelölt nézetről készült képernyőképek és verziózott PDF-ek előállíthatók. | Végleges kézikönyv-felülvizsgálat, natív telepítőképernyők, teljes platformos útmutató és a végleges kiadási adatok ellenőrzése még szükséges. |
 
