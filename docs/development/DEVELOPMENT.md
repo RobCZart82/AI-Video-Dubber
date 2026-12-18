@@ -346,6 +346,20 @@ tesztből 337 sikerült, 3 kimaradt. A Python-fordítás, a PDF-frissesség és 
 `git diff --check` sikerült. A próba az illesztést ellenőrzi, a fordítás és
 a hang minősége külön meghallgatást igényel.
 
+2026-12-18 — Feliratvázlatok előkészítése az egyszerű felületen
+
+A #167 PR mind az öt ellenőrzéssel zölden beolvadt a `9b0ac9f` commitban.
+Az egyszerű mód fogaskerék menüje új, privát mappába készítheti el az angol
+és magyar feliratvázlatokat és a két ellenőrző jelentést. A folyamat a kiválasztott
+hangsávot használja, a következő lépéshatáron leállítható. A mappa megnyitható,
+majd a javított pár visszaválasztható a szinkronhoz. Meglévő mappát a program nem
+ír felül. A felületi előkészítés minden alkalommal új futást indít.
+
+A 342 helyi tesztből 339 sikerült, 3 kimaradt. Rövid helyi videón a felületről,
+valódi modellekkel mind az öt vázlatfájl elkészült. Mindkét kézikönyv és PDF,
+valamint a fejlesztői útmutatók frissültek. A vázlatok pontossága és a hang
+minősége kézi ellenőrzést igényel.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

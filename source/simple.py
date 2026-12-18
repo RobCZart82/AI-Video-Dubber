@@ -6,6 +6,7 @@ import os
 import codecs
 import re
 import tempfile
+import uuid
 
 from PySide6.QtCore import QLocale, QProcess, QProcessEnvironment, QSettings, QUrl, QStandardPaths
 from PySide6.QtGui import QDesktopServices
@@ -23,6 +24,9 @@ from .engine_setup_dialog import EngineSetupDialog
 from .version import VERSION
 
 ROOT = Path(__file__).resolve().parent.parent
+BUSY_STATES = ("running", "preparing", "drafting")
+DRAFT_FILES = ("source-en.srt", "source-en-grouped.srt", "target-hu.srt",
+               "translation-review.json", "transcription-audit.json")
 
 STRINGS = {
     "engine": ("Local dubbing engine", "Helyi szinkronmotor"),
@@ -67,6 +71,17 @@ STRINGS = {
     "review_auto": ("Use automatic subtitles", "Automatikus feliratok használata"),
     "review_active": ("Reviewed subtitles selected", "Lektorált feliratok kiválasztva"),
     "review_invalid": ("The subtitle pair could not be used.", "A feliratpár nem használható."),
+    "draft_action": ("Prepare subtitle drafts…", "Feliratvázlatok előkészítése…"),
+    "draft_parent": ("Choose where to save private drafts", "Válassz helyet a privát vázlatoknak"),
+    "draft_name": ("Enter a new review folder name:", "Adj nevet az új lektori mappának:"),
+    "draft_invalid": ("Choose a new folder name in an existing location.",
+                      "Létező helyen adj meg új mappanevet."),
+    "drafting": ("Preparing subtitle drafts…", "Feliratvázlatok készülnek…"),
+    "drafts_ready": ("Subtitle drafts ready", "A feliratvázlatok elkészültek"),
+    "draft_failed": ("Draft preparation failed. See details.",
+                     "A vázlatok előkészítése sikertelen. Lásd a részleteket."),
+    "draft_open": ("Open review folder", "Lektori mappa megnyitása"),
+    "draft_open_failed": ("Could not open the review folder.", "A lektori mappa nem nyitható meg."),
     "about": ("About", "Névjegy"),
     "language": ("Interface language", "Felület nyelve"),
     "assets": ("Local models folder", "Helyi modellek mappája"),
@@ -258,6 +273,7 @@ class SimpleWindow(QWidget):
         self.lang = self.settings.value("language", default)
         self.video = None
         self.reviewed_pair = None
+        self.draft_folder = None
         self.output = None
         self.state = "ready"
         self.model_root = (Path(model_root) if model_root is not None else
@@ -305,6 +321,7 @@ class SimpleWindow(QWidget):
         self.menu = QMenu(self.gear)
         self.settings_action = self.menu.addAction("", self.preferences)
         self.voice_action = self.menu.addAction("", self.show_voice)
+        self.draft_action = self.menu.addAction("", self.prepare_review_drafts)
         self.review_action = self.menu.addAction("", self.choose_reviewed_subtitles)
         self.auto_action = self.menu.addAction("", self.use_automatic_subtitles)
         self.about_action = self.menu.addAction("", self.about)
@@ -389,7 +406,8 @@ class SimpleWindow(QWidget):
 
     def refresh(self):
         for widget, key in ((self.notice, "notice"), (self.target, "target"),
-                            (self.start, "start"), (self.setup_button, "setup"), (self.open_button, "open"),
+                            (self.start, "start"), (self.setup_button, "setup"),
+                            (self.open_button, "draft_open" if self.state == "drafts_ready" else "open"),
                             (self.cancel_button, "cancel"), (self.details_button, "details"), (self.status, self.state),
                             (self.settings_action, "settings"), (self.about_action, "about")):
             widget.setText(self.tr_key(key))
@@ -404,16 +422,19 @@ class SimpleWindow(QWidget):
             button.setText(self.tr_key("browse"))
             button.setAccessibleName(self.tr_key(dialog))
         ready = self.video is not None and bool(self.save_edit.text().strip())
-        busy = self.state in ("running", "preparing")
+        busy = self.state in BUSY_STATES
         self.setup_button.setEnabled(not busy and not self.bundle_error)
         for control in (self.choose, self.source_edit, self.browse_save, self.save_edit):
             control.setEnabled(not busy)
         self.gear.setEnabled(not busy)
         self.start.setEnabled(not busy and ready)
-        self.open_button.setEnabled(self.state == "done")
+        self.open_button.setEnabled(self.state in ("done", "drafts_ready"))
         hu = self.lang == "hu"
         self.voice_action.setText(self.tr_key("voice"))
         self.voice_action.setEnabled(not busy)
+        self.draft_action.setText(self.tr_key("draft_action"))
+        self.draft_action.setEnabled(not busy and self.video is not None
+                                     and (not self.preview or bool(self.runtime)) and not self.bundle_error)
         self.review_action.setText(self.tr_key("review_files"))
         self.review_action.setEnabled(not busy and self.video is not None)
         self.auto_action.setText(self.tr_key("review_auto"))
@@ -434,11 +455,17 @@ class SimpleWindow(QWidget):
                 self.notice.setText("A telepített feldolgozócsomag hiányos. Lásd a részleteket." if hu else
                                     "The installed runtime bundle is incomplete. See details.")
             self.start.setEnabled(bool(self.runtime) and not busy and ready)
-            self.open_button.setVisible(self.output is not None and self.state == "done")
-        self.progress.setRange(0, 0 if self.state == "preparing" else 6)
-        self.progress.setValue(6 if self.state == "done" else max(0, self.stage - 1))
+            self.open_button.setVisible(self.state in ("done", "drafts_ready"))
+        drafting = self.state in ("drafting", "drafts_ready", "draft_failed")
+        self.progress.setRange(0, 0 if self.state == "preparing" else (2 if drafting else 6))
+        self.progress.setValue(6 if self.state == "done" else
+                               2 if self.state == "drafts_ready" else max(0, self.stage - 1))
         if self.state == "running" and self.stage:
             self.status.setText(f"{self.stage}/6 — {self.tr_key('stage' + str(self.stage))}")
+        if self.state == "drafting" and self.stage:
+            self.status.setText(f"{self.stage}/2 — {self.tr_key('stage' + str(self.stage))}")
+        if self.state == "drafts_ready" and self.draft_folder:
+            self.status.setText(f"{self.tr_key('drafts_ready')}\n{self.draft_folder}")
         if self.state == "done" and self.original_times:
             label = "Eredeti hang maradt" if hu else "Original audio retained"
             self.status.setText(f"{label} ({len(self.original_times)}) · {self.original_times[0].split(',')[0]}")
@@ -450,10 +477,11 @@ class SimpleWindow(QWidget):
             first = self.review_warnings[0][0].split(",")[0]
             self.status.setText(f"{self.status.text()}\n{self.tr_key('translation_review')} "
                                 f"({len(self.review_warnings)}) · {first}")
-        self.progress.setVisible(busy or self.state == "done")
-        self.cancel_button.setVisible(self.state == "running")
-        self.cancel_button.setEnabled(busy and not self.stop_requested and self.stage < 6)
-        if self.state == "running" and self.stop_requested:
+        self.progress.setVisible(busy or self.state in ("done", "drafts_ready"))
+        self.cancel_button.setVisible(self.state in ("running", "drafting"))
+        self.cancel_button.setEnabled(self.state in ("running", "drafting") and not self.stop_requested
+                                      and self.stage < (2 if self.state == "drafting" else 6))
+        if self.state in ("running", "drafting") and self.stop_requested:
             self.status.setText(self.tr_key("stopping"))
         if self.reviewed_pair and not busy:
             self.status.setText(f"{self.status.text()}\n{self.tr_key('review_active')}")
@@ -567,13 +595,17 @@ class SimpleWindow(QWidget):
 
     def paths_changed(self):
         self.output = None
+        self.draft_folder = None
         self.state = "bundle_failed" if self.bundle_error else "ready"
         self.refresh()
 
     def choose_reviewed_subtitles(self):
-        if self.video is None or self.state in ("running", "preparing"):
+        if self.video is None or self.state in BUSY_STATES:
             return
-        initial = self.reviewed_pair or (self.video, self.video)
+        if self.state == "drafts_ready" and self.draft_folder:
+            initial = (self.draft_folder / "source-en-grouped.srt", self.draft_folder / "target-hu.srt")
+        else:
+            initial = self.reviewed_pair or (self.video, self.video)
         source, _ = QFileDialog.getOpenFileName(self, self.tr_key("review_source"),
                                                str(initial[0]), "SRT (*.srt)")
         if not source:
@@ -595,7 +627,7 @@ class SimpleWindow(QWidget):
         self.paths_changed()
 
     def use_automatic_subtitles(self):
-        if self.state in ("running", "preparing"):
+        if self.state in BUSY_STATES:
             return
         self.reviewed_pair = None
         self.paths_changed()
@@ -614,7 +646,7 @@ class SimpleWindow(QWidget):
             self.save_edit.setText(path if Path(path).suffix else path + ".mp4")
 
     def prepare_models(self):
-        if self.state in ("running", "preparing") or self.bundle_error:
+        if self.state in BUSY_STATES or self.bundle_error:
             return
         dialog = QMessageBox(self)
         dialog.setWindowTitle(self.tr_key("setup"))
@@ -654,10 +686,99 @@ class SimpleWindow(QWidget):
         self.process.setProcessEnvironment(env)
         self.process.setWorkingDirectory(str(ROOT / "worker"))
 
+    def select_audio_stream(self, source):
+        from .media_preflight import probe_audio_tracks
+        ffprobe = "ffprobe"
+        if self.runtime:
+            ffprobe = str(tool_path(self.runtime["bins"], "ffprobe") or ffprobe)
+        tracks = probe_audio_tracks(source, ffprobe)
+        supported = [track for track in tracks if track["channels"] in (1, 2)]
+        if not supported:
+            raise ValueError("No mono or stereo audio track is available")
+        english = [track for track in supported
+                   if track["language"].lower() in {"en", "eng", "en-us", "en-gb"}]
+        selected = english[0] if len(english) == 1 else None
+        if selected is None and len(supported) == 1:
+            selected = supported[0]
+        if selected is None:
+            labels = [
+                f"Track {track['ordinal']} · {track['language']} · "
+                f"{track['title'] or track['codec']} · {track['channels']} ch"
+                for track in supported
+            ]
+            default = next((i for i, track in enumerate(supported)
+                            if track["language"].lower() in {"en", "eng", "en-us", "en-gb"}), 0)
+            label, accepted = QInputDialog.getItem(
+                self, self.tr_key("audio_track"), self.tr_key("choose_audio_track"),
+                labels, default, False)
+            if not accepted:
+                return None
+            selected = supported[labels.index(label)]
+        return selected["index"]
+
+    def pipeline_runtime(self):
+        if self.runtime:
+            self.configure_runtime_process(self.runtime)
+            return self.runtime["python"], self.runtime["assets"], self.runtime["mrx"]
+        return (sys.executable, self.settings.value("assets", str(self.model_root / "assets")),
+                self.settings.value("mrx", str(self.model_root / "mrx")))
+
+    def prepare_review_drafts(self):
+        if (self.video is None or self.state in BUSY_STATES or self.bundle_error
+                or (self.preview and not self.runtime)):
+            return
+        try:
+            source = self.video.expanduser().absolute()
+            if not source.is_file():
+                raise ValueError(self.tr_key("bad_source"))
+            audio_index = self.select_audio_stream(source)
+            if audio_index is None:
+                return
+        except (OSError, ValueError, KeyError) as exc:
+            QMessageBox.warning(self, self.windowTitle(), str(exc))
+            return
+        parent = QFileDialog.getExistingDirectory(self, self.tr_key("draft_parent"), str(source.parent))
+        if not parent:
+            return
+        name, accepted = QInputDialog.getText(self, self.tr_key("draft_action"),
+                                              self.tr_key("draft_name"), text=source.stem + "-review")
+        if not accepted:
+            return
+        name = name.strip()
+        parent_folder = Path(parent).absolute()
+        folder = parent_folder / name
+        if (not name or name in (".", "..") or "/" in name or "\\" in name or "\0" in name
+                or folder.parent != parent_folder or folder.name != name or not parent_folder.is_dir()
+                or folder.exists() or folder.is_symlink()):
+            QMessageBox.warning(self, self.windowTitle(), self.tr_key("draft_invalid"))
+            return
+        try:
+            self.cancel_dir = tempfile.TemporaryDirectory(prefix="avd-stop-")
+        except OSError as exc:
+            QMessageBox.warning(self, self.windowTitle(), str(exc))
+            return
+        self.output = None
+        self.draft_folder = folder
+        self.stop_requested = False
+        self.reset_log()
+        self.stage = 0
+        self.pending = ""
+        self.decoder.reset()
+        self.state = "drafting"
+        self.refresh()
+        python, assets, mrx = self.pipeline_runtime()
+        # The pipeline requires an unused MP4 path, but draft mode never exports it.
+        unused_output = folder.parent / f".avd-review-{uuid.uuid4().hex}.mp4"
+        args = ["-m", "source.pipeline", str(source), str(Path(assets).resolve()),
+                str(Path(mrx).resolve()), str(unused_output), "--prepare-review-dir", str(folder),
+                "--cancel-file", str(Path(self.cancel_dir.name) / "stop"),
+                "--audio-stream-index", str(audio_index)]
+        self.process.start(python, args)
+
     def start_job(self):
         if self.preview and not self.runtime:
             return
-        if self.video is None or self.state in ("running", "preparing"):
+        if self.video is None or self.state in BUSY_STATES:
             return
         error = "bad_source"
         try:
@@ -680,34 +801,9 @@ class SimpleWindow(QWidget):
                 QMessageBox.warning(self, self.tr_key("review_files"), self.tr_key("review_invalid") + "\n" + str(exc))
                 return
         try:
-            from .media_preflight import probe_audio_tracks
-            ffprobe = "ffprobe"
-            if self.runtime:
-                ffprobe = str(tool_path(self.runtime["bins"], "ffprobe") or ffprobe)
-            tracks = probe_audio_tracks(source, ffprobe)
-            supported = [track for track in tracks if track["channels"] in (1, 2)]
-            if not supported:
-                raise ValueError("No mono or stereo audio track is available")
-            english = [track for track in supported
-                       if track["language"].lower() in {"en", "eng", "en-us", "en-gb"}]
-            selected = english[0] if len(english) == 1 else None
-            if selected is None and len(supported) == 1:
-                selected = supported[0]
-            if selected is None:
-                labels = [
-                    f"Track {track['ordinal']} · {track['language']} · "
-                    f"{track['title'] or track['codec']} · {track['channels']} ch"
-                    for track in supported
-                ]
-                default = next((i for i, track in enumerate(supported)
-                                if track["language"].lower() in {"en", "eng", "en-us", "en-gb"}), 0)
-                label, accepted = QInputDialog.getItem(
-                    self, self.tr_key("audio_track"), self.tr_key("choose_audio_track"),
-                    labels, default, False)
-                if not accepted:
-                    return
-                selected = supported[labels.index(label)]
-            audio_stream_index = selected["index"]
+            audio_stream_index = self.select_audio_stream(source)
+            if audio_stream_index is None:
+                return
         except (OSError, ValueError, KeyError) as exc:
             QMessageBox.warning(self, self.windowTitle(), str(exc))
             return
@@ -726,13 +822,8 @@ class SimpleWindow(QWidget):
         self.decoder.reset()
         self.state = "running"
         self.refresh()
-        python = sys.executable
-        assets = self.settings.value("assets", str(self.model_root / "assets"))
-        mrx = self.settings.value("mrx", str(self.model_root / "mrx"))
-        if self.runtime:
-            python = self.runtime["python"]
-            assets, mrx = self.runtime["assets"], self.runtime["mrx"]
-            self.configure_runtime_process(self.runtime)
+        self.draft_folder = None
+        python, assets, mrx = self.pipeline_runtime()
         args = ["-m", "source.pipeline", str(source),
                 str(Path(assets).resolve()), str(Path(mrx).resolve()), str(self.output),
                 "--resume", "--cancel-file", str(Path(self.cancel_dir.name) / "stop")]
@@ -743,7 +834,9 @@ class SimpleWindow(QWidget):
         self.process.start(python, args)
 
     def request_stop(self):
-        if self.state != "running" or self.stop_requested or self.stage >= 6 or self.cancel_dir is None:
+        limit = 2 if self.state == "drafting" else 6
+        if (self.state not in ("running", "drafting") or self.stop_requested
+                or self.stage >= limit or self.cancel_dir is None):
             return
         try:
             (Path(self.cancel_dir.name) / "stop").touch()
@@ -813,6 +906,12 @@ class SimpleWindow(QWidget):
                 if stage == self.stage + 1:
                     self.stage = stage
                     self.refresh()
+            match = re.fullmatch(r"AVD_STAGE ([1-2])/2\r?", line)
+            if match and self.state == "drafting":
+                stage = int(match.group(1))
+                if stage == self.stage + 1:
+                    self.stage = stage
+                    self.refresh()
 
     def finished(self, code, status):
         self.read_output()
@@ -828,6 +927,15 @@ class SimpleWindow(QWidget):
                     self.state = "setup_failed"
             self.refresh()
             return
+        if self.state == "drafting":
+            ready = (code == 0 and status == QProcess.ExitStatus.NormalExit and self.draft_folder
+                     and all((self.draft_folder / name).is_file() for name in DRAFT_FILES))
+            self.state = "drafts_ready" if ready else "draft_failed"
+            if code == 3 and status == QProcess.ExitStatus.NormalExit:
+                self.state = "cancelled"
+            self.cleanup_cancel()
+            self.refresh()
+            return
         self.summarize_intervals()
         self.state = ("done" if code == 0 and status == QProcess.ExitStatus.NormalExit
                       and self.output and self.output.is_file() else "failed")
@@ -839,11 +947,18 @@ class SimpleWindow(QWidget):
     def process_error(self, error):
         if error == QProcess.ProcessError.FailedToStart:
             self.log.appendPlainText(self.process.errorString())
-            self.state = "setup_failed" if self.state == "preparing" else "failed"
+            self.state = ("setup_failed" if self.state == "preparing" else
+                          "draft_failed" if self.state == "drafting" else "failed")
             self.cleanup_cancel()
             self.refresh()
 
     def open_video(self):
+        if self.state == "drafts_ready" and self.draft_folder:
+            if not self.draft_folder.is_dir() or not QDesktopServices.openUrl(
+                    QUrl.fromLocalFile(str(self.draft_folder))):
+                QMessageBox.warning(self, self.windowTitle(),
+                                    self.tr_key("draft_open_failed") + "\n" + str(self.draft_folder))
+            return
         if self.state == "done" and self.output:
             if not self.output.is_file() or not QDesktopServices.openUrl(
                     QUrl.fromLocalFile(str(self.output.absolute()))):
@@ -851,7 +966,7 @@ class SimpleWindow(QWidget):
                                     self.tr_key("video_open_failed") + "\n" + str(self.output))
 
     def closeEvent(self, event):
-        if self.state in ("running", "preparing") or (self.voice_dialog and self.voice_dialog.busy):
+        if self.state in BUSY_STATES or (self.voice_dialog and self.voice_dialog.busy):
             QMessageBox.information(self, "AI Video Dubber", self.tr_key("busy"))
             event.ignore()
         else:

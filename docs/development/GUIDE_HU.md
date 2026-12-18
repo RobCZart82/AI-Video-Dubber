@@ -175,6 +175,15 @@ Windowsos `local-runtime.json` példa (a `bins` mappában mind a négy
 
 ### Helyi lektori vázlatok előkészítése
 
+Az egyszerű módban válaszd ki a videót, majd a fogaskerék menüben a
+**Feliratvázlatok előkészítése…** lehetőséget. Adj meg egy privát szülőmappát
+és új mappanevet. A kétlépéses folyamat nem exportál videót, és nem használ
+hang- vagy MRX-modellt. A **Lektori mappa megnyitása** gombbal nyisd meg a
+vázlatokat, javítsd a csoportosított angol és magyar SRT-t, majd válaszd ki a
+párt a **Lektorált feliratok kiválasztása…** menüponttal. A hangsávválasztás
+a szinkronizálás szabályait követi. A leállítás a következő lépéshatáron történik.
+A felületről minden előkészítés új futás, a parancssor ellenőrzőpontokat is használhat.
+
 Az automatikus átiratot és fordítást a hang előállítása előtt külön is
 elmentheted. A projekt gyökeréből futtasd
 
@@ -204,7 +213,7 @@ A feldolgozás után a felület megmutatja a lehetséges szám-, nyelvi és
 kiejtési problémák számát és első időpontját. A teljes `AVD_REVIEW` lista
 a Műszaki részletek végén marad. A jelzések átfogalmazás miatt tévesek is
 lehetnek, és nem igazolják a fordítás helyességét. A feliratok kézi javításához
-használd a fejlesztői munkafolyamatot.
+használd az egyszerű mód lektori feliratválasztását vagy a fejlesztői munkafolyamatot.
 
 ### Beszédmentes részek összehasonlítása
 
