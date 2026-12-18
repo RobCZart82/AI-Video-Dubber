@@ -88,6 +88,17 @@ Compare `source-en-grouped.srt` with the original audio and edit it alongside
 [developer guide](../development/DEVELOPER_GUIDE.md#preparing-local-review-drafts)
 also explains command-line preparation. Keep private subtitles in a private folder.
 
+### Protect speech-free demonstrations
+
+After selecting the video, choose **Edit protected intervals…** to enter start
+and end times and a label for each speech-free guitar demonstration. Use SRT
+timestamps and separate entries with blank lines. Save to a new SRT file.
+You can also choose an existing file with **Choose protected intervals…**.
+The selection lasts for this video and session. Use **Clear protected intervals**
+to remove it. If detected or reviewed speech overlaps a marked interval,
+processing stops. Correct the reviewed English and Hungarian subtitles to leave
+that interval clear before retrying. The original sound is preserved in the gap.
+
 ### Why might I hear English?
 
 Simple Mode protects pauses between speech segments. It can shorten wording
@@ -102,8 +113,8 @@ by 6 dB during speech, which may also reduce the music.
 
 ### Manual review in the separate developer interface
 
-The steps below and the protected demonstration controls belong to the
-developer interface with the **Workflow** menu.
+The steps below use the separate developer interface with the **Workflow** menu.
+Simple Mode can also select or edit protected intervals as described above.
 
 1. Select your English video and create its speech transcript.
 2. Translate the transcript into Hungarian.

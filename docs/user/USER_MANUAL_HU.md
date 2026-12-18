@@ -91,6 +91,18 @@ Az eredeti hanggal összevetve javítsd a `source-en-grouped.srt` és a
 A parancssori előkészítést a [fejlesztői útmutató](../development/GUIDE_HU.md#helyi-lektori-vázlatok-előkészítése)
 ismerteti. A privát feliratokat tartsd privát mappában.
 
+### Beszédmentes bemutatók védelme
+
+A videó kiválasztása után a **Védett időszakok szerkesztése…** menüponttal
+add meg minden beszédmentes gitárbemutató kezdetét, végét és címkéjét. Használj
+SRT-időbélyegeket, a bejegyzéseket üres sor válassza el. Új SRT-fájlba ments.
+Meglévő fájlt a **Védett időszakok kiválasztása…** menüponttal adhatsz meg.
+A kijelölés ehhez a videóhoz és munkamenethez tartozik. A **Védett időszakok
+törlése** menüponttal megszüntetheted. Ha a felismert vagy lektorált beszéd
+átfed egy jelölt időszakot, a feldolgozás leáll. A javított angol és magyar
+feliratokban hagyd szabadon az időszakot, majd próbáld újra. A szünetben az
+eredeti hang marad.
+
 ### Miért maradhat angol beszéd?
 
 Az egyszerű mód megőrzi a beszédszakaszok közötti szüneteket. Rövidebb
@@ -106,8 +118,8 @@ háttér 6 dB-lel halkabb, így a zene is halkulhat.
 
 ### Kézi ellenőrzés a külön fejlesztői felületen
 
-A következő lépések és a védett bemutatók beállításai a **Workflow** menüt
-tartalmazó fejlesztői felületre vonatkoznak.
+A következő lépések a **Workflow** menüt tartalmazó külön fejlesztői felületre
+vonatkoznak. A védett időszakok az egyszerű módban is beállíthatók a fentiek szerint.
 
 1. Válaszd ki az angol videót, és készíts átiratot a beszédről.
 2. Fordítsd le az átiratot magyarra.

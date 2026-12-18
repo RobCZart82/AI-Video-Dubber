@@ -106,18 +106,23 @@ def command(step, values, out):
 
 class ProtectionEditor(QDialog):
     """Edit a separate SRT draft; never overwrite the selected input."""
-    def __init__(self, parent, content=""):
+    def __init__(self, parent, content="", *, language="en", require_intervals=False):
         super().__init__(parent)
-        self.setWindowTitle("Protected demonstrations")
+        self.hu = language == "hu"
+        self.require_intervals = require_intervals
+        self.setWindowTitle(self.text("Protected demonstrations", "Védett bemutatók"))
         self.resize(620, 420)
         layout = QVBoxLayout(self)
-        help_text = QLabel("Enter start/end times and a label for each speech-free example. "
-                           "Use SRT timestamps; separate entries with blank lines. "
-                           "Save to a new file.")
+        help_text = QLabel(self.text(
+            "Enter start/end times and a label for each speech-free example. "
+            "Use SRT timestamps; separate entries with blank lines. Save to a new file.",
+            "Add meg minden beszédmentes bemutató kezdetét, végét és címkéjét. "
+            "Használj SRT-időbélyegeket, a bejegyzéseket üres sor válassza el. "
+            "Új fájlba ments."))
         help_text.setWordWrap(True)
         layout.addWidget(help_text)
         self.editor = QPlainTextEdit(content)
-        self.editor.setAccessibleName("Protected interval SRT")
+        self.editor.setAccessibleName(self.text("Protected interval SRT", "Védett időszakok SRT"))
         self.editor.setPlaceholderText("1\n00:00:10,000 --> 00:00:15,000\nGuitar example")
         layout.addWidget(self.editor)
         self.message = QLabel()
@@ -125,13 +130,22 @@ class ProtectionEditor(QDialog):
         layout.addWidget(self.message)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save |
                                    QDialogButtonBox.StandardButton.Cancel)
+        if self.hu:
+            buttons.button(QDialogButtonBox.StandardButton.Save).setText("Mentés")
+            buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Mégse")
         buttons.accepted.connect(self.save)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
         self.saved_path = None
 
+    def text(self, english, hungarian):
+        return hungarian if self.hu else english
+
     def save(self):
         content = self.editor.toPlainText().strip()
+        if self.require_intervals and not content:
+            self.message.setText(self.text("Enter at least one interval.", "Adj meg legalább egy időszakot."))
+            return
         try:
             if content:
                 cues(content)
@@ -139,7 +153,8 @@ class ProtectionEditor(QDialog):
             self.message.setText(str(exc))
             return
         name, _ = QFileDialog.getSaveFileName(
-            self, "Save new protection file", "demonstrations.srt", "Subtitles (*.srt)",
+            self, self.text("Save new protection file", "Új védett fájl mentése"),
+            "demonstrations.srt", "Subtitles (*.srt)",
             options=QFileDialog.Option.DontConfirmOverwrite)
         if not name:
             return
@@ -147,13 +162,13 @@ class ProtectionEditor(QDialog):
         if not path.suffix:
             path = path.with_suffix(".srt")
         if path.suffix.lower() != ".srt":
-            self.message.setText("Choose an SRT filename.")
+            self.message.setText(self.text("Choose an SRT filename.", "Válassz SRT-fájlnevet."))
             return
         try:
             with path.open("x", encoding="utf-8") as out:
                 out.write(content + "\n" if content else "")
         except OSError as exc:
-            self.message.setText(f"Cannot save new file: {exc}")
+            self.message.setText(self.text("Cannot save new file", "Nem menthető az új fájl") + f": {exc}")
             return
         self.saved_path = path.resolve()
         self.accept()

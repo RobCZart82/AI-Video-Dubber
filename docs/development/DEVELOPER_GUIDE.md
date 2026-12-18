@@ -419,6 +419,13 @@ reviewed subtitles…** from the gear menu. The selection is session-only and
 clears when the source video changes. Choose **Use automatic subtitles** to
 switch back. The pipeline checks the selected audio duration when processing starts.
 
+Simple Mode also offers **Edit protected intervals…** and **Choose protected
+intervals…**. These accept a local SRT of speech-free demonstrations. The
+selection clears when the video changes. Reviewed subtitles must leave the
+marked intervals clear. Automatic recognition that overlaps a marked interval
+causes the pipeline to stop before narration. Review both subtitle tracks and
+retry. Draft preparation remains independent of protection settings.
+
 To prepare draft files with the local models, use
 
 ```sh
