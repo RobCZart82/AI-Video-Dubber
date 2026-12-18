@@ -240,6 +240,12 @@ Apple Silicon gépen a csomagolt alkalmazás az új modellmappába letöltötte 
 
 Apple Silicon gépen a #158 kibontott jelölt motorjával ugyanez a rövid, mesterséges videó sikeresen feldolgozható volt, a sáv- és kódoltadat-ellenőrzések is sikerültek. A 320 helyi tesztből 318 sikerült, két opcionális próba kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült. A Windows CI eredményét a PR ellenőrzései mutatják. A teszt nem vizsgál gitárhangot vagy hallható minőséget, és nem igazol fizikai Windows-telepítést. Az eszközök terjesztési felülvizsgálata továbbra is szükséges.
 
+2026-12-18 — Hosszú, gitáros oktatóvideó helyi lektori próbája ([#161](https://github.com/RobCZart82/AI-Video-Dubber/pull/161))
+
+A #158 feldolgozójával egy 1151,5 másodperces anyagon készült helyi angol–magyar próba. Az angol átiratot és a magyar fordítást külön átnéztük, a hangszeres szakkifejezéseket és neveket javítottuk. A lektorált feliratpár 183 időzített egysége azonos időablakokat használt. A narráció első próbájában 18 összevont egység maradt az eredeti hangon. Rövidített magyar mondatokkal három további ablakot külön újraszintetizáltunk, majd a teljes hangot ismét exportáltuk.
+
+A végső MP4-ben a magyar sztereó sáv az alapértelmezett, az angol sáv kapcsolható. Az eredeti képsáv és az angol hang kódolt adata ellenőrzőösszeg alapján egyezett. A magyar sáv mért hangossága −17,0 LUFS, valódi csúcsa −1,0 dBFS. A beszédablakokon kívüli, határátmenetektől 100 ms-ra levágott 30 résben (15,744 s) az eredeti és a magyar sáv összesített hullámforma-korrelációja 0,999852, szintkülönbsége −0,014 dB volt. Az exporthoz nem maradt kihagyottnak jelölt narrációs ablak. A próba kézi szövegjavítást és külön hang-összeállítást igényelt, így a teljesen automatikus Simple Mode azonos minőségét nem igazolja. A zenei áthallás, a kiejtés és a természetesség független meghallgatása továbbra is nyitott. A forrásanyag, a feliratok és a kész videó helyben maradtak.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
