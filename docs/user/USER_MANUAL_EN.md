@@ -6,16 +6,25 @@
 
 ## 1. Before you start
 
-Both installers support Imre voice tests. The engineering previews can connect
-to a separately prepared local engine on Apple Silicon or Windows x64; the
-complete Windows video workflow has not yet been validated on a physical
-machine. Prepare the external Python runtime and media tools using the
-[local setup guide](../development/DEVELOPER_GUIDE.md). The preview does not
-install them. Before connecting, **Prepare AI models…** downloads and verifies
-the pinned models and MRX source (about 1 GB) from their original sources;
-internet access is required.
+The bundled beta candidate includes the local processing engine and media tools.
+Choose the macOS Apple Silicon or Windows x64 installer for your computer and
+follow its installation prompts. The full Windows video workflow still needs a
+physical-machine test before publication.
 
-Open **Settings → Local dubbing engine → Create connection file…** to select
+On first launch, select **Prepare AI models…**. This downloads and verifies the
+models and MRX source from their original sources, using about 1 GB of internet
+data. Wait for preparation to finish. The included engine connects automatically
+when the required files are ready. Keep enough free disk space for the video and
+temporary processing files.
+
+**Engineering previews only**
+
+The separate engineering preview can connect to a locally prepared engine on
+Apple Silicon or Windows x64. Prepare the external Python runtime and media tools
+using the [local setup guide](../development/DEVELOPER_GUIDE.md). The preview
+does not install them.
+
+In the engineering preview, open **Settings → Local dubbing engine → Create connection file…** to select
 your prepared Python, model folder, MRX folder and tool folders. If the four
 tools share a folder, selecting it fills the other tool fields. Choose a folder
 for the new `local-runtime.json`, then confirm Settings with **OK**. You can
@@ -25,13 +34,13 @@ restarting. **Disconnect** keeps your files.
 
 Use a video you are entitled to process and keep the original.
 
-**Voice test in the development build**
+**Voice test**
 
 Open the gear menu and choose **Test Imre’s voice**. Click **Create voice sample…**, choose where to save the WAV file, then click **Open voice sample** to listen. No video is required.
 
 ## 2. Create a dub in Simple Mode
 
-![Simple Mode in the development build, before selecting a video](images/simple-en.png)
+![Simple Mode in the bundled candidate, before selecting a video](images/simple-en.png)
 
 1. Open **Settings** from the gear at the top right. English and Hungarian change the interface language only.
 2. Enter the English MP4 path under **Source video** or use **Browse…**. Check the suggested `-HU.mp4` path under **Save as**. Edit it or use the second **Browse…** button to choose a new file. A custom path stays in place when you change the source. Select **Dub video…**.
@@ -137,12 +146,10 @@ Mode uses the same Hungarian voice for every speaker. The experimental command-l
 anonymous speaker turns for review. It can misclassify music and overlapping
 speech, and cannot reliably separate voices speaking at the same time.
 
-## 6. Planned manual additions
+## 6. Further help
 
-Installer instructions for Windows/macOS, first-run model setup, additional
-illustrated walkthroughs, audio-preservation controls, voice and language
-selection, accessibility, troubleshooting and a glossary. Only released and
-tested functionality will be described as available. The [English preview PDF](AI-Video-Dubber-Manual-EN.pdf) follows this text. Review it again before release, including the limitations and any new screenshots.
+See the [troubleshooting guide](TROUBLESHOOTING_EN.md) and
+[release notes](RELEASE_NOTES_EN.md) for known limitations.
 
 ## Multiple speakers (experimental CLI)
 

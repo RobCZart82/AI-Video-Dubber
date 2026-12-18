@@ -43,3 +43,27 @@ class ManualPdfTests(unittest.TestCase):
             changed.write_text(source.read_text(encoding="utf-8") + "\nUpdated.\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "stale"):
                 check(changed, first)
+
+    def test_candidate_manual_uses_version_and_tagged_links(self):
+        from pypdf import PdfReader
+        from source.manual_pdf import MANUALS, build, check, fingerprint
+        source = MANUALS["HU"][0]
+        version = "0.1.0-beta.1"
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "candidate.pdf"
+            build(source, output, "HU", version)
+            check(source, output, version)
+            self.assertNotEqual(fingerprint(source), fingerprint(source, version))
+            with self.assertRaisesRegex(ValueError, "stale"):
+                check(source, output, "0.1.0-beta.2")
+            with self.assertRaisesRegex(ValueError, "non-development"):
+                fingerprint(source, "0.1.10-dev")
+            pdf = PdfReader(str(output))
+            self.assertIn(version, "\n".join(page.extract_text() for page in pdf.pages))
+            urls = []
+            for page in pdf.pages:
+                for annotation in page.get("/Annots", []):
+                    action = annotation.get_object().get("/A") or {}
+                    if action.get("/URI"):
+                        urls.append(action["/URI"])
+            self.assertTrue(any("/blob/v0.1.0-beta.1/" in url for url in urls))

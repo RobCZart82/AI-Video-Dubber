@@ -4,9 +4,12 @@
 
 ## Nem érhető el a szinkronizálás gomb
 
-A **Beállítások** alatt ellenőrizd, csatlakozik-e helyi szinkronmotor.
-A mérnöki előzetes nem telepíti a külső Python-környezetet vagy a
-médiaeszközöket. Ezek előkészítéséhez kövesd a
+A beépített motorú jelöltben válaszd az **AI-modellek előkészítése…**
+lehetőséget, és várd meg a motor csatlakozását. Ha a gomb továbbra sem
+érhető el, nézd meg az előkészítés eredményét és a Műszaki részleteket.
+
+A mérnöki előzetesben a **Beállítások** alatt ellenőrizd a helyi motor
+csatlakozását. A külső eszközök előkészítéséhez kövesd a
 [helyi beállítási útmutatót](../development/DEVELOPER_GUIDE.md#session-only-connection-in-the-native-previews),
 majd hozd létre a kapcsolatfájlt vagy csatlakoztasd a meglévő
 local-runtime.json fájlt. Fogadd el a Beállításokat, újraindítás után pedig

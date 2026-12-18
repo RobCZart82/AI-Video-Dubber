@@ -20,13 +20,13 @@ eredetivel.
   munka folytatható.
 - A felület angolul és magyarul használható. A felület nyelve független a
   támogatott szinkronnyelvpártól.
-- A mérnöki előzetes külön előkészített helyi motorhoz csatlakozhat. Modellek
-  és külső médiaeszközök továbbra is szükségesek. A modell-előkészítés
-  körülbelül 1 GB-ot tölt le az eredeti forrásokból, amihez internet kell.
-  Az előkészítés után a feldolgozás helyben fut.
-- A vezetett csatlakoztatás az előkészített útvonalakból új
-  local-runtime.json fájlt készít. A külső környezetet és médiaeszközöket
-  továbbra is külön kell beállítani.
+- A beépített motorú jelölt a helyi feldolgozót és a médiaeszközöket is
+  tartalmazza. Első indításkor válaszd az **AI-modellek előkészítése…**
+  lehetőséget. A letöltés az eredeti forrásokból körülbelül 1 GB, amihez
+  internet kell. A modellek elkészülte után a motor csatlakozik, a feldolgozás
+  helyben fut.
+- A külön mérnöki előzetes a vezetett csatlakoztatással külső, előkészített
+  motorhoz kapcsolható.
 - A külön fejlesztői munkafolyamatban a felolvasás előtt átnézhetők a feliratok.
 
 ## Ismert korlátok
@@ -44,5 +44,7 @@ Az egyszerű módban nincs automatikus beszélőfelismerés és megbízható
 Ellenőrizd a tényleges kiadási címkét, a letölthető fájlokat és
 ellenőrzőösszegeket, a támogatott platformokat, a telepítési útmutatót és
 a licencértesítéseket a végleges csomagok alapján. A Windows-videófolyamat
-fizikai gépen még ellenőrizendő. A mérnöki előzeteseket a megfelelő telepítési
-és feldolgozási próbák sikeréig ne nevezd teljes önálló telepítőnek.
+fizikai gépen még ellenőrizendő. Ellenőrizd a tényleges jelölt csomagjait és
+építési adatlapjait. A CI csomagolási próbája helyettesítő médiaeszközöket
+használ. Közzététel előtt a tiszta gépes feldolgozás és a hallgatás
+eredményét is át kell nézni.

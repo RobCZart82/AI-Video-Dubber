@@ -473,12 +473,13 @@ Hungarian characters and includes its notice. Review rendered pages after
 changes, especially tables, page breaks and links. These PDFs are previews.
 Final release review, installer screenshots and platform verification remain open.
 
-To refresh the clean Simple Mode screenshots, install the desktop dependencies
-and run `python -m source.manual_screenshots`. For a headless capture, set
-`QT_QPA_PLATFORM=offscreen` and `QT_SCALE_FACTOR=2` before running it. The
-current images show the development window with empty paths and no connected
-engine. Review them visually before rebuilding the PDFs. Physical installer
-screenshots and final platform walkthroughs remain pending.
+To refresh the Simple Mode screenshots, install the desktop dependencies and
+run `python -m source.manual_screenshots --candidate-bundle /path/to/avd-runtime`.
+Use the runtime directory from a native candidate build. The capture shows the
+candidate window before model setup with empty paths. For a headless capture,
+set `QT_QPA_PLATFORM=offscreen` and `QT_SCALE_FACTOR=2`. Use `--output` to write
+to a separate folder for review. Review the images visually before rebuilding
+the PDFs. Physical installer screenshots and final platform walkthroughs remain pending.
 
 ## Reproducible source archive
 
@@ -600,6 +601,15 @@ installer builder writes a `.sha256` file and a `.build.json` record beside each
 installer. Keep both when transferring the files between machines. Build the
 source archive from the matching release tag using `--require-tag` as described
 above. The tag and final publication are separate steps.
+
+Generate candidate manuals in a separate folder and review the rendered pages,
+links and screenshots in both languages. The version must match the installers
+and intended source tag. Relative links in the PDFs point to that tag.
+
+```sh
+python -m source.manual_pdf --candidate-version 0.1.0-beta.1 --output-dir /path/to/new-manuals
+python -m source.manual_pdf --candidate-version 0.1.0-beta.1 --output-dir /path/to/new-manuals --check
+```
 
 With the reviewed English and Hungarian PDFs and release notes available, run
 the following from the checkout. The output folder must be new.

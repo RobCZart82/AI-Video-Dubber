@@ -240,7 +240,7 @@ class VoiceDialog(QDialog):
 
 
 class SimpleWindow(QWidget):
-    def __init__(self, settings=None, *, preview=False, runtime=None, bundle=None, candidate=False):
+    def __init__(self, settings=None, *, preview=False, runtime=None, bundle=None, candidate=False, model_root=None):
         super().__init__()
         self.preview = preview
         self.candidate = candidate
@@ -253,7 +253,8 @@ class SimpleWindow(QWidget):
         self.video = None
         self.output = None
         self.state = "ready"
-        self.model_root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
+        self.model_root = (Path(model_root) if model_root is not None else
+                           Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)))
         self.bundled_config = None
         self.bundle_error = None
         if bundle is not None:

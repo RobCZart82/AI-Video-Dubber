@@ -19,21 +19,26 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Table, TableStyle
 
+from .version import DEVELOPMENT_VERSION, candidate_version
+
 ROOT = Path(__file__).resolve().parents[1]
 FONT_DIR = ROOT / "docs/fonts/dejavu"
 MANUALS = {
     "EN": (ROOT / "docs/user/USER_MANUAL_EN.md", "AI-Video-Dubber-Manual-EN.pdf", "User manual", "Page"),
     "HU": (ROOT / "docs/user/USER_MANUAL_HU.md", "AI-Video-Dubber-Manual-HU.pdf", "Felhasználói kézikönyv", "Oldal"),
 }
-REPO_BLOB = "https://github.com/RobCZart82/AI-Video-Dubber/blob/main/"
+REPO_BLOB = "https://github.com/RobCZart82/AI-Video-Dubber/blob/"
 INK = colors.HexColor("#182b42")
 ACCENT = colors.HexColor("#166b78")
 MUTED = colors.HexColor("#4d6074")
 
 
-def fingerprint(markdown):
+def fingerprint(markdown, version=None):
     """Identify the exact source, builder, dependencies and embedded fonts."""
     digest = hashlib.sha256()
+    if version:
+        candidate_version(version)
+        digest.update(("candidate:" + version + "\0").encode("ascii"))
     for path in (markdown, Path(__file__), ROOT / "requirements-docs.txt",
                  FONT_DIR / "DejaVuSans.ttf", FONT_DIR / "DejaVuSans-Bold.ttf", FONT_DIR / "LICENSE_DEJAVU",
                  *sorted((ROOT / "docs/user/images").glob("*.png"))):
@@ -49,9 +54,9 @@ def register_fonts():
                                   italic="AVDSans", boldItalic="AVDSansBold")
 
 
-def inline_markup(children, markdown):
+def inline_markup(children, markdown, reference="main"):
     """Translate the inline Markdown used by the manuals into PDF paragraphs."""
-    base = REPO_BLOB + markdown.relative_to(ROOT).as_posix()
+    base = REPO_BLOB + reference + "/" + markdown.relative_to(ROOT).as_posix()
     out = []
     for token in children:
         if token.type == "text":
@@ -97,13 +102,13 @@ def styles():
     }
 
 
-def table_from_tokens(tokens, markdown, style, width):
+def table_from_tokens(tokens, markdown, style, width, reference="main"):
     rows, row = [], None
     for token in tokens:
         if token.type == "tr_open":
             row = []
         elif token.type == "inline":
-            row.append(Paragraph(inline_markup(token.children, markdown), style["table"]))
+            row.append(Paragraph(inline_markup(token.children, markdown, reference), style["table"]))
         elif token.type == "tr_close":
             rows.append(row)
     if not rows or any(len(row) != 2 for row in rows):
@@ -119,8 +124,20 @@ def table_from_tokens(tokens, markdown, style, width):
                  ]))
 
 
-def manual_story(markdown, width, language):
-    tokens = MarkdownIt("commonmark").enable("table").parse(markdown.read_text(encoding="utf-8"))
+def manual_story(markdown, width, language, version=None):
+    content = markdown.read_text(encoding="utf-8")
+    reference = "main"
+    if version:
+        candidate_version(version)
+        reference = "v" + version
+        lines = content.splitlines()
+        matches = [i for i, line in enumerate(lines) if line.startswith("**" + DEVELOPMENT_VERSION + " · ")]
+        if len(matches) != 1:
+            raise ValueError("Expected one manual version heading")
+        label = "Release candidate manual" if language == "EN" else "Kiadási jelölt kézikönyve"
+        lines[matches[0]] = f"**{version} · {label}**"
+        content = "\n".join(lines) + "\n"
+    tokens = MarkdownIt("commonmark").enable("table").parse(content)
     style, story, lists = styles(), [], []
     i = 0
     while i < len(tokens):
@@ -152,7 +169,7 @@ def manual_story(markdown, width, language):
                 kind, number, _ = lists[-1]
                 bullet = f"{number}." if kind == "ordered" else "•"
                 lists[-1][2] = False
-            story.append(Paragraph(inline_markup(inline.children, markdown), style[key], bulletText=bullet))
+            story.append(Paragraph(inline_markup(inline.children, markdown, reference), style[key], bulletText=bullet))
             i += 3
         elif token.type in ("ordered_list_open", "bullet_list_open"):
             if lists:
@@ -171,7 +188,7 @@ def manual_story(markdown, width, language):
             i += 1
         elif token.type == "table_open":
             end = next(j for j in range(i + 1, len(tokens)) if tokens[j].type == "table_close")
-            story.append(table_from_tokens(tokens[i:end + 1], markdown, style, width))
+            story.append(table_from_tokens(tokens[i:end + 1], markdown, style, width, reference))
             i = end + 1
         elif token.type == "fence":
             story.append(Preformatted(token.content.rstrip(), style["code"], maxLineLength=78))
@@ -186,12 +203,12 @@ def manual_story(markdown, width, language):
     return story
 
 
-def build(markdown, output, language):
+def build(markdown, output, language, version=None):
     register_fonts()
     _, _, title, page_label = MANUALS[language]
     doc = SimpleDocTemplate(str(output), pagesize=A4, leftMargin=19 * mm, rightMargin=19 * mm,
                             topMargin=22 * mm, bottomMargin=20 * mm, title="AI Video Dubber - " + title,
-                            author="RobCZart", subject=fingerprint(markdown), invariant=1,
+                            author="RobCZart", subject=fingerprint(markdown, version), invariant=1,
                             pageCompression=1, lang="en" if language == "EN" else "hu")
 
     def decorate(canvas, document):
@@ -199,40 +216,58 @@ def build(markdown, output, language):
         canvas.setFont("AVDSans", 8)
         canvas.setFillColor(MUTED)
         canvas.drawString(19 * mm, A4[1] - 13 * mm, "AI Video Dubber  /  " + title)
-        canvas.drawRightString(A4[0] - 19 * mm, A4[1] - 13 * mm, "0.1.10-dev")
+        canvas.drawRightString(A4[0] - 19 * mm, A4[1] - 13 * mm, version or DEVELOPMENT_VERSION)
         canvas.setStrokeColor(colors.HexColor("#d4dfe5"))
         canvas.line(19 * mm, 15 * mm, A4[0] - 19 * mm, 15 * mm)
         canvas.drawRightString(A4[0] - 19 * mm, 10 * mm, f"{page_label} {document.page}")
         canvas.restoreState()
 
-    doc.build(manual_story(markdown, doc.width, language), onFirstPage=decorate, onLaterPages=decorate)
+    doc.build(manual_story(markdown, doc.width, language, version), onFirstPage=decorate, onLaterPages=decorate)
 
 
-def check(markdown, output):
+def check(markdown, output, version=None):
     reader = PdfReader(str(output))
-    if not reader.pages or not reader.metadata or reader.metadata.subject != fingerprint(markdown):
+    if not reader.pages or not reader.metadata or reader.metadata.subject != fingerprint(markdown, version):
         raise ValueError(f"{output.name} is stale; rebuild the manuals")
 
 
-def write_manual(markdown, output, language):
+def write_manual(markdown, output, language, version=None):
     """Replace the previous PDF only after the new file can be read."""
     with tempfile.TemporaryDirectory(dir=output.parent) as folder:
         staged = Path(folder) / output.name
-        build(markdown, staged, language)
-        check(markdown, staged)
+        build(markdown, staged, language, version)
+        check(markdown, staged, version)
         staged.replace(output)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check the committed PDFs without changing them")
+    parser.add_argument("--candidate-version", help="Build versioned release-candidate manuals")
+    parser.add_argument("--output-dir", type=Path, help="Output directory for candidate manuals")
     args = parser.parse_args()
+    if bool(args.candidate_version) != bool(args.output_dir):
+        parser.error("--candidate-version and --output-dir must be supplied together")
+    if args.candidate_version:
+        try:
+            candidate_version(args.candidate_version)
+        except ValueError as exc:
+            parser.error(str(exc))
+        if not args.check:
+            args.output_dir.mkdir(parents=True, exist_ok=True)
+            for language in MANUALS:
+                output = args.output_dir / f"AI-Video-Dubber-{args.candidate_version}-Manual-{language}.pdf"
+                if output.exists():
+                    parser.error(f"Candidate manual already exists: {output}")
+        elif not args.output_dir.is_dir():
+            parser.error("Candidate output directory does not exist")
     for language, (markdown, filename, _, _) in MANUALS.items():
-        output = markdown.parent / filename
+        output = (args.output_dir / f"AI-Video-Dubber-{args.candidate_version}-Manual-{language}.pdf"
+                  if args.candidate_version else markdown.parent / filename)
         if args.check:
-            check(markdown, output)
+            check(markdown, output, args.candidate_version)
         else:
-            write_manual(markdown, output, language)
+            write_manual(markdown, output, language, args.candidate_version)
         print(output.name)
 
 
