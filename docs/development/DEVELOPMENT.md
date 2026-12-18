@@ -172,6 +172,10 @@ A rögzített verzióval egy 451,8 s-os helyi oktatóvideó automatikus feldolgo
 
 Ez egy meglévő Apple Silicon gépen létrehozott elkülönített Python-környezet mérése. Az RSS-érték mintavételezett összeg, a hallható minőség külön meghallgatást igényel. A tiszta telepítős és a fizikai Windows-videópróba továbbra is nyitott.
 
+2026-12-18 — A #146 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt az `ef45d08` commitban. Elkészült az opcionális helyi A/B hallgatási csomag készítője. Két változatból és az eredeti referenciából azonos időablakú WAV-részleteket, értékelő CSV-t és külön válaszkulcsot készít. A sorrend részletenként véletlen, a hangsávindexeket meg kell adni. A meglévő fájlokat nem írja felül. A használat az [A/B értékelőlapon](AUDIO_REVIEW_TEMPLATE.md) olvasható. A módosítások a [#147-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/147) részei.
+
+A 282 helyi tesztből 281 sikerült, a külön modellfüggő beszélőpróba kimaradt. Az öt új próba valódi FFmpeg-kivágást, időzítést, sávválasztást és hibás bemenetet is vizsgált. Egy helyi videó két időablakából automatikus és lektorált változattal elkészült a hallgatási csomag. Ez feltáró összehasonlítás, mert a változatok több szempontból eltérnek. Emberi meghallgatás és független értékelés még szükséges. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
