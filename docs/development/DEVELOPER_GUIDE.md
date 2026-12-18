@@ -359,6 +359,22 @@ the source against the audio and the Hungarian text against the source before
 running. The reviewed path does not produce a VAD recognition-coverage report.
 Keep subtitle files and output private when the source material is private.
 
+For manually protected, speech-free demonstrations, add an SRT of their
+intervals with `--protected-srt`:
+
+```sh
+python -m source.pipeline input.mp4 assets /path/to/extracted-MRX bilingual.mp4 \
+  --reviewed-source reviewed-en.srt --reviewed-target reviewed-hu.srt \
+  --protected-srt demonstrations.srt --resume
+```
+
+The source and translated cues must both avoid the marked intervals. An
+overlap stops the job before narration so you can review the timings.
+Export also checks that the narration is silent in the marked intervals.
+The protection file is included in resume checks. Mark only intervals that
+are genuinely free of speech. Music played under speech still depends on
+background separation and listening review.
+
 ## User manual PDFs
 
 The English and Hungarian preview PDFs in `docs/user/` are generated from the

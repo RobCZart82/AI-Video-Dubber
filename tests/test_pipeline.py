@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from source.pipeline import Cancelled, reviewed_subtitles, run_pipeline
+from source.pipeline import (Cancelled, check_demonstration_overlap,
+                             protected_demonstrations, reviewed_subtitles, run_pipeline)
 
 
 class PipelineTests(unittest.TestCase):
@@ -50,6 +51,78 @@ class PipelineTests(unittest.TestCase):
         source.write_text("1\n00:00:00,100 --> 00:00:01,000\nHello\n", encoding="utf-8")
         target.write_text("1\n00:00:00,100 --> 00:00:01,000\nSzia\n", encoding="utf-8")
         return source, target
+
+    def test_protected_demonstrations_are_checked_before_narration(self):
+        source, target = self.reviewed_pair()
+        demo = self.root / "demo.srt"
+        demo.write_text("1\n00:00:00,900 --> 00:00:02,000\nGuitar\n", encoding="utf-8")
+        calls = []
+        with self.assertRaisesRegex(ValueError, "Source overlaps a protected demonstration"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output,
+                         reviewed_source=source, reviewed_target=target, protected_srt=demo,
+                         run=lambda command, **kwargs: calls.append(command), progress=lambda _: None)
+        self.assertEqual([command[2] for command in calls], ["source.translation_review"])
+        target.write_text("1\n00:00:01,100 --> 00:00:02,100\nSzia\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Translation overlaps a protected demonstration"):
+            check_demonstration_overlap(source, target, [(1000, 2000, "Guitar")])
+
+    def test_protected_demonstrations_are_passed_to_export(self):
+        source, target = self.reviewed_pair()
+        demo = self.root / "demo.srt"
+        demo.write_text("1\n00:00:01,000 --> 00:00:02,000\nGuitar\n", encoding="utf-8")
+        calls = []
+
+        def run(command, **kwargs):
+            calls.append(command)
+            if command[2:4] == ["source.dub", "export"]:
+                snapshot = Path(command[command.index("--protected-srt") + 1])
+                self.assertEqual(snapshot.read_text(encoding="utf-8"), demo.read_text(encoding="utf-8"))
+            if command[2:4] == ["source.dub", "speak"]:
+                self.assertIn("--protect-gaps", command)
+
+        run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                     reviewed_source=source, reviewed_target=target, protected_srt=demo,
+                     progress=lambda _: None)
+        self.assertEqual(calls[-1][2:4], ["source.dub", "export"])
+
+    def test_protected_demonstrations_must_fit_audio(self):
+        demo = self.root / "demo.srt"
+        demo.write_text("1\n00:00:02,000 --> 00:00:04,000\nGuitar\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "beyond"):
+            protected_demonstrations(demo, 3)
+        demo.write_text("", encoding="utf-8")
+        self.assertEqual(protected_demonstrations(demo, 3), ("", []))
+
+    def test_changed_protection_invalidates_resume(self):
+        source, target = self.reviewed_pair()
+        demo = self.root / "demo.srt"
+        demo.write_text("1\n00:00:01,000 --> 00:00:02,000\nGuitar\n", encoding="utf-8")
+        calls = []
+        stop = False
+
+        def run(command, **kwargs):
+            nonlocal stop
+            stage = command[3] if command[2] == "source.dub" else command[2]
+            calls.append(stage)
+            if stage in ("speak", "separate-background"):
+                Path(command[6]).write_bytes(stage.encode())
+            if stage == "speak":
+                Path(command[command.index("--fallback-report") + 1]).write_text("[]")
+                stop = True
+
+        def job():
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                         reviewed_source=source, reviewed_target=target, protected_srt=demo,
+                         resume=True, cancelled=lambda: stop, progress=lambda _: None)
+
+        with self.assertRaises(Cancelled):
+            job()
+        demo.write_text(demo.read_text().replace("Guitar", "Piano"), encoding="utf-8")
+        calls.clear()
+        stop = False
+        with self.assertRaises(Cancelled):
+            job()
+        self.assertIn("speak", calls)
 
     def test_reviewed_subtitles_require_complete_matching_timing(self):
         source, target = self.reviewed_pair()

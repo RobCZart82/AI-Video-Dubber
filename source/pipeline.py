@@ -67,9 +67,35 @@ def reviewed_subtitles(source_path, target_path, audio_seconds):
     return source_text, target_text
 
 
+def protected_demonstrations(path, audio_seconds):
+    """Load manually marked demonstration intervals before starting a job."""
+    if path is None:
+        return None
+    from .dub import cues
+
+    text = Path(path).read_text(encoding="utf-8-sig")
+    intervals = cues(text) if text.strip() else []
+    if intervals and intervals[-1][1] > round(audio_seconds * 1000):
+        raise ValueError("Protected demonstrations extend beyond the selected audio")
+    return text, intervals
+
+
+def check_demonstration_overlap(source, target, protected):
+    """Require both subtitle tracks to leave the marked demonstrations free."""
+    from .dub import read_intervals, validate_protected
+
+    for label, path in (("Source", source), ("Translation", target)):
+        intervals = read_intervals(path)
+        try:
+            validate_protected(intervals, protected)
+        except ValueError as exc:
+            raise ValueError(f"{label} overlaps a protected demonstration. "
+                             "Review the subtitle timings before continuing. " + str(exc)) from exc
+
+
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
                  cancelled=lambda: False, resume=False, audio_stream_index=None,
-                 reviewed_source=None, reviewed_target=None):
+                 reviewed_source=None, reviewed_target=None, protected_srt=None):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
@@ -78,6 +104,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     reviewed = reviewed_subtitles(reviewed_source, reviewed_target,
                                   media["audio_duration_seconds"] if reviewed_source is not None
                                   else media["duration_seconds"])
+    protection = protected_demonstrations(protected_srt, media["audio_duration_seconds"])
     audio_stream_index = media["audio_stream_index"]
     tracks = media["audio_tracks"]
     if len(tracks) > 1:
@@ -107,8 +134,9 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         progress("Checking local checkpoints")
         subtitle_inputs = ([Path(reviewed_source).resolve(), Path(reviewed_target).resolve()]
                            if reviewed is not None else sorted(p for p in opus.rglob("*") if p.is_file()))
+        protection_inputs = [Path(protected_srt).resolve()] if protection is not None else []
         cache = Checkpoints(output, [
-            video, *model_files, *subtitle_inputs,
+            video, *model_files, *subtitle_inputs, *protection_inputs,
             *sorted(Path(__file__).parent.glob("*.py")),
         ], namespace=(f"audio-stream-{audio_stream_index}-"
                       f"runtime-{runtime_fingerprint()}"))
@@ -119,6 +147,9 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         report = tmp / "fallback.json"
         transcription_audit = tmp / "transcription-audit.json"
         transcription_cache = tmp / "transcription-cache.json"
+        protected = tmp / "protected.srt"
+        if protection is not None:
+            protected.write_text(protection[0], encoding="utf-8")
 
         def emit_coverage(stage, *, restored=False):
             if stage == 1:
@@ -163,10 +194,14 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
              "--bed-gain-db", str(BALANCED_BED_GAIN_DB),
              "--audio-stream-index", str(audio_stream_index)),
         ]
+        if protection is not None:
+            steps[-1] += ("--protected-srt", protected)
         for i, (label, script, *args) in enumerate(steps, 1):
             if cancelled():
                 raise Cancelled("Cancelled before next stage")
             progress(f"AVD_STAGE {i}/{len(steps)}")
+            if i == 4 and protection is not None:
+                check_demonstration_overlap(source, target, protection[1])
             if reviewed is not None and i in (1, 2):
                 label = "Using reviewed source" if i == 1 else "Using reviewed translation"
                 progress(f"{i}/{len(steps)} {label}")
@@ -224,13 +259,16 @@ def main():
                         help="Reviewed English speech intervals and text in SRT format")
     parser.add_argument("--reviewed-target", type=Path,
                         help="Reviewed Hungarian translation matching the source intervals")
+    parser.add_argument("--protected-srt", type=Path,
+                        help="Manually marked demonstration intervals to keep free of narration")
     args = parser.parse_args()
     try:
         run_pipeline(args.video, args.assets, args.mrx, args.output,
                      resume=args.resume, progress=lambda message: print(message, flush=True),
                      cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists(),
                      audio_stream_index=args.audio_stream_index,
-                     reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target)
+                     reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target,
+                     protected_srt=args.protected_srt)
     except Cancelled:
         parser.exit(3, "Cancelled before next stage\n")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
