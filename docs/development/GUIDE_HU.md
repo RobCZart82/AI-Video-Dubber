@@ -54,6 +54,17 @@ A két natív telepítő mellé az építő ellenőrzőösszeget és építési 
 jegyzetekkel helyi kiadási mappát állít össze. A [technikai útmutató](DEVELOPER_GUIDE.md#assemble-release-files-locally)
 ismerteti az ellenőrzéseket. A mappa összeállítása nem teszi közzé a kiadást.
 
+A fizikai Windows-próbához a **Native worker smoke** munkafolyamat megőrizheti
+a Windows-jelöltet. A tényleges összetevők terjesztési feltételeinek áttekintése
+után indítsd kézzel a kívánt forráságról vagy címkéről, és jelöld be az
+**Upload the Windows candidate for local testing after distribution review**
+lehetőséget. A `windows-candidate-<commit>` csomag a telepítőt, az
+ellenőrzőösszeget, az építési adatlapot és a leltárt tartalmazza. A repository
+olvasói hozzáférhetnek, a megőrzési idő hét nap. A macOS CI-mintaeszközök
+videófeldolgozásra alkalmatlanok, ezért azokat nem tölti fel. A feltöltés
+alapértelmezésben ki van kapcsolva, GitHub-kiadás nem jön létre. A macOS-jelöltet
+valódi eszközökkel, ugyanabból a commitból kell elkészíteni.
+
 A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 
 A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét
