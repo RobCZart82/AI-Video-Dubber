@@ -206,6 +206,12 @@ Apple Silicon gépen a valódi motorral és médiaeszközökkel épített PKG el
 
 Apple Silicon gépen a `0.1.0-beta.1` jelölésű előnézet és PKG elkészült. A kibontott alkalmazás helyes verzióval indult, eltérő elvárt verzióval a próba hibát jelzett. A csomagnyugta verziója `0.1.0`. A 302 helyi tesztből 301 sikerült, a külön modellfüggő beszélőpróba kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült. A verziójelölés nem hoz létre kiadási címkét, a teljes kiadási és minőségi ellenőrzés továbbra is nyitott.
 
+2026-12-18 — A #153 PR mind az öt ellenőrzéssel zölden beolvadt a `7dc29d0` commitban. Elkészült az opcionális kiadási jelölt építése natív feldolgozóval és médiaeszközökkel. A jelölt saját telepítőazonosítót és verziózott csomagnevet kap. A macOS alkalmazás verzióadatait és az ellenőrzőösszegeket az építő ellenőrzi vagy előállítja. A felület jelzi a kiadási jelöltet és az egyhangos működést. A lépések a [technikai útmutatóban](DEVELOPER_GUIDE.md#native-release-candidate) találhatók. A módosítások a [#154-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/154) részei.
+
+Apple Silicon gépen valódi eszközökkel elkészült a `0.1.0-beta.1` jelölt. A natív alkalmazás verziója `0.1.0`, a csomag azonosítója és a SHA-256 fájl ellenőrzése sikerült. A kibontott csomag felület- és motorpróbája sikerült. A CI a két platform telepítőjét helyettesítő médiaeszközökkel teszteli. A tényleges Windows-videófeldolgozás, a független hallgatás, a terjesztési feltételek és a végleges címkézett forráscsomag ellenőrzése továbbra is nyitott. Kiadás nem lett közzétéve.
+
+A 304 helyi tesztből 303 sikerült, a külön modellfüggő beszélőpróba kimaradt. A Python-fordítás, a PDF-frissesség, a shellszkriptek szintaxisa és a `git diff --check` sikerült.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

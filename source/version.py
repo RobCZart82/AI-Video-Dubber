@@ -17,14 +17,31 @@ def version_number(version):
     return number
 
 
-def read_version(path):
+def candidate_version(version):
+    number = version_number(version)
+    if "-" in version and version.split("-", 1)[1].split(".", 1)[0].lower() == "dev":
+        raise ValueError("A candidate needs a non-development version")
+    return number
+
+
+def read_build_info(path):
     if not path.is_file():
-        return DEVELOPMENT_VERSION
+        return {"version": DEVELOPMENT_VERSION, "candidate": False}
     data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or set(data) != {"version"}:
+    if not isinstance(data, dict) or set(data) not in ({"version"}, {"version", "candidate"}):
         raise ValueError("Invalid build version metadata")
     version_number(data["version"])
-    return data["version"]
+    if not isinstance(data.get("candidate", False), bool):
+        raise ValueError("Invalid build variant")
+    if data.get("candidate", False):
+        candidate_version(data["version"])
+    return {"version": data["version"], "candidate": data.get("candidate", False)}
 
 
-VERSION = read_version(Path(__file__).with_name("build_version.json"))
+def read_version(path):
+    return read_build_info(path)["version"]
+
+
+BUILD_INFO = read_build_info(Path(__file__).with_name("build_version.json"))
+VERSION = BUILD_INFO["version"]
+CANDIDATE = BUILD_INFO["candidate"]

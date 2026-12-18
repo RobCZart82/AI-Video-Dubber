@@ -2,18 +2,25 @@
 param([switch]$Bundled)
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
-$installDir = Join-Path $env:LOCALAPPDATA 'Programs\AI Video Dubber Preview'
+$metadata = Get-Content 'dist\native-preview.json' -Raw | ConvertFrom-Json
+$env:AVD_EXPECTED_BUILD_VERSION = $metadata.version
+$env:AVD_EXPECTED_BUILD_CANDIDATE = if ($metadata.candidate) { '1' } else { '0' }
+$folder = if ($metadata.candidate) { 'AI Video Dubber' } else { 'AI Video Dubber Preview' }
+$receiptName = if ($metadata.candidate) { 'RobCZart.AIVideoDubber_is1' } else { 'RobCZart.AIVideoDubber.Preview_is1' }
+$installerName = if ($metadata.candidate) { "AI-Video-Dubber-$($metadata.version)-Windows-x64.exe" } else { 'AI-Video-Dubber-Preview-x64.exe' }
+$installDir = Join-Path $env:LOCALAPPDATA "Programs\$folder"
 if (Test-Path $installDir) {
     throw 'An existing preview installation was found. Use a clean test machine.'
 }
-$installer = (Resolve-Path 'dist\AI-Video-Dubber-Preview-x64.exe').Path
-$env:AVD_EXPECTED_BUILD_VERSION = (Get-Content 'dist\native-preview.json' -Raw | ConvertFrom-Json).version
+$installer = (Resolve-Path (Join-Path 'dist' $installerName)).Path
 $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  $([IO.Path]::GetFileName($installer))" | Out-File "$installer.sha256" -Encoding ascii
+if ((Get-Content "$installer.sha256" -Raw).Trim() -ne "$hash  $installerName") {
+    throw 'Installer checksum mismatch'
+}
 try {
     $install = Start-Process $installer -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
     if ($install.ExitCode) { throw "Installer returned $($install.ExitCode)" }
-    $receipt = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\RobCZart.AIVideoDubber.Preview_is1'
+    $receipt = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$receiptName"
     $installedVersion = Get-ItemPropertyValue -Path $receipt -Name DisplayVersion
     if ($installedVersion -ne $env:AVD_EXPECTED_BUILD_VERSION) { throw 'Installed version mismatch' }
     $app = Join-Path $installDir 'AI Video Dubber.exe'

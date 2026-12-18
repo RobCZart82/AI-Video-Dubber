@@ -575,6 +575,24 @@ the full installer on a clean machine or establish redistribution rights for
 the particular worker, tools and libraries. Review the actual package before
 any distribution.
 
+### Native release candidate
+
+To assemble the planned beta installer locally, supply the native worker and
+real media tools described above, then build with an explicit version.
+
+```sh
+python packaging/build.py --worker-dir dist/avd-worker --tools-dir /path/to/native-tools --build-version 0.1.0-beta.1 --candidate
+python packaging/build_installer.py
+```
+
+The candidate uses the product installer identity and creates a versioned
+macOS or Windows package in `dist`. The models are prepared separately on
+first use. The installer tests recognize the candidate from the build metadata.
+CI uses tool fixtures for its packaging test. They cannot process video.
+Candidate construction does not publish a release or create a tag. Clean-machine
+video tests, listening review, distribution review and final source archive
+verification remain necessary before publication.
+
 ### Native installer checks
 
 The preview workflows install the generated package on a clean CI runner and

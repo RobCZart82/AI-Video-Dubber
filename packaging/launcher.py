@@ -38,6 +38,7 @@ def main():
         return 0
 
     from source.simple import QApplication, SimpleWindow
+    from source.version import CANDIDATE, VERSION
     app = QApplication(sys.argv)
     if sys.platform == "win32" and getattr(sys, "frozen", False):
         from PySide6.QtGui import QIcon
@@ -48,15 +49,16 @@ def main():
     config = resources / "local-runtime.json" if resources else None
     runtime = json.loads(config.read_text(encoding="utf-8")) if config and config.is_file() else None
     bundle = resources / "avd-runtime" if resources else None
-    window = SimpleWindow(preview=True, runtime=runtime,
-                          bundle=bundle if bundle and bundle.exists() else None)
+    window = SimpleWindow(preview=True, runtime=runtime, candidate=CANDIDATE,
+                          bundle=bundle if CANDIDATE or (bundle and bundle.exists()) else None)
     window.show()
     if sys.argv[1:] == ["--smoke-test"]:
-        from source.version import VERSION
         if os.environ.get("AVD_EXPECTED_BUILD_VERSION", VERSION) != VERSION:
             return 1
+        if os.environ.get("AVD_EXPECTED_BUILD_CANDIDATE", "1" if CANDIDATE else "0") != ("1" if CANDIDATE else "0"):
+            return 1
         app.processEvents()
-        if bundle and bundle.exists() and (window.bundle_error or not window.bundled_config):
+        if (CANDIDATE or (bundle and bundle.exists())) and (window.bundle_error or not window.bundled_config):
             return 1
         if not window.isVisible() or not window.source_edit.isVisible() or not window.save_edit.isVisible():
             return 1

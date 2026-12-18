@@ -10,7 +10,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from source.version import version_number
+from source.version import candidate_version, version_number
+from source.release_source import digest_file
 
 
 def native_platform():
@@ -23,11 +24,14 @@ def native_platform():
 
 
 def installer_command(root, metadata, target, env):
-    if (not isinstance(metadata, dict) or set(metadata) != {"version", "platform", "bundled"}
-            or metadata["platform"] != target or not isinstance(metadata["bundled"], bool)):
+    if (not isinstance(metadata, dict) or set(metadata) != {"version", "platform", "bundled", "candidate"}
+            or metadata["platform"] != target or not isinstance(metadata["bundled"], bool)
+            or not isinstance(metadata["candidate"], bool)
+            or (metadata["candidate"] and not metadata["bundled"])):
         raise ValueError("Preview metadata does not match this platform")
-    number = version_number(metadata["version"])
-    env = dict(env, AVD_BUILD_VERSION=metadata["version"], AVD_VERSION_NUMBER=number)
+    number = (candidate_version if metadata["candidate"] else version_number)(metadata["version"])
+    env = dict(env, AVD_BUILD_VERSION=metadata["version"], AVD_VERSION_NUMBER=number,
+               AVD_INSTALLER_CANDIDATE="1" if metadata["candidate"] else "0")
     if target == "macOS-arm64":
         app = root / "dist/AI Video Dubber.app"
         command = ["bash", str(root / "packaging/mac.sh")]
@@ -48,11 +52,24 @@ def installer_command(root, metadata, target, env):
     return command, env
 
 
+def installer_path(root, metadata):
+    version, target = metadata["version"], metadata["platform"]
+    if metadata["candidate"]:
+        suffix = "macOS-arm64.pkg" if target == "macOS-arm64" else "Windows-x64.exe"
+        return root / "dist" / f"AI-Video-Dubber-{version}-{suffix}"
+    name = "AI-Video-Dubber-Preview-arm64.pkg" if target == "macOS-arm64" else "AI-Video-Dubber-Preview-x64.exe"
+    return root / "dist" / name
+
+
 def main():
     try:
         metadata = json.loads((ROOT / "dist/native-preview.json").read_text(encoding="utf-8"))
         command, env = installer_command(ROOT, metadata, native_platform(), os.environ)
         subprocess.run(command, cwd=ROOT, env=env, check=True)
+        artifact = installer_path(ROOT, metadata)
+        checksum = digest_file(artifact)
+        artifact.with_name(artifact.name + ".sha256").write_text(
+            f"{checksum}  {artifact.name}\n", encoding="ascii")
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         raise SystemExit(f"Installer build failed: {exc}") from exc
 

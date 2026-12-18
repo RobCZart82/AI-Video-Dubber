@@ -9,9 +9,16 @@ if [[ $# != 0 ]]; then echo 'Usage: test_installer.sh [--bundled]' >&2; exit 2; 
 app='/Applications/AI Video Dubber.app'
 receipt='hu.robczart.aivideodubber.preview'
 pkg='dist/AI-Video-Dubber-Preview-arm64.pkg'
-test -f "$pkg"
 export AVD_EXPECTED_BUILD_VERSION
 AVD_EXPECTED_BUILD_VERSION=$(python3 -c 'import json; print(json.load(open("dist/native-preview.json"))["version"])')
+export AVD_EXPECTED_BUILD_CANDIDATE
+AVD_EXPECTED_BUILD_CANDIDATE=$(python3 -c 'import json; print(int(json.load(open("dist/native-preview.json"))["candidate"]))')
+if [[ $AVD_EXPECTED_BUILD_CANDIDATE == 1 ]]; then
+  receipt='hu.robczart.aivideodubber'
+  pkg="dist/AI-Video-Dubber-${AVD_EXPECTED_BUILD_VERSION}-macOS-arm64.pkg"
+fi
+test -f "$pkg"
+(cd dist && shasum -a 256 -c "$(basename "$pkg").sha256")
 if [[ -e "$app" || -L "$app" ]] || pkgutil --pkg-info "$receipt" >/dev/null 2>&1; then
   echo 'An existing preview installation was found. Use a clean test machine.' >&2
   exit 1
