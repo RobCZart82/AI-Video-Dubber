@@ -387,13 +387,18 @@ mode, and the third argument is unused, so `.` is sufficient. Whisper, VAD and
 the local translation model are required. The voice and MRX models are not used.
 For multiple tracks, pass `--audio-stream-index INDEX`.
 
-The new directory contains `source-en.srt`, `target-hu.srt`,
+The new directory contains `source-en.srt`, `source-en-grouped.srt`, `target-hu.srt`,
 `translation-review.json` and `transcription-audit.json`. The reports show
 timing and advisory checks, including any gaps to inspect. Review the English
 against the audio and the Hungarian against the English. Correct the timing
 and text before using the pair with `--reviewed-source` and `--reviewed-target`
 as shown below. This step does not synthesize narration or report which turns
 will fit the voice. Keep the directory private when the material is private.
+The grouped English draft uses the same grouping as translation. The report's
+`grouped_source_matches_target` field checks whether its cue times match the
+Hungarian draft. Use the grouped version when preparing speaker assignments,
+and split and correct both tracks together at speaker changes. The raw English
+draft remains available for comparison.
 Existing directories are never overwritten. A failed write may leave a partial
 directory; inspect it and choose a new directory for the retry. With `--resume`,
 completed transcription and translation stages can be reused after interruption.

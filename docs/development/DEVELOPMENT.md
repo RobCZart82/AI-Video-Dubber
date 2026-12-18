@@ -315,6 +315,21 @@ jelentését és a folytatást is ellenőrzik. A 337 helyi tesztből 334 sikerü
 3 kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check`
 sikerült. A vázlatok kézi ellenőrzése és a hangminőség próbája továbbra szükséges.
 
+2026-12-18 — Egyeztetett angol lektori vázlat ([#166](https://github.com/RobCZart82/AI-Video-Dubber/pull/166))
+
+A #165 PR mind az öt ellenőrzéssel zölden beolvadt a `d7445a5` commitban.
+A hosszú helyi próba nyers angol felirata 316, a magyar fordítás 183 blokkot
+tartalmazott. A lektori csomag most az eredeti mellett a fordításkor használt
+csoportosítással készült angol SRT-t is elmenti. A jelentés külön jelzi a
+blokkok időzítésének egyezését. Beszélőváltásnál mindkét feliratot kézzel kell
+ellenőrizni és együtt javítani.
+
+A helyi próba 183 egyező angol és magyar blokkot adott, a feliratpárt a
+lektorált folyamat elfogadta. A 338 helyi tesztből 335 sikerült, 3 kimaradt.
+A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült.
+A feliratok helyben maradtak. Az időzítési egyezés a beszélők azonosságát és
+a fordítás jelentését nem igazolja.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
