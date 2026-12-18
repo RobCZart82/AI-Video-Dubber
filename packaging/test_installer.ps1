@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-param([switch]$Bundled)
+param([switch]$Bundled, [string]$VideoRoot, [string]$Assets, [string]$Mrx)
 $ErrorActionPreference = 'Stop'
+if ($VideoRoot -and (-not $Bundled -or -not $Assets -or -not $Mrx)) {
+    throw 'Video testing requires a bundled installation and model paths'
+}
 Set-Location (Join-Path $PSScriptRoot '..')
 $metadata = Get-Content 'dist\native-preview.json' -Raw | ConvertFrom-Json
 $env:AVD_EXPECTED_BUILD_VERSION = $metadata.version
@@ -35,6 +38,16 @@ try {
     foreach ($test in $tests) {
         $process = Start-Process $app -ArgumentList $test -Wait -PassThru
         if ($process.ExitCode) { throw "$test returned $($process.ExitCode)" }
+    }
+    if ($VideoRoot) {
+        $runtime = Join-Path $installDir '_internal\avd-runtime'
+        $worker = Join-Path $runtime 'worker\avd-worker.exe'
+        $tools = Join-Path $runtime 'tools'
+        $video = Join-Path $VideoRoot 'source.mp4'
+        $output = Join-Path $VideoRoot 'candidate.mp4'
+        python packaging/test_candidate_video.py --tools $tools --worker $worker --source $video `
+            --assets $Assets --mrx $Mrx --output $output
+        if ($LASTEXITCODE) { throw "Installed candidate video test returned $LASTEXITCODE" }
     }
 } finally {
     $uninstaller = Join-Path $installDir 'unins000.exe'
