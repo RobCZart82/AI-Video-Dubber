@@ -283,6 +283,10 @@ There is no automatic speaker recognition.
   side. If a turn still exceeds the
   limit, the pipeline excludes it from the replacement mask and logs
   `AVD_ORIGINAL` with its interval. If nothing fits, processing fails.
+  Simple Mode also retains `AVD_MISSED` intervals from recognition, shows their
+  count after completion or failure, and restores the list at the end of the
+  technical log after the rolling buffer has moved on. A `music` label can
+  still contain speech and needs review.
   A standalone WAV lacks the original sound. Use the pipeline for this fallback.
 - The MRX background is reduced by 6 dB in replacement windows. Check the
   resulting mix for English leakage and instrument attacks.

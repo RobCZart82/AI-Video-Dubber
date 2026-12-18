@@ -32,6 +32,11 @@ A fogaskerék menüben válaszd az **Imre hangpróba** pontot. Kattints a **Hang
 3. Ha egyetlen hangsáv van angolként megjelölve, az egyszerű mód azt választja. Ha nem egyértelmű az angol sáv, vagy több lehetséges sáv van, válaszd ki a listából a forráshangsávot. Csak mono és sztereó hangsáv támogatott. A kiválasztott hangsávnak nulláról kell indulnia. Az első képkocka a kezdőponttól számított egy másodpercen belül indulhat. Az egyszerű mód ellenőrzi a sávok végét és a becsült szabad tárhelyet. Ha a kép és a hang vége több mint egy másodperccel eltér, a feldolgozás hibaüzenettel leáll. Kisebb eltérésnél a tárhelybecslés a hosszabb idővonallal számol. A tárhelyadat közelítés. Várd meg a hat lépést. A leállítás a folyamatban lévő lépés után történik. A **Műszaki részletek** gombbal nyithatod és csukhatod a naplót.
 
 A felismerés alatt az állapotsor az észlelt beszédidőből felismert időt, a fordítás után pedig a felismert időből lefordított időt mutatja. Ez időbeli lefedettség, nem minőségi vagy jelentéshűségi garancia. A Műszaki részletek naplóban az egy sikertelen felismerési próbával újraellenőrzött időszakokat „uncertain” vagy „music” jelzéssel és időponttal találod; az időkorlát miatt eredeti hangon maradó részek a feldolgozás végén jelennek meg.
+
+Az **Ellenőrizendő felismerési szakaszok** üzenet a darabszámot és az első
+időpontot mutatja. A teljes `AVD_MISSED` lista a feldolgozás végén, sikertelen
+felismerésnél is a Műszaki részletek alján marad. A `music` címke mellett is
+lehet beszéd, ezért ellenőrizd az érintett részeket az eredetivel.
 4. Kattints a **Videó megnyitása** gombra. Ha az „Eredeti hang maradt” üzenetet látod, a szám az érintett szakaszok darabszáma. Az első időpont a főablakban, a teljes lista a naplóban található az `AVD_ORIGINAL` sorokban.
 
 Az egyszerű mód a felismert beszédszakaszok közötti szüneteket szabadon hagyja. Emiatt hosszabb mondatoknál gyakrabban maradhat meg az eredeti beszéd. A feldolgozás végén a Műszaki részletek alján megtalálod az összes érintett időszakot.
