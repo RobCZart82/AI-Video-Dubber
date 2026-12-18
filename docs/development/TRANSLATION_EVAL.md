@@ -135,6 +135,15 @@ Qwen-választ rövidítve közöljük.
 - Qwen 1.7B — Mi tetszik ezen az amp-ben, hogy amikor a gitárom szintjét leesedésre tennéd, az szépen kiszedi.
 - Qwen 4B — Mi szeretem ezt a kivezetőben, hogy tisztává válik, ha visszanyúl a gitárhoz.
 
+## Tagadások ellenőrzése · 2026-12-18
+
+A `source.translation_review` a közös időablakokban jelzi a lehetséges
+hiányzó vagy hozzáadott tagadást. Az angol összevonásokat és néhány magyar
+tagadó alakot ismeri, a „not only” és „nem csak” szerkezetet külön kezeli.
+A jelzés kézi ellenőrzésre szolgál, a feliratokat és a kilépési állapotot nem
+módosítja. Átfogalmazás, kettős tagadás vagy több mondatot összekötő ablak
+esetén téves vagy hiányzó jelzés is előfordulhat.
+
 ## Kétnyelvű lektorálási próba · 2026-12-13
 
 A modell ugyanazt az angol szöveget és a 0.1.5-ös szótárral készített
