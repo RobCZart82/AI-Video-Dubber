@@ -346,7 +346,7 @@ tesztből 337 sikerült, 3 kimaradt. A Python-fordítás, a PDF-frissesség és 
 `git diff --check` sikerült. A próba az illesztést ellenőrzi, a fordítás és
 a hang minősége külön meghallgatást igényel.
 
-2026-12-18 — Feliratvázlatok előkészítése az egyszerű felületen
+2026-12-18 — Feliratvázlatok előkészítése az egyszerű felületen ([#168](https://github.com/RobCZart82/AI-Video-Dubber/pull/168))
 
 A #167 PR mind az öt ellenőrzéssel zölden beolvadt a `9b0ac9f` commitban.
 Az egyszerű mód fogaskerék menüje új, privát mappába készítheti el az angol
