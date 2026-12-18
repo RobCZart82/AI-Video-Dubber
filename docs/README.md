@@ -12,6 +12,8 @@ The [2026-12-12 audit](development/AUDIT-2026-12-12.md) describes an older revis
 - [Magyar felhasználói kézikönyv](user/USER_MANUAL_HU.md)
 - [English manual PDF (preview)](user/AI-Video-Dubber-Manual-EN.pdf)
 - [Magyar kézikönyv PDF (előzetes)](user/AI-Video-Dubber-Manual-HU.pdf)
+- [English troubleshooting](user/TROUBLESHOOTING_EN.md) · [Magyar hibaelhárítás](user/TROUBLESHOOTING_HU.md)
+- [English beta notes (draft)](user/RELEASE_NOTES_EN.md) · [Magyar béta jegyzetek (tervezet)](user/RELEASE_NOTES_HU.md)
 - [Magyar főoldal](README_HU.md)
 - [Developer guide](development/DEVELOPER_GUIDE.md)
 - [Magyar technikai útmutató](development/GUIDE_HU.md)

@@ -91,6 +91,9 @@ track. Hungarian is the default in the current workflow.
 
 ## 4. Troubleshooting
 
+See the [troubleshooting guide](TROUBLESHOOTING_EN.md) for setup,
+resuming work and reviewing the output.
+
 - If the output filename already exists, choose another name.
 - If translation is incorrect, correct the subtitle file before generating audio.
 - If the program stops because a sentence is too long, adjust its wording or timing.

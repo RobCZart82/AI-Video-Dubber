@@ -93,6 +93,9 @@ A jelenlegi munkafolyamatban a magyar az alapértelmezett.
 
 ## 4. Hibaelhárítás
 
+A beállításhoz, folytatáshoz és az eredmény ellenőrzéséhez lásd a
+[Hibaelhárítási útmutatót](TROUBLESHOOTING_HU.md).
+
 - Ha a kimeneti fájlnév már létezik, válassz másikat.
 - Hibás fordítás esetén javítsd a feliratot a narráció elkészítése előtt.
 - Ha egy mondat túl hosszú, módosítsd a megfogalmazást vagy az időzítést.

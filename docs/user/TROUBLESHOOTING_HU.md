@@ -1,0 +1,54 @@
+# AI Video Dubber — Hibaelhárítás
+
+[English guide](TROUBLESHOOTING_EN.md) · [Felhasználói kézikönyv](USER_MANUAL_HU.md)
+
+## Nem érhető el a szinkronizálás gomb
+
+A **Beállítások** alatt ellenőrizd, csatlakozik-e helyi szinkronmotor.
+A mérnöki előzetes nem telepíti a külső Python-környezetet vagy a
+médiaeszközöket. Ezek előkészítéséhez kövesd a
+[helyi beállítási útmutatót](../development/DEVELOPER_GUIDE.md#session-only-connection-in-the-native-previews),
+majd csatlakoztasd a saját local-runtime.json fájlodat. Újraindítás után
+csatlakoztasd ismét. Ellenőrizd a bemenetet és az új kimeneti útvonalat is.
+
+## Sikertelen a modellek előkészítése
+
+Nézd meg az **AI-modellek előkészítése…** részleteit, az internetkapcsolatot
+és a szabad lemezterületet. A letöltés körülbelül 1 GB. A meglévő
+modellfájlokat a program ellenőrzi, és nem írja felül. Sikertelen
+ellenőrzésnél a [beállítási útmutató](../development/DEVELOPER_GUIDE.md)
+alapján vizsgáld meg a modell helyét és a jegyzéket, mielőtt újrapróbálod.
+
+## A program elutasítja a bemenetet vagy a kimenetet
+
+Válassz nulláról induló mono vagy sztereó hangsávot tartalmazó angol MP4-et.
+Több hangsáv esetén válaszd ki a megfelelő angolt. A kép és a hang vége
+legfeljebb egy másodperccel térhet el. Adj meg új kimeneti fájlnevet és
+írható, elegendő szabad hellyel rendelkező mappát. Az eredeti videó megmarad.
+
+## Leáll a feldolgozás, vagy nem folytatható
+
+Nyisd meg a **Műszaki részleteket**, és jegyezd fel a hibás lépést és az
+üzenetet. A leállítási kérés az aktuális lépés után lép életbe. Folytatáshoz
+használd ugyanazt a forrást és a még nem létező kimeneti útvonalat. A kész
+lépések csak egyező mentett bemenetek esetén használhatók újra. Változott
+forrás vagy modell esetén a feldolgozás újraindulhat. A kimenet mellett
+maradó mentések feliratot és hangot tartalmazhatnak. Tartsd őket privát
+helyen, és a felesleges mappákat az alkalmazás bezárása után töröld.
+
+## Angolul maradt vagy hiányzó beszéd
+
+Nézd át a Műszaki részletek AVD_MISSED és AVD_ORIGINAL időpontjait. A
+zenének jelölt részben is lehet beszéd. A túl hosszú magyar szöveg miatt
+egyes szakaszok eredeti hangon maradhatnak. Hasonlítsd össze az eredeti
+és a magyar hangsávot. Kézi feliratjavításhoz használd a
+[kézikönyvben](USER_MANUAL_HU.md) ismertetett fejlesztői munkafolyamatot.
+
+## Megváltozik a zene vagy furcsa a hang
+
+A szétválasztás halkíthatja vagy torzíthatja a zenét, és az új hang alatt
+maradhat eredeti beszéd. Hallgasd meg az érintett részeket mindkét sávon.
+Ellenőrizd a feliratok szakkifejezéseit és számait. A fejlesztői mód
+ellenőrzött beszédmaszkot és háttérhangerő-beállítást is kínál. A kész
+eredményt továbbra is hallgasd meg. Az egyidejű beszélőket a rendszer
+nem kezeli megbízhatóan.
