@@ -21,6 +21,10 @@ python -m source.model_setup assets mrx
 python -m source.simple
 ```
 
+A helyi OPUS modellhez a `requirements.txt` PyTorch 2.8.0-t rögzít.
+A 2.16.0 verzióval a régi modellfájl betöltése nem sikerült. A valódi
+modell fordítási próbáját a [technikai útmutató](DEVELOPER_GUIDE.md) ismerteti.
+
 A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 
 A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét

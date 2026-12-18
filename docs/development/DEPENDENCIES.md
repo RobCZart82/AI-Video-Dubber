@@ -23,6 +23,10 @@ on previously unseen samples before proposing a new dependency.
 Before distributing installers, inventory platform wheels and native libraries,
 including PyTorch, Transformers, SentencePiece, sacremoses, ONNX Runtime and
 eSpeak NG. Record licenses, notices, build flags and corresponding sources.
+The Python runtime pins PyTorch 2.8.0. On Apple Silicon with Python 3.11,
+PyTorch 2.16.0 and Transformers 4.57.3 could not load the pinned OPUS legacy
+checkpoint. The offline translation smoke test covers this compatibility when
+the model is available. Revalidate it before changing the pin.
 Avoid bundling unreviewed weights. Confirm rights to publish each input video.
 The archive is a partial backup. Rebuild and test on Apple Silicon and Windows
 before release. Compare separated guitar attacks and fret noise against the

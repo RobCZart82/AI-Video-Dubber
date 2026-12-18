@@ -13,6 +13,15 @@ Run the commands from the repository root. Application code and the pinned model
 
 Use Python 3.11 or 3.12 in a virtual environment. Install FFmpeg and ffprobe
 on PATH. Install the Python packages with `python -m pip install -r requirements.txt`.
+The runtime pins PyTorch 2.8.0 for the manifest-pinned OPUS model. A local
+test with PyTorch 2.16.0 could not load its legacy checkpoint with the current
+Transformers version. Recheck the real model before changing this pin.
+
+After preparing `assets/opus`, the optional offline translation smoke test can
+be run with `AVD_OPUS_TEST_MODEL=assets/opus python -m unittest -v tests.test_translation_runtime`
+on macOS/Linux. In PowerShell, set `$env:AVD_OPUS_TEST_MODEL = 'assets/opus'`
+first, then run `python -m unittest -v tests.test_translation_runtime`.
+
 For transcription, install whisper-cli or extract the pinned whisper.cpp source,
 run the following in its folder and put the built executable on PATH.
 
@@ -128,7 +137,7 @@ separation. AAC encoding and the export limiter can change the final samples.
 Extract the pinned `sources/cocktail-fork-separation.zip` from the asset backup
 (or fetch the sources group). Pass its extracted repository folder, containing
 `mrx.py` and `checkpoints/default_mrx_pre_trained_weights.pth`. The two files
-are SHA-256 verified before loading; PyTorch 2.8+ is required.
+are SHA-256 verified before loading; use the PyTorch version pinned in `requirements.txt`.
 
 ```sh
 python -m source.dub separate-background input.mp4 /path/to/extracted-MRX background.wav
