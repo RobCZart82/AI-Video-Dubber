@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from source.pipeline import Cancelled, run_pipeline
+from source.pipeline import Cancelled, reviewed_subtitles, run_pipeline
 
 
 class PipelineTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class PipelineTests(unittest.TestCase):
         self.video.write_bytes(b"original")
         def media_result(video, output_dir, audio_stream_index=None):
             selected = audio_stream_index if audio_stream_index is not None else 1
-            return {"duration_seconds": 3, "audio_channels": 2,
+            return {"duration_seconds": 3, "audio_duration_seconds": 3, "audio_channels": 2,
                     "audio_sample_rate": 48000, "audio_stream_index": selected,
                     "audio_tracks": [{"index": 1, "language": "eng"},
                                      {"index": 2, "language": "fra"}],
@@ -44,6 +44,72 @@ class PipelineTests(unittest.TestCase):
     def invoke(self, run):
         run_pipeline(self.video, self.assets, self.mrx, self.output,
                      progress=lambda _: None, run=run)
+
+    def reviewed_pair(self):
+        source, target = self.root / "reviewed-en.srt", self.root / "reviewed-hu.srt"
+        source.write_text("1\n00:00:00,100 --> 00:00:01,000\nHello\n", encoding="utf-8")
+        target.write_text("1\n00:00:00,100 --> 00:00:01,000\nSzia\n", encoding="utf-8")
+        return source, target
+
+    def test_reviewed_subtitles_require_complete_matching_timing(self):
+        source, target = self.reviewed_pair()
+        with self.assertRaisesRegex(ValueError, "both reviewed"):
+            reviewed_subtitles(source, None, 3)
+        with self.assertRaisesRegex(ValueError, "beyond"):
+            reviewed_subtitles(source, target, 0.5)
+        target.write_text("1\n00:00:00,200 --> 00:00:01,100\nSzia\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "exactly"):
+            reviewed_subtitles(source, target, 3)
+
+    def test_reviewed_pair_skips_automatic_transcription_and_translation(self):
+        source, target = self.reviewed_pair()
+        (self.assets / "whisper/ggml-base.en.bin").unlink()
+        (self.assets / "vad/ggml-silero-v5.1.2.bin").unlink()
+        (self.assets / "opus").rmdir()
+        calls = []
+
+        def run(command, **kwargs):
+            calls.append(command[2:4])
+            if command[2] == "source.translation_review":
+                self.assertEqual(Path(command[3]).read_text(), source.read_text())
+                self.assertEqual(Path(command[4]).read_text(), target.read_text())
+                subprocess.run(command, **kwargs)
+
+        run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                     reviewed_source=source, reviewed_target=target, progress=lambda _: None)
+        self.assertEqual(calls[0][0], "source.translation_review")
+        self.assertEqual(calls[1:], [["source.dub", "speak"], ["source.dub", "separate-background"],
+                                    ["source.dub", "export"]])
+
+    def test_reviewed_translation_change_invalidates_resume(self):
+        source, target = self.reviewed_pair()
+        calls = []
+        stop = False
+
+        def run(command, **kwargs):
+            nonlocal stop
+            stage = command[3] if command[2] == "source.dub" else command[2]
+            calls.append(stage)
+            if stage in ("speak", "separate-background", "export"):
+                Path(command[6]).write_bytes(stage.encode())
+            if stage == "speak":
+                Path(command[command.index("--fallback-report") + 1]).write_text("[]")
+            if stage == "separate-background":
+                stop = True
+
+        def job():
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=run, resume=True,
+                         reviewed_source=source, reviewed_target=target, cancelled=lambda: stop,
+                         progress=lambda _: None)
+
+        with self.assertRaises(Cancelled):
+            job()
+        target.write_text(target.read_text().replace("Szia", "Üdv"), encoding="utf-8")
+        calls.clear()
+        stop = False
+        with self.assertRaises(Cancelled):
+            job()
+        self.assertEqual(calls, ["source.translation_review", "speak", "separate-background"])
 
     def test_resume_after_cancel_and_corruption(self):
         calls = []

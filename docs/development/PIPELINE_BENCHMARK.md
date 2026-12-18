@@ -13,6 +13,12 @@ python -m source.pipeline_benchmark input.mp4 assets mrx output.mp4 --report run
 
 Az `assets` és `mrx` helyére a helyi modellek és az MRX könyvtárát írjuk. Az `output.mp4` és a `run.json` még nem létezhet. A `--audio-stream-index` az abszolút hangsávindexet választja; a `--resume` a motor folytatási mentéseit használja. A `--cancel-file` egy fájl megjelenésekor a következő lépéshatáron kér leállást. A megszakítás vagy hiba jelentése is megmarad; erőszakos folyamatleállításnál a JSON `running` állapotú maradhat. A jelentést ilyenkor ne tekintsük befejezett mérésnek.
 
+A `--reviewed-source reviewed-en.srt --reviewed-target reviewed-hu.srt` pár
+az átnézett feliratokkal futtatja a motort. A két SRT időzítésének pontosan
+egyeznie kell a beszédablakok lefedésében. Ilyenkor a gépi átírás és fordítás
+kimarad, ezért automatikus felismerési lefedettség nem mérhető. A JSON csak a
+mód használatát jelzi, a feliratok útvonalát és szövegét nem rögzíti.
+
 ## Értelmezés
 
 - A falióra szerinti teljes idő mellett a lépésjelzések közötti idő szerepel. Az utolsó lépés az eltakarítást is tartalmazhatja; folytatásnál a visszaállítás ideje is része a mérésnek.

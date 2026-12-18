@@ -85,7 +85,8 @@ class ResourceSampler:
 
 
 def benchmark(video, assets, mrx, output, report, *, psutil, resume=False,
-              audio_stream_index=None, cancel_file=None, runner=run_pipeline, progress=print):
+              audio_stream_index=None, cancel_file=None, reviewed_source=None,
+              reviewed_target=None, runner=run_pipeline, progress=print):
     """Write a new report even when the pipeline fails or is cancelled."""
     output, report = Path(output).resolve(), Path(report).resolve()
     if report.suffix.lower() != ".json" or report == output:
@@ -100,6 +101,7 @@ def benchmark(video, assets, mrx, output, report, *, psutil, resume=False,
         "platform": platform.system(), "platform_release": platform.release(),
         "machine": platform.machine(), "python": platform.python_version(),
         "resume_requested": resume, "audio_stream_index_requested": audio_stream_index,
+        "reviewed_subtitles_requested": reviewed_source is not None or reviewed_target is not None,
         "status": "running",
     }
 
@@ -122,6 +124,7 @@ def benchmark(video, assets, mrx, output, report, *, psutil, resume=False,
             with sampler:
                 runner(video, assets, mrx, output, progress=on_progress, resume=resume,
                        audio_stream_index=audio_stream_index,
+                       reviewed_source=reviewed_source, reviewed_target=reviewed_target,
                        cancelled=lambda: cancel_file is not None and Path(cancel_file).exists())
             result["status"] = "success"
         except Cancelled:
@@ -154,6 +157,8 @@ def main():
     parser.add_argument("--cancel-file", type=Path)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--audio-stream-index", type=int)
+    parser.add_argument("--reviewed-source", type=Path)
+    parser.add_argument("--reviewed-target", type=Path)
     args = parser.parse_args()
     try:
         import psutil
@@ -162,6 +167,7 @@ def main():
     try:
         benchmark(args.video, args.assets, args.mrx, args.output, args.report, psutil=psutil,
                   resume=args.resume, audio_stream_index=args.audio_stream_index,
+                  reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target,
                   cancel_file=args.cancel_file, progress=lambda s: print(s, flush=True))
     except Cancelled:
         parser.exit(3, "Benchmark cancelled.\n")

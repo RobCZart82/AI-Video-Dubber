@@ -30,13 +30,37 @@ def fallback_mask(target, missed, mask, progress):
         progress(f"AVD_ORIGINAL {stamp(start)} - {stamp(end)}")
 
 
+def reviewed_subtitles(source_path, target_path, audio_seconds):
+    """Load a reviewed pair and check its timing against the source audio."""
+    from .dub import cues
+    from .translation_review import review
+
+    if (source_path is None) != (target_path is None):
+        raise ValueError("Provide both reviewed source and target subtitles")
+    if source_path is None:
+        return None
+    source_text = Path(source_path).read_text(encoding="utf-8-sig")
+    target_text = Path(target_path).read_text(encoding="utf-8-sig")
+    source, target = cues(source_text), cues(target_text)
+    if source[-1][1] > round(audio_seconds * 1000):
+        raise ValueError("Reviewed subtitles extend beyond the selected audio")
+    timing = review(source, target)
+    if timing["uncovered_source_ms"] or timing["target_outside_source_ms"]:
+        raise ValueError("Reviewed translation must cover exactly the reviewed speech intervals")
+    return source_text, target_text
+
+
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
-                 cancelled=lambda: False, resume=False, audio_stream_index=None):
+                 cancelled=lambda: False, resume=False, audio_stream_index=None,
+                 reviewed_source=None, reviewed_target=None):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
     from .media_preflight import inspect_media
     media = inspect_media(video, output.parent, audio_stream_index)
+    reviewed = reviewed_subtitles(reviewed_source, reviewed_target,
+                                  media["audio_duration_seconds"] if reviewed_source is not None
+                                  else media["duration_seconds"])
     audio_stream_index = media["audio_stream_index"]
     tracks = media["audio_tracks"]
     if len(tracks) > 1:
@@ -51,20 +75,23 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     vad = assets / "vad/ggml-silero-v5.1.2.bin"
     opus = assets / "opus"
     voice = assets / "imre/hu_HU-imre-medium.onnx"
-    for path in (whisper, vad, voice, voice.with_suffix(".onnx.json"),
-                 mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth"):
+    model_files = [voice, voice.with_suffix(".onnx.json"), mrx / "mrx.py",
+                   mrx / "checkpoints/default_mrx_pre_trained_weights.pth"]
+    if reviewed is None:
+        model_files.extend((whisper, vad))
+    for path in model_files:
         if not path.is_file():
             raise ValueError(f"Missing local model or configuration: {path}")
-    if not opus.is_dir():
+    if reviewed is None and not opus.is_dir():
         raise ValueError(f"Missing local translation model: {opus}")
     cache = None
     if resume:
         from .checkpoints import Checkpoints, runtime_fingerprint
         progress("Checking local checkpoints")
+        subtitle_inputs = ([Path(reviewed_source).resolve(), Path(reviewed_target).resolve()]
+                           if reviewed is not None else sorted(p for p in opus.rglob("*") if p.is_file()))
         cache = Checkpoints(output, [
-            video, whisper, vad, voice, voice.with_suffix(".onnx.json"),
-            mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth",
-            *sorted(p for p in opus.rglob("*") if p.is_file()),
+            video, *model_files, *subtitle_inputs,
             *sorted(Path(__file__).parent.glob("*.py")),
         ], namespace=(f"audio-stream-{audio_stream_index}-"
                       f"runtime-{runtime_fingerprint()}"))
@@ -122,6 +149,11 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             if cancelled():
                 raise Cancelled("Cancelled before next stage")
             progress(f"AVD_STAGE {i}/{len(steps)}")
+            if reviewed is not None and i in (1, 2):
+                label = "Using reviewed source" if i == 1 else "Using reviewed translation"
+                progress(f"{i}/{len(steps)} {label}")
+                (source if i == 1 else target).write_text(reviewed[i - 1], encoding="utf-8")
+                continue
             progress(f"{i}/{len(steps)} {label}")
             artifact = {1: transcription_cache, 2: target, 4: narration, 5: bed}.get(i)
             restored = bool(cache and artifact and cache.restore(artifact))
@@ -168,12 +200,17 @@ def main():
     parser.add_argument("--resume", action="store_true", help="Keep and reuse verified stage outputs")
     parser.add_argument("--audio-stream-index", type=int,
                         help="Absolute ffprobe stream index selected for source audio")
+    parser.add_argument("--reviewed-source", type=Path,
+                        help="Reviewed English speech intervals and text in SRT format")
+    parser.add_argument("--reviewed-target", type=Path,
+                        help="Reviewed Hungarian translation matching the source intervals")
     args = parser.parse_args()
     try:
         run_pipeline(args.video, args.assets, args.mrx, args.output,
                      resume=args.resume, progress=lambda message: print(message, flush=True),
                      cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists(),
-                     audio_stream_index=args.audio_stream_index)
+                     audio_stream_index=args.audio_stream_index,
+                     reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target)
     except Cancelled:
         parser.exit(3, "Cancelled before next stage\n")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
