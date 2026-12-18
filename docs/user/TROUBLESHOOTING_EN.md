@@ -4,9 +4,12 @@
 
 ## The Dub video button is unavailable
 
-Open **Settings** and check whether a local dubbing engine is connected.
-The engineering preview does not install the external Python runtime or media
-tools. Follow the [local setup guide](../development/DEVELOPER_GUIDE.md#session-only-connection-in-the-native-previews)
+In the bundled candidate, select **Prepare AI models…** and wait for the
+included engine to connect. Check the model preparation result and Technical
+details if the button remains unavailable.
+
+In the engineering preview, open **Settings** and check whether a local dubbing
+engine is connected. Follow the [local setup guide](../development/DEVELOPER_GUIDE.md#session-only-connection-in-the-native-previews)
 to prepare them, then use **Create connection file…** or connect an
 existing local-runtime.json. Confirm Settings with **OK** and reconnect after
 restarting. Check that the input and a new output path are selected.

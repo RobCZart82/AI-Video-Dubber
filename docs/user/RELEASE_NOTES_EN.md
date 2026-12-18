@@ -18,12 +18,12 @@ the default in the current export; use your player’s audio menu to compare.
   interrupted job using the same input and unused output path.
 - English and Hungarian interface languages are available. The interface
   language does not change the supported dubbing language pair.
-- The engineering previews can connect to a separately prepared local engine.
-  Models and external media tools are still required. Model preparation
-  downloads approximately 1 GB from the original sources and needs internet
-  access. The processing workflow runs locally after setup.
-- The guided connection dialog creates a new local-runtime.json from the
-  prepared paths. The external runtime and media tools still require setup.
+- The bundled candidate includes the local engine and media tools. Select
+  **Prepare AI models…** on first launch. The download is approximately 1 GB
+  from the original sources and requires internet access. The engine connects
+  when the models are ready. Processing then runs locally.
+- The separate engineering preview can connect to an externally prepared engine
+  through the guided connection dialog.
 - A separate developer workflow supports reviewing subtitles before narration.
 
 ## Known limitations
@@ -40,5 +40,6 @@ Listen to the result and compare it with the original before sharing it.
 Confirm the actual release tag, downloadable files and checksums, supported
 platforms, installation instructions and license notices against the final
 artifacts. The Windows video workflow still needs a physical-machine test.
-Do not describe the engineering previews as complete standalone installers
-until the corresponding installation and processing tests pass.
+Check the actual candidate packages and their build records. The packaging
+tests use media-tool fixtures in CI. Complete clean-machine processing and
+listening results still need review before publication.

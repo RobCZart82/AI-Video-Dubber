@@ -6,16 +6,26 @@
 
 ## 1. Mielőtt elkezded
 
-Mindkét telepítőben elérhető Imre hangpróbája. A mérnöki előzetes Apple
-Silicon Macen és Windows x64-en is csatlakozhat külön előkészített helyi
-motorhoz; a teljes Windows-folyamatot fizikai gépen még nem ellenőriztük.
-A külső Python-környezetet és médiaeszközöket a
-[helyi útmutató](../development/GUIDE_HU.md) alapján külön kell előkészíteni.
-Csatlakozás előtt az **AI-modellek előkészítése…** letölti és ellenőrzi a
-rögzített modelleket és az MRX forrást (körülbelül 1 GB) az eredeti
-forrásokból; ehhez internetkapcsolat kell.
+A beépített motort tartalmazó béta jelöltben a helyi feldolgozó és a
+médiaeszközök is megtalálhatók. Válaszd a gépedhez való Apple Silicon macOS
+vagy Windows x64 telepítőt, majd kövesd a telepítő lépéseit. A teljes
+Windows-videófolyamatot a közzététel előtt fizikai gépen is ellenőrizni kell.
 
-A **Beállítások → Helyi szinkronmotor → Kapcsolatfájl létrehozása…** alatt
+Az első indításkor válaszd az **AI-modellek előkészítése…** lehetőséget.
+Ez az eredeti forrásokból letölti és ellenőrzi a modelleket és az MRX
+forrást. A letöltés körülbelül 1 GB, internetkapcsolatot igényel. Várd meg
+az előkészítés végét. A szükséges fájlok elkészülte után a beépített motor
+automatikusan csatlakozik. A videónak és az ideiglenes fájloknak is hagyj
+elegendő szabad helyet.
+
+**Csak a mérnöki előzeteshez**
+
+A külön mérnöki előzetes Apple Silicon Macen és Windows x64-en is
+csatlakozhat előkészített helyi motorhoz. A külső Python-környezetet és
+médiaeszközöket a [helyi útmutató](../development/GUIDE_HU.md) alapján
+külön kell előkészíteni.
+
+A mérnöki előzetes **Beállítások → Helyi szinkronmotor → Kapcsolatfájl létrehozása…** menüjében
 válaszd ki az előkészített Pythont, a modellek és az MRX mappáját, valamint
 az eszközök mappáit. Ha a négy eszköz egy mappában van, annak kiválasztása
 kitölti a többi eszközmezőt is. Válassz helyet az új
@@ -27,13 +37,13 @@ programokat. Újraindítás után ismét csatlakoztatni kell a motort. A
 
 Csak olyan videót használj, amelyet jogosult vagy feldolgozni. Tartsd meg az eredetit.
 
-**Hangpróba a fejlesztői változatban**
+**Hangpróba**
 
 A fogaskerék menüben válaszd az **Imre hangpróba** pontot. Kattints a **Hangminta készítése…** gombra, majd válassz mentési helyet a WAV-fájlnak. A **Hangminta megnyitása** gombbal meghallgathatod az eredményt. Videót ehhez nem kell kiválasztanod.
 
 ## 2. Szinkronizálás egyszerű módban
 
-![Egyszerű mód a fejlesztői változatban, videó kiválasztása előtt](images/simple-hu.png)
+![Egyszerű mód a beépített motorú jelöltben, videó kiválasztása előtt](images/simple-hu.png)
 
 1. A jobb felső fogaskeréknél válaszd a **Beállítások** menüt. Az angol vagy magyar felület kiválasztása a szinkron nyelvét nem változtatja meg.
 2. A **Forrásvideó** sorba írd be az angol MP4 elérési útját, vagy használd a **Tallózás…** gombot. A **Mentés helye** sorban ellenőrizd a javasolt `-HU.mp4` végű útvonalat. Átírhatod, vagy a második **Tallózás…** gombbal új fájlt választhatsz. A kézzel megadott útvonal forrásváltáskor megmarad. Kattints a **Videó szinkronizálása…** gombra.
@@ -143,14 +153,10 @@ parancssori eszköz névtelen beszélőcímkéket javasolhat lektorálásra. A z
 és az átfedő beszéd téves címkézést okozhat. Az egyszerre beszélő hangokat
 az eszköz nem választja szét megbízhatóan.
 
-## 6. A végleges kézikönyv tervezett bővítése
+## 6. További segítség
 
-Windows/macOS telepítés, első indítás és modellek beállítása, további
-képernyőképes útmutatók, háttérhang-megőrzés, hang- és nyelvválasztás,
-akadálymentesség, hibaelhárítás és szószedet. Csak kiadott és tesztelt funkciókat
-mutatunk be elérhetőként. A [magyar előzetes PDF](AI-Video-Dubber-Manual-HU.pdf)
-ezt a szöveget követi. Kiadás előtt a korlátokat és az új képernyőképeket is
-újra ellenőrizni kell.
+Az ismert korlátokat a [hibaelhárítási útmutató](TROUBLESHOOTING_HU.md) és a
+[kiadási jegyzetek](RELEASE_NOTES_HU.md) ismertetik.
 
 ## Több beszélő (kísérleti parancssor)
 
