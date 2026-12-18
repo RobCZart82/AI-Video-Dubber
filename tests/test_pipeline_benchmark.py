@@ -47,6 +47,21 @@ class BenchmarkTests(unittest.TestCase):
         self.assertGreater(result["resources"]["sampled_peak_sum_rss_bytes"], 0)
         self.assertIsNotNone(result["resources"]["minimum_sampled_volume_free_bytes"])
 
+    def test_reviewed_subtitles_are_forwarded_without_recording_paths(self):
+        source, target = self.root / "private-en.srt", self.root / "private-hu.srt"
+
+        def runner(*args, **kwargs):
+            self.assertEqual(kwargs["reviewed_source"], source)
+            self.assertEqual(kwargs["reviewed_target"], target)
+
+        benchmark(self.root / "video.mp4", self.root, self.root, self.output, self.report,
+                  psutil=psutil, runner=runner, progress=lambda _: None,
+                  reviewed_source=source, reviewed_target=target)
+        text = self.report.read_text()
+        self.assertTrue(json.loads(text)["reviewed_subtitles_requested"])
+        self.assertNotIn(str(source), text)
+        self.assertNotIn(str(target), text)
+
     def test_failure_and_cancellation_are_recorded(self):
         for error, status in ((ValueError("private detail"), "failed"), (Cancelled(), "cancelled")):
             with self.subTest(status=status):

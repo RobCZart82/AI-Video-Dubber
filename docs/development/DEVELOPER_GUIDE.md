@@ -287,6 +287,39 @@ There is no automatic speaker recognition.
   path. A narration with fallback is regenerated on resume to retain the
   correct mask. Treat adjacent `.avd-*` directories as private media.
 
+### Using reviewed subtitles
+
+To prepare draft files with the local models, use
+
+```sh
+python -m source.dub transcribe input.mp4 assets/whisper/ggml-base.en.bin draft-en.srt \
+  --vad-model assets/vad/ggml-silero-v5.1.2.bin
+python -m source.translate draft-en.srt assets/opus draft-hu.srt --group-cues --technical-glossary
+```
+
+For multiple tracks, pass the same `--audio-stream-index INDEX` to transcription
+and the pipeline below. Check the transcript against the audio and edit the
+translation before using the reviewed files. Then run
+
+```sh
+python -m source.pipeline input.mp4 assets /path/to/extracted-MRX bilingual.mp4 \
+  --reviewed-source reviewed-en.srt --reviewed-target reviewed-hu.srt --resume
+```
+
+Supply both UTF-8 SRT files. The source must mark the actual speech intervals
+of the selected audio track, and the target must cover exactly those intervals
+without gaps or extra time. Both must have ordered, non-overlapping cues and
+fit within the selected audio. Use `--audio-stream-index` when needed. The
+pipeline skips automatic transcription and translation and still checks timing,
+generates narration, separates the background and exports the video. The voice
+and MRX models remain required. Turns that cannot fit may retain original audio
+as described above. Reviewed input changes invalidate resume checkpoints.
+
+Timing checks cannot verify speech boundaries or translation meaning. Review
+the source against the audio and the Hungarian text against the source before
+running. The reviewed path does not produce a VAD recognition-coverage report.
+Keep subtitle files and output private when the source material is private.
+
 ## Native engineering preview
 
 Use native 64-bit Python 3.12 on Windows x64 or Apple Silicon in a fresh environment.
