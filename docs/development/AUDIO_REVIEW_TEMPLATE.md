@@ -23,6 +23,38 @@
 
 Ha csak egy értékelő van, ezt önértékelésként jelöljük; ne nevezzük független, több értékelős vaktesztnek.
 
+### Hallgatási csomag készítése
+
+Két azonos időzítésű változatból és az eredeti referenciából a helyi eszköz
+véletlen A/B sorrendű WAV-részleteket és kitölthető `review.csv` fájlt készít.
+Az időablakokat SRT-ben jelöljük ki. Például a `windows.srt` tartalma
+
+```text
+1
+00:00:09,000 --> 00:00:13,000
+Beszéd és hangszer
+```
+
+Az audiofolyamok abszolút indexét az `ffprobe -show_streams input.mp4` mutatja.
+Kétnyelvű MP4-ben a magyar sáv indexét külön válasszuk ki. A következő példában
+a két változat magyar sávja a 2-es, az eredeti referencia hangsávja az 1-es.
+
+```sh
+python -m source.audio_blind_review windows.srt listening \
+  --key answer.json --first first.mp4 --first-stream 2 \
+  --second second.mp4 --second-stream 2 \
+  --reference original.mp4 --reference-stream 1
+```
+
+A `listening` és az `answer.json` még nem létezhet. Csak a hallgatási mappát
+adjuk át az értékelőnek; a kulcsot az értékelés végéig külön őrizzük. A kulcs
+a bemenetek hash-ét, sávindexét és a véletlen sorrendet tartalmazza. A program
+azonos kezdőpontot és elegendő időtartamot vár, de az anyagok tényleges
+szinkronját előzetesen ellenőrizni kell. A részleteket 48 kHz-es, 16 bites
+sztereó PCM-re alakítja, hangerő-normalizálás nélkül. Monó bemenetnél az
+FFmpeg alapértelmezett sztereó leképezése érvényesül. Csak megfelelő joggal
+használható felvételből készítsünk csomagot.
+
 ## Automatikus mérések
 
 - VAD/átirat lefedettség és ellenőrzött hiányzó ablakok:
