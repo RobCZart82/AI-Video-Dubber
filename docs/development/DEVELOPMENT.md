@@ -94,6 +94,8 @@ Az erőforrásmérő és a hozzá tartozó próba, valamint útmutató a [#128-a
 
 Az ismételt teljes, automatikus helyi futás 191,214 s alatt elkészült egy 451,8 s-os videón. A mintavételezett folyamatfa RSS-összeg csúcsa 1 767 948 288 bájt volt, egy folyamatolvasási hibával. A kötet szabad helyének mintavételezett csökkenése 503 963 648 bájt volt, más folyamatok írásai is számíthatnak. A kép és az eredeti angol hangsáv kódolt adata egyezett, a sztereó magyar sáv lett az alapértelmezett. A felismert/észlelt idő 91,1%, a lefordított/felismert idő 100%; három észlelt ablak zene címkét kapott, 15 időszak eredeti hangon maradt. Ezek ellenőrzendő részek. A fordítás jelentése, a hang hallható minősége és a Windows-folyamat továbbra nincs igazolva. A média és a részletes helyi napló nem került a repository-ba.
 
+A kész magyar AAC sáv FFmpeg EBU R128 mérése −16,0 LUFS integrált hangosságot és +0,1 dBFS valódi csúcsszintet jelzett. A kódolás utáni csúcs alapján a kimeneti tartalék további vizsgálatot igényel. A mérés egyetlen anyagra vonatkozik.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
