@@ -69,6 +69,14 @@ Ha a videó nem nyílik meg, ellenőrizd a hibaüzenetben látható útvonalat. 
 
 ### Lektorált feliratok használata
 
+A videó kiválasztása után a fogaskerék menüben válaszd a **Feliratvázlatok
+előkészítése…** lehetőséget. Adj meg egy privát szülőmappát és egy új mappanevet.
+A program helyben angol és magyar SRT-vázlatokat, valamint két ellenőrző jelentést
+készít. Ha elkészült, válaszd a **Lektori mappa megnyitása** gombot. Az előkészítéshez
+a helyi beszédfelismerő és fordítómodell szükséges, és időbe telhet. Ekkor még
+nem készül videó. A program meglévő mappát nem ír felül. Sikertelen mentés után
+ellenőrizd a hiányos mappát, és az új próbához válassz másik nevet.
+
 Válaszd ki a forrásvideót, majd a fogaskerék menüben a **Lektorált feliratok
 kiválasztása…** lehetőséget. Először az angol, majd a magyar SRT-t add meg.
 Előtte szövegszerkesztőben javítsd a fájlokat. A két felirat ugyanazokat a
@@ -78,7 +86,9 @@ videó kiválasztásakor a feliratpár kijelölése megszűnik. Az **Automatikus
 feliratok használata** menüponttal visszatérhetsz az automatikus feldolgozáshoz.
 A kijelölés az alkalmazás bezárásáig él.
 
-A helyi vázlatok mentését a [fejlesztői útmutató](../development/GUIDE_HU.md#helyi-lektori-vázlatok-előkészítése)
+Az eredeti hanggal összevetve javítsd a `source-en-grouped.srt` és a
+`target-hu.srt` fájlt. A jelentések jelzik az ellenőrizendő időpontokat.
+A parancssori előkészítést a [fejlesztői útmutató](../development/GUIDE_HU.md#helyi-lektori-vázlatok-előkészítése)
 ismerteti. A privát feliratokat tartsd privát mappában.
 
 ### Miért maradhat angol beszéd?

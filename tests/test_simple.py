@@ -260,6 +260,93 @@ class SimpleTests(unittest.TestCase):
             self.assertIsNone(w.reviewed_pair)
             w.close()
 
+    def test_prepare_drafts_runs_local_two_stage_job(self):
+        from unittest.mock import patch
+        from PySide6.QtCore import QProcess
+        from source.simple import DRAFT_FILES
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video = root / "gitár.mp4"
+            video.touch()
+            w = SimpleWindow(QSettings(str(root / "settings.ini"), QSettings.Format.IniFormat))
+            w.lang = "hu"
+            w.refresh()
+            self.assertFalse(w.draft_action.isEnabled())
+            w.source_edit.setText(str(video))
+            self.assertTrue(w.draft_action.isEnabled())
+            tracks = [{"index": 2, "ordinal": 1, "language": "eng", "title": "",
+                       "codec": "aac", "channels": 2, "sample_rate": 48000}]
+            with patch("source.media_preflight.probe_audio_tracks", return_value=tracks), \
+                 patch("source.simple.QFileDialog.getExistingDirectory", return_value=str(root)), \
+                 patch("source.simple.QInputDialog.getText", return_value=("vázlat", True)), \
+                 patch.object(w.process, "start") as launch:
+                w.draft_action.trigger()
+                args = launch.call_args.args[1]
+                self.assertEqual(args[args.index("--prepare-review-dir") + 1], str(root / "vázlat"))
+                self.assertEqual(args[-2:], ["--audio-stream-index", "2"])
+                self.assertNotIn("--reviewed-source", args)
+                self.assertNotIn("--resume", args)
+                self.assertFalse(Path(args[5]).exists())
+            self.assertEqual(w.state, "drafting")
+            self.assertFalse(w.start.isEnabled())
+            self.assertFalse(w.gear.isEnabled())
+            self.assertEqual(w.progress.maximum(), 2)
+            w.consume_output("AVD_STAGE 1/2\n")
+            self.assertIn("Beszéd felismerése", w.status.text())
+            w.consume_output("AVD_STAGE 2/2\n")
+            self.assertFalse(w.cancel_button.isEnabled())
+            (root / "vázlat").mkdir()
+            for name in DRAFT_FILES:
+                (root / "vázlat" / name).touch()
+            w.finished(0, QProcess.ExitStatus.NormalExit)
+            self.assertEqual(w.state, "drafts_ready")
+            self.assertTrue(w.open_button.isEnabled())
+            self.assertIn(str(root / "vázlat"), w.status.text())
+            self.assertIsNone(w.cancel_dir)
+            with patch("source.simple.QDesktopServices.openUrl", return_value=True) as open_url:
+                w.open_button.click()
+                self.assertEqual(open_url.call_args.args[0].toLocalFile(), str(root / "vázlat"))
+            with patch("source.simple.QFileDialog.getOpenFileName", return_value=("", "")) as choose:
+                w.choose_reviewed_subtitles()
+                self.assertEqual(choose.call_args.args[2], str(root / "vázlat/source-en-grouped.srt"))
+            w.close()
+
+    def test_prepare_drafts_rejects_existing_or_invalid_names_and_cancel(self):
+        from unittest.mock import patch
+        from PySide6.QtCore import QProcess
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video = root / "input.mp4"
+            video.touch()
+            (root / "existing").mkdir()
+            w = SimpleWindow()
+            w.source_edit.setText(str(video))
+            with patch.object(w, "select_audio_stream", return_value=1), \
+                 patch("source.simple.QFileDialog.getExistingDirectory", return_value=str(root)), \
+                 patch.object(w.process, "start") as launch, \
+                 patch("source.simple.QMessageBox.warning") as warning:
+                for name in ("existing", "../escape", "a\\b", "..", ""):
+                    with patch("source.simple.QInputDialog.getText", return_value=(name, True)):
+                        w.prepare_review_drafts()
+                self.assertEqual(warning.call_count, 5)
+                with patch("source.simple.QInputDialog.getText", return_value=("", False)):
+                    w.prepare_review_drafts()
+                launch.assert_not_called()
+            w.state = "drafting"
+            w.stage = 1
+            w.cancel_dir = tempfile.TemporaryDirectory()
+            w.request_stop()
+            self.assertTrue((Path(w.cancel_dir.name) / "stop").exists())
+            w.finished(3, QProcess.ExitStatus.NormalExit)
+            self.assertEqual(w.state, "cancelled")
+            w.state = "drafting"
+            w.draft_folder = root / "missing"
+            w.finished(0, QProcess.ExitStatus.NormalExit)
+            self.assertEqual(w.state, "draft_failed")
+            w.close()
+
 
 @unittest.skipIf(SimpleWindow is None, "Qt unavailable")
 class OutputTests(unittest.TestCase):

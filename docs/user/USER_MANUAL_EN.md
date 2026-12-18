@@ -66,6 +66,14 @@ If the video cannot be opened, check the path shown in the error message. Starti
 
 ### Use reviewed subtitles
 
+After selecting the video, choose **Prepare subtitle drafts…** from the gear
+menu. Choose a private parent folder and a new folder name. The program creates
+English and Hungarian SRT drafts and two review reports locally. Select **Open
+review folder** when it finishes. Preparation needs the local speech recognition
+and translation models and may take some time. No video is exported at this step.
+Existing folders are never overwritten. If saving fails, inspect any partial
+folder and choose a new name for the retry.
+
 Select the source video, then open the gear menu and choose **Choose reviewed
 subtitles…**. Select the English SRT followed by the Hungarian SRT. Edit the
 files in a text editor beforehand. Both must cover the same speech intervals
@@ -75,9 +83,10 @@ starts. Changing the source video clears the selection. Choose **Use automatic
 subtitles** to return to automatic transcription and translation. The selection
 lasts only for the current application session.
 
-The [developer guide](../development/DEVELOPER_GUIDE.md#preparing-local-review-drafts)
-explains how to save local automatic drafts for editing. Keep private subtitles
-in a private folder.
+Compare `source-en-grouped.srt` with the original audio and edit it alongside
+`target-hu.srt`. The reports flag intervals to inspect. The
+[developer guide](../development/DEVELOPER_GUIDE.md#preparing-local-review-drafts)
+also explains command-line preparation. Keep private subtitles in a private folder.
 
 ### Why might I hear English?
 

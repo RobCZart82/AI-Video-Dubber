@@ -375,6 +375,15 @@ There is no automatic speaker recognition.
 
 ### Preparing local review drafts
 
+In Simple Mode, select the video and choose **Prepare subtitle drafts…** from
+the gear menu. Select a private parent folder and enter a new folder name.
+The two-stage job opens no video export and does not use the voice or MRX model.
+Use **Open review folder** after completion, edit the grouped English and
+Hungarian SRTs, then select the pair with **Choose reviewed subtitles…**.
+The source audio track is selected with the same rules as for dubbing. A stop
+request takes effect at the next stage boundary. Draft preparation from the
+interface starts a fresh job; the command line supports checkpoint reuse.
+
 To review the actual automatic transcript and translation before synthesis, run
 
 ```sh
