@@ -360,7 +360,7 @@ valódi modellekkel mind az öt vázlatfájl elkészült. Mindkét kézikönyv �
 valamint a fejlesztői útmutatók frissültek. A vázlatok pontossága és a hang
 minősége kézi ellenőrzést igényel.
 
-2026-12-18 — Védett bemutatók az egyszerű módban
+2026-12-18 — Védett bemutatók az egyszerű módban ([#169](https://github.com/RobCZart82/AI-Video-Dubber/pull/169))
 
 A #168 PR mind az öt ellenőrzéssel zölden beolvadt a `477935c` commitban.
 Az egyszerű mód most helyi SRT-ből választhat vagy új fájlba szerkeszthet
