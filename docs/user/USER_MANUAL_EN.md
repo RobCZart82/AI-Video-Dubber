@@ -133,7 +133,7 @@ and speech mask, protect speech-free demonstrations, and try a different
 background level if needed. Lowering the background also lowers wanted sounds
 during speech; it cannot recover sounds already lost during separation.
 If a result is unsuitable, retain the original or revise the settings. Simple
-Mode uses one Hungarian voice. The experimental command-line tool can suggest
+Mode uses the same Hungarian voice for every speaker. The experimental command-line tool can suggest
 anonymous speaker turns for review. It can misclassify music and overlapping
 speech, and cannot reliably separate voices speaking at the same time.
 

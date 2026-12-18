@@ -13,6 +13,20 @@ except ImportError:
 
 @unittest.skipIf(SimpleWindow is None, "Qt unavailable")
 class SimpleTests(unittest.TestCase):
+    def test_single_voice_limit_is_visible_in_both_languages(self):
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            for preview, runtime in ((False, None), (True, {"python": "local"})):
+                settings = QSettings(str(Path(folder) / "settings.ini"), QSettings.Format.IniFormat)
+                window = SimpleWindow(settings, preview=preview, runtime=runtime)
+                window.lang = "en"
+                window.refresh()
+                self.assertIn("All speakers use the same voice", window.notice.text())
+                window.lang = "hu"
+                window.refresh()
+                self.assertIn("Minden beszélő ugyanazt a hangot kapja", window.notice.text())
+                window.close()
+
     def test_language_and_state(self):
         app = QApplication.instance() or QApplication([])
         with tempfile.TemporaryDirectory() as folder:
