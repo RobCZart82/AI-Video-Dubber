@@ -82,7 +82,7 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-17 — A vak A/B értékelőlap bekerült a főágba. A kiadási hangminőségi kapu továbbra is nyitott: szükséges legalább egy jogtisztán használható, felülvizsgált valós mintán elvégzett és időpontokkal dokumentált emberi értékelés; a kiértékelőlap önmagában nem minőségi bizonyíték. Eddig ilyen értékelés nem készült, a magánmédia nem került a repository-ba. A [#120-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/120) minden ellenőrzése zölden beolvadt a `3ff7801` commitban; a naplóállapotot a [#121-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/121) frissítette, amely zöld CI-vel beolvadt az `e2119a9` commitban.
 
-2026-12-18 — Elkészült a tiszta platformtelepítési és teljes videós folyamat kitölthető értékelőlapja. Külön követi az installert, helyi motort, modelleket, offline futást, teljes videót, hibautakat, frissítést és eltávolítást, miközben kizárja a privát média és helyi útvonalak repository-ba másolását. A lap folyamatellenőrző eszköz, nem futási bizonyíték; valódi macOS és Windows teszt még nincs rögzítve. A [#122-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/122) megnyitva; az ellenőrzések futnak.
+2026-12-18 — Elkészült a tiszta platformtelepítési és teljes videós folyamat kitölthető értékelőlapja. Külön követi az installert, helyi motort, modelleket, offline futást, teljes videót, hibautakat, frissítést és eltávolítást, miközben kizárja a privát média és helyi útvonalak repository-ba másolását. A lap folyamatellenőrző eszköz, nem futási bizonyíték; valódi macOS és Windows teszt még nincs rögzítve. A [#122-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/122) minden ellenőrzése zöld lett és beolvadt a `b6250a1` commitban.
 
 ## Következő mérföldkövek
 
@@ -442,6 +442,8 @@ Egy kapu csak akkor zárható le, ha a hozzá tartozó próba reprodukálható, 
 ### A béta után
 
 Az első kiadás az egyszerű módra összpontosít. Későbbi cél a részletes idővonal, a hullámforma, a szakaszonkénti javítás és újragenerálás, az automatikus beszélőfelismerés és a többnyelvű szinkron. A kézi hang-hozzárendelés már kipróbálható parancssorból. A vizuális arculat további feladata a szerzői vektoros logó beillesztése a névjegybe.
+
+**Későbbi felhasználói élményjavítás:** vizsgáljuk meg a becsült feldolgozási idő és memóriaigény előzetes kijelzését. Csak mért futásokból, platformonként és a választott modellek szerint adjunk óvatos tartományt; ha a becslés nem elég megbízható, a felület inkább jelezze az erőforrásigényt számszerű ígéret nélkül. Ez a jelenlegi tárhely-előellenőrzést egészítené ki, de a teljes videós, tiszta platformpróbák és elegendő mérési adat előtt ne kerüljön a kiadás elfogadási feltételei közé.
 
 ## Munkamódszer
 
