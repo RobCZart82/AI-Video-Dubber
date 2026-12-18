@@ -27,6 +27,11 @@ def main():
         return workers[sys.argv[0]].main()
 
     resources = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else None
+    if sys.argv[1:2] == ["--workflow-smoke-test"]:
+        if resources is None or len(sys.argv) != 6:
+            return 2
+        from source.gui_smoke import run
+        return run(resources / "avd-runtime", *sys.argv[2:])
     if sys.argv[1:] == ["--bundle-smoke-test"]:
         if resources is None:
             return 1

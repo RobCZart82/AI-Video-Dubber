@@ -605,7 +605,9 @@ after changing the source commit or its files. The records describe build inputs
 and do not establish redistribution rights or independently authenticate the builder.
 The macOS CI packaging test uses tool fixtures that cannot process video.
 Windows CI builds with real tools and runs the installed worker on a disposable
-video made from a pinned upstream speech sample and a generated picture. It
+video made from a pinned upstream speech sample and a generated picture. The
+installed application starts with an empty model folder, confirms model
+preparation through Simple Mode, and starts processing from the interface. It
 checks the original encoded picture and audio, output languages and the
 default Hungarian track. The tools and sample are prepared by
 `packaging/prepare_windows_video_test.ps1` using pinned [Whisper](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907)
@@ -657,11 +659,19 @@ The preview workflows install the generated package on a clean CI runner and
 run the installed application's smoke tests. For the optional bundled layout,
 the worker workflow also tests the installed worker and tool entry points.
 On macOS its media-tool fixtures check packaging and invocation only. On
-Windows the workflow prepares real media tools and models and passes
-`-VideoRoot`, `-Assets` and `-Mrx` to the installer test. The installed worker
-processes a disposable video; the test checks encoded streams and track
-metadata. The generated picture and speech sample do not test guitar audio
-quality or replace a physical-machine installation and listening review.
+Windows the workflow prepares real media tools and passes `-VideoRoot` to the
+installer test. The installed application prepares its own models in a new
+test folder, processes a disposable video and writes a workflow report. The
+test checks encoded streams and track metadata. The generated picture and
+speech sample do not test guitar audio quality or replace a physical-machine
+installation and listening review.
+
+For a bundled candidate, `--workflow-smoke-test VIDEO OUTPUT MODEL_ROOT REPORT`
+exercises the first-run interface. Use new paths in a disposable test folder.
+It downloads the pinned models into `MODEL_ROOT` and writes the video and
+report to their supplied paths. Existing output, model and report paths are
+rejected. The test is intended for automated validation and needs a working
+network connection for the initial download.
 
 After building the preview, create the package with
 `python packaging/build_installer.py`. Windows requires Inno Setup 6.

@@ -41,10 +41,6 @@ jobs:
         run: |
           python -m source.assets fetch "$RUNNER_TEMP/avd-assets" --group opus
           python -m source.assets fetch "$RUNNER_TEMP/avd-assets" --group imre
-      - name: Prepare complete local models for Windows video test
-        if: runner.os == 'Windows'
-        shell: bash
-        run: python -m source.model_setup "$RUNNER_TEMP/avd-assets" "$RUNNER_TEMP/avd-mrx"
       - name: Build and test the native worker
         shell: bash
         run: |
@@ -90,8 +86,7 @@ jobs:
         run: |
           python packaging/build_installer.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & .\packaging\test_installer.ps1 -Bundled -VideoRoot (Join-Path $env:RUNNER_TEMP 'avd-real-test') `
-            -Assets (Join-Path $env:RUNNER_TEMP 'avd-assets') -Mrx (Join-Path $env:RUNNER_TEMP 'avd-mrx')
+          & .\packaging\test_installer.ps1 -Bundled -VideoRoot (Join-Path $env:RUNNER_TEMP 'avd-real-test')
       - name: Verify the candidate build record
         shell: bash
         run: |
