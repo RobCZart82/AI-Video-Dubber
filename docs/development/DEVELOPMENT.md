@@ -96,6 +96,12 @@ Az ismételt teljes, automatikus helyi futás 191,214 s alatt elkészült egy 45
 
 A kész magyar AAC sáv FFmpeg EBU R128 mérése −16,0 LUFS integrált hangosságot és +0,1 dBFS valódi csúcsszintet jelzett. A kódolás utáni csúcs alapján a kimeneti tartalék további vizsgálatot igényel. A mérés egyetlen anyagra vonatkozik.
 
+2026-12-18 — A #129 PR zöld CI-vel beolvadt a `29291e9` commitban. A végső keverés mintaszintű csúcshatárát 0,95-ről 0,85-re állítottuk, hogy az AAC kódolásnak maradjon tartaléka. Ez a magas zenei csúcsokat beszédmentes részen is érintheti, ezért meghallgatás szükséges. A valódi AAC exporton végzett regressziós próba a régi beállítással hibát jelzett, az újjal sikerült. A 25 kapcsolódó próba zöld lett.
+
+Ugyanazon helyi videó teljes újrafutása 185,779 s alatt elkészült. A magyar AAC sáv mért hangossága −16,1 LUFS, valódi csúcsa −1,0 dBFS lett a korábbi +0,1 dBFS után. Az eredeti kép és hang kódolt adata ismét egyezett. A szöveges átnézés szakterminológiai hibákat talált, például a hangnem, a hammer-on, a shuffle és a kettősfogás fordításában. A 15 eredeti hangon maradt rész és a felismert szöveg is ellenőrzendő. A hang hallható minősége és a fordítás teljes jelentéshűsége továbbra nincs igazolva.
+
+A csúcshatár módosítása és a mérési eredmény a [#130-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/130) része.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
