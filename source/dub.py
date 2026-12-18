@@ -315,7 +315,7 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
         raise ValueError("Expected video with original audio")
     # The original audio is copied in full. Its final samples may outlast
     # the last video frame. Use the same timeline for zero-based audio.
-    duration = float(picture["duration"])
+    duration = float(picture["duration"]) + max(0.0, float(picture.get("start_time", 0) or 0))
     if abs(float(original.get("start_time", 0))) <= 0.001:
         original_duration = float(original.get("duration", 0))
         if math.isfinite(original_duration):

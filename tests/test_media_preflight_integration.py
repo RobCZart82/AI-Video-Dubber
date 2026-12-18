@@ -8,11 +8,38 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from source.media_preflight import inspect_media
+from source.dub import export, probe
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),
                      "FFmpeg tools unavailable")
 class MediaPreflightIntegrationTests(unittest.TestCase):
+    def test_delayed_first_frame_survives_preflight_and_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video, voice, output = (root / name for name in ("input.mp4", "voice.wav", "out.mp4"))
+            subprocess.run([
+                "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=s=128x72:d=2:r=25",
+                "-f", "lavfi", "-i", "sine=frequency=440:d=2", "-map", "0:v", "-map", "1:a",
+                "-vf", "setpts=PTS+0.04/TB", "-vsync", "0", "-c:v", "mpeg4", "-c:a", "aac", str(video),
+            ], check=True, capture_output=True)
+            subprocess.run([
+                "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i",
+                "sine=frequency=880:d=1", "-c:a", "pcm_s16le", str(voice),
+            ], check=True, capture_output=True)
+            media = inspect_media(video, root)
+            self.assertAlmostEqual(media["video_start_seconds"], 0.04, places=3)
+            export(video, voice, output)
+            picture = next(s for s in probe(output) if s["codec_type"] == "video")
+            self.assertAlmostEqual(float(picture["start_time"]), 0.04, places=3)
+            for track in ("0:v:0", "0:a:0"):
+                def digest(path):
+                    return subprocess.check_output([
+                        "ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-map", track,
+                        "-c", "copy", "-f", "hash", "-",
+                    ])
+                self.assertEqual(digest(video), digest(output))
+
     def test_reads_real_multitrack_mp4_and_estimates_from_selected_stream(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

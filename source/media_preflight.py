@@ -82,16 +82,27 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe")
     if channels not in (1, 2):
         raise ValueError("Simple Mode currently supports mono or stereo source audio; 5.1/7.1 audio is not supported")
 
+    starts = {}
     for label, stream in (("Video", picture), ("Audio", audio)):
         try:
             start = float(stream.get("start_time", 0) or 0)
         except (TypeError, ValueError):
             raise ValueError(f"Could not read the {label.lower()} start time")
-        if not math.isfinite(start) or abs(start) > 0.001:
-            raise ValueError(f"Simple Mode requires zero-start {label.lower()} (found {start:.3f} s)")
+        if not math.isfinite(start):
+            raise ValueError(f"Could not read the {label.lower()} start time")
+        starts[label] = start
+    if abs(starts["Audio"]) > 0.001:
+        raise ValueError(f"Simple Mode requires zero-start audio (found {starts['Audio']:.3f} s)")
+    # Some MP4s begin the first picture frame one frame after audio time zero.
+    # Copying the picture preserves that offset while audio remains on its timeline.
+    if starts["Video"] < -0.001 or starts["Video"] > 1.0:
+        raise ValueError("Simple Mode requires video to start within the first second "
+                         f"(found {starts['Video']:.3f} s)")
 
     format_duration = _duration((metadata.get("format") or {}).get("duration"))
-    video_duration = _duration(picture.get("duration")) or format_duration
+    picture_duration = _duration(picture.get("duration"))
+    video_duration = (max(0.0, starts["Video"]) + picture_duration
+                      if picture_duration is not None else format_duration)
     audio_duration = _duration(audio.get("duration")) or format_duration or video_duration
     if video_duration is None:
         raise ValueError("Could not read the video duration")
@@ -127,6 +138,7 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe")
 
     return {
         "duration_seconds": video_duration,
+        "video_start_seconds": max(0.0, starts["Video"]),
         "audio_duration_seconds": audio_duration,
         "audio_channels": channels,
         "audio_sample_rate": rate,

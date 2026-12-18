@@ -103,6 +103,26 @@ class MediaPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "zero-start audio"):
             inspect_media(self.video, self.root)
 
+    def test_accepts_delayed_first_video_frame_on_zero_start_audio(self):
+        self.metadata["streams"][0]["start_time"] = "0.04"
+        result = inspect_media(self.video, self.root)
+        self.assertAlmostEqual(result["video_start_seconds"], 0.04)
+        self.assertAlmostEqual(result["duration_seconds"], 10.04)
+        self.assertEqual(result["audio_duration_seconds"], 10)
+
+    def test_does_not_add_offset_to_container_duration_fallback(self):
+        self.metadata["streams"][0].update(start_time="0.04")
+        self.metadata["streams"][0].pop("duration")
+        self.metadata["format"]["duration"] = "10.04"
+        self.assertAlmostEqual(inspect_media(self.video, self.root)["duration_seconds"], 10.04)
+
+    def test_rejects_invalid_or_late_video_start(self):
+        for start in ("-0.04", "1.01", "nan", "invalid"):
+            with self.subTest(start=start):
+                self.metadata["streams"][0]["start_time"] = start
+                with self.assertRaisesRegex(ValueError, "video.*start|video to start"):
+                    inspect_media(self.video, self.root)
+
     def test_rejects_insufficient_space(self):
         with patch("source.media_preflight.shutil.disk_usage",
                    return_value=SimpleNamespace(free=1)):
