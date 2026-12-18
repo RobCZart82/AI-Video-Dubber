@@ -381,7 +381,7 @@ korrelációja 0,999853 volt. A mérés beszéd alatti hangszerhangot és hallha
 minőséget nem igazol; független meghallgatás továbbra is szükséges.
 A videó és a feliratok helyben maradtak.
 
-2026-12-18 — macOS ARM64 kiadási jelölt ellenőrzése
+2026-12-18 — macOS ARM64 kiadási jelölt ellenőrzése ([#170](https://github.com/RobCZart82/AI-Video-Dubber/pull/170))
 
 A #169 PR mind az öt ellenőrzéssel zölden beolvadt a `387eca1` commitban.
 Ebből a tiszta főági állapotból helyben elkészült a `0.1.0-beta.1` macOS
