@@ -60,6 +60,18 @@ def group_cues(items):
     return groups
 
 
+def load_model(path):
+    """Load the local translation model used by both preflight and translation."""
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    import torch
+    from transformers import MarianMTModel, MarianTokenizer
+
+    torch.set_num_threads(min(4, torch.get_num_threads()))
+    tokenizer = MarianTokenizer.from_pretrained(path, local_files_only=True)
+    model = MarianMTModel.from_pretrained(path, local_files_only=True, weights_only=True).eval()
+    return torch, tokenizer, model
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ["source", "model", "output"]:
@@ -75,15 +87,7 @@ def main():
                         help="Apply conservative source-aware guitar terminology")
     a = parser.parse_args()
     phrases = load_phrases(a.phrases) if a.phrases else {}
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    import torch
-    from transformers import MarianMTModel, MarianTokenizer
-
-    torch.set_num_threads(min(4, torch.get_num_threads()))
-    tokenizer = MarianTokenizer.from_pretrained(a.model, local_files_only=True)
-    model = MarianMTModel.from_pretrained(
-        a.model, local_files_only=True, weights_only=True
-    ).eval()
+    torch, tokenizer, model = load_model(a.model)
     result = []
     items = cues(a.source.read_text(encoding="utf-8-sig"))
     from .technical_glossary import guitar_context, apply_technical_glossary

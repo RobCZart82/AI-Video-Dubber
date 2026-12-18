@@ -176,6 +176,12 @@ Ez egy meglévő Apple Silicon gépen létrehozott elkülönített Python-körny
 
 A 282 helyi tesztből 281 sikerült, a külön modellfüggő beszélőpróba kimaradt. Az öt új próba valódi FFmpeg-kivágást, időzítést, sávválasztást és hibás bemenetet is vizsgált. Egy helyi videó két időablakából automatikus és lektorált változattal elkészült a hallgatási csomag. Ez feltáró összehasonlítás, mert a változatok több szempontból eltérnek. Emberi meghallgatás és független értékelés még szükséges. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült.
 
+2026-12-18 — A #147 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt a `77ea37c` commitban. Az automatikus feldolgozás most a beszédfelismerés előtt betölti a helyi fordítómodellt, és egy rövid mondatot is lefordít. A próba és a tényleges fordítás közös modellbetöltést használ. Hibás vagy inkompatibilis környezetben a feldolgozás már az elején megáll. A lektorált feliratpár kihagyja ezt a lépést. A próba külön is futtatható. A módosítások a [#148-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/148) részei.
+
+A helyi videón a 2.16.0 PyTorch-verzióval a próba az első feldolgozási lépés előtt hibát jelzett. A 2.8.0-val a teljes 451,8 s-os videó elkészült 183,726 s alatt. A mintavételezett folyamatfa-RSS csúcsa 1 785 004 032 bájt volt, olvasási hiba nélkül. A modellpróba ideje a teljes mérés része. A 286 helyi tesztből 285 sikerült, a külön modellfüggő beszélőpróba kimaradt; a valódi OPUS-próba lefutott. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült.
+
+Az előzetes próba csak a fordítómodell működését igazolja. A fordítás és a hang hallható minősége, valamint a tiszta telepítős és a fizikai Windows-próba továbbra is külön ellenőrzést igényel.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

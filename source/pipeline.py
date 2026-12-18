@@ -17,6 +17,10 @@ class Cancelled(Exception):
     """Cancellation requested at a safe stage boundary."""
 
 
+def check_translation_runtime(model, run):
+    run([sys.executable, "-m", "source.translation_check", str(model)], check=True, cwd=ROOT)
+
+
 def fallback_mask(target, missed, mask, progress):
     """Leave original audio untouched for whole turns that could not fit."""
     from .dub import cues
@@ -152,6 +156,11 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             raise ValueError(f"Missing local model or configuration: {path}")
     if reviewed is None and not opus.is_dir():
         raise ValueError(f"Missing local translation model: {opus}")
+    if reviewed is None:
+        if cancelled():
+            raise Cancelled("Cancelled before translation check")
+        progress("Checking local translation runtime")
+        check_translation_runtime(opus, run)
     cache = None
     if resume:
         from .checkpoints import Checkpoints, runtime_fingerprint

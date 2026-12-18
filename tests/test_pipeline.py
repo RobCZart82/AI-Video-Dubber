@@ -30,6 +30,9 @@ class PipelineTests(unittest.TestCase):
         runtime_check = patch("source.checkpoints.runtime_fingerprint", return_value="runtime-a")
         runtime_check.start()
         self.addCleanup(runtime_check.stop)
+        self.translation_check = patch("source.pipeline.check_translation_runtime")
+        self.preflight = self.translation_check.start()
+        self.addCleanup(self.translation_check.stop)
         self.output = self.root / "output.mp4"
         self.assets = self.root / "assets"
         self.mrx = self.root / "mrx"
@@ -46,6 +49,22 @@ class PipelineTests(unittest.TestCase):
     def invoke(self, run):
         run_pipeline(self.video, self.assets, self.mrx, self.output,
                      progress=lambda _: None, run=run)
+
+    def test_translation_runtime_failure_stops_before_transcription(self):
+        self.translation_check.stop()
+        runner = Mock(side_effect=subprocess.CalledProcessError(1, "translation check"))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.invoke(runner)
+        self.assertEqual(runner.call_count, 1)
+        self.assertEqual(runner.call_args.args[0][2], "source.translation_check")
+        self.assertEqual(runner.call_args.args[0][3], str((self.assets / "opus").resolve()))
+        self.assertFalse(self.output.exists())
+
+    def test_reviewed_subtitles_do_not_need_translation_runtime(self):
+        source, target = self.reviewed_pair()
+        run_pipeline(self.video, self.assets, self.mrx, self.output, run=Mock(),
+                     reviewed_source=source, reviewed_target=target, progress=lambda _: None)
+        self.preflight.assert_not_called()
 
     def reviewed_pair(self):
         source, target = self.root / "reviewed-en.srt", self.root / "reviewed-hu.srt"

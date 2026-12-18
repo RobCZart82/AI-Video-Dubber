@@ -21,7 +21,7 @@ mód használatát jelzi, a feliratok útvonalát és szövegét nem rögzíti.
 
 ## Értelmezés
 
-- A falióra szerinti teljes idő mellett a lépésjelzések közötti idő szerepel. Az utolsó lépés az eltakarítást is tartalmazhatja; folytatásnál a visszaállítás ideje is része a mérésnek.
+- A falióra szerinti teljes idő mellett a lépésjelzések közötti idő szerepel. Az automatikus fordítás előzetes modellpróbája a teljes idő része, a számozott lépések előtt fut. Az utolsó lépés az eltakarítást is tartalmazhatja; folytatásnál a visszaállítás ideje is része a mérésnek.
 - A memória a folyamat és észlelt leszármazottai RSS-értékeinek mintavételezett összege. A megosztott lapok többször számíthatnak, rövid csúcsok kimaradhatnak; a `process_read_errors` jelzi a sikertelen olvasásokat. Ez nem pontos fizikai csúcsmemória.
 - A szabad tárhely a kimeneti kötet egészére vonatkozik. Más folyamatok írásai is módosíthatják; a mintavételezés átmeneti csúcsokat kihagyhat. A `disk_read_errors` az olvasási hibák száma.
 - A JSON nem tartalmaz bemeneti útvonalat vagy átiratot. A commitot, a bemenet azonosítóját és időtartamát, a modellek és eszközök verzióját, valamint a futás körülményeit külön rögzítsük a [platform értékelőlapon](PLATFORM_REVIEW_TEMPLATE.md). A jelentés önmagában nem igazol tiszta telepítést vagy hallható minőséget.
