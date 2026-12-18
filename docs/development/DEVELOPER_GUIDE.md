@@ -557,6 +557,8 @@ as the `python` executable in a machine-local connection file for a private
 preview. The media tools and model files remain separate. This does not create
 a complete installer or establish that the bundled dependencies may be distributed.
 Review the exact bundle and its third-party notices before any distribution.
+The builder also writes `avd-worker.build.json` beside the worker directory.
+Keep this record with the directory when moving it.
 
 ### Optional native preview with a bundled worker
 
@@ -584,7 +586,9 @@ any distribution.
 ### Native release candidate
 
 To assemble the planned beta installer locally, supply the native worker and
-real media tools described above, then build with an explicit version.
+real media tools described above. Build the worker and application from the same
+clean checkout and keep the worker's adjacent build record. Build with an
+explicit version.
 
 ```sh
 python packaging/build.py --worker-dir dist/avd-worker --tools-dir /path/to/native-tools --build-version 0.1.0-beta.1 --candidate
@@ -594,6 +598,11 @@ python packaging/build_installer.py
 The candidate uses the product installer identity and creates a versioned
 macOS or Windows package in `dist`. The models are prepared separately on
 first use. The installer tests recognize the candidate from the build metadata.
+The candidate builder compares the worker record and files with the checkout,
+and records fingerprints of the worker and media-tool input directories. The
+installer record carries these values into release assembly. Rebuild the worker
+after changing the source commit or its files. The records describe build inputs
+and do not establish redistribution rights or independently authenticate the builder.
 CI uses tool fixtures for its packaging test. They cannot process video.
 Candidate construction does not publish a release or create a tag. Clean-machine
 video tests, listening review, distribution review and final source archive

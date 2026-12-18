@@ -2,6 +2,7 @@
 """Build and smoke-test a local native dubbing worker directory."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
@@ -10,6 +11,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from source.build_components import worker_record, worker_record_path
+from source.release_stage import source_state, stable_source
 
 
 def build_command(scratch):
@@ -30,8 +34,10 @@ def build_command(scratch):
 
 def build(output, *, opus_model=None, voice_model=None):
     output = output.resolve()
-    if output.exists() or not output.parent.is_dir():
+    receipt = worker_record_path(output)
+    if output.exists() or receipt.exists() or not output.parent.is_dir():
         raise ValueError("Choose a new output directory in an existing folder")
+    initial = source_state(ROOT)
     with tempfile.TemporaryDirectory(prefix="avd-worker-build-", dir=output.parent) as temp:
         scratch = Path(temp)
         subprocess.run(build_command(scratch), cwd=ROOT, check=True)
@@ -58,7 +64,22 @@ def build(output, *, opus_model=None, voice_model=None):
             run("source.voice_preview", voice_model.resolve(strict=True), sample)
             if not sample.is_file():
                 raise RuntimeError("Worker did not create the voice sample")
-        shutil.move(str(bundle), str(output))
+        record = worker_record(bundle, stable_source(initial, source_state(ROOT)))
+        created = False
+        try:
+            with receipt.open("x", encoding="utf-8") as stream:
+                created = True
+                json.dump(record, stream, indent=2)
+                stream.write("\n")
+        except BaseException:
+            if created:
+                receipt.unlink(missing_ok=True)
+            raise
+        try:
+            shutil.move(str(bundle), str(output))
+        except BaseException:
+            receipt.unlink(missing_ok=True)
+            raise
 
 
 def main():

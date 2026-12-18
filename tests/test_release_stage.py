@@ -30,6 +30,9 @@ class ReleaseStageTests(unittest.TestCase):
         self.git("tag", "v" + self.version)
         self.source, _ = build(self.repo, "HEAD", self.version, self.root / "inputs", require_tag=True)
         self.commit = verify(self.source)["commit"]
+        state = source_state(self.repo)
+        self.components = {"worker": {"schema_version": 1, "source": state, "tree_sha256": "a" * 64},
+                           "tools": {"tree_sha256": "b" * 64}}
         self.installers = []
         for platform in ("macOS-arm64", "Windows-x64"):
             path = self.source.parent / installer_name(self.version, platform)
@@ -37,7 +40,7 @@ class ReleaseStageTests(unittest.TestCase):
             checksum = digest_file(path)
             path.with_name(path.name + ".sha256").write_text(f"{checksum}  {path.name}\n", encoding="ascii")
             metadata = {"version": self.version, "platform": platform, "candidate": True,
-                        "source": source_state(self.repo)}
+                        "source": state, "components": self.components}
             record_installer(path, metadata, source_state(self.repo), checksum)
             self.installers.append(path)
         self.en, self.hu, self.notes = (self.root / name for name in ("en.pdf", "hu.pdf", "notes.md"))
@@ -94,8 +97,14 @@ class ReleaseStageTests(unittest.TestCase):
         self.assertFalse(current["clean"])
         self.assertFalse(stable_source(initial, current)["clean"])
         artifact = self.installers[0]
-        metadata = {"version": self.version, "platform": "macOS-arm64", "candidate": True, "source": initial}
-        record_installer(artifact, metadata, current, digest_file(artifact))
+        metadata = {"version": self.version, "platform": "macOS-arm64", "candidate": True,
+                    "source": initial, "components": self.components}
+        with self.assertRaisesRegex(ValueError, "clean source"):
+            record_installer(artifact, metadata, current, digest_file(artifact))
+        receipt = artifact.with_name(artifact.name + ".build.json")
+        data = json.loads(receipt.read_text(encoding="utf-8"))
+        data["components"]["worker"]["source"]["clean"] = False
+        receipt.write_text(json.dumps(data), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "build record"):
             verify_installer(artifact, self.version, "macOS-arm64", self.commit)
 

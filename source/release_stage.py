@@ -9,6 +9,7 @@ import tempfile
 import zipfile
 
 from .release_source import COMMIT, digest_file, git, verify as verify_source
+from .build_components import valid_components
 from .version import candidate_version
 
 PLATFORMS = {"macOS-arm64": ".pkg", "Windows-x64": ".exe"}
@@ -45,9 +46,12 @@ def record_installer(artifact, metadata, current_source, checksum):
     """Record build observations. A changed checkout is marked unclean."""
     artifact = Path(artifact)
     source = stable_source(metadata["source"], current_source)
-    receipt = {"schema_version": 1, "version": metadata["version"], "platform": metadata["platform"],
+    components = metadata.get("components")
+    if not valid_components(components, source):
+        raise ValueError("Candidate component records must match the clean source commit")
+    receipt = {"schema_version": 2, "version": metadata["version"], "platform": metadata["platform"],
                "candidate": metadata["candidate"], "source": source, "filename": artifact.name,
-               "sha256": checksum}
+               "sha256": checksum, "components": components}
     path = artifact.with_name(artifact.name + ".build.json")
     path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     return path
@@ -62,8 +66,12 @@ def verify_installer(artifact, version, platform, commit):
     if sidecar.read_text(encoding="ascii").strip() != f"{checksum}  {artifact.name}":
         raise ValueError(f"Installer checksum mismatch: {platform}")
     receipt = json.loads(artifact.with_name(artifact.name + ".build.json").read_text(encoding="utf-8"))
-    expected = {"schema_version": 1, "version": version, "platform": platform, "candidate": True,
-                "source": {"commit": commit, "clean": True}, "filename": artifact.name, "sha256": checksum}
+    source = {"commit": commit, "clean": True}
+    components = receipt.get("components") if isinstance(receipt, dict) else None
+    if not valid_components(components, source):
+        raise ValueError(f"Installer build record mismatch: {platform}")
+    expected = {"schema_version": 2, "version": version, "platform": platform, "candidate": True,
+                "source": source, "filename": artifact.name, "sha256": checksum, "components": components}
     if receipt != expected:
         raise ValueError(f"Installer build record mismatch: {platform}")
     return receipt
