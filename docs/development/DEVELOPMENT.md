@@ -228,6 +228,8 @@ A 314 helyi tesztből 312 sikerült, a folyamatfelsorolási és a külön modell
 
 A 317 helyi tesztből 315 sikerült, két opcionális próba kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült. A valódi macOS munkafolyamat és médiaeszközök lenyomatkészítése sikerült. A teljes platformellenőrzés és a terjesztési felülvizsgálat továbbra is szükséges.
 
+A helyi `f306c7c` próbaállapotból Apple Silicon gépen valódi modellekkel és médiaeszközökkel elkészült a jelölt munkafolyamat, alkalmazás és PKG. A telepítő adatlapja és a kibontott csomag indítópróbája sikerült. A kibontott munkafolyamat egy 451,8 s-os helyi videót automatikusan és lektorált feliratpárral is feldolgozott. Mindkét exportban egyezett az eredeti kép és angol hangsáv kódolt adata, a magyar sáv lett az alapértelmezett. A lektorált változat mérése −16,1 LUFS hangosságot és −0,9 dBFS valódi csúcsot adott. Egy szakasz az eredeti hangon maradt, nyolc fordítási jelzés kézi ellenőrzést igényel. A próba nem tiszta gépen és nem fizikai Windows gépen történt. A független meghallgatás, a tényleges terjesztési feltételek és a címkézett kiadás ellenőrzése nyitott. A média és a részletes napló helyben maradt, kiadás nem lett közzétéve.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
