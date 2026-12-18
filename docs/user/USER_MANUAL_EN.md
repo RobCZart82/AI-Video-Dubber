@@ -31,6 +31,11 @@ Open the gear menu and choose **Test Imre’s voice**. Click **Create voice samp
 3. If one audio track is tagged English, Simple Mode selects it. If the English track is unclear or there are several candidates, choose the source track from the list. Only mono or stereo tracks are supported. The selected audio must start at zero. The first video frame may start within the first second. Simple Mode checks the stream end times and estimated free space. If the picture and audio end times differ by more than one second, processing stops with an error. For smaller differences, the space estimate uses the longer timeline. The space figure is an approximation. Wait for all six steps. A stop request takes effect after the current step. Select **Technical details** to show or hide the log.
 
 During recognition, the status line shows the recognized duration out of detected speech time. After translation, it shows translated time out of recognized time. These are timing coverage figures, not quality or semantic accuracy guarantees. In Technical details, intervals retried once without usable words appear with an `uncertain` or `music` label and timestamps; intervals left in original audio because they did not fit the time limit appear at the end of processing.
+
+If the status shows **Unrecognized intervals to review**, it gives the count and
+first timestamp. The complete `AVD_MISSED` list remains at the end of Technical
+details after processing, including when recognition fails. A `music` label can
+also conceal speech, so check uncertain intervals against the original.
 4. Select **Open video**. If you see “Original audio retained”, the number counts affected passages. The first timestamp appears in the window. Look for `AVD_ORIGINAL` in the log for all intervals.
 
 Simple Mode keeps gaps between detected speech segments clear. More long sentences may retain the original speech as a result. After processing, the complete list of affected intervals appears at the end of Technical details.
