@@ -253,8 +253,9 @@ warranty. See [LICENSE](../../LICENSE). External assets retain their own terms.
 `python -m source.pipeline input.mp4 assets /path/to/extracted-MRX bilingual.mp4`
 
 Before loading models or restoring checkpoints, Simple Mode probes the MP4 and
-checks for a video stream, a first mono/stereo audio stream, zero start times,
-duration and approximate free-space needs beside the output. The estimate is
+checks for a video stream, a selected mono/stereo audio stream starting at zero,
+a first picture frame within one second, stream end times and approximate
+free-space needs beside the output. The estimate is
 not a guaranteed upper bound. The six stages are transcription, translation, timing review, narration,
 background separation and export. Simple Mode uses a single Hungarian voice.
 Simple Mode uses the only English-tagged mono/stereo track when there is one.
