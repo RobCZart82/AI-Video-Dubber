@@ -195,3 +195,12 @@ class DesktopTests(unittest.TestCase):
                 self.assertEqual(path.read_bytes(), original)
             dialog.close()
             other.close()
+
+    def test_hungarian_protection_editor_requires_an_interval(self):
+        dialog = self.ui.ProtectionEditor(None, language="hu", require_intervals=True)
+        with patch.object(self.ui.QFileDialog, "getSaveFileName") as chooser:
+            dialog.save()
+            chooser.assert_not_called()
+        self.assertIn("legalább egy", dialog.message.text())
+        self.assertEqual(dialog.windowTitle(), "Védett bemutatók")
+        dialog.close()

@@ -360,6 +360,27 @@ valódi modellekkel mind az öt vázlatfájl elkészült. Mindkét kézikönyv �
 valamint a fejlesztői útmutatók frissültek. A vázlatok pontossága és a hang
 minősége kézi ellenőrzést igényel.
 
+2026-12-18 — Védett bemutatók az egyszerű módban
+
+A #168 PR mind az öt ellenőrzéssel zölden beolvadt a `477935c` commitban.
+Az egyszerű mód most helyi SRT-ből választhat vagy új fájlba szerkeszthet
+beszédmentes bemutatókat. A kijelölés videóváltáskor törlődik. A lektorált
+feliratpár és a védett időszakok átfedését a felület indítás előtt ellenőrzi.
+Automatikus felismerésnél az átfedés a narráció előtt leállítja a folyamatot;
+az érintett feliratokat kézzel kell javítani. A beállítás a vázlatkészítést nem módosítja.
+
+A 345 helyi tesztből 342 sikerült, 3 kimaradt. Rövid videón a felületről,
+valódi modellekkel a lektorált és védett feldolgozás is elkészült. Mindkét
+kézikönyv, PDF és fejlesztői útmutató frissült.
+
+Egy hosszabb helyi oktatóvideóhoz további 13 felirat javítása után új
+magyar hangsáv készült. Az eredeti kép és angol hangsáv kódolt adata egyezett,
+a magyar sáv lett az alapértelmezett. A mért hangosság −17,0 LUFS, a valódi
+csúcs −1,0 dBFS. Harminc kiválasztott beszédközi ablak összesített
+korrelációja 0,999853 volt. A mérés beszéd alatti hangszerhangot és hallható
+minőséget nem igazol; független meghallgatás továbbra is szükséges.
+A videó és a feliratok helyben maradtak.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
@@ -696,7 +717,7 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 
 | Terület | Beolvasztott bizonyíték | Kiadás előtt nyitott |
 |---|---|---|
-| Egyszerű mód és feldolgozás | Két nyelvű kompakt felület és hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. A két preview helyi motort csatlakoztathat és ellenőrzött modelleket készíthet elő. Opcionális natív buildben a motor és a médiaeszközök is beágyazhatók. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon; különösen a Windows fizikai gépes próbája. Az alapértelmezett preview továbbra is külső motort használ. |
+| Egyszerű mód és feldolgozás | Két nyelvű kompakt felület, helyi lektori vázlatkészítés, feliratpár- és védettidőszak-választás, valamint hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. A két preview helyi motort csatlakoztathat és ellenőrzött modelleket készíthet elő. Opcionális natív buildben a motor és a médiaeszközök is beágyazhatók. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon; különösen a Windows fizikai gépes próbája. Az alapértelmezett preview továbbra is külső motort használ. |
 | Fordítás és Imre hangja | Szótár, kiejtési szabályok, korlátozott magyar tömörítés és időzítési ellenőrzés. Egy helyi gitáros anyagon a neveket és fogalmakat külön javítottuk; a lektorált beszédmaszk időzítése teljes. | Új, vakon értékelt oktatóanyagokon teljes mondat-, név-, szám-, tagadás- és kiejtésellenőrzés; természetesség és hangminőség meghallgatása. |
 | Zene, beszéd és beszélők | Silero/MRX pipeline, −6 dB háttérpróba, legfeljebb 1,25× tempó, kihagyott ablakok jelentése; a felület egyhangosként jelöli magát. Az opcionális helyi beszélőelemzés lektori címkéket javasol, a pipeline kézzel ellenőrzött hang-hozzárendelést fogad. A zenés próbán 19 csoport keletkezett, ezért a becslés nem igazolt. Egy helyi 7,5 perces CLI-próbán a nem beszédablakok védettek maradtak, a forráskép és angol AAC sáv hash-e egyezett. A referenciaalapú offline mérő kontrollált, igazított sávokon külön mutatja a háttérhibát, a csatornánkénti eltérést és az SRT-ablakokra bontható, beszédhez korreláló maradék vetületét; valós, szétválasztott referenciaanyagon még nem futott. A lektorált videó 65 beszédközi ablakának külön mérője 0,999612 összesített korrelációt adott. | A helyi minta és további valós anyag A/B meghallgatása: beszédmaradék, hangszerhang, átmenet és hangerő. Az ASR-ből kihagyott 3 ablak ellenőrzése; a kiadási korlátot több beszélő esetére egyértelműen rögzíteni. |
 | Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; az opcionális kiadási jelölt a natív motort és a médiaeszközöket is tartalmazza. A CI telepítési és indítási próbákat futtat, a Windows eltávolítását is ellenőrzi. Windows CI-ben rövid tesztvideóval a telepített Simple Mode első indítása és feldolgozása is vizsgálható. Az Apple Silicon jelölt valódi eszközökkel helyben elkészült. | Tiszta gépes teljes videófeldolgozás, modell-előkészítés, offline újrafuttatás és frissítés. A [platform értékelőlap](PLATFORM_REVIEW_TEMPLATE.md) a bizonyítékot rögzíti; a Windows videós folyamat fizikai gépen még nem igazolt. |

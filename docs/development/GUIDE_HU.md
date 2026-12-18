@@ -184,6 +184,13 @@ párt a **Lektorált feliratok kiválasztása…** menüponttal. A hangsávvála
 a szinkronizálás szabályait követi. A leállítás a következő lépéshatáron történik.
 A felületről minden előkészítés új futás, a parancssor ellenőrzőpontokat is használhat.
 
+Az egyszerű mód **Védett időszakok szerkesztése…** és **Védett időszakok
+kiválasztása…** menüpontja beszédmentes bemutatókat tartalmazó SRT-t fogad.
+A kijelölés videóváltáskor törlődik. A lektorált feliratoknak szabadon kell
+hagyniuk a jelölt időszakokat. Ha az automatikus felismerés átfedést talál,
+a folyamat a narráció előtt leáll. Javítsd mindkét feliratot, majd próbáld újra.
+A vázlatok előkészítésére a védelem beállítása nem hat.
+
 Az automatikus átiratot és fordítást a hang előállítása előtt külön is
 elmentheted. A projekt gyökeréből futtasd
 

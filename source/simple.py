@@ -71,6 +71,12 @@ STRINGS = {
     "review_auto": ("Use automatic subtitles", "Automatikus feliratok használata"),
     "review_active": ("Reviewed subtitles selected", "Lektorált feliratok kiválasztva"),
     "review_invalid": ("The subtitle pair could not be used.", "A feliratpár nem használható."),
+    "protect_choose": ("Choose protected intervals…", "Védett időszakok kiválasztása…"),
+    "protect_edit": ("Edit protected intervals…", "Védett időszakok szerkesztése…"),
+    "protect_clear": ("Clear protected intervals", "Védett időszakok törlése"),
+    "protect_active": ("Protected intervals selected", "Védett időszakok kiválasztva"),
+    "protect_invalid": ("The protected intervals could not be used.",
+                        "A védett időszakok nem használhatók."),
     "draft_action": ("Prepare subtitle drafts…", "Feliratvázlatok előkészítése…"),
     "draft_parent": ("Choose where to save private drafts", "Válassz helyet a privát vázlatoknak"),
     "draft_name": ("Enter a new review folder name:", "Adj nevet az új lektori mappának:"),
@@ -273,6 +279,7 @@ class SimpleWindow(QWidget):
         self.lang = self.settings.value("language", default)
         self.video = None
         self.reviewed_pair = None
+        self.protected_file = None
         self.draft_folder = None
         self.output = None
         self.state = "ready"
@@ -324,6 +331,9 @@ class SimpleWindow(QWidget):
         self.draft_action = self.menu.addAction("", self.prepare_review_drafts)
         self.review_action = self.menu.addAction("", self.choose_reviewed_subtitles)
         self.auto_action = self.menu.addAction("", self.use_automatic_subtitles)
+        self.protect_action = self.menu.addAction("", self.choose_protected_intervals)
+        self.edit_protect_action = self.menu.addAction("", self.edit_protected_intervals)
+        self.clear_protect_action = self.menu.addAction("", self.clear_protected_intervals)
         self.about_action = self.menu.addAction("", self.about)
         self.gear.setMenu(self.menu)
         self.gear.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -439,6 +449,13 @@ class SimpleWindow(QWidget):
         self.review_action.setEnabled(not busy and self.video is not None)
         self.auto_action.setText(self.tr_key("review_auto"))
         self.auto_action.setEnabled(not busy and self.reviewed_pair is not None)
+        for action, key in ((self.protect_action, "protect_choose"),
+                            (self.edit_protect_action, "protect_edit"),
+                            (self.clear_protect_action, "protect_clear")):
+            action.setText(self.tr_key(key))
+        self.protect_action.setEnabled(not busy and self.video is not None)
+        self.edit_protect_action.setEnabled(not busy and self.video is not None)
+        self.clear_protect_action.setEnabled(not busy and self.protected_file is not None)
         if self.preview:
             self.setup_button.setVisible(not self.runtime and not self.bundle_error)
             self.notice.setText(("Helyi teszt · Angol → magyar · Minden beszélő ugyanazt a hangot kapja" if hu else
@@ -485,6 +502,8 @@ class SimpleWindow(QWidget):
             self.status.setText(self.tr_key("stopping"))
         if self.reviewed_pair and not busy:
             self.status.setText(f"{self.status.text()}\n{self.tr_key('review_active')}")
+        if self.protected_file and not busy:
+            self.status.setText(f"{self.status.text()}\n{self.tr_key('protect_active')}")
 
     def preferences(self):
         dialog = QDialog(self)
@@ -585,6 +604,7 @@ class SimpleWindow(QWidget):
         video = source if source and source.suffix.lower() == ".mp4" else None
         if video != self.video:
             self.reviewed_pair = None
+            self.protected_file = None
         self.video = video
         auto = self.save_edit.text() in ("", self.suggested_path)
         self.suggested_path = (str(self.video.with_name(self.video.stem + "-HU.mp4"))
@@ -620,6 +640,9 @@ class SimpleWindow(QWidget):
                 raise ValueError("Choose two different SRT files")
             from .pipeline import reviewed_subtitles
             reviewed_subtitles(*pair, None)
+            if self.protected_file:
+                from .pipeline import check_demonstration_overlap
+                check_demonstration_overlap(*pair, self.read_protected_intervals(self.protected_file))
         except (OSError, ValueError, RuntimeError) as exc:
             QMessageBox.warning(self, self.tr_key("review_files"), self.tr_key("review_invalid") + "\n" + str(exc))
             return
@@ -631,6 +654,56 @@ class SimpleWindow(QWidget):
             return
         self.reviewed_pair = None
         self.paths_changed()
+
+    @staticmethod
+    def read_protected_intervals(path):
+        from .dub import read_intervals
+        if path.suffix.lower() != ".srt" or not path.is_file():
+            raise ValueError("Choose an existing SRT file")
+        intervals = read_intervals(path)
+        if not intervals:
+            raise ValueError("Enter at least one protected interval")
+        return intervals
+
+    def set_protected_intervals(self, path):
+        try:
+            path = Path(path).expanduser().resolve()
+            intervals = self.read_protected_intervals(path)
+            if self.reviewed_pair:
+                from .pipeline import check_demonstration_overlap
+                check_demonstration_overlap(*self.reviewed_pair, intervals)
+        except (OSError, ValueError, RuntimeError) as exc:
+            QMessageBox.warning(self, self.tr_key("protect_choose"), self.tr_key("protect_invalid") + "\n" + str(exc))
+            return False
+        self.protected_file = path
+        self.paths_changed()
+        return True
+
+    def choose_protected_intervals(self):
+        if self.video is None or self.state in BUSY_STATES:
+            return
+        initial = self.protected_file or self.video
+        path, _ = QFileDialog.getOpenFileName(self, self.tr_key("protect_choose"), str(initial), "SRT (*.srt)")
+        if path:
+            self.set_protected_intervals(path)
+
+    def edit_protected_intervals(self):
+        if self.video is None or self.state in BUSY_STATES:
+            return
+        from .desktop import ProtectionEditor
+        try:
+            content = self.protected_file.read_text(encoding="utf-8-sig") if self.protected_file else ""
+        except OSError as exc:
+            QMessageBox.warning(self, self.tr_key("protect_edit"), str(exc))
+            return
+        dialog = ProtectionEditor(self, content, language=self.lang, require_intervals=True)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.saved_path:
+            self.set_protected_intervals(dialog.saved_path)
+
+    def clear_protected_intervals(self):
+        if self.state not in BUSY_STATES:
+            self.protected_file = None
+            self.paths_changed()
 
     def choose_video(self):
         path, _ = QFileDialog.getOpenFileName(self, self.tr_key("video"),
@@ -800,6 +873,15 @@ class SimpleWindow(QWidget):
             except (OSError, ValueError, RuntimeError) as exc:
                 QMessageBox.warning(self, self.tr_key("review_files"), self.tr_key("review_invalid") + "\n" + str(exc))
                 return
+        if self.protected_file:
+            try:
+                intervals = self.read_protected_intervals(self.protected_file)
+                if self.reviewed_pair:
+                    from .pipeline import check_demonstration_overlap
+                    check_demonstration_overlap(*self.reviewed_pair, intervals)
+            except (OSError, ValueError, RuntimeError) as exc:
+                QMessageBox.warning(self, self.tr_key("protect_choose"), self.tr_key("protect_invalid") + "\n" + str(exc))
+                return
         try:
             audio_stream_index = self.select_audio_stream(source)
             if audio_stream_index is None:
@@ -830,6 +912,8 @@ class SimpleWindow(QWidget):
         if self.reviewed_pair:
             args.extend(("--reviewed-source", str(self.reviewed_pair[0]),
                          "--reviewed-target", str(self.reviewed_pair[1])))
+        if self.protected_file:
+            args.extend(("--protected-srt", str(self.protected_file)))
         args.extend(("--audio-stream-index", str(audio_stream_index)))
         self.process.start(python, args)
 

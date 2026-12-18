@@ -347,6 +347,73 @@ class SimpleTests(unittest.TestCase):
             self.assertEqual(w.state, "draft_failed")
             w.close()
 
+    def test_protected_intervals_validate_and_reach_pipeline(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video, en, hu, protected = (root / n for n in ("video.mp4", "en.srt", "hu.srt", "demo.srt"))
+            video.touch()
+            en.write_text("1\n00:00:00,100 --> 00:00:01,000\nHello.\n", encoding="utf-8")
+            hu.write_text("1\n00:00:00,100 --> 00:00:01,000\nSzia.\n", encoding="utf-8")
+            protected.write_text("1\n00:00:01,000 --> 00:00:02,000\nGuitar\n", encoding="utf-8")
+            w = SimpleWindow(QSettings(str(root / "settings.ini"), QSettings.Format.IniFormat))
+            w.lang = "hu"
+            w.refresh()
+            self.assertFalse(w.protect_action.isEnabled())
+            w.source_edit.setText(str(video))
+            w.reviewed_pair = (en, hu)
+            self.assertTrue(w.set_protected_intervals(protected))
+            self.assertIn("Védett időszakok", w.status.text())
+            tracks = [{"index": 1, "ordinal": 1, "language": "eng", "title": "",
+                       "codec": "aac", "channels": 2, "sample_rate": 48000}]
+            with patch.object(w.process, "start") as launch, \
+                 patch("source.media_preflight.probe_audio_tracks", return_value=tracks):
+                w.start_job()
+                args = launch.call_args.args[1]
+                self.assertEqual(args[args.index("--protected-srt") + 1], str(protected.resolve()))
+            w.cleanup_cancel()
+            w.state = "ready"
+            w.refresh()
+            protected.write_text("1\n00:00:00,900 --> 00:00:02,000\nGuitar\n", encoding="utf-8")
+            with patch.object(w.process, "start") as launch, patch("source.simple.QMessageBox.warning") as warn:
+                w.start_job()
+                warn.assert_called_once()
+                launch.assert_not_called()
+                self.assertFalse(w.set_protected_intervals(protected))
+            self.assertEqual(w.protected_file, protected.resolve())
+            w.clear_protect_action.trigger()
+            self.assertIsNone(w.protected_file)
+            self.assertFalse(w.clear_protect_action.isEnabled())
+            protected.write_text("1\n00:00:01,000 --> 00:00:02,000\nGuitar\n", encoding="utf-8")
+            self.assertTrue(w.set_protected_intervals(protected))
+            w.source_edit.setText(str(root / "other.mp4"))
+            self.assertIsNone(w.protected_file)
+            w.close()
+
+    def test_review_selection_cannot_overlap_protected_intervals(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            en, hu, protected = (root / n for n in ("en.srt", "hu.srt", "demo.srt"))
+            en.write_text("1\n00:00:00,000 --> 00:00:01,000\nHello.\n", encoding="utf-8")
+            hu.write_text("1\n00:00:00,000 --> 00:00:01,000\nSzia.\n", encoding="utf-8")
+            protected.write_text("1\n00:00:00,500 --> 00:00:02,000\nGuitar\n", encoding="utf-8")
+            w = SimpleWindow()
+            w.source_edit.setText(str(root / "video.mp4"))
+            self.assertTrue(w.set_protected_intervals(protected))
+            with patch("source.simple.QFileDialog.getOpenFileName", side_effect=[(str(en), ""), (str(hu), "")]), \
+                 patch("source.simple.QMessageBox.warning") as warn:
+                w.choose_reviewed_subtitles()
+                warn.assert_called_once()
+            self.assertIsNone(w.reviewed_pair)
+            protected.write_text("", encoding="utf-8")
+            with patch("source.simple.QMessageBox.warning") as warn:
+                self.assertFalse(w.set_protected_intervals(protected))
+                warn.assert_called_once()
+            w.close()
+
 
 @unittest.skipIf(SimpleWindow is None, "Qt unavailable")
 class OutputTests(unittest.TestCase):
