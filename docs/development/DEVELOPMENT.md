@@ -330,7 +330,7 @@ A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült.
 A feliratok helyben maradtak. Az időzítési egyezés a beszélők azonosságát és
 a fordítás jelentését nem igazolja.
 
-2026-12-18 — Lektorált feliratpár az egyszerű felületen
+2026-12-18 — Lektorált feliratpár az egyszerű felületen ([#167](https://github.com/RobCZart82/AI-Video-Dubber/pull/167))
 
 A #166 PR az újrafuttatott macOS-ellenőrzéssel együtt mind az öt zöld
 eredménnyel beolvadt a `6e45d8a` commitban. Az egyszerű mód fogaskerék
