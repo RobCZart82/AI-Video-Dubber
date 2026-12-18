@@ -7,6 +7,8 @@ def guitar_context(items):
     text = " ".join(words for _, _, words in items)
     return bool(re.search(r"\b(?:guitars?|guitarists?|fretboards?|humbuckers?|humbucking|stratocaster)\b",
                           text, re.IGNORECASE) or
+                re.search(r"\b(?:frets?|fret(?:ting|ted)|hammer-on|pull-off|double[ -]stops?)\b",
+                          text, re.IGNORECASE) or
                 (re.search(r"\bchords?\b", text, re.IGNORECASE) and
                  re.search(r"\bdown strokes\b", text, re.IGNORECASE)))
 
@@ -45,10 +47,33 @@ def apply_technical_glossary(source, translation, guitar):
                              "pickupok": "hangszedők", "pickupokat": "hangszedőket",
                              "pickuppal": "hangszedővel", "pickupnak": "hangszedőnek",
                              "pickupokkal": "hangszedőkkel", "pickupja": "hangszedője"})
+    if re.search(r"\b(?:hammer-on|(?:a|the|one) hammer on(?!\s+(?:the|a|an)\b))\b", source, re.I):
+        replacements.update({"kalapács": "hammer-on", "kalapácsot": "hammer-ont",
+                             "kalapáccsal": "hammer-onnal"})
+    if re.search(r"\bdouble[ -]stops?\b", source, re.I):
+        replacements.update({"dupla megállás": "kettősfogás", "dupla megállást": "kettősfogást",
+                             "dupla megállások": "kettősfogások"})
+    if re.search(r"\bfrets?\b", source, re.I):
+        replacements.update({"fret": "bund", "freten": "bundon", "fretet": "bundot",
+                             "fretek": "bundok", "fretnek": "bundnak"})
+    if re.search(r"\bshuffle\b", source, re.I):
+        replacements.update({"csoszogás": "shuffle ritmus", "csoszogást": "shuffle ritmust",
+                             "csoszogásra": "shuffle ritmusra", "csoszogással": "shuffle ritmussal"})
+    if re.search(r"\bminor scale\b", source, re.I):
+        # A sentence-initial 'A minor scale' can also mean any minor scale.
+        note = re.search(r"(?:,\s*|\bin\s+)([A-G])\s+minor\s+scale\b", source)
+        prefix = ("H" if note[1] == "B" else note[1]) + "-moll" if note else "moll"
+        if note:
+            replacements.update({"egy kis skála": prefix + " skála",
+                                 "egy kis skálát": prefix + " skálát"})
+        replacements.update({"kis skála": prefix + " skála", "kis skálát": prefix + " skálát"})
     if not replacements:
         return translation
     def replace(match):
         value = replacements[match.group().casefold()]
-        return value.capitalize() if match.group()[0].isupper() else value
-    pattern = r"(?<!\w)(?:" + "|".join(map(re.escape, replacements)) + r")(?!\w)"
+        before = translation[:match.start()].rstrip()
+        if not before and match.group().casefold().startswith("dupla megállás"):
+            return "A " + value
+        return value.capitalize() if not before or before[-1] in ".!?" else value
+    pattern = r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(replacements, key=len, reverse=True))) + r")(?!\w)"
     return re.sub(pattern, replace, translation, flags=re.IGNORECASE)

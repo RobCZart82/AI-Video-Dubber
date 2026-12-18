@@ -23,3 +23,26 @@ class GlossaryTests(unittest.TestCase):
 
     def test_other_terms_unchanged(self):
         self.assertEqual(apply("It costs 20 dollars", "Nem 20 dollár.", True), "Nem 20 dollár.")
+
+    def test_playing_techniques_and_keys(self):
+        self.assertTrue(guitar_context([(0, 1000, "Use a hammer-on.")]))
+        self.assertTrue(guitar_context([(0, 1000, "On the seventh fret.")]))
+        self.assertEqual(apply("And then a hammer on.", "Aztán egy kalapácsot.", True),
+                         "Aztán egy hammer-ont.")
+        self.assertEqual(apply("Double stops are easy.", "A dupla megállások könnyűek.", True),
+                         "A kettősfogások könnyűek.")
+        self.assertEqual(apply("Double stops on the seventh fret.", "Dupla megállás a Hetedik Freten.", True),
+                         "A kettősfogás a Hetedik bundon.")
+        self.assertEqual(apply("Let's get to the shuffle.", "Térjünk a csoszogásra.", True),
+                         "Térjünk a shuffle ritmusra.")
+        self.assertEqual(apply("Let's do a scale, A minor scale.", "Játsszunk egy kis skálát.", True),
+                         "Játsszunk A-moll skálát.")
+        self.assertEqual(apply("A minor scale uses these notes.", "Egy kis skála ezekből áll.", True),
+                         "Egy moll skála ezekből áll.")
+
+    def test_technique_corrections_require_source_and_guitar_context(self):
+        self.assertEqual(apply("Hammer on the door.", "Kalapáccsal az ajtón.", True),
+                         "Kalapáccsal az ajtón.")
+        self.assertEqual(apply("A hammer-on.", "Egy kalapács.", False), "Egy kalapács.")
+        self.assertEqual(apply("The dance shuffle.", "A csoszogás.", False), "A csoszogás.")
+        self.assertEqual(apply("A short scale.", "Egy kis skála.", True), "Egy kis skála.")
