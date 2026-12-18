@@ -80,3 +80,17 @@ jobs:
           python packaging/build_installer.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & .\packaging\test_installer.ps1 -Bundled
+      - name: Verify the candidate build record
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+          from source.release_stage import installer_name, source_state, verify_installer
+          state = source_state(Path.cwd())
+          if not state["clean"]:
+              raise SystemExit("The checkout changed during the build")
+          target = "macOS-arm64" if sys.platform == "darwin" else "Windows-x64"
+          artifact = Path("dist") / installer_name("0.1.0-beta.1", target)
+          verify_installer(artifact, "0.1.0-beta.1", target, state["commit"])
+          PY

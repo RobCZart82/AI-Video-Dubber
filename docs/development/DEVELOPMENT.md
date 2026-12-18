@@ -212,6 +212,10 @@ Apple Silicon gépen valódi eszközökkel elkészült a `0.1.0-beta.1` jelölt.
 
 A 304 helyi tesztből 303 sikerült, a külön modellfüggő beszélőpróba kimaradt. A Python-fordítás, a PDF-frissesség, a shellszkriptek szintaxisa és a `git diff --check` sikerült.
 
+2026-12-18 — A #154 PR mind az öt ellenőrzéssel zölden beolvadt a `69dcc4d` commitban. A két macOS-futtató első próbája lépések nélkül leállt. Az újraindított próbák sikerültek. A natív telepítők építési adatlapja most a helyi Git-commitot és a munkakönyvtár állapotát is rögzíti. A helyi kiadási összeállító a címkézett forrásarchívumot, a két telepítő adatlapját és ellenőrzőösszegét egyezteti. A két PDF-et és a jegyzeteket a megadott fájlokból másolja. A kimenethez összesített ellenőrzőösszeg és jegyzék készül. A módosítások a [#155-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/155) részei.
+
+Az ideiglenes Git-repóval végzett próbák ellenőrzik a teljes összeállítást, a módosított telepítőt, az eltérő commitot, a nem tiszta forrást és a hiányos kézikönyvet. A 309 helyi tesztből 308 sikerült, a külön modellfüggő beszélőpróba kimaradt. A CI a két natív telepítő adatlapját is ellenőrzi. Az adatlap nem igazolja önállóan az építő személyét vagy a kézikönyvek tartalmi minőségét. A fizikai Windows-videópróba, a független hallgatás, a terjesztési felülvizsgálat és a végleges címkézett csomag továbbra is nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
