@@ -603,7 +603,14 @@ and records fingerprints of the worker and media-tool input directories. The
 installer record carries these values into release assembly. Rebuild the worker
 after changing the source commit or its files. The records describe build inputs
 and do not establish redistribution rights or independently authenticate the builder.
-CI uses tool fixtures for its packaging test. They cannot process video.
+The macOS CI packaging test uses tool fixtures that cannot process video.
+Windows CI builds with real tools and runs the installed worker on a disposable
+video made from a pinned upstream speech sample and a generated picture. It
+checks the original encoded picture and audio, output languages and the
+default Hungarian track. The tools and sample are prepared by
+`packaging/prepare_windows_video_test.ps1` using pinned [Whisper](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907)
+and [FFmpeg](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) archives.
+These CI inputs are not a distribution approval or a physical Windows test.
 Candidate construction does not publish a release or create a tag. Clean-machine
 video tests, listening review, distribution review and final source archive
 verification remain necessary before publication.
@@ -649,8 +656,12 @@ The assembler never uploads or publishes them.
 The preview workflows install the generated package on a clean CI runner and
 run the installed application's smoke tests. For the optional bundled layout,
 the worker workflow also tests the installed worker and tool entry points.
-Its media-tool fixtures check packaging and invocation only. Actual media
-processing still requires the real target-platform tools and models.
+On macOS its media-tool fixtures check packaging and invocation only. On
+Windows the workflow prepares real media tools and models and passes
+`-VideoRoot`, `-Assets` and `-Mrx` to the installer test. The installed worker
+processes a disposable video; the test checks encoded streams and track
+metadata. The generated picture and speech sample do not test guitar audio
+quality or replace a physical-machine installation and listening review.
 
 After building the preview, create the package with
 `python packaging/build_installer.py`. Windows requires Inno Setup 6.
