@@ -396,6 +396,16 @@ fizikai Windows-próba és független meghallgatás továbbra sem igazolt. A
 kiadási leltár kézi terjesztési felülvizsgálatot jelez. Kiadási címke és
 nyilvános kiadás nem készült.
 
+2026-12-18 — Windows-jelölt kézi letöltése ([#171](https://github.com/RobCZart82/AI-Video-Dubber/pull/171))
+
+A #170 PR az elindult három ellenőrzéssel zölden beolvadt az `0589792`
+commitban. A Native worker smoke kézi indításakor külön beállítással
+megőrizhető a valódi Windows-jelölt, az ellenőrzőösszeg, az építési adatlap és
+a leltár. Az alapbeállítás nem tölt fel csomagot. Az engedélyezett feltöltés
+hét napig elérhető lehet a repository olvasóinak, ezért előbb a tényleges
+összetevők terjesztési feltételeit kell áttekinteni. A macOS CI-mintaeszközös
+csomagját nem tölti fel. A kézi feltöltést még nem futtattuk.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

@@ -693,6 +693,17 @@ Candidate construction does not publish a release or create a tag. Clean-machine
 video tests, listening review, distribution review and final source archive
 verification remain necessary before publication.
 
+For a physical Windows test, the **Native worker smoke** workflow can retain
+the Windows candidate. After reviewing the distribution terms for the actual
+components, run the workflow manually for the intended source ref and enable
+**Upload the Windows candidate for local testing after distribution review**.
+The `windows-candidate-<commit>` artifact contains the installer, checksum,
+build record and inventory. Repository readers may be able to download it.
+It is retained for seven days. The macOS CI fixture bundle is unsuitable for
+video processing, so it is not included. The upload is off by default and no
+GitHub release is created. Build the macOS candidate with real tools from the
+same commit for release assembly.
+
 ### Assemble release files locally
 
 Build each native candidate from a clean checkout of the same commit. The
