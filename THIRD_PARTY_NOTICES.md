@@ -31,6 +31,8 @@ See the [dependency inventory](docs/development/DEPENDENCIES.md) for model
 cards and distribution checks. Before shipping installers, reconcile these
 notices with the files actually shipped on each platform, including Qt,
 FFmpeg, eSpeak NG, Python dependencies, native libraries and any models.
-The Imre dataset and base model statements alone do not settle the terms
-for the exact ONNX file. Keep model archives out of the public source package
-pending review.
+The [pinned Imre card](https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/hu/hu_HU/imre/medium/MODEL_CARD)
+names CC0 recordings and the RDH base. [Piper's commercial-use review](https://github.com/OHF-Voice/piper1-gpl/blob/a63ece9252910cea8c75013feb075c7d56097a77/docs/COMMERCIAL_USE.md)
+lists Imre medium in the RDH group. This evidence does not grant a license
+over the weights. Keep model archives out of the public source package pending
+review of the exact distributed files.
