@@ -46,7 +46,7 @@ A fogaskerék menüben válaszd az **Imre hangpróba** pontot. Kattints a **Hang
 ![Egyszerű mód a beépített motorú jelöltben, videó kiválasztása előtt](images/simple-hu.png)
 
 1. A jobb felső fogaskeréknél válaszd a **Beállítások** menüt. Az angol vagy magyar felület kiválasztása a szinkron nyelvét nem változtatja meg.
-2. A **Forrásvideó** sorba írd be az angol MP4 elérési útját, vagy használd a **Tallózás…** gombot. A **Mentés helye** sorban ellenőrizd a javasolt `-HU.mp4` végű útvonalat. Átírhatod, vagy a második **Tallózás…** gombbal új fájlt választhatsz. A kézzel megadott útvonal forrásváltáskor megmarad. Kattints a **Videó szinkronizálása…** gombra.
+2. A **Forrásvideó** sorba írd be az angol MP4 elérési útját, vagy használd a **Tallózás…** gombot. A **Mentés helye** sorban ellenőrizd a javasolt `-HU.mp4` végű útvonalat. Átírhatod, vagy a második **Tallózás…** gombbal új fájlt választhatsz. A kézzel megadott útvonal forrásváltáskor megmarad. Lektorált feliratokhoz indítás előtt használd a fogaskerék menüjét. Ezután kattints a **Videó szinkronizálása…** gombra.
 3. Ha egyetlen hangsáv van angolként megjelölve, az egyszerű mód azt választja. Ha nem egyértelmű az angol sáv, vagy több lehetséges sáv van, válaszd ki a listából a forráshangsávot. Csak mono és sztereó hangsáv támogatott. A kiválasztott hangsávnak nulláról kell indulnia. Az első képkocka a kezdőponttól számított egy másodpercen belül indulhat. Az egyszerű mód ellenőrzi a sávok végét és a becsült szabad tárhelyet. Ha a kép és a hang vége több mint egy másodperccel eltér, a feldolgozás hibaüzenettel leáll. Kisebb eltérésnél a tárhelybecslés a hosszabb idővonallal számol. A tárhelyadat közelítés. Várd meg a hat lépést. A leállítás a folyamatban lévő lépés után történik. A **Műszaki részletek** gombbal nyithatod és csukhatod a naplót.
 
 A felismerés alatt az állapotsor az észlelt beszédidőből felismert időt, a fordítás után pedig a felismert időből lefordított időt mutatja. Ez időbeli lefedettség, nem minőségi vagy jelentéshűségi garancia. A Műszaki részletek naplóban az egy sikertelen felismerési próbával újraellenőrzött időszakokat „uncertain” vagy „music” jelzéssel és időponttal találod; az időkorlát miatt eredeti hangon maradó részek a feldolgozás végén jelennek meg.
@@ -54,8 +54,8 @@ A felismerés alatt az állapotsor az észlelt beszédidőből felismert időt, 
 Ha a feldolgozás után **Ellenőrizendő fordítási jelzések** látható, a
 darabszám és az első időpont lehetséges szám-, nyelvi vagy kiejtési problémára
 utal. A teljes `AVD_REVIEW` lista a Műszaki részletek végén marad. A jelzés
-helyes átfogalmazást is jelezhet, és hibákat is kihagyhat. Szükség esetén a
-fejlesztői munkafolyamatban nézd át és javítsd a feliratokat az export előtt.
+helyes átfogalmazást is jelezhet, és hibákat is kihagyhat. Szükség esetén
+válassz javított feliratpárt az alábbiak szerint.
 
 Az **Ellenőrizendő felismerési szakaszok** üzenet a darabszámot és az első
 időpontot mutatja. A teljes `AVD_MISSED` lista a feldolgozás végén, sikertelen
@@ -66,6 +66,20 @@ lehet beszéd, ezért ellenőrizd az érintett részeket az eredetivel.
 Az egyszerű mód a felismert beszédszakaszok közötti szüneteket szabadon hagyja. Emiatt hosszabb mondatoknál gyakrabban maradhat meg az eredeti beszéd. A feldolgozás végén a Műszaki részletek alján megtalálod az összes érintett időszakot.
 
 Ha a videó nem nyílik meg, ellenőrizd a hibaüzenetben látható útvonalat. Új hangpróba indításakor a korábbi minta kijelölése megszűnik.
+
+### Lektorált feliratok használata
+
+Válaszd ki a forrásvideót, majd a fogaskerék menüben a **Lektorált feliratok
+kiválasztása…** lehetőséget. Először az angol, majd a magyar SRT-t add meg.
+Előtte szövegszerkesztőben javítsd a fájlokat. A két felirat ugyanazokat a
+beszédidőszakokat fedje le, és a választott hangsávhoz tartozzon. A program
+ellenőrzi az időzítést, a videó hosszát pedig indításkor vizsgálja. Másik
+videó kiválasztásakor a feliratpár kijelölése megszűnik. Az **Automatikus
+feliratok használata** menüponttal visszatérhetsz az automatikus feldolgozáshoz.
+A kijelölés az alkalmazás bezárásáig él.
+
+A helyi vázlatok mentését a [fejlesztői útmutató](../development/GUIDE_HU.md#helyi-lektori-vázlatok-előkészítése)
+ismerteti. A privát feliratokat tartsd privát mappában.
 
 ### Miért maradhat angol beszéd?
 

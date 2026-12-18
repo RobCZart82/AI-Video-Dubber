@@ -330,6 +330,22 @@ A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült.
 A feliratok helyben maradtak. Az időzítési egyezés a beszélők azonosságát és
 a fordítás jelentését nem igazolja.
 
+2026-12-18 — Lektorált feliratpár az egyszerű felületen
+
+A #166 PR az újrafuttatott macOS-ellenőrzéssel együtt mind az öt zöld
+eredménnyel beolvadt a `6e45d8a` commitban. Az egyszerű mód fogaskerék
+menüjében most kiválasztható az angol és magyar SRT. A program ellenőrzi
+az időbeli lefedést, indításkor újraolvassa a fájlokat, a videóváltás pedig
+üríti a kijelölést. A menüből vissza lehet térni az automatikus feldolgozáshoz.
+A kiválasztás az alkalmazás bezárásáig él.
+
+A két kézikönyv és PDF frissült. Rövid helyi videón a felületről indított
+folyamat valódi modellekkel elkészült. A kép és az eredeti angol hangsáv
+kódolt adata egyezett, a magyar hangsáv lett az alapértelmezett. A 340 helyi
+tesztből 337 sikerült, 3 kimaradt. A Python-fordítás, a PDF-frissesség és a
+`git diff --check` sikerült. A próba az illesztést ellenőrzi, a fordítás és
+a hang minősége külön meghallgatást igényel.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

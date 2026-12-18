@@ -191,6 +191,75 @@ class SimpleTests(unittest.TestCase):
             w.state = "done"
             w.close()
 
+    def test_reviewed_subtitles_are_validated_and_passed_to_pipeline(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video, en, hu = (root / name for name in ("input.mp4", "en.srt", "hu.srt"))
+            video.touch()
+            en.write_text("1\n00:00:00,100 --> 00:00:01,000\nHello.\n", encoding="utf-8")
+            hu.write_text("1\n00:00:00,100 --> 00:00:01,000\nSzia.\n", encoding="utf-8")
+            w = SimpleWindow(QSettings(str(root / "settings.ini"), QSettings.Format.IniFormat))
+            w.lang = "hu"
+            w.refresh()
+            self.assertFalse(w.review_action.isEnabled())
+            w.source_edit.setText(str(video))
+            self.assertTrue(w.review_action.isEnabled())
+            with patch("source.simple.QFileDialog.getOpenFileName",
+                       side_effect=[(str(en), ""), (str(hu), "")]):
+                w.review_action.trigger()
+            self.assertEqual(w.reviewed_pair, (en.resolve(), hu.resolve()))
+            self.assertIn("Lektorált feliratok", w.status.text())
+            valid = hu.read_text(encoding="utf-8")
+            hu.write_text(valid.replace("00:00:01,000", "00:00:00,500"), encoding="utf-8")
+            with patch.object(w.process, "start") as launch, \
+                 patch("source.simple.QMessageBox.warning") as warning:
+                w.start_job()
+                warning.assert_called_once()
+                launch.assert_not_called()
+            hu.write_text(valid, encoding="utf-8")
+            tracks = [{"index": 1, "ordinal": 1, "language": "eng", "title": "",
+                       "codec": "aac", "channels": 2, "sample_rate": 48000}]
+            with patch.object(w.process, "start") as launch, \
+                 patch("source.media_preflight.probe_audio_tracks", return_value=tracks):
+                w.start_job()
+                args = launch.call_args.args[1]
+                self.assertEqual(args[args.index("--reviewed-source") + 1], str(en.resolve()))
+                self.assertEqual(args[args.index("--reviewed-target") + 1], str(hu.resolve()))
+            w.cleanup_cancel()
+            w.state = "ready"
+            w.refresh()
+            w.auto_action.trigger()
+            self.assertIsNone(w.reviewed_pair)
+            self.assertFalse(w.auto_action.isEnabled())
+            w.close()
+
+    def test_reviewed_selection_cancel_invalid_and_source_change(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            en, hu = root / "en.srt", root / "hu.srt"
+            en.write_text("1\n00:00:00,000 --> 00:00:01,000\nHello.\n")
+            hu.write_text("1\n00:00:00,000 --> 00:00:00,500\nSzia.\n")
+            w = SimpleWindow(QSettings(str(root / "settings.ini"), QSettings.Format.IniFormat))
+            w.source_edit.setText(str(root / "first.mp4"))
+            w.reviewed_pair = (en, hu)
+            with patch("source.simple.QFileDialog.getOpenFileName",
+                       side_effect=[(str(en), ""), ("", "")]):
+                w.choose_reviewed_subtitles()
+            self.assertEqual(w.reviewed_pair, (en, hu))
+            with patch("source.simple.QFileDialog.getOpenFileName",
+                       side_effect=[(str(en), ""), (str(hu), "")]), \
+                 patch("source.simple.QMessageBox.warning") as warning:
+                w.choose_reviewed_subtitles()
+                warning.assert_called_once()
+            self.assertEqual(w.reviewed_pair, (en, hu))
+            w.source_edit.setText(str(root / "second.mp4"))
+            self.assertIsNone(w.reviewed_pair)
+            w.close()
+
 
 @unittest.skipIf(SimpleWindow is None, "Qt unavailable")
 class OutputTests(unittest.TestCase):

@@ -43,7 +43,7 @@ Open the gear menu and choose **Test Imre’s voice**. Click **Create voice samp
 ![Simple Mode in the bundled candidate, before selecting a video](images/simple-en.png)
 
 1. Open **Settings** from the gear at the top right. English and Hungarian change the interface language only.
-2. Enter the English MP4 path under **Source video** or use **Browse…**. Check the suggested `-HU.mp4` path under **Save as**. Edit it or use the second **Browse…** button to choose a new file. A custom path stays in place when you change the source. Select **Dub video…**.
+2. Enter the English MP4 path under **Source video** or use **Browse…**. Check the suggested `-HU.mp4` path under **Save as**. Edit it or use the second **Browse…** button to choose a new file. A custom path stays in place when you change the source. To use edited subtitles, select them from the gear menu before choosing **Dub video…**.
 3. If one audio track is tagged English, Simple Mode selects it. If the English track is unclear or there are several candidates, choose the source track from the list. Only mono or stereo tracks are supported. The selected audio must start at zero. The first video frame may start within the first second. Simple Mode checks the stream end times and estimated free space. If the picture and audio end times differ by more than one second, processing stops with an error. For smaller differences, the space estimate uses the longer timeline. The space figure is an approximation. Wait for all six steps. A stop request takes effect after the current step. Select **Technical details** to show or hide the log.
 
 During recognition, the status line shows the recognized duration out of detected speech time. After translation, it shows translated time out of recognized time. These are timing coverage figures, not quality or semantic accuracy guarantees. In Technical details, intervals retried once without usable words appear with an `uncertain` or `music` label and timestamps; intervals left in original audio because they did not fit the time limit appear at the end of processing.
@@ -51,8 +51,8 @@ During recognition, the status line shows the recognized duration out of detecte
 If **Translation checks to review** appears after processing, the count and
 first timestamp point to possible number, language or pronunciation issues.
 The complete `AVD_REVIEW` list remains at the end of Technical details.
-These checks can flag correct paraphrases and miss errors. Use the developer
-workflow below to review and edit subtitles before rendering when needed.
+These checks can flag correct paraphrases and miss errors. You can select an
+edited subtitle pair in Simple Mode as described below.
 
 If the status shows **Unrecognized intervals to review**, it gives the count and
 first timestamp. The complete `AVD_MISSED` list remains at the end of Technical
@@ -63,6 +63,21 @@ also conceal speech, so check uncertain intervals against the original.
 Simple Mode keeps gaps between detected speech segments clear. More long sentences may retain the original speech as a result. After processing, the complete list of affected intervals appears at the end of Technical details.
 
 If the video cannot be opened, check the path shown in the error message. Starting a new voice test clears the previous sample selection.
+
+### Use reviewed subtitles
+
+Select the source video, then open the gear menu and choose **Choose reviewed
+subtitles…**. Select the English SRT followed by the Hungarian SRT. Edit the
+files in a text editor beforehand. Both must cover the same speech intervals
+and match the selected source audio track. The application checks their timing
+and uses them for the next dub. It checks the video duration when processing
+starts. Changing the source video clears the selection. Choose **Use automatic
+subtitles** to return to automatic transcription and translation. The selection
+lasts only for the current application session.
+
+The [developer guide](../development/DEVELOPER_GUIDE.md#preparing-local-review-drafts)
+explains how to save local automatic drafts for editing. Keep private subtitles
+in a private folder.
 
 ### Why might I hear English?
 
