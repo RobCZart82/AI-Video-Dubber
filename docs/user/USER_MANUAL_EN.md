@@ -39,6 +39,12 @@ Open the gear menu and choose **Test Imre’s voice**. Click **Create voice samp
 
 During recognition, the status line shows the recognized duration out of detected speech time. After translation, it shows translated time out of recognized time. These are timing coverage figures, not quality or semantic accuracy guarantees. In Technical details, intervals retried once without usable words appear with an `uncertain` or `music` label and timestamps; intervals left in original audio because they did not fit the time limit appear at the end of processing.
 
+If **Translation checks to review** appears after processing, the count and
+first timestamp point to possible number, language or pronunciation issues.
+The complete `AVD_REVIEW` list remains at the end of Technical details.
+These checks can flag correct paraphrases and miss errors. Use the developer
+workflow below to review and edit subtitles before rendering when needed.
+
 If the status shows **Unrecognized intervals to review**, it gives the count and
 first timestamp. The complete `AVD_MISSED` list remains at the end of Technical
 details after processing, including when recognition fails. A `music` label can

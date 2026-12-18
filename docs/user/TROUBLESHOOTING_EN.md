@@ -41,7 +41,9 @@ Review the timestamps listed under AVD_MISSED and AVD_ORIGINAL in Technical
 details. A music label may still contain speech. Long passages can retain the
 original audio if the translated narration does not fit. Compare the original
 track with the Hungarian track. For manual subtitle correction use the
-developer workflow described in the [manual](USER_MANUAL_EN.md).
+developer workflow described in the [manual](USER_MANUAL_EN.md). The
+`AVD_REVIEW` lines in Technical details identify advisory translation checks,
+including possible false positives.
 
 ## Music changes or the voice sounds wrong
 

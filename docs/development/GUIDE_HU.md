@@ -139,3 +139,11 @@ Windowsos `local-runtime.json` példa (a `bins` mappában mind a négy
   "bins": ["C:/avd/tools/bin"]
 }
 ```
+
+### Fordítási jelzések az egyszerű módban
+
+A feldolgozás után a felület megmutatja a lehetséges szám-, nyelvi és
+kiejtési problémák számát és első időpontját. A teljes `AVD_REVIEW` lista
+a Műszaki részletek végén marad. A jelzések átfogalmazás miatt tévesek is
+lehetnek, és nem igazolják a fordítás helyességét. A feliratok kézi javításához
+használd a fejlesztői munkafolyamatot.

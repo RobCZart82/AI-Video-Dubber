@@ -81,6 +81,7 @@ STRINGS = {
     "coverage_recognized": ("Recognized / detected speech", "Felismert / észlelt beszéd"),
     "coverage_translated": ("Translated / recognized speech", "Lefordított / felismert beszéd"),
     "recognition_review": ("Unrecognized intervals to review", "Ellenőrizendő felismerési szakaszok"),
+    "translation_review": ("Translation checks to review", "Ellenőrizendő fordítási jelzések"),
     "cancel": ("Stop after current stage", "Leállítás a jelenlegi lépés után"),
     "stopping": ("Stopping after current stage…", "Leállítás a jelenlegi lépés után…"),
     "cancelled": ("Processing cancelled", "Feldolgozás megszakítva"),
@@ -252,6 +253,7 @@ class SimpleWindow(QWidget):
         self.stop_requested = False
         self.original_times = []
         self.missed_windows = []
+        self.review_warnings = []
         self.stage = 0
         self.pending = ""
         self.decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
@@ -399,6 +401,10 @@ class SimpleWindow(QWidget):
             first = self.missed_windows[0][1].split(",")[0]
             self.status.setText(f"{self.status.text()}\n{self.tr_key('recognition_review')} "
                                 f"({len(self.missed_windows)}) · {first}")
+        if self.state in ("done", "failed") and self.review_warnings:
+            first = self.review_warnings[0][0].split(",")[0]
+            self.status.setText(f"{self.status.text()}\n{self.tr_key('translation_review')} "
+                                f"({len(self.review_warnings)}) · {first}")
         self.progress.setVisible(busy or self.state == "done")
         self.cancel_button.setVisible(self.state == "running")
         self.cancel_button.setEnabled(busy and not self.stop_requested and self.stage < 6)
@@ -652,19 +658,22 @@ class SimpleWindow(QWidget):
     def reset_log(self):
         self.original_times.clear()
         self.missed_windows.clear()
+        self.review_warnings.clear()
         self.log.clear()
         self.log.setMaximumBlockCount(500)
 
     def summarize_intervals(self):
-        if not self.original_times and not self.missed_windows:
+        if not self.original_times and not self.missed_windows and not self.review_warnings:
             return
         # Keep the rolling log bounded during separation. Rebuild the complete
         # interval list once, even when it exceeds the rolling buffer itself.
         lines = [line for line in self.log.toPlainText().splitlines()
-                 if not line.startswith(("AVD_ORIGINAL ", "AVD_MISSED "))]
+                 if not line.startswith(("AVD_ORIGINAL ", "AVD_MISSED ", "AVD_REVIEW "))]
         lines.extend(line for _, _, line in self.missed_windows)
         lines.extend("AVD_ORIGINAL " + interval for interval in self.original_times)
-        self.log.setMaximumBlockCount(500 + len(self.original_times) + len(self.missed_windows))
+        lines.extend(line for _, line in self.review_warnings)
+        self.log.setMaximumBlockCount(500 + len(self.original_times) + len(self.missed_windows)
+                                      + len(self.review_warnings))
         self.log.setPlainText("\n".join(lines))
 
     def read_output(self):
@@ -690,6 +699,11 @@ class SimpleWindow(QWidget):
                 r"\(window \d+, \d+ attempts?\)\r?", line)
             if missed and self.state == "running":
                 self.missed_windows.append((missed.group(1), missed.group(2), line.rstrip("\r")))
+            review = re.fullmatch(
+                r"AVD_REVIEW (?:numeric|language|pronunciation) "
+                r"(\d+:\d\d:\d\d,\d{3}) - \d+:\d\d:\d\d,\d{3} .+\r?", line)
+            if review and self.state == "running":
+                self.review_warnings.append((review.group(1), line.rstrip("\r")))
             match = re.fullmatch(r"AVD_STAGE ([1-6])/6\r?", line)
             if match and self.state == "running":
                 stage = int(match.group(1))

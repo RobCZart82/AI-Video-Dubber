@@ -81,6 +81,32 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(calls[1:], [["source.dub", "speak"], ["source.dub", "separate-background"],
                                     ["source.dub", "export"]])
 
+    def test_reviewed_translation_emits_advisory_checks_without_recognition_audit(self):
+        source, target = self.reviewed_pair()
+        source.write_text(source.read_text().replace("Hello", "Play 12"), encoding="utf-8")
+        messages = []
+        run_pipeline(self.video, self.assets, self.mrx, self.output,
+                     reviewed_source=source, reviewed_target=target,
+                     run=lambda *args, **kwargs: None, progress=messages.append)
+        self.assertIn("AVD_COVERAGE translated 900/900 ms (100.0%)", messages)
+        self.assertTrue(any(line.startswith("AVD_REVIEW numeric 00:00:00,100 - 00:00:01,000 ")
+                            for line in messages))
+
+    def test_translation_checks_are_ordered_and_include_details(self):
+        from source.pipeline import report_translation_checks
+        messages = []
+        report_translation_checks({
+            "numeric_token_warnings": [{"interval_ms": [2000, 3000],
+                                        "source_only": {"12": 1}, "target_only": {}}],
+            "language_warnings": [{"interval_ms": [0, 1000], "flags": ["possible_omission"]}],
+            "pronunciation_candidates": [{"interval_ms": [1000, 1500], "term": "Example"}],
+        }, messages.append)
+        self.assertTrue(messages[0].startswith("AVD_REVIEW language 00:00:00,000"))
+        self.assertIn("possible_omission", messages[0])
+        self.assertTrue(messages[1].startswith("AVD_REVIEW pronunciation 00:00:01,000"))
+        self.assertIn("Example", messages[1])
+        self.assertIn('"12": 1', messages[2])
+
     def test_reviewed_translation_change_invalidates_resume(self):
         source, target = self.reviewed_pair()
         calls = []
