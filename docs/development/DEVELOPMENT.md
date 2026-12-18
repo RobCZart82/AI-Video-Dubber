@@ -186,6 +186,12 @@ Az előzetes próba csak a fordítómodell működését igazolja. A fordítás 
 
 A 288 helyi tesztből 287 sikerült, a külön modellfüggő beszélőpróba kimaradt. A helyi indítópróba ellenőrzi a továbbítást. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült. A teljes modellfuttatáshoz továbbra is a külön előkészített helyi motor szükséges. A natív telepítők ellenőrzését a PR macOS és Windows CI-feladatai végzik.
 
+2026-12-18 — A #149 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt a `3ed571e` commitban. Elkészült az opcionális helyi natív feldolgozócsomag építője. A csomag saját Python-futtatót, fordítási és beszédszintézis-függőségeket tartalmaz, és a pipeline munkafolyamatait továbbítja. Az építő a kimenetet csak sikeres indítópróbák után helyezi át. A modellpróbák opcionálisan valódi OPUS- és Imre-modellel futnak. A folytatás az összefűzött futásazonosítóban a natív program hash-ét és a lényeges csomagverziókat is figyelembe veszi. A módosítások a [#150-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/150) részei.
+
+Apple Silicon gépen a kész, körülbelül 563 MB-os csomaggal a valódi fordítás és hangpróba sikerült. Egy 451,8 s-os videó teljes feldolgozása, majd külön próbában a megszakítás és az átirat-ellenőrzőpontból folytatás is sikerült. Az exportban az eredeti angol és az alapértelmezett magyar hangsáv megvan. A 292 helyi tesztből 291 sikerült, a külön modellfüggő beszélőpróba kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült.
+
+A PR külön macOS és Windows natív csomagépítési modellpróbát is futtat. A médiaeszközök és a modellek továbbra is külön szükségesek. Teljes telepítő, tiszta gépes videópróba és a csomag terjesztési feltételeinek végleges ellenőrzése még nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

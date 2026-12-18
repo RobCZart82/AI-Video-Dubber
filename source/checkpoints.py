@@ -25,7 +25,9 @@ def runtime_fingerprint():
         "packages": {},
         "executables": {},
     }
-    for package in ("piper-tts", "torch", "transformers"):
+    if getattr(sys, "frozen", False):
+        runtime["bundle_sha256"] = digest(Path(sys.executable))
+    for package in ("piper-tts", "torch", "transformers", "numpy", "onnxruntime"):
         try:
             runtime["packages"][package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:

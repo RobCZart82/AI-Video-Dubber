@@ -339,7 +339,9 @@ There is no automatic speaker recognition.
 - Simple Mode passes `--resume` and `--cancel-file`. Cancellation takes effect
   between stages. Reuse requires matching inputs and the same unused output
   path. A narration with fallback is regenerated on resume to retain the
-  correct mask. Treat adjacent `.avd-*` directories as private media.
+  correct mask. Runtime versions and, for a frozen worker, the executable
+  hash also participate in checkpoint identity. Treat adjacent `.avd-*`
+  directories as private media.
 
 ### Using reviewed subtitles
 
@@ -515,12 +517,34 @@ but external media tools and the Python runtime are not bundled. Piper is
 included for a local voice test.
 Do not distribute it as an installer. Manual workflow runs and main pushes retain installer artifacts for three days.
 
-After building, use `bash packaging/mac.sh` on macOS or compile
+After building the preview, use `bash packaging/mac.sh` on macOS or compile
 `packaging/windows.iss` with Inno Setup 6 on Windows. Test only on a
 development machine. Do not publish these unsigned engineering previews.
 Open **Test Imre’s voice** from the gear menu. If prompted, select the verified Imre ONNX file beside its matching
 .onnx.json and choose a new WAV filename. The video picker is available
 for UI testing only until a local engine is connected in Settings.
+
+### Local native worker bundle (experimental)
+
+The optional builder creates a console worker with the Python runtime and its
+translation and voice dependencies. Build on the target operating system and
+architecture in a fresh Python 3.11 or 3.12 environment. Install
+`requirements.txt` and `requirements-packaging.txt` first. The output must be
+a new directory inside an existing folder.
+
+```sh
+python packaging/build_worker.py --output dist/avd-worker \
+  --opus-model assets/opus \
+  --voice-model assets/imre/hu_HU-imre-medium.onnx
+```
+
+The model arguments run real local smoke tests. Without them, the builder checks
+only worker dispatch and command help. The resulting `avd-worker` executable
+accepts `-m source.pipeline` and the worker commands it launches. It can be used
+as the `python` executable in a machine-local connection file for a private
+preview. The media tools and model files remain separate. This does not create
+a complete installer or establish that the bundled dependencies may be distributed.
+Review the exact bundle and its third-party notices before any distribution.
 
 ### Machine-local integration test on Apple Silicon
 

@@ -27,6 +27,11 @@ modell fordítási próbáját a [technikai útmutató](DEVELOPER_GUIDE.md) isme
 Az automatikus feldolgozás az átirat előtt rövid helyi fordítási próbát futtat.
 Lektorált feliratpár használatakor erre nincs szükség.
 
+Opcionálisan helyi natív feldolgozócsomag is építhető a Python-függőségekkel.
+A [technikai útmutató](DEVELOPER_GUIDE.md#local-native-worker-bundle-experimental)
+leírja az építést és a valódi modellpróbát. A médiaeszközök és modellek külön
+szükségesek. A csomag önmagában még nem teljes telepítő.
+
 A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 
 A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét

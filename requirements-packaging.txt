@@ -1,0 +1,2 @@
+# Optional local native worker builder.
+pyinstaller==6.22.3
