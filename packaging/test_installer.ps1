@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+param([switch]$Bundled)
+$ErrorActionPreference = 'Stop'
+Set-Location (Join-Path $PSScriptRoot '..')
+$installDir = Join-Path $env:LOCALAPPDATA 'Programs\AI Video Dubber Preview'
+if (Test-Path $installDir) {
+    throw 'An existing preview installation was found. Use a clean test machine.'
+}
+$installer = (Resolve-Path 'dist\AI-Video-Dubber-Preview-x64.exe').Path
+$hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+"$hash  $([IO.Path]::GetFileName($installer))" | Out-File "$installer.sha256" -Encoding ascii
+try {
+    $install = Start-Process $installer -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+    if ($install.ExitCode) { throw "Installer returned $($install.ExitCode)" }
+    $app = Join-Path $installDir 'AI Video Dubber.exe'
+    $bytes = [IO.File]::ReadAllBytes($app)
+    $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+    if ([BitConverter]::ToUInt16($bytes, ($pe + 24 + 68)) -ne 2) {
+        throw 'Installed preview is not a GUI application'
+    }
+    $env:QT_QPA_PLATFORM = 'offscreen'
+    $tests = @('--smoke-test')
+    if ($Bundled) { $tests += '--bundle-smoke-test' }
+    foreach ($test in $tests) {
+        $process = Start-Process $app -ArgumentList $test -Wait -PassThru
+        if ($process.ExitCode) { throw "$test returned $($process.ExitCode)" }
+    }
+} finally {
+    $uninstaller = Join-Path $installDir 'unins000.exe'
+    if (Test-Path $uninstaller) {
+        $remove = Start-Process $uninstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+        if ($remove.ExitCode) { throw "Uninstaller returned $($remove.ExitCode)" }
+    }
+}
+if (Test-Path (Join-Path $installDir 'AI Video Dubber.exe')) {
+    throw 'Uninstall left the preview executable behind'
+}

@@ -198,6 +198,10 @@ Apple Silicon gépen a valódi eszközökkel épített alkalmazás indítóprób
 
 A 298 helyi tesztből 297 sikerült, a külön modellfüggő beszélőpróba kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check` sikerült.
 
+2026-12-18 — A #151 PR mind az öt ellenőrzéssel zölden beolvadt az `eca3a52` commitban. A natív előnézet telepítési próbája külön, újrafelhasználható macOS- és Windows-szkriptekbe került. Az opcionálisan beágyazott motorral épített előnézet telepítése után a csomagolt motor és a médiaeszközök indítását is ellenőrizzük. A teszt meglévő előnézeti telepítésnél leáll. A módosítások a [#152-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/152) részei.
+
+Apple Silicon gépen a valódi motorral és médiaeszközökkel épített PKG elkészült. A kibontott csomagból a felület és a beágyazott motor indítópróbája sikerült. A tényleges rendszerszintű telepítést a CI tiszta futtatója ellenőrzi. A CI beágyazott csomagjában a médiaeszközök tesztpéldányok, így ez a próba a telepítést és az indítást igazolja. A fizikai Windows-videópróba, a hallgatás és a terjesztési feltételek felülvizsgálata nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
