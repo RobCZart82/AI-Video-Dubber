@@ -88,6 +88,8 @@ A [#96-os PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/96) csak ezt a 
 
 2026-12-18 — A #127 PR zöld CI-vel beolvadt az `a4d6e38` commitban. A teljes videós P0 próbához opcionális parancssori erőforrásmérő készült: a valódi pipeline futásidejét és lépéseit, a folyamatfa mintavételezett RSS-ét és a kimeneti kötet szabad helyét JSON-ba írja. Hiba és megszakítás esetén is megőrzi az állapotot; meglévő jelentést nem ír felül. Hét célzott teszt és a súgó sikerült macOS-en, a folyamatfa méréséhez a helyi folyamatlistához való hozzáférés kellett. A mintavétel kihagyhat csúcsokat, a megosztott memória többször számíthat, a kötetet más folyamatok is használhatják. Valós teljes videós vagy Windows-próba és emberi hangértékelés még nem történt ezzel az eszközzel.
 
+Az erőforrásmérő és a hozzá tartozó próba, valamint útmutató a [#128-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/128) része.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
