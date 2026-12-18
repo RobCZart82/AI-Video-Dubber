@@ -262,7 +262,7 @@ találatot adott. A teljes tesztkészlet 327 tesztből 324 sikeres és 3
 kihagyott eredményt adott. A riport nem igazolja a fordítás jelentéshűségét
 vagy a hangminőséget. A valós feliratok és riportok helyben maradtak.
 
-2026-12-18 — Hangszeres fordítási jelzések és márkanév
+2026-12-18 — Hangszeres fordítási jelzések és márkanév ([#163](https://github.com/RobCZart82/AI-Video-Dubber/pull/163))
 
 A #162 PR mind az öt ellenőrzéssel zölden beolvadt a
 `bf537d6` commitban. Egy hosszú anyag teljes automatikus helyi futása
