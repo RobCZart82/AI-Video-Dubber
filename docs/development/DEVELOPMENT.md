@@ -144,6 +144,10 @@ A lektorált változat 26 kiválasztott beszédközi mintájában az újramintav
 
 A 263 helyi tesztből 262 sikerült, egy folyamatfelsorolást igénylő próba kimaradt. A helyi lektorált gitáros videón a mérés 65 ablakban 0,999612 összesített korrelációt, −0,056 dB szintváltozást és nulla teljes skálájú magyar mintát jelzett. Az ablakonkénti korreláció 0,99768–0,99991 volt. A mérés csak a kiválasztott beszédközi részekre vonatkozik. A beszéd alatti hangszer, a fordítás és a hang hallható minősége teljes emberi ellenőrzést igényel. A privát média és a részletes jelentés nem került a repository-ba.
 
+2026-12-18 — A #140 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt a `3410759` commitban. A teljes pipeline parancssori futása most opcionális `--protected-srt` fájllal jelölt, beszédmentes bemutatókat is kezel. Az angol és magyar feliratot a narráció előtt ellenőrzi, ütközésnél megáll. Az export ellenőrzi a jelölt időszakokban a narráció csendjét. A jelölőfájl része a folytatási ellenőrzésnek. A kézikönyvekben szerepel a használat. A módosítások a [#141-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/141) részei.
+
+A 267 helyi tesztből 266 sikerült, egy folyamatfelsorolást igénylő próba kimaradt. A célzott próbák az időbeli ütközést, a fájl időhatárát, az exportkapcsolót és a jelölés változásakor a gyorsítótár érvénytelenítését ellenőrzik. A funkció kézi jelölést igényel. A beszéddel egyidejű hangszerhang megőrzése továbbra is szétválasztási és meghallgatási feladat.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

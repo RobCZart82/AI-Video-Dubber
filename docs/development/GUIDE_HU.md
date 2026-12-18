@@ -173,3 +173,20 @@ A mérés időben illesztett hangot feltételez, késleltetést és hangerőt ne
 illeszt. Az újramintavételezés és az AAC módosíthatja a mintákat. A beszéd
 alatti zenét, a fordítás jelentését és a hallható minőséget külön kell
 ellenőrizni.
+
+### Kézzel védett bemutatók
+
+A beszédmentes gitár- vagy más bemutatókat külön SRT-ben jelölheted meg.
+Az ellenőrzött angol és magyar feliratok egyik időablaka sem fedheti ezeket.
+
+```sh
+python -m source.pipeline input.mp4 assets /path/to/extracted-MRX bilingual.mp4 \
+  --reviewed-source reviewed-en.srt --reviewed-target reviewed-hu.srt \
+  --protected-srt demonstrations.srt --resume
+```
+
+Ütközésnél a narráció előtt megáll a feldolgozás. Ellenőrizd a feliratok
+időzítését. Az export a jelölt részekben a narráció csendjét is ellenőrzi.
+A védelmi fájl változása érvényteleníti a folytatáshoz mentett eredményeket.
+Beszéddel egyidejű hangszerhangnál továbbra is szétválasztás és meghallgatás
+szükséges.
