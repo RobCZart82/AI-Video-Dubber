@@ -158,6 +158,10 @@ A 275 helyi tesztből 273 sikerült. A folyamatfelsorolási próba és a külön
 
 Egy helyi, zenés gitáros videón az automatikus becslés 19 csoportot talált. A 40 lektorált feliratból 25-höz tett egyértelmű javaslatot, 15 ellenőrzendő maradt. Ez a felvétel jól mutatja a túlzott szétválasztás kockázatát. Egy 9,5 s-os technikai próbában kézzel kijelölt két szerephez két külön magyar Piper-modellt rendeltünk. A teljes export elkészült, az eredeti angol és az alapértelmezett magyar hangsáv megjelent. A szerepek mesterségesek, a próba az integrációt igazolja. A valós többbeszélős minőség, az átfedő beszéd és a Simple Mode automatikus használata továbbra is nyitott. A média és a modellek nem kerültek a repository-ba.
 
+2026-12-18 — A #143 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt a `264082e` commitban. Az angol és magyar felhasználói kézikönyv most bemutatja az opcionális beszélőjavaslatot, a kézi lektorálást és a többhangos parancssori feldolgozás korlátait. Az egyszerű mód továbbra is egy hangot használ. Mindkét előzetes PDF újragenerálva. A módosítások a [#144-es PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/144) részei.
+
+A PDF-frissességi ellenőrzés és a `git diff --check` sikerült. Mindkét hatoldalas PDF-et képként is átnéztük. A helyi gitáros próbán a lektorált beszédidőkön kívüli hang elnémítása 19-ről 10-re csökkentette a beszélőcsoportok számát, a feliratjavaslatok azonban nem javultak egyértelműen. Ez kísérlet maradt, a feldolgozásba nem került be. Valós többbeszélős minőségértékelés és automatikus egyszerű mód továbbra is nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

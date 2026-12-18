@@ -137,8 +137,10 @@ az átiratot és a beszédmaszkot, jelöld meg a beszédmentes hangbemutatókat,
 és szükség esetén próbálj más háttérszintet. A háttér halkítása a kívánt
 hangokat is halkítja beszéd közben; az elveszett hangokat nem állítja vissza.
 Nem megfelelő eredménynél használd az eredeti hangsávot vagy javítsd a
-beállításokat. A jelenlegi fejlesztői változat még nem ismeri fel automatikusan
-a több beszélőt, és nem választja szét megbízhatóan az egymásra beszélő hangokat.
+beállításokat. Az egyszerű mód egy magyar hangot használ. A kísérleti
+parancssori eszköz névtelen beszélőcímkéket javasolhat lektorálásra. A zene
+és az átfedő beszéd téves címkézést okozhat. Az egyszerre beszélő hangokat
+az eszköz nem választja szét megbízhatóan.
 
 ## 6. A végleges kézikönyv tervezett bővítése
 
@@ -151,7 +153,14 @@ ezt a szöveget követi. Kiadás előtt a korlátokat és az új képernyőképe
 
 ## Több beszélő (kísérleti parancssor)
 
-Használat: `python -m source.dub speak translated.srt fallback.onnx narration.wav --speaker-manifest speakers.json`. A JSON minden lefordított feliratblokkhoz sorrendben beszélőt rendel, a beszélőkhöz helyi hangmodellt. A relatív útvonalak a JSON mappájához viszonyítottak. A tartalék modell ilyenkor nem használatos. Automatikus felismerés még nincs.
+Az opcionális helyi eszköz a lektorált feliratokhoz beszélőket javasolhat.
+Személyazonosságot nem állapít meg. Minden javaslatot hallgass vissza, és
+kézzel rendelj beszélőt az egyes feliratokhoz. A zene téves javaslatokat
+okozhat. A modelleket és az opcionális függőségeket külön kell előkészíteni.
+A beállítást és a teljes feldolgozás parancsát a [fejlesztői
+útmutató](../development/DEVELOPER_GUIDE.md#reviewing-multiple-speakers) írja le.
+
+Önálló narrációhoz használd a `python -m source.dub speak translated.srt fallback.onnx narration.wav --speaker-manifest speakers.json` parancsot. A JSON minden lefordított feliratblokkhoz sorrendben beszélőt rendel, a beszélőkhöz helyi hangmodellt. A relatív útvonalak a JSON mappájához viszonyítottak. A tartalék modell ilyenkor nem használatos. A teljes feldolgozásnál a forrás- és célnyelvi feliratok időhatárai egyezzenek. A többhangos narráció megáll, ha egy blokk nem fér el az engedélyezett időben.
 
 ```json
 {"speakers":{"A":"voice-a.onnx","B":"voice-b.onnx"},"cues":["A","B","A"]}
