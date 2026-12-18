@@ -17,7 +17,8 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QTool
                                QPlainTextEdit, QProgressBar, QGridLayout, QLineEdit,
                                QInputDialog)
 
-from .local_engine import load_engine, tool_path
+from .bundled_runtime import bundled_engine
+from .local_engine import load_engine, tool_path, validate_engine
 from .engine_setup_dialog import EngineSetupDialog
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -92,6 +93,8 @@ STRINGS = {
     "preparing": ("Preparing AI models…", "AI-modellek előkészítése…"),
     "models_ready": ("AI models ready", "Az AI-modellek készen állnak"),
     "setup_failed": ("Model preparation failed. See details.", "A modellek előkészítése sikertelen. Lásd a részleteket."),
+    "bundle_failed": ("The installed runtime bundle is incomplete. See details.",
+                      "A telepített feldolgozócsomag hiányos. Lásd a részleteket."),
     "yes": ("Prepare", "Előkészítés"),
     "no": ("Cancel", "Mégse"),
     "voice": ("Test Imre’s voice", "Imre hangpróba"),
@@ -236,11 +239,11 @@ class VoiceDialog(QDialog):
 
 
 class SimpleWindow(QWidget):
-    def __init__(self, settings=None, *, preview=False, runtime=None):
+    def __init__(self, settings=None, *, preview=False, runtime=None, bundle=None):
         super().__init__()
         self.preview = preview
         self.runtime = runtime
-        self.embedded_runtime = runtime is not None
+        self.embedded_runtime = runtime is not None or bundle is not None
         self.voice_dialog = None
         self.settings = settings if settings is not None else QSettings("RobCZart", "AI Video Dubber")
         default = "hu" if QLocale.system().language() == QLocale.Language.Hungarian else "en"
@@ -249,6 +252,21 @@ class SimpleWindow(QWidget):
         self.output = None
         self.state = "ready"
         self.model_root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
+        self.bundled_config = None
+        self.bundle_error = None
+        if bundle is not None:
+            try:
+                self.bundled_config = bundled_engine(bundle, self.model_root)
+            except (OSError, ValueError) as exc:
+                self.bundle_error = str(exc)
+                self.state = "bundle_failed"
+            else:
+                try:
+                    validate_engine(self.bundled_config)
+                except (OSError, ValueError):
+                    pass
+                else:
+                    self.runtime = self.bundled_config
         self.cancel_dir = None
         self.stop_requested = False
         self.original_times = []
@@ -332,6 +350,8 @@ class SimpleWindow(QWidget):
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(500)
         self.log.hide()
+        if self.bundle_error:
+            self.log.appendPlainText(self.bundle_error)
         self.details_button.toggled.connect(self.toggle_details)
         layout.addWidget(self.log)
         self.refresh()
@@ -373,7 +393,7 @@ class SimpleWindow(QWidget):
             button.setAccessibleName(self.tr_key(dialog))
         ready = self.video is not None and bool(self.save_edit.text().strip())
         busy = self.state in ("running", "preparing")
-        self.setup_button.setEnabled(not busy)
+        self.setup_button.setEnabled(not busy and not self.bundle_error)
         for control in (self.choose, self.source_edit, self.browse_save, self.save_edit):
             control.setEnabled(not busy)
         self.gear.setEnabled(not busy)
@@ -383,11 +403,17 @@ class SimpleWindow(QWidget):
         self.voice_action.setText(self.tr_key("voice"))
         self.voice_action.setEnabled(not busy)
         if self.preview:
-            self.setup_button.setVisible(not self.runtime)
+            self.setup_button.setVisible(not self.runtime and not self.bundle_error)
             self.notice.setText(("Helyi teszt · Angol → magyar · Minden beszélő ugyanazt a hangot kapja" if hu else
                                  "Local test · English → Hungarian · All speakers use the same voice") if self.runtime else
                                 ("Telepítési próba · A videószinkron még nem érhető el." if hu else
                                  "Installer test · Video dubbing is unavailable."))
+            if self.bundled_config and not self.runtime:
+                self.notice.setText("A helyi motor készen áll. Készítsd elő a modelleket az induláshoz." if hu else
+                                    "The local engine is included. Prepare the models to start.")
+            if self.bundle_error:
+                self.notice.setText("A telepített feldolgozócsomag hiányos. Lásd a részleteket." if hu else
+                                    "The installed runtime bundle is incomplete. See details.")
             self.start.setEnabled(bool(self.runtime) and not busy and ready)
             self.open_button.setVisible(self.output is not None and self.state == "done")
         self.progress.setRange(0, 0 if self.state == "preparing" else 6)
@@ -517,7 +543,7 @@ class SimpleWindow(QWidget):
 
     def paths_changed(self):
         self.output = None
-        self.state = "ready"
+        self.state = "bundle_failed" if self.bundle_error else "ready"
         self.refresh()
 
     def choose_video(self):
@@ -534,7 +560,7 @@ class SimpleWindow(QWidget):
             self.save_edit.setText(path if Path(path).suffix else path + ".mp4")
 
     def prepare_models(self):
-        if self.state in ("running", "preparing"):
+        if self.state in ("running", "preparing") or self.bundle_error:
             return
         dialog = QMessageBox(self)
         dialog.setWindowTitle(self.tr_key("setup"))
@@ -551,9 +577,12 @@ class SimpleWindow(QWidget):
         self.stop_requested = False
         self.state = "preparing"
         self.refresh()
+        assets = (self.bundled_config["assets"] if self.bundled_config else
+                  self.settings.value("assets", str(self.model_root / "assets")))
+        mrx = (self.bundled_config["mrx"] if self.bundled_config else
+               self.settings.value("mrx", str(self.model_root / "mrx")))
         self.process.start(sys.executable, ["-m", "source.model_setup",
-                           str(Path(self.settings.value("assets", str(self.model_root / "assets"))).resolve()),
-                           str(Path(self.settings.value("mrx", str(self.model_root / "mrx"))).resolve())])
+                           str(Path(assets).resolve()), str(Path(mrx).resolve())])
 
     def start_job(self):
         if self.preview and not self.runtime:
@@ -632,6 +661,8 @@ class SimpleWindow(QWidget):
             env.insert("PATH", os.pathsep.join(self.runtime["bins"] + [env.value("PATH")]))
             env.insert("PYTHONUNBUFFERED", "1")
             env.insert("PYTHONDONTWRITEBYTECODE", "1")
+            if self.bundled_config:
+                env.insert("PYINSTALLER_RESET_ENVIRONMENT", "1")
             self.process.setProcessEnvironment(env)
             self.process.setWorkingDirectory(str(ROOT / "worker"))
         self.process.start(python, ["-m", "source.pipeline", str(source),
@@ -717,6 +748,12 @@ class SimpleWindow(QWidget):
         if self.state == "preparing":
             self.state = ("models_ready" if code == 0 and status == QProcess.ExitStatus.NormalExit
                           else "setup_failed")
+            if self.state == "models_ready" and self.bundled_config:
+                try:
+                    self.runtime = validate_engine(self.bundled_config)
+                except (OSError, ValueError) as exc:
+                    self.log.appendPlainText(str(exc))
+                    self.state = "setup_failed"
             self.refresh()
             return
         self.summarize_intervals()

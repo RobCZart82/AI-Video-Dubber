@@ -546,6 +546,29 @@ preview. The media tools and model files remain separate. This does not create
 a complete installer or establish that the bundled dependencies may be distributed.
 Review the exact bundle and its third-party notices before any distribution.
 
+### Optional native preview with a bundled worker
+
+For a machine-local integration test, the native preview can include the worker
+and media tools. Build the worker on the target platform first. Prepare a
+separate tools directory containing `ffmpeg`, `ffprobe`, `whisper-cli` and
+`whisper-vad-speech-segments` (with `.exe` on Windows), together with any
+libraries those tools require. The tools must match the target architecture.
+
+```sh
+python packaging/build.py --worker-dir dist/avd-worker --tools-dir /path/to/native-tools
+```
+
+The build checks the embedded worker and starts each tool. The preview offers
+model preparation on first launch and connects the included worker after the
+required files are present. Models are downloaded separately into the user's
+application data folder. The normal preview build remains available without
+these options. Do not combine them with `AVD_LOCAL_RUNTIME`.
+
+The bundled preview is for local testing. A successful build does not verify
+the full installer on a clean machine or establish redistribution rights for
+the particular worker, tools and libraries. Review the actual package before
+any distribution.
+
 ### Machine-local integration test on Apple Silicon
 
 The default installer stays in voice-preview mode. For a private build, set
