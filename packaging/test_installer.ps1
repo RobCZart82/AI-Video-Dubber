@@ -7,11 +7,15 @@ if (Test-Path $installDir) {
     throw 'An existing preview installation was found. Use a clean test machine.'
 }
 $installer = (Resolve-Path 'dist\AI-Video-Dubber-Preview-x64.exe').Path
+$env:AVD_EXPECTED_BUILD_VERSION = (Get-Content 'dist\native-preview.json' -Raw | ConvertFrom-Json).version
 $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  $([IO.Path]::GetFileName($installer))" | Out-File "$installer.sha256" -Encoding ascii
 try {
     $install = Start-Process $installer -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
     if ($install.ExitCode) { throw "Installer returned $($install.ExitCode)" }
+    $receipt = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\RobCZart.AIVideoDubber.Preview_is1'
+    $installedVersion = Get-ItemPropertyValue -Path $receipt -Name DisplayVersion
+    if ($installedVersion -ne $env:AVD_EXPECTED_BUILD_VERSION) { throw 'Installed version mismatch' }
     $app = Join-Path $installDir 'AI Video Dubber.exe'
     $bytes = [IO.File]::ReadAllBytes($app)
     $pe = [BitConverter]::ToInt32($bytes, 0x3c)

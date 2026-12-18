@@ -52,6 +52,9 @@ def main():
                           bundle=bundle if bundle and bundle.exists() else None)
     window.show()
     if sys.argv[1:] == ["--smoke-test"]:
+        from source.version import VERSION
+        if os.environ.get("AVD_EXPECTED_BUILD_VERSION", VERSION) != VERSION:
+            return 1
         app.processEvents()
         if bundle and bundle.exists() and (window.bundle_error or not window.bundled_config):
             return 1

@@ -10,6 +10,8 @@ app='/Applications/AI Video Dubber.app'
 receipt='hu.robczart.aivideodubber.preview'
 pkg='dist/AI-Video-Dubber-Preview-arm64.pkg'
 test -f "$pkg"
+export AVD_EXPECTED_BUILD_VERSION
+AVD_EXPECTED_BUILD_VERSION=$(python3 -c 'import json; print(json.load(open("dist/native-preview.json"))["version"])')
 if [[ -e "$app" || -L "$app" ]] || pkgutil --pkg-info "$receipt" >/dev/null 2>&1; then
   echo 'An existing preview installation was found. Use a clean test machine.' >&2
   exit 1
@@ -22,6 +24,8 @@ trap cleanup EXIT
 sudo installer -pkg "$pkg" -target /
 test -d "$app"
 pkgutil --pkg-info "$receipt" >/dev/null
+installed_version=$(pkgutil --pkg-info "$receipt" | sed -n 's/^version: //p')
+test "$installed_version" = "${AVD_EXPECTED_BUILD_VERSION%%-*}"
 QT_QPA_PLATFORM=offscreen "$app/Contents/MacOS/AI Video Dubber" --smoke-test
 if $bundled; then
   QT_QPA_PLATFORM=offscreen "$app/Contents/MacOS/AI Video Dubber" --bundle-smoke-test

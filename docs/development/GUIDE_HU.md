@@ -38,6 +38,12 @@ Az előnézet első indításkor felajánlja a külön letöltött modellek elő
 A [technikai útmutató](DEVELOPER_GUIDE.md#optional-native-preview-with-a-bundled-worker)
 ismerteti a lépéseket és a terjesztés előtti korlátokat.
 
+A natív előnézet építésekor a `--build-version 0.1.0-beta.1` kapcsoló állítja
+be a felületen látható verziót. A `python packaging/build_installer.py` az
+elkészült build verzióadataiból készíti a telepítőt. A macOS csomagnyugta a
+számrészt, a Windows telepítő a teljes verziót használja. A verzió megadása
+önmagában nem hoz létre kiadási címkét.
+
 A fejlesztői, részletes munkafolyamat indítása: `python -m source.desktop`.
 
 A Workflow menüben kiválaszthatod a kezdő lépést. A program a kész fájl nevét

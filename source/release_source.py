@@ -12,7 +12,8 @@ import subprocess
 import tempfile
 import zipfile
 
-VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?")
+from .version import VERSION_PATTERN as VERSION
+
 COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 MANIFEST = "RELEASE-SOURCE.json"
 CHUNK = 1024 * 1024

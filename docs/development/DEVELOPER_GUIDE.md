@@ -517,12 +517,18 @@ but external media tools and the Python runtime are not bundled. Piper is
 included for a local voice test.
 Do not distribute it as an installer. Manual workflow runs and main pushes retain installer artifacts for three days.
 
-After building the preview, use `bash packaging/mac.sh` on macOS or compile
-`packaging/windows.iss` with Inno Setup 6 on Windows. Test only on a
+After building the preview, run `python packaging/build_installer.py` on the
+same platform. Windows requires Inno Setup 6. Test only on a
 development machine. Do not publish these unsigned engineering previews.
 Open **Test Imre’s voice** from the gear menu. If prompted, select the verified Imre ONNX file beside its matching
 .onnx.json and choose a new WAV filename. The video picker is available
 for UI testing only until a local engine is connected in Settings.
+
+An optional `--build-version 0.1.0-beta.1` sets the version displayed by the
+application and recorded in the native preview metadata. The installer builder
+reads that metadata. macOS package receipts use the numeric part of the version,
+while the Windows installer displays the full version. This stamp alone does
+not create a release tag or establish release readiness.
 
 ### Local native worker bundle (experimental)
 
@@ -577,8 +583,8 @@ the worker workflow also tests the installed worker and tool entry points.
 Its media-tool fixtures check packaging and invocation only. Actual media
 processing still requires the real target-platform tools and models.
 
-After building the preview, create the package with `bash packaging/mac.sh`
-on macOS or compile `packaging/windows.iss` with Inno Setup 6 on Windows.
+After building the preview, create the package with
+`python packaging/build_installer.py`. Windows requires Inno Setup 6.
 On a clean test machine, run `bash packaging/test_installer.sh` or
 `./packaging/test_installer.ps1` respectively. Add `--bundled` or `-Bundled`
 when testing the optional bundled preview. These scripts install the package
