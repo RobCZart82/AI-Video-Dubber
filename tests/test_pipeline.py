@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import json
 import subprocess
 import tempfile
 import unittest
@@ -92,6 +93,75 @@ class PipelineTests(unittest.TestCase):
             protected_demonstrations(demo, 3)
         demo.write_text("", encoding="utf-8")
         self.assertEqual(protected_demonstrations(demo, 3), ("", []))
+
+    def test_reviewed_speaker_manifest_uses_strict_narration(self):
+        source, target = self.reviewed_pair()
+        model = self.root / "other.onnx"
+        model.write_bytes(b"voice")
+        model.with_suffix(".onnx.json").write_text("{}")
+        manifest = self.root / "speakers.json"
+        manifest.write_text(json.dumps({"speakers": {"A": model.name}, "cues": ["A"]}))
+        (self.assets / "imre/hu_HU-imre-medium.onnx").unlink()
+        (self.assets / "imre/hu_HU-imre-medium.onnx.json").unlink()
+        calls = []
+        run_pipeline(self.video, self.assets, self.mrx, self.output,
+                     reviewed_source=source, reviewed_target=target, speaker_manifest=manifest,
+                     run=lambda command, **kwargs: calls.append(command), progress=lambda _: None)
+        speak = next(c for c in calls if c[2:4] == ["source.dub", "speak"])
+        self.assertIn("--speaker-manifest", speak)
+        self.assertEqual(speak[speak.index("--speaker-manifest") + 1], str(manifest.resolve()))
+        self.assertNotIn("--fallback-report", speak)
+        self.assertNotIn("--share-time", speak)
+
+    def test_speaker_manifest_requires_matching_reviewed_cues_and_models(self):
+        source, target = self.reviewed_pair()
+        manifest = self.root / "speakers.json"
+        manifest.write_text(json.dumps({"speakers": {"A": "missing.onnx"}, "cues": ["A"]}))
+        with self.assertRaisesRegex(ValueError, "requires reviewed"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output,
+                         speaker_manifest=manifest, progress=lambda _: None)
+        with self.assertRaisesRegex(ValueError, "Missing voice model"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output,
+                         reviewed_source=source, reviewed_target=target,
+                         speaker_manifest=manifest, progress=lambda _: None)
+        target.write_text("1\n00:00:00,100 --> 00:00:00,500\nSzia\n\n"
+                          "2\n00:00:00,500 --> 00:00:01,000\nVilág\n")
+        with self.assertRaisesRegex(ValueError, "identical source and target"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output,
+                         reviewed_source=source, reviewed_target=target,
+                         speaker_manifest=manifest, progress=lambda _: None)
+
+    def test_changed_speaker_voice_invalidates_resume(self):
+        source, target = self.reviewed_pair()
+        model = self.root / "other.onnx"
+        model.write_bytes(b"first")
+        model.with_suffix(".onnx.json").write_text("{}")
+        manifest = self.root / "speakers.json"
+        manifest.write_text(json.dumps({"speakers": {"A": model.name}, "cues": ["A"]}))
+        calls = []
+        stop = False
+
+        def run(command, **kwargs):
+            nonlocal stop
+            stage = command[3] if command[2] == "source.dub" else command[2]
+            calls.append(stage)
+            if stage == "speak":
+                Path(command[6]).write_bytes(b"voice")
+                stop = True
+
+        def job():
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                         reviewed_source=source, reviewed_target=target, speaker_manifest=manifest,
+                         resume=True, cancelled=lambda: stop, progress=lambda _: None)
+
+        with self.assertRaises(Cancelled):
+            job()
+        model.write_bytes(b"second")
+        calls.clear()
+        stop = False
+        with self.assertRaises(Cancelled):
+            job()
+        self.assertIn("speak", calls)
 
     def test_changed_protection_invalidates_resume(self):
         source, target = self.reviewed_pair()
