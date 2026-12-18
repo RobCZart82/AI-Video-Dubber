@@ -44,6 +44,8 @@ zenének jelölt részben is lehet beszéd. A túl hosszú magyar szöveg miatt
 egyes szakaszok eredeti hangon maradhatnak. Hasonlítsd össze az eredeti
 és a magyar hangsávot. Kézi feliratjavításhoz használd a
 [kézikönyvben](USER_MANUAL_HU.md) ismertetett fejlesztői munkafolyamatot.
+A Műszaki részletek `AVD_REVIEW` sorai ellenőrzendő fordítási jelzések,
+amelyek helyes átfogalmazásra is figyelmeztethetnek.
 
 ## Megváltozik a zene vagy furcsa a hang
 

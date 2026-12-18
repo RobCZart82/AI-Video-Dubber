@@ -41,6 +41,12 @@ A fogaskerék menüben válaszd az **Imre hangpróba** pontot. Kattints a **Hang
 
 A felismerés alatt az állapotsor az észlelt beszédidőből felismert időt, a fordítás után pedig a felismert időből lefordított időt mutatja. Ez időbeli lefedettség, nem minőségi vagy jelentéshűségi garancia. A Műszaki részletek naplóban az egy sikertelen felismerési próbával újraellenőrzött időszakokat „uncertain” vagy „music” jelzéssel és időponttal találod; az időkorlát miatt eredeti hangon maradó részek a feldolgozás végén jelennek meg.
 
+Ha a feldolgozás után **Ellenőrizendő fordítási jelzések** látható, a
+darabszám és az első időpont lehetséges szám-, nyelvi vagy kiejtési problémára
+utal. A teljes `AVD_REVIEW` lista a Műszaki részletek végén marad. A jelzés
+helyes átfogalmazást is jelezhet, és hibákat is kihagyhat. Szükség esetén a
+fejlesztői munkafolyamatban nézd át és javítsd a feliratokat az export előtt.
+
 Az **Ellenőrizendő felismerési szakaszok** üzenet a darabszámot és az első
 időpontot mutatja. A teljes `AVD_MISSED` lista a feldolgozás végén, sikertelen
 felismerésnél is a Műszaki részletek alján marad. A `music` címke mellett is

@@ -285,8 +285,11 @@ There is no automatic speaker recognition.
   `AVD_ORIGINAL` with its interval. If nothing fits, processing fails.
   Simple Mode also retains `AVD_MISSED` intervals from recognition, shows their
   count after completion or failure, and restores the list at the end of the
-  technical log after the rolling buffer has moved on. A `music` label can
-  still contain speech and needs review.
+  technical log after the rolling buffer has moved on. It also retains
+  `AVD_REVIEW` checks for possible numeric, language and pronunciation issues,
+  including when reviewed subtitles were supplied. The status shows the count
+  and first time after completion or failure. These are advisory signals and
+  can include correct paraphrases. A `music` label can still contain speech.
   A standalone WAV lacks the original sound. Use the pipeline for this fallback.
 - The MRX background is reduced by 6 dB in replacement windows. Check the
   resulting mix for English leakage and instrument attacks.

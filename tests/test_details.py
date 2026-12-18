@@ -74,6 +74,28 @@ class DetailsTests(unittest.TestCase):
         self.assertEqual(window.log.maximumBlockCount(), 500)
         window.close()
 
+    def test_translation_checks_survive_rolling_log_and_reset(self):
+        from source.simple import QApplication, SimpleWindow, QProcess
+        app = QApplication.instance() or QApplication([])
+        window = SimpleWindow()
+        window.lang = "en"
+        window.state = "running"
+        checks = [f'AVD_REVIEW numeric {i:02}:00:00,100 - {i:02}:00:01,200 {{}}'
+                  for i in range(510)]
+        window.consume_output(checks[0][:14])
+        window.consume_output(checks[0][14:] + "\r\n" + "\r\n".join(checks[1:]) + "\r\n")
+        window.consume_output("Separated\n" * 501)
+        window.output = Path(__file__)
+        window.finished(0, QProcess.ExitStatus.NormalExit)
+        self.assertEqual(window.log.toPlainText().splitlines()[-510:], checks)
+        self.assertIn("Translation checks to review (510)", window.status.text())
+        window.lang = "hu"
+        window.refresh()
+        self.assertIn("Ellenőrizendő fordítási jelzések", window.status.text())
+        window.reset_log()
+        self.assertFalse(window.review_warnings)
+        window.close()
+
     def test_recognition_warning_on_failed_job(self):
         from source.simple import QApplication, SimpleWindow, QProcess
         app = QApplication.instance() or QApplication([])

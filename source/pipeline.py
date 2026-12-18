@@ -30,6 +30,23 @@ def fallback_mask(target, missed, mask, progress):
         progress(f"AVD_ORIGINAL {stamp(start)} - {stamp(end)}")
 
 
+def report_translation_checks(review, progress):
+    """Report advisory checks with timestamps for the CLI and Simple Mode."""
+    from .speech_mask import stamp
+
+    checks = []
+    for item in review["numeric_token_warnings"]:
+        detail = {key: item[key] for key in ("source_only", "target_only")}
+        checks.append((*item["interval_ms"], "numeric", detail))
+    for item in review["language_warnings"]:
+        checks.append((*item["interval_ms"], "language", item["flags"]))
+    for item in review["pronunciation_candidates"]:
+        checks.append((*item["interval_ms"], "pronunciation", item["term"]))
+    for start, end, kind, detail in sorted(checks, key=lambda x: (x[0], x[1], x[2])):
+        progress(f"AVD_REVIEW {kind} {stamp(start)} - {stamp(end)} "
+                 + json.dumps(detail, sort_keys=True))
+
+
 def reviewed_subtitles(source_path, target_path, audio_seconds):
     """Load a reviewed pair and check its timing against the source audio."""
     from .dub import cues
@@ -104,9 +121,9 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         transcription_cache = tmp / "transcription-cache.json"
 
         def emit_coverage(stage, *, restored=False):
-            if not transcription_audit.is_file():
-                return
             if stage == 1:
+                if not transcription_audit.is_file():
+                    return
                 audit = json.loads(transcription_audit.read_text(encoding="utf-8"))
                 detected = audit["detected_duration_ms"]
                 recognized = audit["recognized_duration_ms"]
@@ -129,6 +146,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 source_duration = timing["source_ms"]
                 percent = round(100 * translated / source_duration, 1) if source_duration else 0.0
                 progress(f"AVD_COVERAGE translated {translated}/{source_duration} ms ({percent}%)")
+                report_translation_checks(timing, progress)
 
         steps = [
             ("Transcribing speech", "source.dub", "transcribe", video, whisper, source,
@@ -153,6 +171,8 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 label = "Using reviewed source" if i == 1 else "Using reviewed translation"
                 progress(f"{i}/{len(steps)} {label}")
                 (source if i == 1 else target).write_text(reviewed[i - 1], encoding="utf-8")
+                if i == 2:
+                    emit_coverage(i)
                 continue
             progress(f"{i}/{len(steps)} {label}")
             artifact = {1: transcription_cache, 2: target, 4: narration, 5: bed}.get(i)
