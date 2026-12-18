@@ -178,3 +178,17 @@ abba nem hagyja a villogást.”
 A következő próbához új, a szójegyzék összeállításakor nem használt
 példák kellenek. Külön vizsgálandó a határidő és az időpont különbsége,
 valamint az alaptalan bizonytalanság és a művelet irányának változása.
+
+## 2026-12-18 — Gitáros szakkifejezések
+
+Egy helyi oktatóvideó szöveges átnézése során a hangnem, a hammer-on,
+a kettősfogás, a bund és a shuffle fordításában találtunk hibákat.
+A szótár most a forráskifejezés és a gitáros környezet alapján javít néhány
+jellegzetes magyar félrefordítást. A névvel jelölt hangnemet csak egyértelmű
+szövegkörnyezetben őrzi meg. A példák a szabályok készítéséhez szolgáltak,
+így független minőségméréshez új anyag és meghallgatás kell.
+
+Az azonos helyi átirat 46 fordítási egységéből négy szövege változott.
+Az időbélyegek mind a 46 egységnél megegyeztek. A módosított részeket
+szövegesen átnéztük. A többi mondat jelentését és a hangot ez a próba
+nem igazolja.
