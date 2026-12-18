@@ -3,10 +3,7 @@ name: Native worker smoke
 on:
   pull_request:
     paths:
-      - 'packaging/build_worker.py'
-      - 'packaging/build.py'
-      - 'packaging/launcher.py'
-      - 'packaging/worker.py'
+      - 'packaging/**'
       - 'tests/fixtures/media_tool_stub.py'
       - 'requirements.txt'
       - 'requirements-packaging.txt'
@@ -28,7 +25,7 @@ jobs:
       matrix:
         os: [macos-15, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -71,3 +68,15 @@ jobs:
         run: |
           python packaging/build.py --worker-dir "$RUNNER_TEMP/avd-worker" \
             --tools-dir "$RUNNER_TEMP/avd-tools"
+      - if: runner.os == 'macOS'
+        name: Install and test the integrated preview package
+        run: |
+          bash packaging/mac.sh
+          bash packaging/test_installer.sh --bundled
+      - if: runner.os == 'Windows'
+        name: Install and test the integrated preview package
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & .\packaging\test_installer.ps1 -Bundled

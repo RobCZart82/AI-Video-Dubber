@@ -569,6 +569,22 @@ the full installer on a clean machine or establish redistribution rights for
 the particular worker, tools and libraries. Review the actual package before
 any distribution.
 
+### Native installer checks
+
+The preview workflows install the generated package on a clean CI runner and
+run the installed application's smoke tests. For the optional bundled layout,
+the worker workflow also tests the installed worker and tool entry points.
+Its media-tool fixtures check packaging and invocation only. Actual media
+processing still requires the real target-platform tools and models.
+
+After building the preview, create the package with `bash packaging/mac.sh`
+on macOS or compile `packaging/windows.iss` with Inno Setup 6 on Windows.
+On a clean test machine, run `bash packaging/test_installer.sh` or
+`./packaging/test_installer.ps1` respectively. Add `--bundled` or `-Bundled`
+when testing the optional bundled preview. These scripts install the package
+and remove the test installation afterward. They refuse an existing preview
+installation. The macOS test removes the app and its package receipt.
+
 ### Machine-local integration test on Apple Silicon
 
 The default installer stays in voice-preview mode. For a private build, set
