@@ -137,7 +137,8 @@ az átiratot és a beszédmaszkot, jelöld meg a beszédmentes hangbemutatókat,
 és szükség esetén próbálj más háttérszintet. A háttér halkítása a kívánt
 hangokat is halkítja beszéd közben; az elveszett hangokat nem állítja vissza.
 Nem megfelelő eredménynél használd az eredeti hangsávot vagy javítsd a
-beállításokat. Az egyszerű mód egy magyar hangot használ. A kísérleti
+beállításokat. Az egyszerű mód minden beszélőhöz ugyanazt a magyar hangot
+használja. A kísérleti
 parancssori eszköz névtelen beszélőcímkéket javasolhat lektorálásra. A zene
 és az átfedő beszéd téves címkézést okozhat. Az egyszerre beszélő hangokat
 az eszköz nem választja szét megbízhatóan.

@@ -162,6 +162,10 @@ Egy helyi, zenés gitáros videón az automatikus becslés 19 csoportot talált.
 
 A PDF-frissességi ellenőrzés és a `git diff --check` sikerült. Mindkét hatoldalas PDF-et képként is átnéztük. A helyi gitáros próbán a lektorált beszédidőkön kívüli hang elnémítása 19-ről 10-re csökkentette a beszélőcsoportok számát, a feliratjavaslatok azonban nem javultak egyértelműen. Ez kísérlet maradt, a feldolgozásba nem került be. Valós többbeszélős minőségértékelés és automatikus egyszerű mód továbbra is nyitott.
 
+2026-12-18 — A #144 PR minden Core, macOS és Windows ellenőrzéssel zölden beolvadt az `e8548ad` commitban. Az egyszerű mód most angolul és magyarul is jelzi, hogy minden beszélő ugyanazt a magyar hangot kapja. A csatlakoztatott natív előzetesben is látható a korlát. Frissültek a képernyőképek és a két előzetes PDF. A módosítások a [#145-ös PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/145) részei.
+
+A 276 helyi tesztből 274 sikerült, a folyamatfelsorolási és az opcionális modellpróba alapból kimaradt. A kétnyelvű feliratot a fejlesztői és a csatlakoztatott előzetes ablakán is ellenőriztük. A PDF-frissességi ellenőrzés és a `git diff --check` sikerült, a képernyőképeket és a PDF-ek érintett oldalait renderelve átnéztük. A több beszélő automatikus kezelése az egyszerű módban továbbra sincs engedélyezve.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

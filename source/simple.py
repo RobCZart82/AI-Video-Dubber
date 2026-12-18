@@ -70,8 +70,8 @@ STRINGS = {
     "output": ("Save dubbed MP4", "Szinkronizált MP4 mentése"),
     "open": ("Open video", "Videó megnyitása"),
     "busy": ("Wait for processing to finish before closing.", "Bezárás előtt várd meg a feldolgozás végét."),
-    "notice": ("Experimental: English → Hungarian, one voice. Review the result.",
-               "Kísérleti: angol → magyar, egy hang. Ellenőrizd az eredményt."),
+    "notice": ("Experimental: English → Hungarian. All speakers use the same voice.",
+               "Kísérleti: angol → magyar. Minden beszélő ugyanazt a hangot kapja."),
     "stage1": ("Recognizing speech", "Beszéd felismerése"),
     "stage2": ("Translating", "Fordítás"),
     "stage3": ("Checking timing", "Időzítés ellenőrzése"),
@@ -384,8 +384,8 @@ class SimpleWindow(QWidget):
         self.voice_action.setEnabled(not busy)
         if self.preview:
             self.setup_button.setVisible(not self.runtime)
-            self.notice.setText(("Helyi teszt · Angol videóból magyar szinkron" if hu else
-                                 "Local test · English video to Hungarian audio") if self.runtime else
+            self.notice.setText(("Helyi teszt · Angol → magyar · Minden beszélő ugyanazt a hangot kapja" if hu else
+                                 "Local test · English → Hungarian · All speakers use the same voice") if self.runtime else
                                 ("Telepítési próba · A videószinkron még nem érhető el." if hu else
                                  "Installer test · Video dubbing is unavailable."))
             self.start.setEnabled(bool(self.runtime) and not busy and ready)
