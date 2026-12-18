@@ -276,6 +276,12 @@ A gitáros szótár a forrás alapján javítja a Fender név szó szerinti
 „lökhárító” fordítását, ha a szövegben nincs kifejezett autós környezet.
 A lektorjelentés jelzi a hang, a felső nyereg és a nyakhomorúság néhány
 félrefordítását, valamint a le nem fordított angol többes alakokat.
+A helyi modell újrafuttatásakor az időzítés megegyezett a korábbival.
+A Fenderre vonatkozó jelzések száma 16-ról 3-ra csökkent a két
+kimenet összevetésében. A teljes narrációt ezzel a módosítással még nem
+futtattuk újra. A 330 helyi tesztből 327 sikerült, 3 kimaradt. A Python-
+fordítás, a PDF-frissesség és a `git diff --check` sikerült.
+
 A jelzések célzottak és kézi ellenőrzést igényelnek. A valós feliratok
 helyben maradtak, a teljes automatikus fordítás minősége továbbra is nyitott.
 
