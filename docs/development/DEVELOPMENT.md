@@ -299,7 +299,7 @@ hangsávot nem szintetizáltuk újra. A 332 helyi tesztből 329 sikerült,
 3 kimaradt. A Python-fordítás, a PDF-frissesség és a `git diff --check`
 sikerült. A javítás nem igazolja a teljes fordítás jelentéshűségét.
 
-2026-12-18 — Helyi lektori vázlatok előkészítése
+2026-12-18 — Helyi lektori vázlatok előkészítése ([#165](https://github.com/RobCZart82/AI-Video-Dubber/pull/165))
 
 A #164 PR mind az öt ellenőrzéssel zölden beolvadt a `822d4c2` commitban.
 A `source.pipeline --prepare-review-dir` a tényleges automatikus átiratot,
