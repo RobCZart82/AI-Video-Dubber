@@ -460,7 +460,7 @@ felhasználói modellútvonal nem nyit meg mentési párbeszédablakot. A két k
 és PDF frissült. A próbaanyag helyben maradt. Független meghallgatás, fizikai
 Windows-próba és terjesztési felülvizsgálat továbbra is szükséges.
 
-2026-12-19 — Kiadási jegyzetek és CI-próbák pontosítása
+2026-12-19 — Kiadási jegyzetek és CI-próbák pontosítása ([#175](https://github.com/RobCZart82/AI-Video-Dubber/pull/175))
 
 Az angol és magyar jegyzettervezet most jelzi az automatikus szinkron
 lektori fájljainak mentését. A csomagolási próba leírása külön kezeli a
