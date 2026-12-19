@@ -304,7 +304,9 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
            audio_stream_index=None):
     source_language = language_code(source_language)
     target_language = language_code(target_language)
-    tracks = probe(video)
+    from .media_preflight import _probe, stream_durations
+    metadata = _probe(video.resolve())
+    tracks = metadata["streams"]
     picture = next(
         (
             t
@@ -318,11 +320,9 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
         raise ValueError("Expected video with original audio")
     # The original audio is copied in full. Its final samples may outlast
     # the last video frame. Use the same timeline for zero-based audio.
-    duration = float(picture["duration"]) + max(0.0, float(picture.get("start_time", 0) or 0))
+    duration, original_duration = stream_durations(metadata, picture, original)
     if abs(float(original.get("start_time", 0))) <= 0.001:
-        original_duration = float(original.get("duration", 0))
-        if math.isfinite(original_duration):
-            duration = max(duration, original_duration)
+        duration = max(duration, original_duration)
     audio = next((t for t in probe(voice) if t["codec_type"] == "audio"), None)
     if not audio or not 0 < float(audio["duration"]) <= duration + 0.001:
         raise ValueError("Narration must have audio and fit the video")

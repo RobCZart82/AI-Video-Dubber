@@ -557,6 +557,29 @@ A 349 helyi teszt és a külön modellpróba sikerült. A fejléc dátumát jav�
 Az exporthiba, a független meghallgatás, a fizikai Windows-próba és a
 terjesztési felülvizsgálat nyitott.
 
+### 2026-12-19 — Az időtartam egységes kezelése exportkor ([#180](https://github.com/RobCZart82/AI-Video-Dubber/pull/180))
+
+Az előellenőrzés és az export közös függvénnyel számolja a sávhosszakat.
+Hiányzó vagy `N/A` értéknél a konténer ideje használható. A kép kezdőeltérését
+a konténer hosszához nem adjuk hozzá újra. A videósáv és a hangsáv két-két
+szimulált metaadathibájával valódi FFmpeg-export készült, mindegyikben két
+hangsávval. A 350 helyi tesztből 348 sikerült, két opcionális modellpróba kimaradt.
+A hibás metaadatokat generált mintán helyettesítettük. A valós érintett fájlok
+gyakoriságát és a hangminőséget ez a próba nem méri.
+
+### 2026-12-19 — Testing7 új alapmérés ([#180](https://github.com/RobCZart82/AI-Video-Dubber/pull/180))
+
+A telepített motor futtatható fájlja egyezett a kibontott `81e5f73` jelöltével.
+A jobbkéztechnikát bemutató eredeti videó parancssori ismétlése lektori mentéssel
+elkészült. A felismert 114,450 másodpercnyi időablakot a fordítás teljesen
+lefedte, de 18 szakaszban összesen 34,490 másodperc maradt eredeti hangon
+(30,14%). A korábbi felületi próba 17 szakaszának összideje továbbra is
+ismeretlen. Az eltérés okát ismételt szintézissel kell vizsgálni.
+Öt fordítási jelzés érkezett. A 00:01:27,280–00:01:27,760 ablak zenei
+besorolását hallás alapján ellenőrizni kell. A 29. csoport 1,238× jelzett
+tempó mellett is kiesett, ezért a gyorsítás utáni tényleges hanghosszt is
+mérjük. A privát részletes napló és a feliratok helyben maradtak.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

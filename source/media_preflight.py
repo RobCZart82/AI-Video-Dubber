@@ -26,6 +26,23 @@ def _duration(value):
     return duration if math.isfinite(duration) and duration > 0 else None
 
 
+def stream_durations(metadata, picture, audio, *, shift=0.0):
+    """Resolve the picture endpoint and selected audio length on the working timeline."""
+    start = float(picture.get("start_time", 0) or 0) - shift
+    format_duration = _duration((metadata.get("format") or {}).get("duration"))
+    if format_duration and shift:
+        format_duration = _duration(format_duration - shift)
+    picture_duration = _duration(picture.get("duration"))
+    video_duration = (max(0.0, start) + picture_duration
+                      if picture_duration is not None else format_duration)
+    audio_duration = _duration(audio.get("duration")) or format_duration or video_duration
+    if video_duration is None:
+        raise ValueError("Could not read the video duration")
+    if audio_duration is None:
+        raise ValueError("Could not read the selected audio duration")
+    return video_duration, audio_duration
+
+
 def probe_audio_tracks(video, ffprobe="ffprobe"):
     """Return audio stream descriptors for a pre-processing selection dialog."""
     video = Path(video).resolve()
@@ -103,17 +120,7 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe",
         raise ValueError("Simple Mode requires video to start within the first second "
                          f"(found {starts['Video']:.3f} s)")
 
-    format_duration = _duration((metadata.get("format") or {}).get("duration"))
-    if format_duration and shift:
-        format_duration -= shift
-    picture_duration = _duration(picture.get("duration"))
-    video_duration = (max(0.0, starts["Video"]) + picture_duration
-                      if picture_duration is not None else format_duration)
-    audio_duration = _duration(audio.get("duration")) or format_duration or video_duration
-    if video_duration is None:
-        raise ValueError("Could not read the video duration")
-    if audio_duration is None:
-        raise ValueError("Could not read the selected audio duration")
+    video_duration, audio_duration = stream_durations(metadata, picture, audio, shift=shift)
     duration_difference = abs(video_duration - audio_duration)
     if duration_difference > 1.0:
         raise ValueError(
