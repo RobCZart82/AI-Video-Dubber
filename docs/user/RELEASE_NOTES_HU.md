@@ -28,6 +28,9 @@ eredetivel.
 - A külön mérnöki előzetes a vezetett csatlakoztatással külső, előkészített
   motorhoz kapcsolható.
 - A külön fejlesztői munkafolyamatban a felolvasás előtt átnézhetők a feliratok.
+- Az egyszerű mód az automatikus szinkron feliratait és ellenőrző jelentéseit is
+  elmentheti. A `narration-fallback.json` felsorolja az eredeti hangon maradt
+  időszakokat. Indítás előtt a fogaskerék menüben válassz új, privát mappát.
 
 ## Ismert korlátok
 
@@ -45,6 +48,7 @@ Ellenőrizd a tényleges kiadási címkét, a letölthető fájlokat és
 ellenőrzőösszegeket, a támogatott platformokat, a telepítési útmutatót és
 a licencértesítéseket a végleges csomagok alapján. A Windows-videófolyamat
 fizikai gépen még ellenőrizendő. Ellenőrizd a tényleges jelölt csomagjait és
-építési adatlapjait. A CI csomagolási próbája helyettesítő médiaeszközöket
-használ. Közzététel előtt a tiszta gépes feldolgozás és a hallgatás
+építési adatlapjait. A natív motor CI-próbája Windows alatt valódi
+médiaeszközökkel tesztel videót, a macOS-csomag elrendezési próbája helyettesítő
+eszközöket használ. Közzététel előtt a tiszta gépes feldolgozás és a hallgatás
 eredményét is át kell nézni.
