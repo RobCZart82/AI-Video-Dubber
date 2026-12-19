@@ -41,15 +41,68 @@ def silence_windows(path, excluded):
         return windows
 
 
+def adjacent_capacity(path, speech, protected):
+    """Measure contiguous silence without allocating a shared gap twice."""
+    with wave.open(str(path), "rb") as audio:
+        channels, width, rate, frames = audio.getparams()[:4]
+        if channels not in (1, 2) or width != 2 or rate < 1000 or not frames:
+            raise ValueError("Expected nonempty mono or stereo 16-bit PCM")
+        duration = frames * 1000 // rate
+
+        def capacity(edge, direction, boundary, cap):
+            distance = min(cap + 300, direction * (boundary - edge))
+            elapsed = 0
+            while elapsed + 100 <= distance:
+                a, b = sorted((edge + direction * elapsed, edge + direction * (elapsed + 100)))
+                first = a * rate // 1000
+                count = (b * rate + 999) // 1000 - first
+                audio.setpos(first)
+                pcm = audio.readframes(count)
+                if len(pcm) != count * channels * width:
+                    raise ValueError("Truncated PCM")
+                if pcm != bytes(len(pcm)):
+                    break
+                elapsed += 100
+            return max(0, elapsed - 300)
+
+        if any(a < 0 or a >= b or b > duration for a, b in [*speech, *protected]):
+            raise ValueError("Interval outside audio")
+        result = []
+        previous = 0
+        for i, (start, end) in enumerate(speech):
+            if start < previous:
+                raise ValueError("Speech must be ordered and non-overlapping")
+            left = previous
+            right = speech[i + 1][0] if i + 1 < len(speech) else duration
+            for a, b in protected:
+                if b <= start:
+                    left = max(left, b)
+                elif a >= end:
+                    right = min(right, a)
+                else:
+                    left, right = start, end
+                    break
+            before = capacity(start, -1, left, 2000)
+            after = capacity(end, 1, right, 5000)
+            if before or after:
+                result.append({"cue": i + 1, "before_ms": before, "after_ms": after})
+            previous = end + after
+        return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path, help="Aligned original PCM WAV starting at zero")
     parser.add_argument("speech", type=Path, help="Speech mask SRT")
     parser.add_argument("--protected", type=Path, help="Additional protected SRT")
+    parser.add_argument("--adjacent", action="store_true", help="Measure possible cue extensions")
     args = parser.parse_args()
-    masks = [args.speech] + ([args.protected] if args.protected else [])
-    excluded = [(a, b) for mask in masks for a, b, _ in read_intervals(mask)]
-    print(json.dumps({"digital_silence_ms": silence_windows(args.audio, excluded)}))
+    speech = [(a, b) for a, b, _ in read_intervals(args.speech)]
+    protected = [(a, b) for a, b, _ in read_intervals(args.protected)] if args.protected else []
+    report = {"digital_silence_ms": silence_windows(args.audio, speech + protected)}
+    if args.adjacent:
+        report["adjacent_capacity"] = adjacent_capacity(args.audio, speech, protected)
+    print(json.dumps(report))
 
 
 if __name__ == "__main__":
