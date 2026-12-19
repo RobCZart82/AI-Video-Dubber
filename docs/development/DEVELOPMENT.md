@@ -1456,3 +1456,23 @@ A védett szakaszok és a biztonsági távolságok változatlanok.
 egyik teljes mondat sem fért el. A küszöbök kísérletiek, egyes zenei hangok
 is átjuthatnak. A szűrő nem módosítja a narrációt. Következő lépés a kézzel
 megjelölt zajok, pengetések és lecsengések összehasonlítása a találatokkal.
+
+### 2026-12-20 — Független jelölések összevetése az időbővítéssel ([#193](https://github.com/RobCZart82/AI-Video-Dubber/pull/193))
+
+A #192 öt zöld ellenőrzéssel beolvadt. A csend és a halk zaj alapján javasolt
+időbővítések most külön értékelhetők kézzel jelölt, független SRT alapján.
+
+```sh
+python -m source.silence_audit original.wav target-hu.srt --screen-noise --reference listening.srt
+```
+
+A meghallgató a javaslatok ismerete nélkül jelölje a felhasználható részeket
+`safe`, a pengetést, lecsengést és a szándékos szünetet `protected` szöveggel.
+A bizonytalan részek maradjanak jelöletlenül. A referencia csak a mérés után
+kerül az értékelésbe. A jelentés külön összesíti a három kategóriát, és
+feliratonként megadja a védett részekkel való ütközés pontos időhatárait.
+
+19 célzott teszt sikerült. Három másodperc mesterséges csendnél mindkét
+módszer 1700 ms javaslatából 500 ms ütközést és 1200 ms ellenőrizetlen
+időt mértünk. A Testing7 és Testing8 független jelölése még hiányzik.
+A jelentés a lehetséges teljes bővítést vizsgálja, a narráció változatlan.
