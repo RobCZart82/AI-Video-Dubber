@@ -24,7 +24,7 @@ location and manifest before retrying.
 
 ## The source or output is rejected
 
-Choose an English MP4 with a mono or stereo audio track starting at zero.
+Choose an English MP4 with mono or stereo audio starting at zero or within 1 ms of the picture in the first second.
 If there are several tracks, select the intended English track. The picture
 and audio end times must be within one second. Use a new output filename and
 a writable folder with enough space. The original video is kept intact.

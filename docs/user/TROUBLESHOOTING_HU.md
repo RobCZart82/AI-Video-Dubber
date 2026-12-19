@@ -25,7 +25,7 @@ alapján vizsgáld meg a modell helyét és a jegyzéket, mielőtt újrapróbál
 
 ## A program elutasítja a bemenetet vagy a kimenetet
 
-Válassz nulláról induló mono vagy sztereó hangsávot tartalmazó angol MP4-et.
+Válassz mono vagy sztereó angol MP4-et. A hang induljon nulláról vagy a képpel együtt az első másodpercen belül (legfeljebb 1 ms eltéréssel).
 Több hangsáv esetén válaszd ki a megfelelő angolt. A kép és a hang vége
 legfeljebb egy másodperccel térhet el. Adj meg új kimeneti fájlnevet és
 írható, elegendő szabad hellyel rendelkező mappát. Az eredeti videó megmarad.

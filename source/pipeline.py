@@ -223,6 +223,18 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                       f"runtime-{runtime_fingerprint()}"))
     with tempfile.TemporaryDirectory(prefix="avd-", dir=output.parent) as folder:
         tmp = Path(folder)
+        if media.get("common_start"):
+            from .dub import ff
+            progress("Aligning common MP4 start without re-encoding")
+            aligned = tmp / "aligned.mp4"
+            ff("-copyts", "-itsoffset", -media["common_start"], "-i", video,
+               "-map", f"0:{media['picture_index']}", "-map", f"0:{audio_stream_index}",
+               "-c", "copy", aligned)
+            checked = inspect_media(aligned, output.parent, drafts_only=review_dir is not None)
+            if checked["common_start"] or checked["video_start_seconds"] > 0.001:
+                raise ValueError("Could not align the common MP4 start")
+            video = aligned
+            audio_stream_index = checked["audio_stream_index"]
         source, target = tmp / "source.srt", tmp / "target.srt"
         narration, bed = tmp / "voice.wav", tmp / "bed.wav"
         report = tmp / "fallback.json"
