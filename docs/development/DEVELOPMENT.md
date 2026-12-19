@@ -580,7 +580,7 @@ besorolását hallás alapján ellenőrizni kell. A 29. csoport 1,238× jelzett
 tempó mellett is kiesett, ezért a gyorsítás utáni tényleges hanghosszt is
 mérjük. A privát részletes napló és a feliratok helyben maradtak.
 
-### 2026-12-19 — Tagadás megőrzése és folytatási mentések
+### 2026-12-19 — Tagadás megőrzése és folytatási mentések ([#181](https://github.com/RobCZart82/AI-Video-Dubber/pull/181))
 
 A magyar rövidítő az előtte álló tagadószók esetén a mondathatárig
 meghagyja az érintett fordulatot. Mindkét auditpélda változatlan maradt.
