@@ -540,7 +540,7 @@ hangon maradt beszéd idejét és a meghallgatás eredményét. A korábbi prób
 
 ### 2026-12-19 — Kiadás előtti audit a Testing7 és Testing8 alapján
 
-A [részletes audit](AUDIT-2026-12-19.md) rögzíti a Testing8 eredeti hangon
+A [részletes audit](AUDIT-2026-12-19.md) ([#178](https://github.com/RobCZart82/AI-Video-Dubber/pull/178)) rögzíti a Testing8 eredeti hangon
 maradt idejét, két reprodukált rövidítési hibát, a felületi visszajelzés és
 a tárhelybecslés korlátait. A 348 helyi teszt mellett a két opcionális próba
 külön sikerült. A javítások, a meghallgatás és az ismételt tiszta telepítés
