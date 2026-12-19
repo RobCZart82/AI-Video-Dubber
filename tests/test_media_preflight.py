@@ -109,6 +109,15 @@ class MediaPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mono or stereo"):
             inspect_media(self.video, self.root)
 
+    def test_common_mp4_start_rounds_to_same_millisecond(self):
+        before = inspect_media(self.video, self.root, drafts_only=True)
+        self.metadata["streams"][0]["start_time"] = "0.041000"
+        self.metadata["streams"][1]["start_time"] = "0.040998"
+        after = inspect_media(self.video, self.root, drafts_only=True)
+        self.assertAlmostEqual(after["common_start"], 0.040998)
+        self.assertAlmostEqual(after["duration_seconds"], 10, places=4)
+        self.assertEqual(after["estimated_bytes"], before["estimated_bytes"] + self.video.stat().st_size)
+
     def test_rejects_nonzero_start(self):
         self.metadata["streams"][1]["start_time"] = "0.01"
         with self.assertRaisesRegex(ValueError, "zero-start audio"):

@@ -469,6 +469,17 @@ elrendezési próbáját. A jegyzetek továbbra is tervezetek. A helyi útmutat�
 és a PDF-ek ellenőrzése sikerült. A fizikai Windows-próba és a független
 meghallgatás továbbra is nyitott.
 
+2026-12-19 — Közös MP4-kezdőpont kezelése
+
+A 22,5 perces helyi mintán a kép 41,000 ms-nál, a hang 40,998 ms-nál
+indult. A korábbi ellenőrzés ezt elutasította. Az első másodpercen belüli
+közös kezdést legfeljebb 1 ms eltérésnél ideiglenes másolatban igazítjuk
+nullára, majd ellenőrizzük a sávokat. A tárhelybecslés számol a másolattal.
+A külön induló, késleltetett hang továbbra sem támogatott.
+A mintán mindkét kezdőpont nulla lett, az eredeti fájl érintetlen maradt.
+Az 50 célzott teszt és a két PDF ellenőrzése sikerült. A teljes szinkron
+meghallgatása és a fizikai Windows-próba nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

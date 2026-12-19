@@ -91,7 +91,11 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe",
         if not math.isfinite(start):
             raise ValueError(f"Could not read the {label.lower()} start time")
         starts[label] = start
-    if abs(starts["Audio"]) > 0.001:
+    shift = 0.0
+    if 0.001 < starts["Audio"] <= 1 and abs(starts["Video"] - starts["Audio"]) <= 0.001:
+        shift = starts["Audio"]
+        starts["Video"] -= shift
+    elif abs(starts["Audio"]) > 0.001:
         raise ValueError(f"Simple Mode requires zero-start audio (found {starts['Audio']:.3f} s)")
     # Some MP4s begin the first picture frame one frame after audio time zero.
     # Copying the picture preserves that offset while audio remains on its timeline.
@@ -100,6 +104,8 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe",
                          f"(found {starts['Video']:.3f} s)")
 
     format_duration = _duration((metadata.get("format") or {}).get("duration"))
+    if format_duration and shift:
+        format_duration -= shift
     picture_duration = _duration(picture.get("duration"))
     video_duration = (max(0.0, starts["Video"]) + picture_duration
                       if picture_duration is not None else format_duration)
@@ -129,6 +135,8 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe",
     output_bytes = video.stat().st_size
     estimated_bytes = (int(duration * 16000 * 2 * 2 + 4 * 1024 * 1024) if drafts_only else
                        int(source_pcm + separation_pcm + output_bytes * 1.1))
+    if shift:
+        estimated_bytes += output_bytes
     free_bytes = shutil.disk_usage(output_dir).free
     if free_bytes < estimated_bytes:
         raise ValueError(
@@ -138,6 +146,8 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe",
         )
 
     return {
+        "common_start": shift,
+        "picture_index": picture.get("index", 0),
         "duration_seconds": video_duration,
         "video_start_seconds": max(0.0, starts["Video"]),
         "audio_duration_seconds": audio_duration,
