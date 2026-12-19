@@ -557,6 +557,16 @@ A 349 helyi teszt és a külön modellpróba sikerült. A fejléc dátumát jav�
 Az exporthiba, a független meghallgatás, a fizikai Windows-próba és a
 terjesztési felülvizsgálat nyitott.
 
+### 2026-12-19 — Az időtartam egységes kezelése exportkor
+
+Az előellenőrzés és az export közös függvénnyel számolja a sávhosszakat.
+Hiányzó vagy `N/A` értéknél a konténer ideje használható. A kép kezdőeltérését
+a konténer hosszához nem adjuk hozzá újra. A videósáv és a hangsáv két-két
+szimulált metaadathibájával valódi FFmpeg-export készült, mindegyikben két
+hangsávval. A 350 helyi tesztből 348 sikerült, két opcionális modellpróba kimaradt.
+A hibás metaadatokat generált mintán helyettesítettük. A valós érintett fájlok
+gyakoriságát és a hangminőséget ez a próba nem méri.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

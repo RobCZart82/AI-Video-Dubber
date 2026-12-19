@@ -29,6 +29,21 @@ class MediaPreflightIntegrationTests(unittest.TestCase):
             ], check=True, capture_output=True)
             media = inspect_media(video, root)
             self.assertAlmostEqual(media["video_start_seconds"], 0.04, places=3)
+            from source.media_preflight import _probe
+            for index in (0, 1):
+                for value in (None, "N/A"):
+                    with self.subTest(stream=index, duration=value):
+                        metadata = _probe(video)
+                        stream = metadata["streams"][index]
+                        if value is None:
+                            stream.pop("duration", None)
+                        else:
+                            stream["duration"] = value
+                        result = root / f"fallback-{index}-{value is None}.mp4"
+                        with patch("source.media_preflight._probe", return_value=metadata):
+                            inspect_media(video, root)
+                            export(video, voice, result)
+                        self.assertEqual(len([t for t in probe(result) if t["codec_type"] == "audio"]), 2)
             export(video, voice, output)
             picture = next(s for s in probe(output) if s["codec_type"] == "video")
             self.assertAlmostEqual(float(picture["start_time"]), 0.04, places=3)
