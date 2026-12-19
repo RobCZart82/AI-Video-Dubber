@@ -1441,3 +1441,18 @@ csend. Egyik teljes mondat sem fért volna el így természetes tempóban.
 A szintézis változhat. Külön védelmi lista, teljes export és meghallgatás
 nélkül mértünk. A következő vizsgálat a halk háttérzaj és a védendő hangok
 elkülönítése. A mérés nem engedélyez automatikus időbővítést.
+
+### 2026-12-19 — Halk háttérzaj vizsgálata ([#192](https://github.com/RobCZart82/AI-Video-Dubber/pull/192))
+
+A #191 öt zöld ellenőrzéssel beolvadt. A `source.silence_audit` előző
+parancsához adott `--screen-noise` külön jelentésben vizsgálja a 48 kHz-es
+hang halk, zajszerű szakaszait. A kísérleti szűrő csatornánként figyeli
+a csúcsértéket, a 10 ms-os részek előjelváltásait és energiáját.
+A védett szakaszok és a biztonsági távolságok változatlanok.
+
+17 célzott teszt sikerült. A mesterséges halk zaj átment, a jobb oldali
+440 Hz-es halk hang és a rövid csúcs fennakadt. A Testing8 előző mérésének
+116 kimaradt szakaszán mindkét módszer 3500 ms-ot talált, természetes tempóban
+egyik teljes mondat sem fért el. A küszöbök kísérletiek, egyes zenei hangok
+is átjuthatnak. A szűrő nem módosítja a narrációt. Következő lépés a kézzel
+megjelölt zajok, pengetések és lecsengések összehasonlítása a találatokkal.
