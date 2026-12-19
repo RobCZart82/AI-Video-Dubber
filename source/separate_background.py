@@ -5,6 +5,8 @@ import importlib.util
 import wave
 from pathlib import Path
 
+from .audio_preserve import read_pcm16
+
 SOURCE_SHA = "c6cd543c73c0cf0f8b55628dd3966aa0474ebb00d39d4ff3784c7f4e51b1aa1c"
 WEIGHTS_SHA = "9cecc071c9e58afda34d1a98609a1540f61320e718bafecc4c9c1c5e3ed20a0c"
 RATE = 44100
@@ -61,7 +63,7 @@ def separate_wav(source, destination, model, block_seconds=8, context_seconds=1)
             with torch.inference_mode():
                 for start, end, left, right in chunk_ranges(frames, block_seconds * RATE, context_seconds * RATE):
                     src.setpos(left)
-                    data = np.frombuffer(src.readframes(right-left), dtype="<i2")
+                    data = np.frombuffer(read_pcm16(src, right - left), dtype="<i2")
                     x = torch.from_numpy(data.reshape(-1, channels).T.astype(np.float32) / 32768)
                     # Largest STFT requires more than half its window.
                     if x.shape[-1] < 8192:

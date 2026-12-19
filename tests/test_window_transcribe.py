@@ -19,7 +19,7 @@ class WindowTests(unittest.TestCase):
         self.out = self.root / "out.srt"
         with wave.open(str(self.wav), "wb") as w:
             w.setparams((1, 2, 16000, 0, "NONE", ""))
-            w.writeframes(b"\x01\x00" * 48000)
+            w.writeframes(b"\x01\x00" * 64000)
 
     def invoke(self, windows, texts, report=None):
         lengths = []
@@ -34,6 +34,30 @@ class WindowTests(unittest.TestCase):
             transcribe_windows(self.wav, self.root / "model", self.root / "vad",
                                self.out, self.root, audit_report=report)
         return lengths
+
+    def test_retry_cannot_reuse_previous_window_text(self):
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", ""))
+            w.writeframes(bytes(16000 * 2 * 15))
+        replies = iter(["First.", "", None])
+
+        def recognize(args, **kwargs):
+            reply = next(replies)
+            if reply is not None:
+                suffix = ".srt" if "-osrt" in args else ".txt"
+                Path(args[args.index("-of") + 1] + suffix).write_text(reply)
+
+        with patch("source.window_transcribe.detect", return_value=[(0, 1000), (1500, 14500)]), \
+                patch("source.window_transcribe.subprocess.run", side_effect=recognize), \
+                self.assertRaisesRegex(ValueError, "Whisper.*window 2"):
+            transcribe_windows(self.wav, "model", "vad", self.out, self.root)
+        self.assertFalse(self.out.exists())
+
+    def test_truncated_window_stops_before_recognition(self):
+        self.wav.write_bytes(self.wav.read_bytes()[:-2])
+        with self.assertRaisesRegex(ValueError, "Truncated PCM"):
+            self.invoke([(3000, 4000)], ["unexpected"])
+        self.assertFalse(self.out.exists())
 
     def test_windows_preserve_gaps(self):
         lengths = self.invoke([(100, 500), (1200, 1600), (2000, 2500)],

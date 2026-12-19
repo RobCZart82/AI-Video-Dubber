@@ -603,6 +603,22 @@ A szimmetrikus átmenetből hallható kattanást nem igazoltunk. A WAV-célfájl
 a takarítás már nyilvántartja. A CSV előtti tabulátort és kocsivisszát a
 meglévő ellenőrzés figyelembe veszi.
 
+### 2026-12-19 — A régi átirat és a csonka hangblokkok kizárása
+
+A v5 javaslat 12.1 és 13.2 pontját ellenőriztük. A rövid ablak TXT-je
+korábban megmaradhatott, amikor egy hosszú ablak üres SRT-je után a Whisper
+újrapróbálkozása nem írt új TXT-t. A két ablakra azonos mondat kerülhetett.
+Most minden kísérlet előtt a ténylegesen várt fájlt töröljük az ideiglenes
+mappából. Hiányzó eredménynél a feldolgozás jelzi az ablakot és a próbálkozást.
+Az üres fájl továbbra is a felismerés újrapróbálási szabályát követi.
+
+A felismertetés és az MRX közös ellenőrzéssel utasítja el a hiányos PCM-blokkot.
+A 13.1 szerinti 16 kHz-es mono, 16 bites ellenőrzést a beszéddetektor már végzi.
+A régi átirat és a csonka beszédablak tesztje a módosítás előtt elbukott.
+A javítás után a sztereó blokk próbájával együtt 356 tesztből 355 sikerült,
+egy opcionális próba kimaradt. A Whisper kimenethiányát szimuláltuk, a hiba
+valós gyakoriságát és a hangminőség változását nem mértük.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

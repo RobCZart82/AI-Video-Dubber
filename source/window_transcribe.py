@@ -6,6 +6,7 @@ import subprocess
 import wave
 from pathlib import Path
 
+from .audio_preserve import read_pcm16
 from .speech_mask import detect, stamp
 
 
@@ -47,26 +48,25 @@ def transcribe_windows(wav, model, vad_model, destination, tmp, audit_report=Non
             prefix = tmp / "speech-window"
             timed = end - start > 12000
             options = ["-osrt", "-ml", "180", "-sow"] if timed else ["-nt", "-otxt"]
-            text_path = prefix.with_suffix(".srt" if timed else ".txt")
-            if text_path.exists():
-                text_path.unlink()
             with wave.open(str(clip), "wb") as audio:
                 audio.setparams(source.getparams())
                 source.setpos(start * 16)
-                audio.writeframes(source.readframes((end - start) * 16))
+                audio.writeframes(read_pcm16(source, (end - start) * 16))
             parts = []
             music = False
             attempts = 0
             for attempt in range(2):
                 attempts += 1
-                if text_path.exists():
-                    text_path.unlink()
                 retry_as_unit = attempt > 0 or not timed
                 command_options = (["-nt", "-otxt"] if retry_as_unit else options)
                 output_path = prefix.with_suffix(".txt" if retry_as_unit else ".srt")
+                output_path.unlink(missing_ok=True)
                 subprocess.run(["whisper-cli", "-m", str(Path(model).resolve()),
                                 "-l", "en", *command_options, "-of", str(prefix),
                                 "-f", str(clip)], check=True)
+                if not output_path.is_file():
+                    raise ValueError(f"Whisper produced no {output_path.suffix} file for window {i} "
+                                     f"on attempt {attempts}")
                 raw = output_path.read_text(encoding="utf-8-sig").strip()
                 try:
                     parts = cues(raw) if not retry_as_unit and raw else [
