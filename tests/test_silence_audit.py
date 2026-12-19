@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import wave
 
-from source.silence_audit import adjacent_capacity, silence_windows
+from source.silence_audit import adjacent_capacity, assess_fit, silence_windows
 
 
 class SilenceAuditTests(unittest.TestCase):
@@ -62,3 +62,20 @@ class SilenceAuditTests(unittest.TestCase):
         data[1000 * 4] = 1
         self.write(data)
         self.assertEqual(adjacent_capacity(self.path, [(0, 1000)], []), [])
+
+    def test_fit_prefers_later_end_and_rounds_partial_ms_up(self):
+        slots = [(0, 20000), (30000, 31000)]
+        room = [{"cue": 1, "before_ms": 0, "after_ms": 5000},
+                {"cue": 2, "before_ms": 200, "after_ms": 100}]
+        details = [{"start_ms": 0, "end_ms": 20000, "full_frames_48k": 25000 * 48},
+                   {"start_ms": 30000, "end_ms": 31000, "full_frames_48k": 1300 * 48 + 1}]
+        self.assertEqual(assess_fit(slots, room, details), [
+            {"cue": 1, "needed_ms": 5000, "after_ms": 5000, "before_ms": 0, "shortfall_ms": 0},
+            {"cue": 2, "needed_ms": 301, "after_ms": 100, "before_ms": 200, "shortfall_ms": 1},
+        ])
+
+    def test_fit_rejects_stale_or_unmeasured_cues(self):
+        for item in [{"start_ms": 0, "end_ms": 100},
+                     {"start_ms": 0, "end_ms": 101, "full_frames_48k": 5000}]:
+            with self.assertRaises(ValueError):
+                assess_fit([(0, 100)], [], [item])
