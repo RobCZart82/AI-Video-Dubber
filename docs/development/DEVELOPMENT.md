@@ -441,7 +441,7 @@ Ez a telepített motor parancssori próbája. A felület teljes videós menete,
 tiszta gépes telepítés, offline újrafuttatás, frissítés és eltávolítás továbbra
 is ellenőrizendő. A fizikai Windows-próba és a terjesztési felülvizsgálat nyitott.
 
-2026-12-19 — Az automatikus szinkron lektori fájljainak megőrzése
+2026-12-19 — Az automatikus szinkron lektori fájljainak megőrzése ([#174](https://github.com/RobCZart82/AI-Video-Dubber/pull/174))
 
 A hosszú macOS-próbán 34 időszak maradt eredeti hangon. Az egyszerű mód
 fogaskerék menüjében most külön kérhető az adott futás angol és magyar
