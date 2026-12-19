@@ -538,6 +538,14 @@ a futásidőt, az erőforrásigényt, a sávellenőrzést, a jelzéseket, az ere
 hangon maradt beszéd idejét és a meghallgatás eredményét. A korábbi próbával
 összevetve külön döntsünk a működés és a hangminőség elfogadásáról.
 
+### 2026-12-19 — Kiadás előtti audit a Testing7 és Testing8 alapján
+
+A [részletes audit](AUDIT-2026-12-19.md) rögzíti a Testing8 eredeti hangon
+maradt idejét, két reprodukált rövidítési hibát, a felületi visszajelzés és
+a tárhelybecslés korlátait. A 348 helyi teszt mellett a két opcionális próba
+külön sikerült. A javítások, a meghallgatás és az ismételt tiszta telepítés
+nyitottak. Ez a változtatás csak dokumentációt érint.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
