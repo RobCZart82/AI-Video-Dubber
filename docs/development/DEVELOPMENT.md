@@ -619,6 +619,19 @@ A javítás után a sztereó blokk próbájával együtt 356 tesztből 355 siker
 egy opcionális próba kimaradt. A Whisper kimenethiányát szimuláltuk, a hiba
 valós gyakoriságát és a hangminőség változását nem mértük.
 
+### 2026-12-19 — Időablakok ellenőrzése a közös kezdőpont igazítása után ([#183](https://github.com/RobCZart82/AI-Video-Dubber/pull/183))
+
+A #182 beolvadt az öt sikeres ellenőrzés után. A Testing7 igazított
+bemenetéből valódi Whisperrel 34 ablakból 33 kapott átiratot. Az angol
+SRT bájtra egyezett az alapméréssel.
+
+A v5 lista 6.3 pontjához a program az igazított hang végéhez is ellenőrzi
+a már beolvasott lektorált feliratokat és a védett bemutatókat. A két
+szimulált határesetben a hangsáv 3000 helyett 2999 ms hosszú lett.
+A program mindkét esetben a feldolgozási lépések előtt leállt, kimenet nélkül.
+357 helyi tesztből 355 sikerült, két opcionális modellpróba kimaradt.
+Valós hangon az eltérés gyakoriságát nem mértük.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

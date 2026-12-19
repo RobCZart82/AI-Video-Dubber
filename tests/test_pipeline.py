@@ -11,6 +11,23 @@ from source.pipeline import (Cancelled, check_demonstration_overlap,
 
 
 class PipelineTests(unittest.TestCase):
+    def test_alignment_rechecks_reviewed_and_protected_endpoints(self):
+        from source.media_preflight import inspect_media
+        initial = dict(inspect_media(self.video, self.root), common_start=0.041, picture_index=0)
+        aligned = dict(initial, common_start=0, video_start_seconds=0, audio_duration_seconds=2.999)
+        srt = self.root / "end.srt"
+        srt.write_text("1\n00:00:02,000 --> 00:00:03,000\nTest\n")
+        for label, options in (("Reviewed", dict(reviewed_source=srt, reviewed_target=srt)),
+                               ("Protected", dict(protected_srt=srt))):
+            runner = Mock()
+            with self.subTest(label=label), patch("source.dub.ff"), \
+                    patch("source.media_preflight.inspect_media", side_effect=[initial, aligned]), \
+                    self.assertRaisesRegex(ValueError, label + ".*aligned audio"):
+                run_pipeline(self.video, self.assets, self.mrx, self.output, run=runner,
+                             progress=lambda _: None, **options)
+            runner.assert_not_called()
+            self.assertFalse(self.output.exists())
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
