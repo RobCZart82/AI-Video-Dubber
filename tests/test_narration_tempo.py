@@ -32,6 +32,21 @@ class TempoTests(unittest.TestCase):
             narrate(self.srt, self.root / "model", self.voice, self.root, max_tempo=cap)
             return ff
 
+    def test_overlong_pool_retries_once_without_moving_cues(self):
+        import json
+        self.srt.write_text("1\n00:00:00,000 --> 00:00:01,000\nOne\n\n"
+                            "2\n00:00:01,000 --> 00:00:02,000\nTwo\n")
+        report = self.root / "fallback.json"
+        long = b"\x01\x00" * 150000
+        short = b"\x02\x00" * 24000
+        with patch("source.dub.sp.run"), patch("source.dub.sp.check_output",
+                                              side_effect=[long, long, short]):
+            narrate(self.srt, self.root / "model", self.voice, self.root, share_time=True,
+                    protect_gaps=True, fallback_report=report, max_tempo=1.25)
+        self.assertEqual(json.loads(report.read_text()), [[0, 1000]])
+        with wave.open(str(self.voice)) as audio:
+            self.assertEqual(audio.readframes(72000), bytes(96000) + short)
+
     def test_strict_default(self):
         with self.assertRaisesRegex(ValueError, "required tempo"):
             self.synth(50000)

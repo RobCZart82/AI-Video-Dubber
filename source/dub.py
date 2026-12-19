@@ -2,6 +2,7 @@
 """AI Video Dubber 0.1.10-dev. Local narration and MP4 export."""
 
 import argparse
+from collections import deque
 import json
 import math
 import os
@@ -155,10 +156,13 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
     if protected_srt is not None:
         text = protected_srt.read_text(encoding="utf-8-sig")
         validate_protected(items, cues(text) if text.strip() else [])
+    original_items = items
     if share_time and speaker_manifest is None:
         items = pool_short_cues(items)
     models = speaker_models(items, model, speaker_manifest)
-    spoken = [narration_text(words) for _, _, words in items]
+    pending = deque(zip(items, models))
+    by_start = {start: i for i, (start, _, _) in enumerate(original_items)}
+    written = False
     # Keep one model and one scratch WAV per job, including compact retries.
     voice = active_model = None
 
@@ -185,23 +189,26 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
     with tempfile.TemporaryDirectory(dir=tmp) as scratch, wave.open(str(dest), "wb") as out:
         clip = Path(scratch) / "cue.wav"
         out.setparams((1, 2, 48000, 0, "NONE", ""))
-        for i, (start, end, words) in enumerate(items):
-            data = synthesize(spoken[i], models[i])
+        while pending:
+            (start, end, words), path = pending.popleft()
+            i = by_start[start]
+            spoken = narration_text(words)
+            data = synthesize(spoken, path)
             if not any(data):
                 raise ValueError(f"Silent cue {i + 1}")
             limit = (end - start) * 96
             if compact_hu and len(data) > limit:
                 from .narration_compact import compact_hungarian
                 candidate = narration_text(compact_hungarian(words))
-                if candidate != spoken[i]:
-                    alternate = synthesize(candidate, models[i])
+                if candidate != spoken:
+                    alternate = synthesize(candidate, path)
                     if any(alternate) and len(alternate) < len(data):
                         data = alternate
                         print(f"Cue {i + 1}: used shorter Hungarian phrasing", flush=True)
             original_start = start
             if adaptive and not protect_gaps and len(data) > limit:
                 # Take at most 300 ms on either side. Never cross another voice.
-                spare = items[i+1][0] - end if i+1 < len(items) else 0
+                spare = pending[0][0][0] - end if pending else 0
                 needed = math.ceil(len(data) / 96) - (end - start)
                 extra = min(300, spare, needed)
                 floor = max(math.ceil(out.tell() / 48), missed[-1][1] if missed else 0)
@@ -225,6 +232,14 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 if len(data) > limit:
                     if not adaptive:
                         raise ValueError(f"Shorten cue {i + 1} or extend its time window")
+                    if protect_gaps and original_items[i][1] < end:
+                        # Retry only the original touching cues, never another pooled group.
+                        stop = i + 1
+                        while original_items[stop - 1][1] < end:
+                            stop += 1
+                        print(f"Retrying cues {i + 1}-{stop} individually", flush=True)
+                        pending.extendleft((cue, path) for cue in reversed(original_items[i:stop]))
+                        continue
                     missed.append((original_start, end))
                     print(f"Cue {i+1}: original audio {original_start}-{end} ms ({ratio:.3f}x)", flush=True)
                     continue
@@ -235,8 +250,9 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 out.writeframesraw(bytes(count * 2))
                 gap -= count
             out.writeframesraw(data)
+            written = True
     if adaptive:
-        if len(missed) == len(items):
+        if not written:
             raise ValueError("No narration fits the available time")
         with fallback_report.open("x", encoding="utf-8") as report:
             json.dump(missed, report)

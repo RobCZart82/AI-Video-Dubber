@@ -646,6 +646,24 @@ nyelvet, a hosszú naplót és az új feladat előtti törlést. A 357 helyi
 próbából 355 sikerült, két opcionális modellpróba kimaradt. A két kézikönyv
 és PDF frissült, a PDF-ellenőrzés sikerült. A változás a hangot nem módosítja.
 
+### 2026-12-19 — Túl hosszú összevont narráció külön újrapróbálása ([#185](https://github.com/RobCZart82/AI-Video-Dubber/pull/185))
+
+A szünetvédett automatikus narráció az időkeretből kilógó összevont csoportot
+egyszer újrapróbálja az eredeti felirategységekre bontva. Csak az egyenként
+sem illeszthető időszakok maradnak eredeti hangon. A tempóhatár és az eredeti
+időablakok változatlanok. A regressziós próba a visszanyert mondat kezdését
+és a kimaradt első rész csendjét is ellenőrzi. 358 helyi próbából 356 sikerült,
+két opcionális modellpróba kimaradt.
+
+A mentett feliratokkal és a fejlesztői Imre modellel végzett narrációs
+próbán a Testing8 14 sikertelen csoportjából 8 felirategység, összesen
+30 másodpercnyi időablak fért be külön. Az adott futásban 117 szakasz,
+691 másodperc maradt eredeti hangon. A Testing7 során nem volt bontás,
+19 szakasz, 39,07 másodperc maradt ki. A szintézis futásonként változhat.
+A 30 másodperc az azonos futásban megmentett ablakok összege, a korábbi
+méréshez képesti javulás külön vizsgálandó. Teljes export és meghallgatás
+még szükséges. A privát feliratok és hangok helyben maradtak.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
