@@ -42,8 +42,12 @@ class TempoTests(unittest.TestCase):
         with patch("source.dub.sp.run"), patch("source.dub.sp.check_output",
                                               side_effect=[long, long, short]):
             narrate(self.srt, self.root / "model", self.voice, self.root, share_time=True,
-                    protect_gaps=True, fallback_report=report, max_tempo=1.25)
-        self.assertEqual(json.loads(report.read_text()), [[0, 1000]])
+                    protect_gaps=True, fallback_report=report, max_tempo=1.25, explain_fallbacks=True)
+        result = json.loads(report.read_text())
+        self.assertEqual(result["intervals"], [[0, 1000]])
+        self.assertEqual(result["details"], [{
+            "start_ms": 0, "end_ms": 1000, "required_tempo": 3.125,
+            "max_tempo": 1.25, "reason": "tempo_limit"}])
         with wave.open(str(self.voice)) as audio:
             self.assertEqual(audio.readframes(72000), bytes(96000) + short)
 

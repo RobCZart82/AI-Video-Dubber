@@ -145,11 +145,13 @@ def pool_short_cues(items):
 
 
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
-            compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None, protect_gaps=False):
+            compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None, protect_gaps=False,
+            explain_fallbacks=False):
     adaptive = fallback_report is not None
     if adaptive and (protected_srt is not None or speaker_manifest is not None):
         raise ValueError("Adaptive timing requires single voice without protected regions")
     missed = []
+    details = []
     if not math.isfinite(max_tempo) or not 1 <= max_tempo <= 2:
         raise ValueError("Maximum narration tempo must be between 1 and 2")
     items = cues(srt.read_text(encoding="utf-8-sig"))
@@ -241,6 +243,12 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                         pending.extendleft((cue, path) for cue in reversed(original_items[i:stop]))
                         continue
                     missed.append((original_start, end))
+                    if explain_fallbacks:
+                        details.append({
+                            "start_ms": original_start, "end_ms": end,
+                            "required_tempo": ratio, "max_tempo": max_tempo,
+                            "reason": "tempo_limit" if ratio > max_tempo else "still_too_long",
+                        })
                     print(f"Cue {i+1}: original audio {original_start}-{end} ms ({ratio:.3f}x)", flush=True)
                     continue
                 print(f"Cue {i + 1}: narration tempo {tempo:.2f}x")
@@ -255,7 +263,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
         if not written:
             raise ValueError("No narration fits the available time")
         with fallback_report.open("x", encoding="utf-8") as report:
-            json.dump(missed, report)
+            json.dump({"intervals": missed, "details": details} if explain_fallbacks else missed, report)
 
 
 def read_intervals(path):
@@ -442,6 +450,8 @@ def main():
         if name == "speak":
             p.add_argument("--fallback-report", type=Path,
                            help="Allow bounded timing shifts and list intervals requiring original audio")
+            p.add_argument("--explain-fallbacks", action="store_true",
+                           help="Include reasons and tempo ratios in the fallback report object")
             p.add_argument("--reuse-voice", action="store_true",
                            help="Keep the current Piper voice loaded between cues")
             p.add_argument("--protect-gaps", action="store_true",
@@ -520,7 +530,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad=whole_len={frames},atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = audio_track(probe(a.video), a.audio_stream_index)

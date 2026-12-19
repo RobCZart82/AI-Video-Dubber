@@ -418,6 +418,11 @@ The directory must be new. It is saved after narration, so it can remain if a
 later stage fails. Choose a new directory when resuming. This option cannot be
 combined with reviewed subtitles or `--prepare-review-dir`.
 
+For fresh narration, `narration_fallback_details` in `translation-review.json`
+lists the original audio intervals and required and maximum tempo ratios.
+`tempo_limit` means the required ratio exceeded the cap. `still_too_long`
+means the processed audio still exceeded its window after acceleration.
+
 ```sh
 python -m source.pipeline input.mp4 assets mrx output.mp4 \
   --save-review-dir review-files --resume
