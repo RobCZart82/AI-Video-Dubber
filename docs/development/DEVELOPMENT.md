@@ -1387,3 +1387,21 @@ formátuma változatlan. Mind a 49 célzott teszt sikerült, köztük a csoport
 bontása után megmaradó egyetlen kihagyás és a lektori mentés ellenőrzése.
 A korábbi mentésekből az ok nem állítható vissza. Új valós futás és független
 meghallgatás szükséges. A #186 öt sikeres ellenőrzéssel beolvadt.
+
+### 2026-12-19 — Digitális csend mérése ([#189](https://github.com/RobCZart82/AI-Video-Dubber/pull/189))
+
+A #188 koncepció első mérőeszköze az eredeti, nulláról induló, időben
+illesztett 16 bites PCM hangon vizsgálja a beszéd és a kézzel védett
+időszakok közötti réseket.
+
+```sh
+python -m source.silence_audit original.wav speech.srt --protected protected.srt
+```
+
+Csak a minden csatornán végig nulla értékű 100 ms-os blokkok számítanak
+csendnek. Mindkét szélen 300 ms tartalék marad. Tíz célzott teszt sikerült.
+A 45 másodperces mesterséges néma WAV-on az első 20 másodpercet beszédként,
+az utolsó 15-öt védettként jelölve a mérés 20 300–29 700 ms-ot adott.
+Egyetlen halk jobb oldali minta is megszakította a csendet a külön próbában.
+A mérés nem engedélyezi a narráció áthelyezését. A szándékos szünetek,
+a háttérzaj és a valós gitárhangok értékelése még nyitott.
