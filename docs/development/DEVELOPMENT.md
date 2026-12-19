@@ -469,7 +469,7 @@ elrendezési próbáját. A jegyzetek továbbra is tervezetek. A helyi útmutat�
 és a PDF-ek ellenőrzése sikerült. A fizikai Windows-próba és a független
 meghallgatás továbbra is nyitott.
 
-2026-12-19 — Közös MP4-kezdőpont kezelése
+2026-12-19 — Közös MP4-kezdőpont kezelése ([#176](https://github.com/RobCZart82/AI-Video-Dubber/pull/176))
 
 A 22,5 perces helyi mintán a kép 41,000 ms-nál, a hang 40,998 ms-nál
 indult. A korábbi ellenőrzés ezt elutasította. Az első másodpercen belüli
