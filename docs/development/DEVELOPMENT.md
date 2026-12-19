@@ -557,7 +557,7 @@ A 349 helyi teszt és a külön modellpróba sikerült. A fejléc dátumát jav�
 Az exporthiba, a független meghallgatás, a fizikai Windows-próba és a
 terjesztési felülvizsgálat nyitott.
 
-### 2026-12-19 — Az időtartam egységes kezelése exportkor
+### 2026-12-19 — Az időtartam egységes kezelése exportkor ([#180](https://github.com/RobCZart82/AI-Video-Dubber/pull/180))
 
 Az előellenőrzés és az export közös függvénnyel számolja a sávhosszakat.
 Hiányzó vagy `N/A` értéknél a konténer ideje használható. A kép kezdőeltérését
