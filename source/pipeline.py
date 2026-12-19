@@ -233,6 +233,14 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             checked = inspect_media(aligned, output.parent, drafts_only=review_dir is not None)
             if checked["common_start"] or checked["video_start_seconds"] > 0.001:
                 raise ValueError("Could not align the common MP4 start")
+            # Reuse the validated in-memory inputs, even if the files have changed.
+            if reviewed or protection:
+                from .dub import cues
+                end_ms = round(checked["audio_duration_seconds"] * 1000)
+                if reviewed and cues(reviewed[0])[-1][1] > end_ms:
+                    raise ValueError("Reviewed subtitles extend beyond the aligned audio")
+                if protection and protection[1] and protection[1][-1][1] > end_ms:
+                    raise ValueError("Protected demonstrations extend beyond the aligned audio")
             video = aligned
             audio_stream_index = checked["audio_stream_index"]
         source, target = tmp / "source.srt", tmp / "target.srt"
