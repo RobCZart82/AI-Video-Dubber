@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 
 def digest(path):
@@ -40,8 +41,9 @@ def runtime_fingerprint():
             runtime["executables"][name] = None
             continue
         try:
-            result = subprocess.run([executable, "--version"], capture_output=True,
-                                    text=True, timeout=10, check=False)
+            flag = "-version" if name in ("ffmpeg", "ffprobe") else "--version"
+            result = subprocess.run([executable, flag], capture_output=True,
+                                    encoding="utf-8", errors="replace", timeout=10, check=False)
             version = (result.stdout + "\n" + result.stderr).strip()[:4096]
             runtime["executables"][name] = {
                 "path": str(Path(executable).resolve()),
@@ -107,12 +109,13 @@ class Checkpoints:
             raise ValueError("Empty stage output")
         checksum = digest(target)
         saved = self.folder / checksum
-        staged = target.parent / "checkpoint.tmp"
-        transfer(target, staged)
-        staged.replace(saved)
-        self.files.append(saved)
-        staged.write_bytes(checksum.encode("ascii"))
-        staged.replace(self.folder / self.key)
+        with tempfile.TemporaryDirectory(dir=self.folder) as scratch:
+            staged = Path(scratch) / "checkpoint.tmp"
+            transfer(target, staged)
+            staged.replace(saved)
+            self.files.append(saved)
+            staged.write_bytes(checksum.encode("ascii"))
+            staged.replace(self.folder / self.key)
         self.advance(checksum)
 
     def cleanup(self):

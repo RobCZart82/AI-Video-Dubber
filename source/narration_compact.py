@@ -23,9 +23,14 @@ def compact_hungarian(text):
         return text
     if text == "Biztos vagyok benne, hogy őt szeretnétek a legjobb barátotoknak.":
         return "Biztos őt szeretnétek legjobb barátnak."
+    # Do not change the scope of a negated expression. Negation in the
+    # following clause is safe for the introductory phrase itself.
     result = text
     for source, target in EQUIVALENTS:
         def replacement(match):
+            if re.search(r"\b(?:nem|ne|sem|se|soha|dehogy)\b[^.!?;]*$",
+                         match.string[:match.start()], re.IGNORECASE):
+                return match.group()
             return target.capitalize() if match.group()[0].isupper() else target
         result = re.sub(r"(?<!\w)" + re.escape(source) + r"(?!\w)",
                         replacement, result, flags=re.IGNORECASE)

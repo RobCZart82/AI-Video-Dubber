@@ -9,6 +9,34 @@ from source.checkpoints import runtime_fingerprint
 
 
 class RuntimeFingerprintTests(unittest.TestCase):
+    def test_media_version_flags_and_decoding(self):
+        def run(args, **kwargs):
+            self.assertEqual(args[1], "-version")
+            self.assertEqual(kwargs["encoding"], "utf-8")
+            self.assertEqual(kwargs["errors"], "replace")
+            return SimpleNamespace(returncode=0, stdout="ok", stderr="")
+
+        with patch("source.checkpoints.shutil.which",
+                   side_effect=lambda n: n if n in ("ffmpeg", "ffprobe") else None), \
+                patch("source.checkpoints.subprocess.run", side_effect=run) as call:
+            runtime_fingerprint()
+            self.assertEqual(call.call_count, 2)
+
+    def test_stale_scratch_file_is_untouched(self):
+        from source.checkpoints import Checkpoints
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            stale = root / "checkpoint.tmp"
+            stale.write_bytes(b"keep")
+            target = root / "voice.wav"
+            cache = Checkpoints(root / "output.mp4", [])
+            self.assertFalse(cache.restore(target))
+            target.write_bytes(b"audio")
+            cache.save(target)
+            cache.cleanup()
+            self.assertFalse(cache.folder.exists())
+            self.assertEqual(stale.read_bytes(), b"keep")
+
     def test_tracks_python_package_and_tool_versions(self):
         package_versions = {"piper-tts": "1.0", "torch": "2.0", "transformers": "3.0",
                             "numpy": "1.0", "onnxruntime": "1.0"}
