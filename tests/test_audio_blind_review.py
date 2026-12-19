@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import random
 import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -46,6 +47,28 @@ class AudioBlindReviewTests(unittest.TestCase):
             prepare([(100, 400, "one"), (300, 500, "two")], self.media, self.folder, self.key)
         self.assertFalse(self.folder.exists())
         self.assertFalse(self.key.exists())
+
+    def test_timeout_removes_completed_and_partial_clips(self):
+        def run(command, **options):
+            if command[0] == "ffprobe":
+                self.assertEqual(options["encoding"], "utf-8")
+                info = {"streams": [{"index": 0, "codec_type": "audio",
+                                     "channels": 2, "duration": "1"}]}
+                return subprocess.CompletedProcess(command, 0, stdout=json.dumps(info))
+            self.assertEqual(options["timeout"], 61)
+            path = Path(command[-1])
+            if path.name == "001-A.wav":
+                write_wave(path, 500)
+                return subprocess.CompletedProcess(command, 0)
+            path.write_bytes(b"partial")
+            raise subprocess.TimeoutExpired(command, options["timeout"])
+
+        with patch("source.audio_blind_review.subprocess.run", side_effect=run):
+            with self.assertRaises(subprocess.TimeoutExpired):
+                prepare([(0, 1000, "one")], self.media, self.folder, self.key)
+        self.assertFalse(self.folder.exists())
+        self.assertFalse(self.key.exists())
+        self.assertTrue(all(path.is_file() for path, _ in self.media.values()))
 
     def test_failed_extraction_removes_only_generated_files(self):
         def fail(_path, _index, _start, _end, destination):

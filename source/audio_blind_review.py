@@ -27,7 +27,7 @@ def inspect_audio(path, index, end_ms):
         raise ValueError(f"Missing media: {path}")
     result = subprocess.run(
         ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],
-        capture_output=True, text=True, check=True, timeout=30,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=True, timeout=30,
     )
     info = json.loads(result.stdout)
     stream = next((s for s in info["streams"] if s["index"] == index
@@ -55,7 +55,7 @@ def extract(path, index, start, end, output):
         ["ffmpeg", "-nostdin", "-v", "error", "-n", "-ss", seconds(start), "-i", str(path),
          "-t", seconds(end - start), "-map", f"0:{index}",
          "-map_metadata", "-1", "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", str(output)],
-        check=True, capture_output=True,
+        check=True, capture_output=True, timeout=60 + (end - start) / 1000,
     )
     with wave.open(str(output), "rb") as clip:
         if (clip.getnchannels(), clip.getsampwidth(), clip.getframerate()) != (2, 2, 48000):
