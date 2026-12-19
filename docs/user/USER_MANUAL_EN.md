@@ -125,7 +125,9 @@ that interval clear before retrying. The original sound is preserved in the gap.
 
 Simple Mode protects pauses between speech segments. It can shorten wording
 and speed up speech by up to 25%. If a passage still does not fit,
-you hear the original audio there. Processing stops if no passage fits.
+you hear the original audio there. The final summary shows the total duration
+of these intervals and their percentage of Hungarian subtitle time, excluding
+gaps between subtitles. Processing stops if no passage fits.
 Faint English behind Hungarian speech can also come from imperfect separation.
 
 A small music glossary uses nearby speech for some expressions. For example,

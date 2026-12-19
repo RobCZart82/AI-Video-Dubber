@@ -348,6 +348,10 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 if missed:
                     mask = tmp / "remaining.srt"
                     fallback_mask(target, missed, mask, progress)
+                    from .dub import cues
+                    retained_ms = sum(b - a for a, b in missed)
+                    subtitle_ms = sum(b - a for a, b, _ in cues(target.read_text(encoding="utf-8-sig")))
+                    progress(f"AVD_RETAINED_MS {retained_ms}/{subtitle_ms}")
                     steps[-1] = tuple(mask if arg == source else arg for arg in steps[-1])
                     # A cached WAV alone would lose the fallback intervals on resume.
                     artifact = None

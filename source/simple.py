@@ -309,6 +309,7 @@ class SimpleWindow(QWidget):
         self.cancel_dir = None
         self.stop_requested = False
         self.original_times = []
+        self.retained_summary = None
         self.missed_windows = []
         self.review_warnings = []
         self.stage = 0
@@ -503,6 +504,15 @@ class SimpleWindow(QWidget):
         if self.state == "done" and self.original_times:
             label = "Eredeti hang maradt" if hu else "Original audio retained"
             self.status.setText(f"{label} ({len(self.original_times)}) · {self.original_times[0].split(',')[0]}")
+            if self.retained_summary:
+                retained, total = self.retained_summary
+                duration = f"{retained / 1000:.3f}".rstrip("0").rstrip(".")
+                percent = f"{100 * retained / total:.2f}"
+                if hu:
+                    detail = f"{duration} mp · feliratozott időből {percent}%".replace(".", ",")
+                else:
+                    detail = f"{duration} s · {percent}% of subtitled time"
+                self.status.setText(f"{self.status.text()}\n{detail}")
         if self.state in ("done", "failed") and self.missed_windows:
             first = self.missed_windows[0][1].split(",")[0]
             self.status.setText(f"{self.status.text()}\n{self.tr_key('recognition_review')} "
@@ -1001,6 +1011,7 @@ class SimpleWindow(QWidget):
 
     def reset_log(self):
         self.original_times.clear()
+        self.retained_summary = None
         self.missed_windows.clear()
         self.review_warnings.clear()
         self.log.clear()
@@ -1031,6 +1042,11 @@ class SimpleWindow(QWidget):
         for line in lines:
             if line.rstrip("\r") == "AVD_REVIEW_SAVED" and self.state == "running":
                 self.saved_review_ready = bool(self.save_review_folder and self.save_review_folder.is_dir())
+            summary = re.fullmatch(r"AVD_RETAINED_MS (\d{1,15})/(\d{1,15})\r?", line)
+            if summary and self.state == "running":
+                retained, total = map(int, summary.groups())
+                if 0 < retained <= total:
+                    self.retained_summary = retained, total
             coverage = re.fullmatch(
                 r"AVD_COVERAGE (recognized|translated) (\d+)/(\d+) ms \(([\d.]+)%\)\r?", line)
             if coverage:

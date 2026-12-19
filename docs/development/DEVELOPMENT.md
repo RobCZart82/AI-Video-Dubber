@@ -632,6 +632,20 @@ A program mindkét esetben a feldolgozási lépések előtt leállt, kimenet né
 357 helyi tesztből 355 sikerült, két opcionális modellpróba kimaradt.
 Valós hangon az eltérés gyakoriságát nem mértük.
 
+### 2026-12-19 — Az eredeti hangon maradt szakaszok összideje
+
+Sikeres export után az egyszerű mód a darabszám és első időpont mellett
+az eredeti hangon hagyott szakaszok összidejét és a magyar feliratozott
+időhöz viszonyított arányát is jelzi. A nevező a magyar feliratok időtartamának
+összege, a köztük lévő szünetek nélkül. Ez az időarány a narrációból kimaradt
+ablakokat méri. A ténylegesen hallható angol beszéd hossza, az áthallás és
+a fel nem ismert beszéd külön vizsgálandó.
+
+A tesztek ellenőrzik az időösszeget, a darabokban érkező jelzést, a két
+nyelvet, a hosszú naplót és az új feladat előtti törlést. A 357 helyi
+próbából 355 sikerült, két opcionális modellpróba kimaradt. A két kézikönyv
+és PDF frissült, a PDF-ellenőrzés sikerült. A változás a hangot nem módosítja.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

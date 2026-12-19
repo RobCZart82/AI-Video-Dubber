@@ -132,7 +132,9 @@ eredeti hang marad.
 
 Az egyszerű mód megőrzi a beszédszakaszok közötti szüneteket. Rövidebb
 megfogalmazást próbálhat ki, és legfeljebb 25%-kal gyorsíthatja a beszédet.
-Ha a mondat így sem fér el, ott az eredeti hang marad.
+Ha a mondat így sem fér el, ott az eredeti hang marad. A végén a program
+megmutatja ezeknek a szakaszoknak az összidejét és arányát a magyar feliratok
+teljes idejéhez képest. Az arányba a feliratok közötti szünetek nem számítanak bele.
 Ha egyetlen rész sem fér el, a feldolgozás leáll. A halk angol áthallás
 ettől különböző jelenség, amelyet a háttérhang szétválasztása okozhat.
 
