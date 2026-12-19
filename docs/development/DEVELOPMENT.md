@@ -406,7 +406,7 @@ hét napig elérhető lehet a repository olvasóinak, ezért előbb a tényleges
 összetevők terjesztési feltételeit kell áttekinteni. A macOS CI-mintaeszközös
 csomagját nem tölti fel. A kézi feltöltést még nem futtattuk.
 
-2026-12-19 — AI-modellek helyének dokumentálása
+2026-12-19 — AI-modellek helyének dokumentálása ([#172](https://github.com/RobCZart82/AI-Video-Dubber/pull/172))
 
 A magyar és angol kézikönyv megadja a beépített változat macOS és Windows
 felhasználói adatkönyvtárát, a megnyitás módját, valamint az `assets` és `mrx`
