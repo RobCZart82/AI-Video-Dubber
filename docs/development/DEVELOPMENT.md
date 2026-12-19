@@ -1328,3 +1328,12 @@ feldolgozási visszajelzése a teljes, akár a gördülő naplónál hosszabb
 A PR regressziós teszteket tartalmaz. Ez a naplóbejegyzés nem helyettesíti a
 tiszta telepítésen és teljes videókon végzett kézi próbát; ezek továbbra is
 nyitottak.
+
+### 2026-12-19 — A vak meghallgatás hangmintáinak időkorlátja ([#186](https://github.com/RobCZart82/AI-Video-Dubber/pull/186))
+
+Az FFmpeg egy részlet kivágására a részlet hosszán felül 60 másodpercet kap.
+Az FFprobe JSON-kimenetét a rendszer kódlapjától függetlenül UTF-8-ként olvassuk.
+Mind a hat célzott teszt sikerült, köztük a valódi médiaeszközökkel végzett próbák.
+A második mintánál szimulált időtúllépés után sem az elkészült, sem a félkész
+WAV nem maradt hátra, a források megmaradtak. A fizikai Windows-próba és a
+független meghallgatás még hátravan. A #185 mind az öt ellenőrzés után beolvadt.
