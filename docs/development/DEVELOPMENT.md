@@ -416,7 +416,7 @@ program neve és a Qt helyválasztása alapján várható, fizikai gépen még n
 ellenőrzött. A két PDF-et újrageneráltuk. A teljes videós folyamatot és a
 független meghallgatást a képek nem igazolják.
 
-2026-12-19 — Telepített macOS-jelölt hosszú videós próbája
+2026-12-19 — Telepített macOS-jelölt hosszú videós próbája ([#173](https://github.com/RobCZart82/AI-Video-Dubber/pull/173))
 
 A felhasználó által telepített Apple Silicon jelöltben az alkalmazás, a
 feldolgozó és az FFmpeg futtatható állománya egyezett a helyi
