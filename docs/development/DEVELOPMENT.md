@@ -482,7 +482,7 @@ meghallgatása és a fizikai Windows-próba nyitott.
 
 ### 2026-12-19 — Testing7 · Tiszta újratelepítés utáni macOS-próba
 
-**Eredmény:** a felületről indított feldolgozás és a két hangsávos export sikerült.
+A [#177-es tesztjegyzőkönyv](https://github.com/RobCZart82/AI-Video-Dubber/pull/177) szerint a felületről indított feldolgozás és a két hangsávos export sikerült.
 A szinkron minőségének elfogadása nyitott. Az ismételt tiszta telepítés és próba
 az alábbi fejlesztések és ellenőrzések lezárása után következik.
 
