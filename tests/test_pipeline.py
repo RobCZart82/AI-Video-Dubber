@@ -157,6 +157,7 @@ class PipelineTests(unittest.TestCase):
         report = review_files(folder / "source-en-grouped.srt", folder / "target-hu.srt",
                               narration_fallbacks=json.loads((folder / "narration-fallback.json").read_text()))
         self.assertEqual(report["narration_fallbacks"][0]["target_cues"][0]["text"], "Szia.")
+        self.assertIn("AVD_RETAINED_MS 900/1900", messages)
         self.assertIn("AVD_REVIEW_SAVED", messages)
         self.assertTrue(self.output.is_file())
 

@@ -37,13 +37,21 @@ class DetailsTests(unittest.TestCase):
         window = SimpleWindow()
         window.state = "running"
         rows = [f"AVD_ORIGINAL {i:02}:00:00,100 - {i:02}:00:01,200" for i in range(510)]
+        window.consume_output("AVD_RETAINED_MS 561000/")
+        window.consume_output("1122000\r\n")
         window.consume_output("AVD_ORI")
         window.consume_output("\r\n".join(rows)[7:] + "\r\n" + "Separated\n" * 501)
         window.output = Path(__file__)
         window.finished(0, QProcess.ExitStatus.NormalExit)
         self.assertEqual(window.log.toPlainText().splitlines()[-510:], rows)
         self.assertIn("(510)", window.status.text())
+        for lang, expected in (("hu", "561 mp · feliratozott időből 50,00%"),
+                               ("en", "561 s · 50.00% of subtitled time")):
+            window.lang = lang
+            window.refresh()
+            self.assertIn(expected, window.status.text())
         window.reset_log()
+        self.assertIsNone(window.retained_summary)
         self.assertFalse(window.original_times)
         self.assertEqual(window.log.maximumBlockCount(), 500)
         window.close()
