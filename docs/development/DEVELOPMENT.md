@@ -603,7 +603,7 @@ A szimmetrikus átmenetből hallható kattanást nem igazoltunk. A WAV-célfájl
 a takarítás már nyilvántartja. A CSV előtti tabulátort és kocsivisszát a
 meglévő ellenőrzés figyelembe veszi.
 
-### 2026-12-19 — A régi átirat és a csonka hangblokkok kizárása
+### 2026-12-19 — A régi átirat és a csonka hangblokkok kizárása ([#182](https://github.com/RobCZart82/AI-Video-Dubber/pull/182))
 
 A v5 javaslat 12.1 és 13.2 pontját ellenőriztük. A rövid ablak TXT-je
 korábban megmaradhatott, amikor egy hosszú ablak üres SRT-je után a Whisper
