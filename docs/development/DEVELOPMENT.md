@@ -480,6 +480,64 @@ A mintán mindkét kezdőpont nulla lett, az eredeti fájl érintetlen maradt.
 Az 50 célzott teszt és a két PDF ellenőrzése sikerült. A teljes szinkron
 meghallgatása és a fizikai Windows-próba nyitott.
 
+### 2026-12-19 — Testing7 · Tiszta újratelepítés utáni macOS-próba
+
+**Eredmény:** a felületről indított feldolgozás és a két hangsávos export sikerült.
+A szinkron minőségének elfogadása nyitott. Az ismételt tiszta telepítés és próba
+az alábbi fejlesztések és ellenőrzések lezárása után következik.
+
+**Környezet és menet.** Apple Silicon, macOS, helyi `0.1.0-beta.1` jelölt,
+`81e5f73` ([#176](https://github.com/RobCZart82/AI-Video-Dubber/pull/176)).
+Az AppCleaner használata után az ellenőrzött helyeken a korábbi alkalmazások,
+modellmappa, beállítások és telepítési nyugták már nem voltak jelen.
+A felhasználó ugyanazon a Macen újratelepítette a programot, majd az egyszerű
+módban automatikus angol → magyar szinkront készített egy kb. 5 perc 21 másodperces
+gitáros oktatóvideóból. A minta helyi azonosítója Testing7 / jobbkéztechnika.
+A képernyőkép és a médiafájlok helyben maradnak.
+
+| Vizsgálat | Megfigyelés |
+|---|---|
+| Közös kezdőpont | A kép 16,000 ms-nál, a hang 16,009 ms-nál indult. A kimenetben mindkettő nulláról indul. A korábbi elutasítás ezen a mintán megszűnt. |
+| Kép és eredeti hang | A H.264 kép és az eredeti AAC hang kódolt adatainak SHA-256 értéke sávonként egyezett. A magyar AAC az alapértelmezett, az angol választható. |
+| Időzítés | A kimeneti kép hossza 320,587 s, az angol hangé 320,691 s, a magyaré 320,686 s. A hallható illeszkedést még ellenőrizni kell. |
+| Felületi összesítés | 17 eredeti hangon maradt szakasz (első 00:00:01), 1 ellenőrizendő felismerés (00:01:27), 5 fordítási jelzés (első 00:00:01). |
+| Gyorsítás | A képen látható Whisper-futás CPU/BLAS hátteret jelzett. A GPU-használat és a futásidő külön mérendő. |
+
+A jelzések száma nem igazolja ugyanennyi fordítási hiba vagy kimaradt mondat
+meglétét. A tesztmappában nem találtunk mentett `narration-fallback.json` fájlt,
+ezért a 17 szakasz összideje és pontos oka ebből a futásból nem ismert.
+
+#### Teendők az újratelepítés előtt
+
+- [ ] Ugyanezen a bemeneten, mentett lektori fájlokkal készítsünk összehasonlítási alapot.
+  Az új mérés adatait külön rögzítsük. Az eredeti hangon maradó részeknél különítsük
+  el a beszédet a gitárbemutatótól, mérjük a darabszámot és az összidőt.
+- [ ] Javítsuk a túl hosszú magyar mondatok időzítését és jelentéshű rövidítését.
+  Csökkenjen az angolul maradó beszéd mondatvégek levágása, túlzott gyorsítás
+  és a gitárbemutatókra nyúló narráció nélkül.
+- [ ] Hallgassuk vissza a 00:01:27 körüli részt, ellenőrizzük az öt fordítási
+  jelzést, a gitáros szakkifejezéseket és a magyar szöveg természetességét.
+  A megerősített hibákhoz készüljön javítás és regressziós próba.
+- [ ] Az [A/B értékelőlapon](AUDIO_REVIEW_TEMPLATE.md) időpontokkal rögzítsük
+  az angol beszéd áthallását, a gitárhangok megőrzését és az átmeneteket.
+  A feltárt hibákat javítsuk, majd ugyanazon részleteken mérjük vissza.
+- [ ] Vizsgáljuk meg a csomagolt Whisper Apple Silicon gyorsítását.
+  Azonos modellel és bemenettel mérjük a CPU és az elérhető Metal-változat
+  futásidejét és felismerési eltéréseit. Rögzítsük a döntést és a korlátokat.
+
+#### Következő tiszta telepítés és ismételt próba
+
+A fenti feladatok lezárása és a javítások zöld ellenőrzésekkel történő
+beolvasztása után építsünk új jelöltet. A korábbi eredményt őrizzük meg.
+A [platformpróba](PLATFORM_REVIEW_TEMPLATE.md) szerint távolítsuk el a régi
+alkalmazást, ellenőrizzük a beállítások és modellek helyét, majd telepítsünk
+újra és készítsük elő a modelleket. Az eredeti Testing7 videót ugyanezzel
+a hangsávval, új kimeneti névvel és bekapcsolt lektori mentéssel futtassuk
+a felületről. Ismételjük meg offline is. Rögzítsük a verziót, a commitot,
+a futásidőt, az erőforrásigényt, a sávellenőrzést, a jelzéseket, az eredeti
+hangon maradt beszéd idejét és a meghallgatás eredményét. A korábbi próbával
+összevetve külön döntsünk a működés és a hangminőség elfogadásáról.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
