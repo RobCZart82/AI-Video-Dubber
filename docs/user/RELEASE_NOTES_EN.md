@@ -25,6 +25,9 @@ the default in the current export; use your player’s audio menu to compare.
 - The separate engineering preview can connect to an externally prepared engine
   through the guided connection dialog.
 - A separate developer workflow supports reviewing subtitles before narration.
+- Simple Mode can save the subtitles and review reports from an automatic dub.
+  The saved `narration-fallback.json` lists intervals left in the original audio.
+  Choose a new private folder from the gear menu before starting.
 
 ## Known limitations
 
@@ -40,6 +43,7 @@ Listen to the result and compare it with the original before sharing it.
 Confirm the actual release tag, downloadable files and checksums, supported
 platforms, installation instructions and license notices against the final
 artifacts. The Windows video workflow still needs a physical-machine test.
-Check the actual candidate packages and their build records. The packaging
-tests use media-tool fixtures in CI. Complete clean-machine processing and
-listening results still need review before publication.
+Check the actual candidate packages and their build records. The native worker
+CI uses real media tools for its Windows video test and fixtures for the macOS
+bundle layout test. Complete clean-machine processing and listening results
+still need review before publication.

@@ -443,6 +443,7 @@ is ellenőrizendő. A fizikai Windows-próba és a terjesztési felülvizsgálat
 
 2026-12-19 — Az automatikus szinkron lektori fájljainak megőrzése ([#174](https://github.com/RobCZart82/AI-Video-Dubber/pull/174))
 
+A PR mind az öt GitHub-ellenőrzéssel zölden beolvadt a `2a6a55f` commitban.
 A hosszú macOS-próbán 34 időszak maradt eredeti hangon. Az egyszerű mód
 fogaskerék menüjében most külön kérhető az adott futás angol és magyar
 feliratainak, ellenőrző jelentéseinek és az eredeti hangon maradt időszakoknak
@@ -458,6 +459,15 @@ A hangpróba felületi tesztjét elkülönített beállításokkal futtatjuk, í
 felhasználói modellútvonal nem nyit meg mentési párbeszédablakot. A két kézikönyv
 és PDF frissült. A próbaanyag helyben maradt. Független meghallgatás, fizikai
 Windows-próba és terjesztési felülvizsgálat továbbra is szükséges.
+
+2026-12-19 — Kiadási jegyzetek és CI-próbák pontosítása
+
+Az angol és magyar jegyzettervezet most jelzi az automatikus szinkron
+lektori fájljainak mentését. A csomagolási próba leírása külön kezeli a
+Windows valós médiaeszközös videópróbáját és a macOS helyettesítő eszközös
+elrendezési próbáját. A jegyzetek továbbra is tervezetek. A helyi útmutatótesztek
+és a PDF-ek ellenőrzése sikerült. A fizikai Windows-próba és a független
+meghallgatás továbbra is nyitott.
 
 ## Következő mérföldkövek
 
