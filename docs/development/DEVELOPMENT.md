@@ -2,7 +2,7 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
-## Hol tartunk 2026. december 18-án?
+## Hol tartunk 2026. december 19-én?
 
 **0.1.10-dev · fejlesztői előzetes.** Az Apple Silicon és Windows x64 előzetes külön előkészített motorhoz csatlakozhat. Az opcionális kiadási jelölt a feldolgozót és a médiaeszközöket is tartalmazza; a modelleket első indításkor kell előkészíteni. A natív CI telepítési és indítási próbákat futtat. A teljes videós folyamat fizikai Windows gépen és a független meghallgatás még nyitott. A nyilvános béta időpontja nyitott.
 
@@ -545,6 +545,17 @@ maradt idejét, két reprodukált rövidítési hibát, a felületi visszajelzé
 a tárhelybecslés korlátait. A 348 helyi teszt mellett a két opcionális próba
 külön sikerült. A javítások, a meghallgatás és az ismételt tiszta telepítés
 nyitottak. Ez a változtatás csak dokumentációt érint.
+
+### 2026-12-19 — A saját és a külső audit összevetése
+
+Az [összevont audit és fejlesztési sorrend](AUDIT-2026-12-19.md) tartalmazza
+az ellenőrzött külső és saját megállapításokat. A hiányzó vagy `N/A` videóhossz
+és az `N/A` hanghossz szimulált metaadatokkal késői exporthibát okozott.
+Első teendő az egységes időtartam-kezelés. A Testing7 új alapmérése után
+következnek a narrációs és minőségi javítások, majd a tiszta telepítési próba.
+A 349 helyi teszt és a külön modellpróba sikerült. A fejléc dátumát javítottuk.
+Az exporthiba, a független meghallgatás, a fizikai Windows-próba és a
+terjesztési felülvizsgálat nyitott.
 
 ## Következő mérföldkövek
 
