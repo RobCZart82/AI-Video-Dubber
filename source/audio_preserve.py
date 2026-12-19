@@ -8,10 +8,10 @@ import wave
 BLOCK = 8192
 
 
-def _read_pcm(stream, count):
+def read_pcm16(stream, count):
     data = stream.readframes(count)
     if len(data) != count * stream.getnchannels() * 2:
-        raise ValueError("Truncated PCM data in original or separated background")
+        raise ValueError("Truncated PCM data")
     return data
 
 
@@ -57,9 +57,9 @@ def build_background(original, destination, windows, separated=None, fade_ms=35,
                     nonlocal pos
                     while pos < end:
                         count = min(BLOCK, end - pos)
-                        dst.writeframesraw(_read_pcm(src, count))
+                        dst.writeframesraw(read_pcm16(src, count))
                         if other:
-                            _read_pcm(other, count)
+                            read_pcm16(other, count)
                         pos += count
 
                 for a, b in intervals:
@@ -67,8 +67,8 @@ def build_background(original, destination, windows, separated=None, fade_ms=35,
                     fade = min(round(fade_ms * rate / 1000), (b - a) // 2)
                     while pos < b:
                         count = min(BLOCK, b - pos)
-                        raw = array.array("h", _read_pcm(src, count))
-                        bg = array.array("h", _read_pcm(other, count)) if other else array.array("h", [0]) * len(raw)
+                        raw = array.array("h", read_pcm16(src, count))
+                        bg = array.array("h", read_pcm16(other, count)) if other else array.array("h", [0]) * len(raw)
                         if sys.byteorder != "little":
                             raw.byteswap()
                             bg.byteswap()
