@@ -646,7 +646,7 @@ nyelvet, a hosszú naplót és az új feladat előtti törlést. A 357 helyi
 próbából 355 sikerült, két opcionális modellpróba kimaradt. A két kézikönyv
 és PDF frissült, a PDF-ellenőrzés sikerült. A változás a hangot nem módosítja.
 
-### 2026-12-19 — Túl hosszú összevont narráció külön újrapróbálása
+### 2026-12-19 — Túl hosszú összevont narráció külön újrapróbálása ([#185](https://github.com/RobCZart82/AI-Video-Dubber/pull/185))
 
 A szünetvédett automatikus narráció az időkeretből kilógó összevont csoportot
 egyszer újrapróbálja az eredeti felirategységekre bontva. Csak az egyenként
