@@ -632,7 +632,7 @@ A program mindkét esetben a feldolgozási lépések előtt leállt, kimenet né
 357 helyi tesztből 355 sikerült, két opcionális modellpróba kimaradt.
 Valós hangon az eltérés gyakoriságát nem mértük.
 
-### 2026-12-19 — Az eredeti hangon maradt szakaszok összideje
+### 2026-12-19 — Az eredeti hangon maradt szakaszok összideje ([#184](https://github.com/RobCZart82/AI-Video-Dubber/pull/184))
 
 Sikeres export után az egyszerű mód a darabszám és első időpont mellett
 az eredeti hangon hagyott szakaszok összidejét és a magyar feliratozott
