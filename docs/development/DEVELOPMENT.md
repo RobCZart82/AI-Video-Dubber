@@ -668,6 +668,46 @@ még szükséges. A privát feliratok és hangok helyben maradtak.
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
 
+### Egyszerű kezelés és tartalomérzékeny időzítés
+
+**2026-12-19 · Fejlesztési koncepció · [#188](https://github.com/RobCZart82/AI-Video-Dubber/pull/188)**
+
+Az első nyilvános kiadásban az egyszerű munkamenet élvez elsőbbséget a
+videóstúdió jellegű szerkesztővel szemben. A felhasználó kiválasztja a videót
+és a mentés helyét, majd elindítja a szinkront. Az időzítést és a hangvédelmet
+a motor tervezze meg automatikusan. A főablakban elég az eredmény és az
+ellenőrzendő időpontok. A részletes indoklás a lektori jelentésbe kerüljön.
+A kézi szerkesztés későbbi, opcionális lehetőség.
+
+**Példa.** Húsz másodperc angol magyarázat után tíz másodpercnyi halk
+háttérzaj következik, majd gitárbemutató indul. Ha az első öt másodperc
+biztonságosan használható, a 25 másodperces magyar magyarázat természetes
+tempóban elfér. A háttér végig hallható marad, a gitár az eredeti időpontban
+szólal meg. A beszéd hiánya önmagában még nem igazolja, hogy a szünet szabad.
+
+1. Először a csendeket mérjük fel. A kézzel védett részek, más beszélők,
+   ének, halk pengetések, lecsengések, fontos hanghatások és a gyakorlásra
+   hagyott szünetek maradjanak szabadon a magyar beszédtől. Bizonytalanság
+   vagy sikertelen elemzés esetén maradjon a jelenlegi szünetvédelem.
+2. A teljes magyar szöveg tényleges felmondási idejéből induljunk ki.
+   Előbb a következő szünetet használjuk, majd szükség esetén kezdjünk
+   korábban, ha a képi magyarázat ezt megengedi. A szomszédos mondatok
+   ugyanazt az időt csak egyszer használhatják fel. Csak ezután jöjjön enyhe
+   gyorsítás, jelentéshű tömörítés, végül eredeti hang és lektori jelzés.
+3. Helyben futó AI-val vizsgáljuk meg a háttérzaj és a védendő hangok
+   elkülönítését. A teljes videó időtervét ellenőrizzük újra export előtt.
+   Modellválasztás előtt mérjük a téves besorolásokat és az erőforrásigényt,
+   ellenőrizzük az offline működést és a terjesztési feltételeket.
+
+**Elfogadási próba.** A Testing7 és Testing8 azonos részletein hasonlítsuk
+össze a jelenlegi és a tervezett időzítést. A lektori jelentés rögzítse az
+eredeti és az új időhatárokat, a döntés indokát, a gyorsítást, a rövidítéseket
+és az eredeti hangon maradt szakaszok összidejét. A kézzel megjelölt védett
+részekre egyetlen új narráció sem lóghat rá. Független vakpróbán ellenőrizzük
+a gitár lecsengését, a beszéd természetességét, a jelentést és a képhez
+igazodást. Ez a bejegyzés terv, a motor működése változatlan. A napló és az
+ütemterv összhangját ellenőriztük, a hangpróbák még hátravannak.
+
 ### 0.1.9-dev – Javítások és ellenőrzési feltételek
 
 | Tétel | Teendő és elfogadási feltétel |
@@ -695,7 +735,7 @@ A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verz
 |---|---|---|
 | 0.1.12 | [Háttérhang és áthallás](AUDIO_PRESERVATION.md) | Az AVD-001 jelentésével különítsük el a kihagyott beszédet az MRX után megmaradó hangtól. Azonos részleteken hasonlítsuk össze a jelenlegi −6 dB és 35 ms beállítást az adaptív változattal. Jegyezzük fel az angol szóvégeket, a zene halkulását és a hangszerhangok sérülését. |
 | 0.1.13 | Összefüggő fordítás és helyi AI-lektor próbája | A korábbi teljes mintamondatokat különítsük el az általános szabályoktól. Folytassuk a [modellmérést](TRANSLATION_EVAL.md) Windows x64-en és M1-en. Vakpróbán ellenőrizzük az új anyagokat, a beszélőváltást, a töredékek összekapcsolását és a kézi javítások megőrzését. Lektorhiba esetén maradjon a fordítás figyelmeztetéssel. |
-| 0.1.14 | Időhöz igazított rövidítés és exportellenőrzés | Rövidítés előtt és után ellenőrizzük a tagadást, számokat, árakat, egységeket, neveket, kihagyásokat és hozzáadott állításokat. Időponttal jelöljük az eltéréseket. Mérjük a hangerőt, csúcsszintet és időbeli elcsúszást, majd hallgassuk meg a problémás részeket. |
+| 0.1.14 | [Tartalomérzékeny időzítés](#egyszerű-kezelés-és-tartalomérzékeny-időzítés) és exportellenőrzés | Először próbáljuk ki a biztonságos időbővítést. Rövidítés előtt és után ellenőrizzük a tagadást, számokat, árakat, egységeket, neveket, kihagyásokat és hozzáadott állításokat. Időponttal jelöljük az eltéréseket. Mérjük a hangerőt, csúcsszintet és időbeli elcsúszást, majd hallgassuk meg a problémás részeket. |
 | 0.2.0 | Teljes egyszerű mód macOS és Windows alatt | Tiszta telepítésből, dokumentált modellbeállítással és rögzített platformfüggőségekkel induljon új, offline feldolgozás rövid oktatóvideón, a 14:24-es és az 55:21-es interjún. Mérjük a futásidőt, csúcsmemóriát és tárhelyet. Ellenőrizzük a megszakítást, a hangsávváltást, a kép és az eredeti hang egyezését, valamint a magyar beszéd természetességét. |
 
 A telepítés előkészítése a hangminőségi munkával párhuzamosan indulhat. Rögzítsük a modellek verzióját, licencét és ellenőrzőösszegét. Nyilvános terjesztés előtt komponensenként ellenőrizzük a [terjesztési feltételeket](DEPENDENCIES.md). A gyors automatikus tesztek mellett külön futtassunk valós modellekkel végzett próbát mindkét platformon.
