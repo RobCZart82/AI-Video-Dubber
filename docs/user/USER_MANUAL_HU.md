@@ -1,6 +1,6 @@
 # AI Video Dubber — Felhasználói kézikönyv (magyar)
 
-**0.1.10-dev · 2026-12-18 · Előzetes kézikönyv**
+**0.1.10-dev · 2026-12-19 · Előzetes kézikönyv**
 
 [Főoldal](../README_HU.md) | [English manual](USER_MANUAL_EN.md)
 
@@ -17,6 +17,21 @@ forrást. A letöltés körülbelül 1 GB, internetkapcsolatot igényel. Várd m
 az előkészítés végét. A szükséges fájlok elkészülte után a beépített motor
 automatikusan csatlakozik. A videónak és az ideiglenes fájloknak is hagyj
 elegendő szabad helyet.
+
+### Hol találod az AI-modelleket?
+
+A beépített motoros változat az AI-modellek előkészítésekor alapértelmezésben
+a saját felhasználói adatkönyvtáradba menti a modelleket és az MRX fájljait. Az alábbi helyeken keresd őket.
+
+- **macOS** `~/Library/Application Support/AI Video Dubber` — a Finderben nyomd meg a `Command+Shift+G` billentyűket, majd illeszd be az útvonalat.
+- **Windows** `%LOCALAPPDATA%\AI Video Dubber` — a Fájlkezelő címsorába illeszd be az útvonalat.
+
+Az `assets` mappában a `whisper`, `opus`, `imre` és `vad` almappák tartalmazzák
+a modelleket. Az MRX forrásarchívuma az `assets/sources`, az előkészített MRX
+fájljai az `mrx` mappába kerülnek. A rendszer a felhasználói könyvtárat más helyre
+is irányíthatja. A külön csatlakoztatott fejlesztői motornál a beállított mappák
+érvényesek. A modellekre a szinkronizáláshoz szükség van, ezért áthelyezésük vagy
+törlésük után új előkészítés válhat szükségessé.
 
 **Csak a mérnöki előzeteshez**
 

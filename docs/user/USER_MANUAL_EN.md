@@ -1,6 +1,6 @@
 # AI Video Dubber — User manual (English)
 
-**0.1.10-dev · 2026-12-18 · Preview manual**
+**0.1.10-dev · 2026-12-19 · Preview manual**
 
 [Home](../../README.md) | [Magyar kézikönyv](USER_MANUAL_HU.md)
 
@@ -16,6 +16,20 @@ models and MRX source from their original sources, using about 1 GB of internet
 data. Wait for preparation to finish. The included engine connects automatically
 when the required files are ready. Keep enough free disk space for the video and
 temporary processing files.
+
+### Where are the AI models stored?
+
+When preparing AI models, the bundled version stores models and MRX files in
+your user application data folder by default. Look in the following locations.
+
+- **macOS** `~/Library/Application Support/AI Video Dubber` — in Finder, press `Command+Shift+G` and paste the path.
+- **Windows** `%LOCALAPPDATA%\AI Video Dubber` — paste the path into the File Explorer address bar.
+
+The `whisper`, `opus`, `imre` and `vad` subfolders in `assets` contain the
+models. The MRX source archive is in `assets/sources`, and the prepared MRX
+files are in `mrx`. Your system may redirect the user data folder. If you connect
+a separate engineering engine, its configured folders apply. The models are
+needed for dubbing, so moving or deleting them may require preparation again.
 
 **Engineering previews only**
 
