@@ -90,18 +90,46 @@ def adjacent_capacity(path, speech, protected):
         return result
 
 
+def assess_fit(speech, capacities, details):
+    """Compare unshortened PCM with measured space, without changing audio."""
+    slots = {window: i for i, window in enumerate(speech, 1)}
+    available = {row["cue"]: row for row in capacities}
+    results = []
+    for item in details:
+        start, end = item["start_ms"], item["end_ms"]
+        cue = slots.get((start, end))
+        frames = item.get("full_frames_48k")
+        if cue is None or type(frames) is not int or frames <= 0:
+            raise ValueError("Expected fresh measured fallback details matching the target SRT")
+        room = available.get(cue, {})
+        needed = max(0, (frames + 47) // 48 - (end - start))
+        after = min(needed, room.get("after_ms", 0))
+        before = min(needed - after, room.get("before_ms", 0))
+        results.append({"cue": cue, "needed_ms": needed, "after_ms": after,
+                        "before_ms": before, "shortfall_ms": needed - after - before})
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path, help="Aligned original PCM WAV starting at zero")
     parser.add_argument("speech", type=Path, help="Speech mask SRT")
     parser.add_argument("--protected", type=Path, help="Additional protected SRT")
     parser.add_argument("--adjacent", action="store_true", help="Measure possible cue extensions")
+    parser.add_argument("--review", type=Path,
+                        help="Measure full narration fit using fresh review JSON and target SRT")
     args = parser.parse_args()
     speech = [(a, b) for a, b, _ in read_intervals(args.speech)]
     protected = [(a, b) for a, b, _ in read_intervals(args.protected)] if args.protected else []
     report = {"digital_silence_ms": silence_windows(args.audio, speech + protected)}
-    if args.adjacent:
+    if args.adjacent or args.review:
         report["adjacent_capacity"] = adjacent_capacity(args.audio, speech, protected)
+    if args.review:
+        review = json.loads(args.review.read_text(encoding="utf-8-sig"))
+        details = review.get("narration_fallback_details", review.get("details"))
+        if not isinstance(details, list):
+            parser.error("Review lacks measured narration details")
+        report["narration_fit"] = assess_fit(speech, report["adjacent_capacity"], details)
     print(json.dumps(report))
 
 

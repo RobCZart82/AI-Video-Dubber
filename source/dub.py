@@ -198,6 +198,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
             data = synthesize(spoken, path)
             if not any(data):
                 raise ValueError(f"Silent cue {i + 1}")
+            full_frames = len(data) // 2
             limit = (end - start) * 96
             if compact_hu and len(data) > limit:
                 from .narration_compact import compact_hungarian
@@ -247,6 +248,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                         details.append({
                             "start_ms": original_start, "end_ms": end,
                             "required_tempo": ratio, "max_tempo": max_tempo,
+                            "full_frames_48k": full_frames,
                             "reason": "tempo_limit" if ratio > max_tempo else "still_too_long",
                         })
                     print(f"Cue {i+1}: original audio {original_start}-{end} ms ({ratio:.3f}x)", flush=True)

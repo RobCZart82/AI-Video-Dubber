@@ -1421,3 +1421,23 @@ a mentett magyar felirat 204 időablakával, külön védelmi lista nélkül
 időablakának egyikével. Ebből még nem tudjuk, hány magyar mondat férne el.
 A mérés nem módosít hangot. Következő lépés a tényleges narrációhosszal
 való összevetés és a szándékos szünetek kézi ellenőrzése.
+
+### 2026-12-19 — A teljes narráció helyigénye ([#191](https://github.com/RobCZart82/AI-Video-Dubber/pull/191))
+
+A #190 öt sikeres ellenőrzés után beolvadt. Friss lektori mentéskor a
+kimaradt szakaszokhoz rögzítjük a tömörítés és gyorsítás előtti hang hosszát
+48 kHz-es mintákban. A mérés a szükséges többletidőt felfelé kerekíti,
+előbb a végén, majd az elején keres helyet. A maradék hiány a `shortfall_ms`.
+
+```sh
+python -m source.silence_audit original.wav target-hu.srt --review translation-review.json
+```
+
+58 célzott teszt sikerült. A 20 másodperces ablakhoz adott 5 másodperc
+a szintetikus próbában elég volt. A Testing8 nulláról induló változatával,
+a mentett magyar felirattal és az Imre modellel végzett új narrációs próbán
+116 kimaradt szakaszból 11 mellett volt összesen 3500 ms közvetlen digitális
+csend. Egyik teljes mondat sem fért volna el így természetes tempóban.
+A szintézis változhat. Külön védelmi lista, teljes export és meghallgatás
+nélkül mértünk. A következő vizsgálat a halk háttérzaj és a védendő hangok
+elkülönítése. A mérés nem engedélyez automatikus időbővítést.

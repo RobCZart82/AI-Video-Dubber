@@ -47,6 +47,7 @@ class TempoTests(unittest.TestCase):
         self.assertEqual(result["intervals"], [[0, 1000]])
         self.assertEqual(result["details"], [{
             "start_ms": 0, "end_ms": 1000, "required_tempo": 3.125,
+            "full_frames_48k": 150000,
             "max_tempo": 1.25, "reason": "tempo_limit"}])
         with wave.open(str(self.voice)) as audio:
             self.assertEqual(audio.readframes(72000), bytes(96000) + short)
