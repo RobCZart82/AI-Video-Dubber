@@ -145,7 +145,9 @@ class PipelineTests(unittest.TestCase):
             elif stage in ("speak", "separate-background", "export"):
                 Path(command[6]).write_bytes(stage.encode())
                 if stage == "speak":
-                    Path(command[command.index("--fallback-report") + 1]).write_text("[[100, 1000]]")
+                    self.assertIn("--explain-fallbacks", command)
+                    Path(command[command.index("--fallback-report") + 1]).write_text(json.dumps({
+                        "intervals": [[100, 1000]], "details": [{"reason": "tempo_limit"}]}))
 
         run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
                      save_review_dir=folder, progress=messages.append)
@@ -153,6 +155,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual((folder / "target-hu.srt").read_text(encoding="utf-8"), hu)
         self.assertEqual(json.loads((folder / "narration-fallback.json").read_text()),
                          [[100, 1000]])
+        saved = json.loads((folder / "translation-review.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["narration_fallback_details"], [{"reason": "tempo_limit"}])
         from source.translation_review import review_files
         report = review_files(folder / "source-en-grouped.srt", folder / "target-hu.srt",
                               narration_fallbacks=json.loads((folder / "narration-fallback.json").read_text()))

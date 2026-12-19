@@ -51,7 +51,8 @@ def report_translation_checks(review, progress):
                  + json.dumps(detail, sort_keys=True))
 
 
-def save_review_drafts(folder, source, target, transcription_audit, *, fallback_intervals=None):
+def save_review_drafts(folder, source, target, transcription_audit, *, fallback_intervals=None,
+                       fallback_details=None):
     """Save local drafts in a newly created directory for manual review."""
     from .dub import cues
     from .speech_mask import stamp
@@ -59,6 +60,8 @@ def save_review_drafts(folder, source, target, transcription_audit, *, fallback_
     from .translation_review import review_files
 
     report = review_files(source, target)
+    if fallback_details is not None:
+        report["narration_fallback_details"] = fallback_details
     english = source.read_text(encoding="utf-8-sig")
     hungarian = target.read_text(encoding="utf-8-sig")
     grouped = group_cues(cues(english))
@@ -282,6 +285,8 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
 
         narration_options = ("--fallback-report", report, "--reuse-voice", "--share-time",
                              "--protect-gaps", "--max-tempo", "1.25", "--compact-hu")
+        if saved_review is not None:
+            narration_options += ("--explain-fallbacks",)
         if speaker_manifest is not None:
             narration_options = ("--speaker-manifest", Path(speaker_manifest).resolve(),
                                  "--reuse-voice", "--max-tempo", "1.25", "--compact-hu")
@@ -344,7 +349,9 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             if i in (1, 2):
                 emit_coverage(i)
             if i == 4 and report.exists():
-                missed = json.loads(report.read_text(encoding="utf-8"))
+                fallback = json.loads(report.read_text(encoding="utf-8"))
+                missed = fallback["intervals"] if isinstance(fallback, dict) else fallback
+                details = fallback["details"] if isinstance(fallback, dict) else None
                 if missed:
                     mask = tmp / "remaining.srt"
                     fallback_mask(target, missed, mask, progress)
@@ -357,7 +364,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     artifact = None
                 if saved_review is not None:
                     save_review_drafts(saved_review, source, target, transcription_audit,
-                                       fallback_intervals=missed)
+                                       fallback_intervals=missed, fallback_details=details)
                     progress("AVD_REVIEW_SAVED")
                     progress(f"Review files saved: {saved_review}")
             elif i == 4 and saved_review is not None:

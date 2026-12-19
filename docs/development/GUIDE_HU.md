@@ -231,6 +231,11 @@ fájlt. A mappa legyen új. A mentés a szinkronhang elkészülte után történ
 egy későbbi hiba esetén is megmaradhat. Folytatáskor válassz új mappát. A kapcsoló
 lektorált feliratokkal és a `--prepare-review-dir` móddal együtt nem használható.
 
+Friss narrációnál a `translation-review.json` fájl `narration_fallback_details`
+listája megadja az eredeti hangon maradt szakaszok időhatárait, a szükséges és
+a megengedett tempószorzót. A `tempo_limit` a határ túllépését jelzi,
+a `still_too_long` esetén a gyorsított hang sem fért el.
+
 ```sh
 python -m source.pipeline input.mp4 assets mrx output.mp4 \
   --save-review-dir review-files --resume

@@ -1337,3 +1337,13 @@ Mind a hat célzott teszt sikerült, köztük a valódi médiaeszközökkel vég
 A második mintánál szimulált időtúllépés után sem az elkészült, sem a félkész
 WAV nem maradt hátra, a források megmaradtak. A fizikai Windows-próba és a
 független meghallgatás még hátravan. A #185 mind az öt ellenőrzés után beolvadt.
+
+### 2026-12-19 — Miért maradt eredeti hang a videóban? ([#187](https://github.com/RobCZart82/AI-Video-Dubber/pull/187))
+
+A Testing7 és Testing8 következő méréséhez a lektori mentés friss narrációnál
+időszakonként rögzíti a szükséges és engedélyezett tempót. Elkülöníti a
+tempóhatár túllépését a gyorsítás után is túl hosszú hangtól. Az időpontlista
+formátuma változatlan. Mind a 49 célzott teszt sikerült, köztük a csoport
+bontása után megmaradó egyetlen kihagyás és a lektori mentés ellenőrzése.
+A korábbi mentésekből az ok nem állítható vissza. Új valós futás és független
+meghallgatás szükséges. A #186 öt sikeres ellenőrzéssel beolvadt.
