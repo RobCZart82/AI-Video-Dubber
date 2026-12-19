@@ -619,7 +619,7 @@ A javítás után a sztereó blokk próbájával együtt 356 tesztből 355 siker
 egy opcionális próba kimaradt. A Whisper kimenethiányát szimuláltuk, a hiba
 valós gyakoriságát és a hangminőség változását nem mértük.
 
-### 2026-12-19 — Időablakok ellenőrzése a közös kezdőpont igazítása után
+### 2026-12-19 — Időablakok ellenőrzése a közös kezdőpont igazítása után ([#183](https://github.com/RobCZart82/AI-Video-Dubber/pull/183))
 
 A #182 beolvadt az öt sikeres ellenőrzés után. A Testing7 igazított
 bemenetéből valódi Whisperrel 34 ablakból 33 kapott átiratot. Az angol
