@@ -406,6 +406,16 @@ hét napig elérhető lehet a repository olvasóinak, ezért előbb a tényleges
 összetevők terjesztési feltételeit kell áttekinteni. A macOS CI-mintaeszközös
 csomagját nem tölti fel. A kézi feltöltést még nem futtattuk.
 
+2026-12-19 — AI-modellek helyének dokumentálása
+
+A magyar és angol kézikönyv megadja a beépített változat macOS és Windows
+felhasználói adatkönyvtárát, a megnyitás módját, valamint az `assets` és `mrx`
+mappák szerepét. A macOS útvonalat a felhasználó sikeres előkészítésről küldött
+képei és a helyi mappaszerkezet is alátámasztja. A Windows útvonal a csomagolt
+program neve és a Qt helyválasztása alapján várható, fizikai gépen még nem
+ellenőrzött. A két PDF-et újrageneráltuk. A teljes videós folyamatot és a
+független meghallgatást a képek nem igazolják.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
