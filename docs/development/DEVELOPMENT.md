@@ -580,6 +580,29 @@ besorolását hallás alapján ellenőrizni kell. A 29. csoport 1,238× jelzett
 tempó mellett is kiesett, ezért a gyorsítás utáni tényleges hanghosszt is
 mérjük. A privát részletes napló és a feliratok helyben maradtak.
 
+### 2026-12-19 — Tagadás megőrzése és folytatási mentések ([#181](https://github.com/RobCZart82/AI-Video-Dubber/pull/181))
+
+A magyar rövidítő az előtte álló tagadószók esetén a mondathatárig
+meghagyja az érintett fordulatot. Mindkét auditpélda változatlan maradt.
+A későbbi tagadás és az új mondat külön próbát kapott. A szabály óvatos,
+így egyes mondatok hosszabbak maradhatnak. A jelentéshűség és az időkeret
+valós hangmintás ellenőrzése nyitott.
+
+A folytatáshoz az FFmpeg és FFprobe verzióját a működő `-version` kapcsolóval
+kérjük le. A kimenet UTF-8 dekódolása helyettesíti a hibás bájtokat.
+A mentés saját ideiglenes könyvtárat használ. A normál visszaállítási kísérlet
+után a jelölőfájl takarítása sikerült, a korábbi ideiglenes fájl érintetlen maradt.
+A módosult azonosító miatt korábbi mentésből újraszámításra lehet szükség.
+A 353 helyi próbából 351 sikerült, két opcionális modellpróba kimaradt.
+Fizikai magyar Windows-környezetben még szükséges az ellenőrzés.
+
+A további auditpontok közül vizsgálandó a rövid hangablakok középső
+keverési aránya, a mintánál rövidebb időközök kezelése, a vakpróba
+hiányos időadatai, az időkorlát és a negatív számok CSV-megjelenítése.
+A szimmetrikus átmenetből hallható kattanást nem igazoltunk. A WAV-célfájlt
+a takarítás már nyilvántartja. A CSV előtti tabulátort és kocsivisszát a
+meglévő ellenőrzés figyelembe veszi.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.

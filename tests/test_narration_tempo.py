@@ -9,6 +9,15 @@ from source.dub import narrate, narration_text
 
 
 class TempoTests(unittest.TestCase):
+    def test_negated_phrases_keep_their_scope(self):
+        from source.narration_compact import compact_hungarian
+        for sentence in ("Nem azt gondolom, hogy rossz.", "Nem abban az esetben, ha zajos.",
+                         "Én sem azt hiszem, hogy rossz.", "NEM csak annak érdekében, hogy jó legyen."):
+            self.assertEqual(compact_hungarian(sentence), sentence)
+        self.assertEqual(compact_hungarian("Azt gondolom, hogy nem rossz."), "Szerintem nem rossz.")
+        self.assertEqual(compact_hungarian("Nem rossz. Abban az esetben, ha jó."),
+                         "Nem rossz. Ha jó.")
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
