@@ -144,6 +144,37 @@ def assess_fit(speech, capacities, details):
     return results
 
 
+def score_candidates(speech, capacities, reference, duration_ms):
+    """Compare only proposed extensions against independent, ordered SRT labels."""
+    if not reference:
+        raise ValueError("Empty listening reference")
+    previous = 0
+    for start, end, label in reference:
+        if label not in ("safe", "protected") or not previous <= start < end <= duration_ms:
+            raise ValueError("Expected ordered safe/protected labels within audio")
+        previous = end
+    totals = {"safe_ms": 0, "protected_ms": 0, "unreviewed_ms": 0, "conflicts": []}
+    index = 0
+    for row in capacities:
+        start, end = speech[row["cue"] - 1]
+        for a, b in ((start - row["before_ms"], start), (end, end + row["after_ms"])):
+            if a == b:
+                continue
+            totals["unreviewed_ms"] += b - a
+            while index < len(reference) and reference[index][1] <= a:
+                index += 1
+            j = index
+            while j < len(reference) and reference[j][0] < b:
+                left, right, label = reference[j]
+                lo, hi = max(a, left), min(b, right)
+                totals[label + "_ms"] += hi - lo
+                totals["unreviewed_ms"] -= hi - lo
+                if label == "protected":
+                    totals["conflicts"].append({"cue": row["cue"], "start_ms": lo, "end_ms": hi})
+                j += 1
+    return totals
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path, help="Aligned original PCM WAV starting at zero")
@@ -154,11 +185,15 @@ def main():
                         help="Measure full narration fit using fresh review JSON and target SRT")
     parser.add_argument("--screen-noise", action="store_true",
                         help="Separately estimate unverified low-noise candidates at 48 kHz")
+    parser.add_argument("--reference", type=Path,
+                        help="Independent SRT labelled safe or protected, used only for scoring")
     args = parser.parse_args()
+    if args.reference and args.protected and args.reference.samefile(args.protected):
+        parser.error("Use a reference independent of the protection mask")
     speech = [(a, b) for a, b, _ in read_intervals(args.speech)]
     protected = [(a, b) for a, b, _ in read_intervals(args.protected)] if args.protected else []
     report = {"digital_silence_ms": silence_windows(args.audio, speech + protected)}
-    if args.adjacent or args.review:
+    if args.adjacent or args.review or args.reference:
         report["adjacent_capacity"] = adjacent_capacity(args.audio, speech, protected)
     if args.screen_noise:
         with wave.open(str(args.audio), "rb") as audio:
@@ -174,6 +209,13 @@ def main():
         report["narration_fit"] = assess_fit(speech, report["adjacent_capacity"], details)
         if args.screen_noise:
             report["unverified_fit"] = assess_fit(speech, report["unverified_capacity"], details)
+    if args.reference:
+        reference = read_intervals(args.reference)
+        with wave.open(str(args.audio), "rb") as audio:
+            duration = audio.getnframes() * 1000 // audio.getframerate()
+        for key in ("adjacent_capacity", "unverified_capacity"):
+            if key in report:
+                report[key + "_score"] = score_candidates(speech, report[key], reference, duration)
     print(json.dumps(report))
 
 

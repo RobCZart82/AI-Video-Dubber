@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import wave
 
-from source.silence_audit import adjacent_capacity, assess_fit, silence_windows
+from source.silence_audit import adjacent_capacity, assess_fit, score_candidates, silence_windows
 
 
 class SilenceAuditTests(unittest.TestCase):
@@ -100,3 +100,20 @@ class SilenceAuditTests(unittest.TestCase):
                         .to_bytes(2, "little", signed=True) for i in range(4800))
         self.assertFalse(quiet_candidate(tone, 2, 48000))
         self.assertFalse(quiet_candidate(bytes(19198) + b"\x65\x00", 2, 48000))
+
+    def test_reference_distinguishes_protected_and_unreviewed_extensions(self):
+        slots = [(1000, 2000), (3000, 4000)]
+        room = [{"cue": 1, "before_ms": 500, "after_ms": 300},
+                {"cue": 2, "before_ms": 200, "after_ms": 0}]
+        labels = [(0, 800, "safe"), (999, 3000, "protected")]
+        self.assertEqual(score_candidates(slots, room, labels, 4000), {
+            "safe_ms": 300, "protected_ms": 501, "unreviewed_ms": 199,
+            "conflicts": [{"cue": 1, "start_ms": 999, "end_ms": 1000},
+                          {"cue": 1, "start_ms": 2000, "end_ms": 2300},
+                          {"cue": 2, "start_ms": 2800, "end_ms": 3000}]})
+
+    def test_reference_rejects_ambiguous_labels_even_without_candidates(self):
+        for labels in ([], [(0, 100, "unknown")], [(0, 101, "safe")],
+                       [(0, 60, "safe"), (59, 100, "protected")]):
+            with self.assertRaises(ValueError):
+                score_candidates([], [], labels, 100)
