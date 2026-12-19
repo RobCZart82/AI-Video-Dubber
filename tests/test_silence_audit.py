@@ -79,3 +79,24 @@ class SilenceAuditTests(unittest.TestCase):
                      {"start_ms": 0, "end_ms": 101, "full_frames_48k": 5000}]:
             with self.assertRaises(ValueError):
                 assess_fit([(0, 100)], [], [item])
+
+    def test_noise_screen_is_opt_in_and_respects_protection(self):
+        import random
+        rng = random.Random(41)
+        pcm = b"".join(rng.randint(-30, 30).to_bytes(2, "little", signed=True)
+                       for _ in range(4800))
+        with wave.open(str(self.path), "wb") as stream:
+            stream.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+            stream.writeframes(pcm * 20)
+        speech = [(0, 1000)]
+        self.assertEqual(adjacent_capacity(self.path, speech, []), [])
+        self.assertEqual(adjacent_capacity(self.path, speech, [(1800, 2000)], screen_noise=True),
+                         [{"cue": 1, "before_ms": 0, "after_ms": 500}])
+
+    def test_noise_screen_rejects_tone_and_transient_in_one_channel(self):
+        import math
+        from source.silence_audit import quiet_candidate
+        tone = b"".join(b"\x00\x00" + int(20 * math.sin(i * 2 * math.pi * 440 / 48000))
+                        .to_bytes(2, "little", signed=True) for i in range(4800))
+        self.assertFalse(quiet_candidate(tone, 2, 48000))
+        self.assertFalse(quiet_candidate(bytes(19198) + b"\x65\x00", 2, 48000))

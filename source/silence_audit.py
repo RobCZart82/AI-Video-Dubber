@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Measure digital silence outside speech and protected intervals, without retiming."""
 import argparse
+from array import array
+import sys
 import json
 from pathlib import Path
 import wave
@@ -41,7 +43,36 @@ def silence_windows(path, excluded):
         return windows
 
 
-def adjacent_capacity(path, speech, protected):
+def quiet_candidate(pcm, channels, rate):
+    """Experimental screen for low, steady broadband noise. Never authorizes retiming."""
+    if pcm == bytes(len(pcm)):
+        return True
+    if rate != 48000:
+        return False
+    samples = array("h", pcm)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    if max(samples) > 100 or min(samples) < -100:
+        return False
+    for channel in range(channels):
+        data = samples[channel::channels]
+        if not any(data):
+            continue
+        energies = []
+        # Check each 10 ms separately so a brief attack cannot hide in a quiet block.
+        for start in range(0, len(data), 480):
+            block = data[start:start + 480]
+            signs = [x > 0 for x in block if x]
+            crossings = sum(a != b for a, b in zip(signs, signs[1:]))
+            if not 144 <= crossings <= 336:
+                return False
+            energies.append(sum(x * x for x in block))
+        if max(energies) > 2 * min(energies):
+            return False
+    return True
+
+
+def adjacent_capacity(path, speech, protected, *, screen_noise=False):
     """Measure contiguous silence without allocating a shared gap twice."""
     with wave.open(str(path), "rb") as audio:
         channels, width, rate, frames = audio.getparams()[:4]
@@ -60,7 +91,10 @@ def adjacent_capacity(path, speech, protected):
                 pcm = audio.readframes(count)
                 if len(pcm) != count * channels * width:
                     raise ValueError("Truncated PCM")
-                if pcm != bytes(len(pcm)):
+                if screen_noise:
+                    if not quiet_candidate(pcm, channels, rate):
+                        break
+                elif pcm != bytes(len(pcm)):
                     break
                 elapsed += 100
             return max(0, elapsed - 300)
@@ -118,18 +152,28 @@ def main():
     parser.add_argument("--adjacent", action="store_true", help="Measure possible cue extensions")
     parser.add_argument("--review", type=Path,
                         help="Measure full narration fit using fresh review JSON and target SRT")
+    parser.add_argument("--screen-noise", action="store_true",
+                        help="Separately estimate unverified low-noise candidates at 48 kHz")
     args = parser.parse_args()
     speech = [(a, b) for a, b, _ in read_intervals(args.speech)]
     protected = [(a, b) for a, b, _ in read_intervals(args.protected)] if args.protected else []
     report = {"digital_silence_ms": silence_windows(args.audio, speech + protected)}
     if args.adjacent or args.review:
         report["adjacent_capacity"] = adjacent_capacity(args.audio, speech, protected)
+    if args.screen_noise:
+        with wave.open(str(args.audio), "rb") as audio:
+            if audio.getframerate() != 48000:
+                parser.error("--screen-noise requires 48 kHz audio")
+        report["unverified_capacity"] = adjacent_capacity(
+            args.audio, speech, protected, screen_noise=True)
     if args.review:
         review = json.loads(args.review.read_text(encoding="utf-8-sig"))
         details = review.get("narration_fallback_details", review.get("details"))
         if not isinstance(details, list):
             parser.error("Review lacks measured narration details")
         report["narration_fit"] = assess_fit(speech, report["adjacent_capacity"], details)
+        if args.screen_noise:
+            report["unverified_fit"] = assess_fit(speech, report["unverified_capacity"], details)
     print(json.dumps(report))
 
 
