@@ -312,6 +312,44 @@ class SimpleTests(unittest.TestCase):
                 self.assertEqual(choose.call_args.args[2], str(root / "vázlat/source-en-grouped.srt"))
             w.close()
 
+    def test_save_review_files_during_automatic_dub(self):
+        from unittest.mock import patch
+        from PySide6.QtCore import QProcess
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video = root / "lesson.mp4"
+            video.touch()
+            w = SimpleWindow(QSettings(str(root / "settings.ini"), QSettings.Format.IniFormat))
+            self.assertFalse(w.save_review_action.isEnabled())
+            w.source_edit.setText(str(video))
+            self.assertTrue(w.save_review_action.isEnabled())
+            with patch("source.simple.QFileDialog.getExistingDirectory", return_value=str(root)), \
+                 patch("source.simple.QInputDialog.getText", return_value=("review", True)):
+                w.save_review_action.trigger()
+            destination = root / "review"
+            self.assertEqual(w.save_review_folder, destination)
+            self.assertIn(str(destination), w.status.text())
+            self.assertFalse(w.open_saved_review_action.isEnabled())
+            with patch.object(w, "select_audio_stream", return_value=1), \
+                 patch.object(w.process, "start") as launch:
+                w.start_job()
+                args = launch.call_args.args[1]
+                self.assertEqual(args[args.index("--save-review-dir") + 1], str(destination))
+            destination.mkdir()
+            w.consume_output("AVD_REVIEW_SA")
+            w.consume_output("VED\n")
+            w.output.touch()
+            w.finished(0, QProcess.ExitStatus.NormalExit)
+            self.assertTrue(w.open_saved_review_action.isEnabled())
+            with patch("source.simple.QDesktopServices.openUrl", return_value=True) as open_url:
+                w.open_saved_review_action.trigger()
+                self.assertEqual(open_url.call_args.args[0].toLocalFile(), str(destination))
+            w.clear_save_review_action.trigger()
+            self.assertIsNone(w.save_review_folder)
+            self.assertFalse(w.open_saved_review_action.isEnabled())
+            w.close()
+
     def test_prepare_drafts_rejects_existing_or_invalid_names_and_cancel(self):
         from unittest.mock import patch
         from PySide6.QtCore import QProcess

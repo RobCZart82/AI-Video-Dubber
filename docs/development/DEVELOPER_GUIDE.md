@@ -412,6 +412,19 @@ Existing directories are never overwritten. A failed write may leave a partial
 directory; inspect it and choose a new directory for the retry. With `--resume`,
 completed transcription and translation stages can be reused after interruption.
 
+For an automatic dub, add `--save-review-dir review-files` to retain the exact
+generated subtitles, review reports and `narration-fallback.json` from that run.
+The directory must be new. It is saved after narration, so it can remain if a
+later stage fails. Choose a new directory when resuming. This option cannot be
+combined with reviewed subtitles or `--prepare-review-dir`.
+
+```sh
+python -m source.pipeline input.mp4 assets mrx output.mp4 \
+  --save-review-dir review-files --resume
+python -m source.translation_review review-files/source-en-grouped.srt \
+  review-files/target-hu.srt --narration-fallbacks review-files/narration-fallback.json
+```
+
 ### Using reviewed subtitles
 
 Simple Mode can also use the pair. Select the video, then choose **Choose

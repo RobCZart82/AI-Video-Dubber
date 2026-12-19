@@ -103,6 +103,16 @@ A kijelölés az alkalmazás bezárásáig él.
 
 Az eredeti hanggal összevetve javítsd a `source-en-grouped.srt` és a
 `target-hu.srt` fájlt. A jelentések jelzik az ellenőrizendő időpontokat.
+
+Ha az automatikus szinkron közben szeretnéd megőrizni a feliratokat, válaszd a
+fogaskerék menüben a **Lektori fájlok mentése szinkronizáláskor…** lehetőséget,
+és adj meg egy új privát mappát. A program ugyanabból a futásból menti a
+feliratokat és a jelentéseket. A `narration-fallback.json` az eredeti hangon
+maradt időszakokat ezredmásodpercben sorolja fel. A fájlokat a **Mentett lektori
+mappa megnyitása** menüponttal érheted el. A mappa már a szinkronhang elkészülte
+után létrejöhet, akkor is, ha egy későbbi lépés sikertelen. Új próbához válassz
+új mappát, vagy töröld a kijelölt mentési helyet a menüben. A mentés automatikus
+feliratokkal használható.
 A parancssori előkészítést a [fejlesztői útmutató](../development/GUIDE_HU.md#helyi-lektori-vázlatok-előkészítése)
 ismerteti. A privát feliratokat tartsd privát mappában.
 

@@ -102,6 +102,14 @@ Compare `source-en-grouped.srt` with the original audio and edit it alongside
 [developer guide](../development/DEVELOPER_GUIDE.md#preparing-local-review-drafts)
 also explains command-line preparation. Keep private subtitles in a private folder.
 
+To keep the subtitles from the automatic dub itself, choose **Save review files
+during dubbing…** from the gear menu and select a new private folder. The files
+and reports come from the same run. `narration-fallback.json` lists intervals
+left in the original audio in milliseconds. Use **Open saved review folder** to
+open the folder. It can be created after narration even if a later stage fails.
+For another attempt, choose a new folder or clear the selected destination.
+This option is available with automatic subtitles.
+
 ### Protect speech-free demonstrations
 
 After selecting the video, choose **Edit protected intervals…** to enter start

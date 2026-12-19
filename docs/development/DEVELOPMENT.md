@@ -441,6 +441,24 @@ Ez a telepített motor parancssori próbája. A felület teljes videós menete,
 tiszta gépes telepítés, offline újrafuttatás, frissítés és eltávolítás továbbra
 is ellenőrizendő. A fizikai Windows-próba és a terjesztési felülvizsgálat nyitott.
 
+2026-12-19 — Az automatikus szinkron lektori fájljainak megőrzése
+
+A hosszú macOS-próbán 34 időszak maradt eredeti hangon. Az egyszerű mód
+fogaskerék menüjében most külön kérhető az adott futás angol és magyar
+feliratainak, ellenőrző jelentéseinek és az eredeti hangon maradt időszakoknak
+a mentése. A parancssori megfelelő a `--save-review-dir`. A létrejött
+`narration-fallback.json` a fordításellenőrző `--narration-fallbacks` kapcsolójával
+használható. A mentéshez új mappa kell, és egy későbbi feldolgozási hiba után is
+megmaradhat.
+
+A helyi 90 másodperces próbán a szinkron és a mentés elkészült, három eredeti
+hangú időszakkal. A mentett feliratpár visszaolvasásával új szinkron is készült.
+A teljes tesztkészlet 349 próbából 346 sikeres és 3 kihagyott eredményt adott.
+A hangpróba felületi tesztjét elkülönített beállításokkal futtatjuk, így a helyi
+felhasználói modellútvonal nem nyit meg mentési párbeszédablakot. A két kézikönyv
+és PDF frissült. A próbaanyag helyben maradt. Független meghallgatás, fizikai
+Windows-próba és terjesztési felülvizsgálat továbbra is szükséges.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
