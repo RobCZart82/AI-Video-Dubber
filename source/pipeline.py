@@ -51,7 +51,7 @@ def report_translation_checks(review, progress):
                  + json.dumps(detail, sort_keys=True))
 
 
-def save_review_drafts(folder, source, target, transcription_audit):
+def save_review_drafts(folder, source, target, transcription_audit, *, fallback_intervals=None):
     """Save local drafts in a newly created directory for manual review."""
     from .dub import cues
     from .speech_mask import stamp
@@ -74,6 +74,8 @@ def save_review_drafts(folder, source, target, transcription_audit):
         "translation-review.json": json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         "transcription-audit.json": transcription_audit.read_text(encoding="utf-8-sig"),
     }
+    if fallback_intervals is not None:
+        files["narration-fallback.json"] = json.dumps(fallback_intervals, indent=2) + "\n"
     folder.mkdir(mode=0o700)
     for name, content in files.items():
         with (folder / name).open("x", encoding="utf-8") as stream:
@@ -150,7 +152,7 @@ def reviewed_voice_models(manifest, reviewed, default_voice):
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
                  cancelled=lambda: False, resume=False, audio_stream_index=None,
                  reviewed_source=None, reviewed_target=None, protected_srt=None,
-                 speaker_manifest=None, prepare_review_dir=None):
+                 speaker_manifest=None, prepare_review_dir=None, save_review_dir=None):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
@@ -160,6 +162,13 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             raise ValueError("Draft preparation cannot use reviewed subtitles or protection settings")
         if (review_dir.exists() or review_dir.is_symlink() or not review_dir.parent.is_dir()
                 or review_dir.resolve() == output):
+            raise ValueError("Choose a new review directory in an existing folder")
+    saved_review = Path(save_review_dir).absolute() if save_review_dir is not None else None
+    if saved_review is not None:
+        if any(value is not None for value in (review_dir, reviewed_source, reviewed_target, speaker_manifest)):
+            raise ValueError("Saving generated review files requires automatic subtitles")
+        if (saved_review.exists() or saved_review.is_symlink() or not saved_review.parent.is_dir()
+                or saved_review.resolve() == output):
             raise ValueError("Choose a new review directory in an existing folder")
     from .media_preflight import inspect_media
     media = (inspect_media(video, output.parent, audio_stream_index, drafts_only=True)
@@ -298,6 +307,12 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     transcription_audit.write_text(json.dumps(saved["audit"]), encoding="utf-8")
                 if i in (1, 2):
                     emit_coverage(i, restored=(i == 1))
+                if i == 4 and saved_review is not None:
+                    # Only narration with no fallback intervals is cached.
+                    save_review_drafts(saved_review, source, target, transcription_audit,
+                                       fallback_intervals=[])
+                    progress("AVD_REVIEW_SAVED")
+                    progress(f"Review files saved: {saved_review}")
                 progress(f"Reused {artifact.name}")
                 continue
             run([sys.executable, "-m", script, *map(str, args)], check=True, cwd=ROOT)
@@ -316,6 +331,13 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     steps[-1] = tuple(mask if arg == source else arg for arg in steps[-1])
                     # A cached WAV alone would lose the fallback intervals on resume.
                     artifact = None
+                if saved_review is not None:
+                    save_review_drafts(saved_review, source, target, transcription_audit,
+                                       fallback_intervals=missed)
+                    progress("AVD_REVIEW_SAVED")
+                    progress(f"Review files saved: {saved_review}")
+            elif i == 4 and saved_review is not None:
+                raise ValueError("Narration did not provide a fallback report")
             if cache and artifact:
                 cache.save(artifact)
         if review_dir is not None:
@@ -347,6 +369,8 @@ def main():
                         help="Reviewed cue-to-voice assignments for aligned reviewed subtitles")
     parser.add_argument("--prepare-review-dir", type=Path,
                         help="Save local subtitle drafts and reports in a new directory, then stop")
+    parser.add_argument("--save-review-dir", type=Path,
+                        help="Save generated subtitles and fallback intervals during automatic dubbing")
     args = parser.parse_args()
     try:
         run_pipeline(args.video, args.assets, args.mrx, args.output,
@@ -355,7 +379,7 @@ def main():
                      audio_stream_index=args.audio_stream_index,
                      reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target,
                      protected_srt=args.protected_srt, speaker_manifest=args.speaker_manifest,
-                     prepare_review_dir=args.prepare_review_dir)
+                     prepare_review_dir=args.prepare_review_dir, save_review_dir=args.save_review_dir)
     except Cancelled:
         parser.exit(3, "Cancelled before next stage\n")
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:

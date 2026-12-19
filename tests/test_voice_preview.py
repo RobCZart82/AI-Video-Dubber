@@ -19,29 +19,32 @@ class PreviewTests(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec("PySide6"), "Qt unavailable")
     def test_preview_controls(self):
-        from source.simple import QApplication, SimpleWindow
+        from source.simple import QApplication, QSettings, SimpleWindow
         app = QApplication.instance() or QApplication([])
-        window = SimpleWindow(preview=True)
-        window.source_edit.setText("example.mp4")
-        for lang in ("hu", "en"):
-            window.lang = lang
-            window.refresh()
-            self.assertFalse(window.start.isEnabled())
-            self.assertFalse(window.setup_button.isHidden())
-            self.assertIn("Imre", window.voice_action.text())
-            window.voice_action.trigger()
-            self.assertEqual(window.voice_dialog.windowTitle(), window.voice_action.text())
-            window.voice_dialog.reject()
-        with patch("source.simple.QFileDialog.getOpenFileName", return_value=("", "")):
-            window.voice_action.trigger()
-            window.voice_dialog.create.click()
-            window.voice_dialog.reject()
-        self.assertEqual(window.state, "ready")
-        window.close()
+        with tempfile.TemporaryDirectory() as folder:
+            settings = QSettings(str(Path(folder) / "test.ini"), QSettings.Format.IniFormat)
+            window = SimpleWindow(settings=settings, preview=True, model_root=Path(folder))
+            window.source_edit.setText("example.mp4")
+            for lang in ("hu", "en"):
+                window.lang = lang
+                window.refresh()
+                self.assertFalse(window.start.isEnabled())
+                self.assertFalse(window.setup_button.isHidden())
+                self.assertIn("Imre", window.voice_action.text())
+                window.voice_action.trigger()
+                self.assertEqual(window.voice_dialog.windowTitle(), window.voice_action.text())
+                window.voice_dialog.reject()
+            with patch("source.simple.QFileDialog.getOpenFileName", return_value=("", "")):
+                window.voice_action.trigger()
+                window.voice_dialog.create.click()
+                window.voice_dialog.reject()
+            self.assertEqual(window.state, "ready")
+            window.close()
 
-        connected = SimpleWindow(preview=True, runtime={"assets": "example"})
-        self.assertTrue(connected.setup_button.isHidden())
-        connected.close()
+            connected = SimpleWindow(settings=settings, preview=True, runtime={"assets": "example"},
+                                     model_root=Path(folder))
+            self.assertTrue(connected.setup_button.isHidden())
+            connected.close()
 
     @unittest.skipUnless(importlib.util.find_spec("PySide6"), "Qt unavailable")
     def test_sample_survives_video_selection(self):

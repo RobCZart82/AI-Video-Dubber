@@ -225,6 +225,19 @@ is megőrzi. A `grouped_source_matches_target` jelentésmező mutatja, hogy a
 magyar felirat időzítése egyezik-e vele. Több beszélőnél ebből indulj ki,
 és a beszélőváltásoknál mindkét feliratot együtt javítsd.
 
+Automatikus szinkronnál a `--save-review-dir review-files` kapcsoló megőrzi az
+adott futás feliratait, ellenőrző jelentéseit és a `narration-fallback.json`
+fájlt. A mappa legyen új. A mentés a szinkronhang elkészülte után történik, így
+egy későbbi hiba esetén is megmaradhat. Folytatáskor válassz új mappát. A kapcsoló
+lektorált feliratokkal és a `--prepare-review-dir` móddal együtt nem használható.
+
+```sh
+python -m source.pipeline input.mp4 assets mrx output.mp4 \
+  --save-review-dir review-files --resume
+python -m source.translation_review review-files/source-en-grouped.srt \
+  review-files/target-hu.srt --narration-fallbacks review-files/narration-fallback.json
+```
+
 ### Fordítási jelzések az egyszerű módban
 
 A feldolgozás után a felület megmutatja a lehetséges szám-, nyelvi és

@@ -109,6 +109,87 @@ class PipelineTests(unittest.TestCase):
         runner.assert_not_called()
         self.assertEqual(marker.read_text(encoding="utf-8"), "keep")
 
+    def test_automatic_dub_can_save_exact_review_files_and_fallback_intervals(self):
+        folder = self.root / "saved-review"
+        en = ("1\n00:00:00,100 --> 00:00:01,000\nHello.\n\n"
+              "2\n00:00:02,000 --> 00:00:03,000\nAgain.\n")
+        hu = en.replace("Hello.", "Szia.").replace("Again.", "Újra.")
+        messages = []
+
+        def run(command, **kwargs):
+            stage = command[3] if command[2] == "source.dub" else command[2]
+            if stage == "transcribe":
+                Path(command[6]).write_text(en, encoding="utf-8")
+                Path(command[command.index("--audit-report") + 1]).write_text(json.dumps({
+                    "detected_duration_ms": 1900, "recognized_duration_ms": 1900,
+                    "detected_windows": [[100, 1000], [2000, 3000]], "windows": []}))
+            elif stage == "source.translate":
+                Path(command[5]).write_text(hu, encoding="utf-8")
+            elif stage in ("speak", "separate-background", "export"):
+                Path(command[6]).write_bytes(stage.encode())
+                if stage == "speak":
+                    Path(command[command.index("--fallback-report") + 1]).write_text("[[100, 1000]]")
+
+        run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                     save_review_dir=folder, progress=messages.append)
+        self.assertEqual((folder / "source-en.srt").read_text(encoding="utf-8"), en)
+        self.assertEqual((folder / "target-hu.srt").read_text(encoding="utf-8"), hu)
+        self.assertEqual(json.loads((folder / "narration-fallback.json").read_text()),
+                         [[100, 1000]])
+        from source.translation_review import review_files
+        report = review_files(folder / "source-en-grouped.srt", folder / "target-hu.srt",
+                              narration_fallbacks=json.loads((folder / "narration-fallback.json").read_text()))
+        self.assertEqual(report["narration_fallbacks"][0]["target_cues"][0]["text"], "Szia.")
+        self.assertIn("AVD_REVIEW_SAVED", messages)
+        self.assertTrue(self.output.is_file())
+
+    def test_save_review_rejects_existing_or_reviewed_inputs_before_processing(self):
+        folder = self.root / "saved-review"
+        folder.mkdir()
+        marker = folder / "keep.txt"
+        marker.write_text("keep")
+        runner = Mock()
+        with self.assertRaisesRegex(ValueError, "new review directory"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=runner, save_review_dir=folder)
+        with self.assertRaisesRegex(ValueError, "requires automatic subtitles"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=runner,
+                         save_review_dir=self.root / "new", reviewed_source=marker)
+        runner.assert_not_called()
+        self.assertEqual(marker.read_text(), "keep")
+
+    def test_save_review_from_cached_narration_has_no_fallbacks(self):
+        stop = False
+        calls = []
+
+        def run(command, **kwargs):
+            nonlocal stop
+            stage = command[3] if command[2] == "source.dub" else command[2]
+            calls.append(stage)
+            if stage == "transcribe":
+                Path(command[6]).write_text("1\n00:00:00,100 --> 00:00:01,000\nHello.\n")
+                Path(command[command.index("--audit-report") + 1]).write_text(json.dumps({
+                    "detected_duration_ms": 900, "recognized_duration_ms": 900,
+                    "detected_windows": [[100, 1000]], "windows": []}))
+            elif stage == "source.translate":
+                Path(command[5]).write_text("1\n00:00:00,100 --> 00:00:01,000\nSzia.\n")
+            elif stage in ("speak", "separate-background", "export"):
+                Path(command[6]).write_bytes(stage.encode())
+                if stage == "speak":
+                    Path(command[command.index("--fallback-report") + 1]).write_text("[]")
+                    stop = True
+
+        with self.assertRaises(Cancelled):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=run, resume=True,
+                         cancelled=lambda: stop, progress=lambda _: None)
+        stop = False
+        calls.clear()
+        folder = self.root / "saved-review"
+        run_pipeline(self.video, self.assets, self.mrx, self.output, run=run, resume=True,
+                     save_review_dir=folder, progress=lambda _: None)
+        self.assertNotIn("speak", calls)
+        self.assertEqual(json.loads((folder / "narration-fallback.json").read_text()),
+                         [])
+
     def test_prepare_review_failure_does_not_publish_drafts(self):
         folder = self.root / "drafts"
         runner = Mock(side_effect=subprocess.CalledProcessError(1, "transcribe"))

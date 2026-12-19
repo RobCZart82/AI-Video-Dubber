@@ -88,6 +88,10 @@ STRINGS = {
                      "A vázlatok előkészítése sikertelen. Lásd a részleteket."),
     "draft_open": ("Open review folder", "Lektori mappa megnyitása"),
     "draft_open_failed": ("Could not open the review folder.", "A lektori mappa nem nyitható meg."),
+    "save_review_action": ("Save review files during dubbing…", "Lektori fájlok mentése szinkronizáláskor…"),
+    "clear_save_review": ("Clear review file destination", "Lektori mentési hely törlése"),
+    "open_saved_review": ("Open saved review folder", "Mentett lektori mappa megnyitása"),
+    "save_review_selected": ("Review files folder", "Lektori fájlok mappája"),
     "about": ("About", "Névjegy"),
     "language": ("Interface language", "Felület nyelve"),
     "assets": ("Local models folder", "Helyi modellek mappája"),
@@ -281,6 +285,8 @@ class SimpleWindow(QWidget):
         self.reviewed_pair = None
         self.protected_file = None
         self.draft_folder = None
+        self.save_review_folder = None
+        self.saved_review_ready = False
         self.output = None
         self.state = "ready"
         self.model_root = (Path(model_root) if model_root is not None else
@@ -329,6 +335,9 @@ class SimpleWindow(QWidget):
         self.settings_action = self.menu.addAction("", self.preferences)
         self.voice_action = self.menu.addAction("", self.show_voice)
         self.draft_action = self.menu.addAction("", self.prepare_review_drafts)
+        self.save_review_action = self.menu.addAction("", self.choose_save_review_folder)
+        self.clear_save_review_action = self.menu.addAction("", self.clear_save_review_folder)
+        self.open_saved_review_action = self.menu.addAction("", self.open_saved_review_folder)
         self.review_action = self.menu.addAction("", self.choose_reviewed_subtitles)
         self.auto_action = self.menu.addAction("", self.use_automatic_subtitles)
         self.protect_action = self.menu.addAction("", self.choose_protected_intervals)
@@ -445,6 +454,14 @@ class SimpleWindow(QWidget):
         self.draft_action.setText(self.tr_key("draft_action"))
         self.draft_action.setEnabled(not busy and self.video is not None
                                      and (not self.preview or bool(self.runtime)) and not self.bundle_error)
+        for action, key in ((self.save_review_action, "save_review_action"),
+                            (self.clear_save_review_action, "clear_save_review"),
+                            (self.open_saved_review_action, "open_saved_review")):
+            action.setText(self.tr_key(key))
+        self.save_review_action.setEnabled(not busy and self.video is not None and not self.reviewed_pair
+                                           and (not self.preview or bool(self.runtime)) and not self.bundle_error)
+        self.clear_save_review_action.setEnabled(not busy and self.save_review_folder is not None)
+        self.open_saved_review_action.setEnabled(not busy and self.saved_review_ready)
         self.review_action.setText(self.tr_key("review_files"))
         self.review_action.setEnabled(not busy and self.video is not None)
         self.auto_action.setText(self.tr_key("review_auto"))
@@ -504,6 +521,9 @@ class SimpleWindow(QWidget):
             self.status.setText(f"{self.status.text()}\n{self.tr_key('review_active')}")
         if self.protected_file and not busy:
             self.status.setText(f"{self.status.text()}\n{self.tr_key('protect_active')}")
+        if self.save_review_folder and not busy:
+            self.status.setText(f"{self.status.text()}\n{self.tr_key('save_review_selected')} · "
+                                f"{self.save_review_folder}")
 
     def preferences(self):
         dialog = QDialog(self)
@@ -605,6 +625,8 @@ class SimpleWindow(QWidget):
         if video != self.video:
             self.reviewed_pair = None
             self.protected_file = None
+            self.save_review_folder = None
+            self.saved_review_ready = False
         self.video = video
         auto = self.save_edit.text() in ("", self.suggested_path)
         self.suggested_path = (str(self.video.with_name(self.video.stem + "-HU.mp4"))
@@ -647,6 +669,8 @@ class SimpleWindow(QWidget):
             QMessageBox.warning(self, self.tr_key("review_files"), self.tr_key("review_invalid") + "\n" + str(exc))
             return
         self.reviewed_pair = pair
+        self.save_review_folder = None
+        self.saved_review_ready = False
         self.paths_changed()
 
     def use_automatic_subtitles(self):
@@ -796,6 +820,49 @@ class SimpleWindow(QWidget):
         return (sys.executable, self.settings.value("assets", str(self.model_root / "assets")),
                 self.settings.value("mrx", str(self.model_root / "mrx")))
 
+    def select_new_review_folder(self, source, title):
+        parent = QFileDialog.getExistingDirectory(self, self.tr_key("draft_parent"), str(source.parent))
+        if not parent:
+            return None
+        name, accepted = QInputDialog.getText(self, title, self.tr_key("draft_name"),
+                                              text=source.stem + "-review")
+        if not accepted:
+            return None
+        name = name.strip()
+        parent_folder = Path(parent).absolute()
+        folder = parent_folder / name
+        if (not name or name in (".", "..") or "/" in name or "\\" in name or "\0" in name
+                or folder.parent != parent_folder or folder.name != name or not parent_folder.is_dir()
+                or folder.exists() or folder.is_symlink()):
+            QMessageBox.warning(self, self.windowTitle(), self.tr_key("draft_invalid"))
+            return None
+        return folder
+
+    def choose_save_review_folder(self):
+        if self.video is None or self.state in BUSY_STATES or self.reviewed_pair:
+            return
+        source = self.video.expanduser().absolute()
+        if not source.is_file():
+            QMessageBox.warning(self, self.windowTitle(), self.tr_key("bad_source"))
+            return
+        folder = self.select_new_review_folder(source, self.tr_key("save_review_action"))
+        if folder:
+            self.save_review_folder = folder
+            self.saved_review_ready = False
+            self.refresh()
+
+    def clear_save_review_folder(self):
+        if self.state not in BUSY_STATES:
+            self.save_review_folder = None
+            self.saved_review_ready = False
+            self.refresh()
+
+    def open_saved_review_folder(self):
+        folder = self.save_review_folder
+        if (not self.saved_review_ready or not folder or not folder.is_dir()
+                or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))):
+            QMessageBox.warning(self, self.windowTitle(), self.tr_key("draft_open_failed"))
+
     def prepare_review_drafts(self):
         if (self.video is None or self.state in BUSY_STATES or self.bundle_error
                 or (self.preview and not self.runtime)):
@@ -810,20 +877,8 @@ class SimpleWindow(QWidget):
         except (OSError, ValueError, KeyError) as exc:
             QMessageBox.warning(self, self.windowTitle(), str(exc))
             return
-        parent = QFileDialog.getExistingDirectory(self, self.tr_key("draft_parent"), str(source.parent))
-        if not parent:
-            return
-        name, accepted = QInputDialog.getText(self, self.tr_key("draft_action"),
-                                              self.tr_key("draft_name"), text=source.stem + "-review")
-        if not accepted:
-            return
-        name = name.strip()
-        parent_folder = Path(parent).absolute()
-        folder = parent_folder / name
-        if (not name or name in (".", "..") or "/" in name or "\\" in name or "\0" in name
-                or folder.parent != parent_folder or folder.name != name or not parent_folder.is_dir()
-                or folder.exists() or folder.is_symlink()):
-            QMessageBox.warning(self, self.windowTitle(), self.tr_key("draft_invalid"))
+        folder = self.select_new_review_folder(source, self.tr_key("draft_action"))
+        if not folder:
             return
         try:
             self.cancel_dir = tempfile.TemporaryDirectory(prefix="avd-stop-")
@@ -866,6 +921,12 @@ class SimpleWindow(QWidget):
         except (ValueError, RuntimeError, OSError):
             QMessageBox.warning(self, self.windowTitle(), self.tr_key(error))
             return
+        if self.save_review_folder and (self.reviewed_pair or self.save_review_folder.exists()
+                                        or self.save_review_folder.is_symlink()
+                                        or not self.save_review_folder.parent.is_dir()
+                                        or self.save_review_folder.resolve() == target):
+            QMessageBox.warning(self, self.windowTitle(), self.tr_key("draft_invalid"))
+            return
         if self.reviewed_pair:
             try:
                 from .pipeline import reviewed_subtitles
@@ -898,6 +959,7 @@ class SimpleWindow(QWidget):
             self.refresh()
             return
         self.stop_requested = False
+        self.saved_review_ready = False
         self.reset_log()
         self.stage = 0
         self.pending = ""
@@ -914,6 +976,8 @@ class SimpleWindow(QWidget):
                          "--reviewed-target", str(self.reviewed_pair[1])))
         if self.protected_file:
             args.extend(("--protected-srt", str(self.protected_file)))
+        if self.save_review_folder:
+            args.extend(("--save-review-dir", str(self.save_review_folder)))
         args.extend(("--audio-stream-index", str(audio_stream_index)))
         self.process.start(python, args)
 
@@ -965,6 +1029,8 @@ class SimpleWindow(QWidget):
         lines = (self.pending + data).split("\n")
         self.pending = lines.pop()[-4096:]
         for line in lines:
+            if line.rstrip("\r") == "AVD_REVIEW_SAVED" and self.state == "running":
+                self.saved_review_ready = bool(self.save_review_folder and self.save_review_folder.is_dir())
             coverage = re.fullmatch(
                 r"AVD_COVERAGE (recognized|translated) (\d+)/(\d+) ms \(([\d.]+)%\)\r?", line)
             if coverage:
