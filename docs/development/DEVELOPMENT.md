@@ -546,7 +546,7 @@ a tárhelybecslés korlátait. A 348 helyi teszt mellett a két opcionális pró
 külön sikerült. A javítások, a meghallgatás és az ismételt tiszta telepítés
 nyitottak. Ez a változtatás csak dokumentációt érint.
 
-### 2026-12-19 — A saját és a külső audit összevetése
+### 2026-12-19 — A saját és a külső audit összevetése ([#179](https://github.com/RobCZart82/AI-Video-Dubber/pull/179))
 
 Az [összevont audit és fejlesztési sorrend](AUDIT-2026-12-19.md) tartalmazza
 az ellenőrzött külső és saját megállapításokat. A hiányzó vagy `N/A` videóhossz
