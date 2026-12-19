@@ -416,6 +416,31 @@ program neve és a Qt helyválasztása alapján várható, fizikai gépen még n
 ellenőrzött. A két PDF-et újrageneráltuk. A teljes videós folyamatot és a
 független meghallgatást a képek nem igazolják.
 
+2026-12-19 — Telepített macOS-jelölt hosszú videós próbája
+
+A felhasználó által telepített Apple Silicon jelöltben az alkalmazás, a
+feldolgozó és az FFmpeg futtatható állománya egyezett a helyi
+`0.1.0-beta.1` csomag megfelelő fájljaival. macOS 26.7.4 alatt a telepített
+motor a helyben előkészített modellekkel egy 19,2 perces, felhasználótól kapott
+videót parancssorból mind a hat szakaszon végigfeldolgozott. A folyamat 0
+kilépési kóddal, 547,0 másodperc alatt ért véget. Az öt másodpercenként mintázott
+kimeneti mappa csúcsa 1,35 GB, az operációs rendszer által jelentett legnagyobb
+gyermekfolyamat-RSS 1,77 GB volt. Ez nem a párhuzamos folyamatok összesített
+memóriacsúcsa.
+
+A kép és az eredeti hangsáv kódolt adata egyezett a forrással. A sztereó
+magyar sáv alapértelmezett lett, −16,1 LUFS integrált hangossággal és −1,0 dBFS
+valódi csúccsal. A beszédfelismerés időbeli lefedettsége 99,3%, a fordításé
+100,0% volt. A program 34 időszakot összesen 242,72 másodpercig eredeti hangon
+hagyott, és 91 kézi ellenőrzést segítő jelzést adott. A jelzések önmagukban
+nem igazolt fordítási hibák. A teljes anyag független meghallgatása és a
+fordítás lektorálása szükséges. A videó és a napló helyben maradt, a minta
+terjesztési jogát nem vizsgáltuk.
+
+Ez a telepített motor parancssori próbája. A felület teljes videós menete,
+tiszta gépes telepítés, offline újrafuttatás, frissítés és eltávolítás továbbra
+is ellenőrizendő. A fizikai Windows-próba és a terjesztési felülvizsgálat nyitott.
+
 ## Következő mérföldkövek
 
 A 0.1.9-es módosítások elkészültek, a későbbi szakaszok nyitottak. A verziók a munka tervezett sorrendjét jelölik. A javítás mellé kerüljön a hibát előidéző próba, majd a naplóba az eredmény és a kapcsolódó PR. A felület változásait mindkét kézikönyvben kövessük.
@@ -748,14 +773,14 @@ Robert döntése alapján az első kisebb cél a használható egyszerű béta, 
 
 ## Az első nyilvános béta feltételei
 
-**Állapot 2026-12-18.** A kód és a CI több kiadási kaput automatizáltan ellenőriz, de a teljes béta még nincs kész. A következő táblázat a beolvasztott implementációt választja el a nyitott, valós platform- és minőségellenőrzésektől.
+**Állapot 2026-12-19.** A kód és a CI több kiadási kaput automatizáltan ellenőriz, de a teljes béta még nincs kész. A következő táblázat a beolvasztott implementációt választja el a nyitott, valós platform- és minőségellenőrzésektől.
 
 | Terület | Beolvasztott bizonyíték | Kiadás előtt nyitott |
 |---|---|---|
 | Egyszerű mód és feldolgozás | Két nyelvű kompakt felület, helyi lektori vázlatkészítés, feliratpár- és védettidőszak-választás, valamint hatlépéses angol→magyar pipeline; sávválasztási, előellenőrzési, folytatási és szintetikus MP4 regressziók. A két preview helyi motort csatlakoztathat és ellenőrzött modelleket készíthet elő. Opcionális natív buildben a motor és a médiaeszközök is beágyazhatók. | Tiszta telepítésből teljes videófeldolgozás, hibakezelés, leállítás és folytatás mindkét célplatformon; különösen a Windows fizikai gépes próbája. Az alapértelmezett preview továbbra is külső motort használ. |
-| Fordítás és Imre hangja | Szótár, kiejtési szabályok, korlátozott magyar tömörítés és időzítési ellenőrzés. Egy helyi gitáros anyagon a neveket és fogalmakat külön javítottuk; a lektorált beszédmaszk időzítése teljes. | Új, vakon értékelt oktatóanyagokon teljes mondat-, név-, szám-, tagadás- és kiejtésellenőrzés; természetesség és hangminőség meghallgatása. |
+| Fordítás és Imre hangja | Szótár, kiejtési szabályok, korlátozott magyar tömörítés és időzítési ellenőrzés. Egy helyi gitáros anyagon a neveket és fogalmakat külön javítottuk; a lektorált beszédmaszk időzítése teljes. A december 19-i automatikus próbában 34 szakasz eredeti hangon maradt. | Új, vakon értékelt oktatóanyagokon teljes mondat-, név-, szám-, tagadás- és kiejtésellenőrzés; természetesség és hangminőség meghallgatása. |
 | Zene, beszéd és beszélők | Silero/MRX pipeline, −6 dB háttérpróba, legfeljebb 1,25× tempó, kihagyott ablakok jelentése; a felület egyhangosként jelöli magát. Az opcionális helyi beszélőelemzés lektori címkéket javasol, a pipeline kézzel ellenőrzött hang-hozzárendelést fogad. A zenés próbán 19 csoport keletkezett, ezért a becslés nem igazolt. Egy helyi 7,5 perces CLI-próbán a nem beszédablakok védettek maradtak, a forráskép és angol AAC sáv hash-e egyezett. A referenciaalapú offline mérő kontrollált, igazított sávokon külön mutatja a háttérhibát, a csatornánkénti eltérést és az SRT-ablakokra bontható, beszédhez korreláló maradék vetületét; valós, szétválasztott referenciaanyagon még nem futott. A lektorált videó 65 beszédközi ablakának külön mérője 0,999612 összesített korrelációt adott. | A helyi minta és további valós anyag A/B meghallgatása: beszédmaradék, hangszerhang, átmenet és hangerő. Az ASR-ből kihagyott 3 ablak ellenőrzése; a kiadási korlátot több beszélő esetére egyértelműen rögzíteni. |
-| Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; az opcionális kiadási jelölt a natív motort és a médiaeszközöket is tartalmazza. A CI telepítési és indítási próbákat futtat, a Windows eltávolítását is ellenőrzi. Windows CI-ben rövid tesztvideóval a telepített Simple Mode első indítása és feldolgozása is vizsgálható. A `387eca1` főági állapot Apple Silicon jelöltje helyben elkészült, a kibontott alkalmazás és munkafolyamat próbái sikerültek. | Tiszta gépes teljes videófeldolgozás, modell-előkészítés, offline újrafuttatás és frissítés. A [platform értékelőlap](PLATFORM_REVIEW_TEMPLATE.md) a bizonyítékot rögzíti; a Windows videós folyamat fizikai gépen még nem igazolt. |
+| Telepítés | macOS ARM64 és Windows x64 mérnöki előnézeti csomag; az opcionális kiadási jelölt a natív motort és a médiaeszközöket is tartalmazza. A CI telepítési és indítási próbákat futtat, a Windows eltávolítását is ellenőrzi. Windows CI-ben rövid tesztvideóval a telepített Simple Mode első indítása és feldolgozása is vizsgálható. A `387eca1` főági állapot Apple Silicon jelöltje helyben elkészült, a kibontott alkalmazás próbái sikerültek. A telepített motor 19,2 perces helyi videós próbája parancssorból sikeres volt. | Tiszta gépes teljes videófeldolgozás, modell-előkészítés, offline újrafuttatás és frissítés. A [platform értékelőlap](PLATFORM_REVIEW_TEMPLATE.md) a bizonyítékot rögzíti; a Windows videós folyamat fizikai gépen még nem igazolt. |
 | Licencek és kiadási csomag | Függőségi leltár, forrásértesítések, kibontott staging SHA-256 jegyzéke és ellenőrizhető, commitból készülő forrás-ZIP. | Az Imre rögzített kártyája és a Piper jegyzéke RDH/CC0 származást jelez, a helyi fájlok egyeztek. A tényleges terjesztési feltételek felülvizsgálata, Piper bináris-forrás egyezése, valamint a tényleges Qt/FFmpeg/native komponensek ellenőrzése. A helyi leltárban a setuptools licence `UNKNOWN`. A tényleges kiadási címkéről készült forrás-ZIP és végleges csomag-ellenőrzőösszegek. |
 | Felhasználói dokumentáció | Angol és magyar kézikönyv, hibaelhárítás és béta jegyzettervezet. A PDF-ek forrása ellenőrizhető, a jelölt nézetről készült képernyőképek és verziózott PDF-ek előállíthatók. | Végleges kézikönyv-felülvizsgálat, natív telepítőképernyők, teljes platformos útmutató és a végleges kiadási adatok ellenőrzése még szükséges. |
 
