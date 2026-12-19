@@ -1405,3 +1405,19 @@ az utolsó 15-öt védettként jelölve a mérés 20 300–29 700 ms-ot adott.
 Egyetlen halk jobb oldali minta is megszakította a csendet a külön próbában.
 A mérés nem engedélyezi a narráció áthelyezését. A szándékos szünetek,
 a háttérzaj és a valós gitárhangok értékelése még nyitott.
+
+### 2026-12-19 — Közvetlenül elérhető csend ([#190](https://github.com/RobCZart82/AI-Video-Dubber/pull/190))
+
+A #189 öt zöld ellenőrzéssel beolvadt. A mérőeszköz új `--adjacent`
+kapcsolója feliratonként legfeljebb 2 másodpercnyi korábbi kezdést és
+5 másodpercnyi hosszabbítást vizsgál. Az első hallható minta vagy védett
+határ előtt 300 ms tartalékot hagy. A közös szünetből először az előző
+mondatnak számol időt. A 13 célzott teszt sikerült.
+
+A helyi Testing8 nulláról induló változatának első hangsávján (48 kHz PCM),
+a mentett magyar felirat 204 időablakával, külön védelmi lista nélkül
+21 szakasznál összesen 6200 ms lehetséges többletidőt mértünk. Közülük
+11 pontosan egyezett a régi lektori mentés 105 eredeti hangon maradt
+időablakának egyikével. Ebből még nem tudjuk, hány magyar mondat férne el.
+A mérés nem módosít hangot. Következő lépés a tényleges narrációhosszal
+való összevetés és a szándékos szünetek kézi ellenőrzése.
