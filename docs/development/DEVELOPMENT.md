@@ -1756,3 +1756,9 @@ Mindkét új regressziós próba először hibázott. A javítás után 17 lelt�
 A #216 mindkét főági futása sikerült. A Windows és macOS telepítési próba a csomagolás előtt mentett leltárhoz hasonlítja a telepített fájlok relatív útvonalát, méretét, SHA-256 értékét és a hivatkozások célját. Hiány, változás és többlet esetén a próba az indítás előtt leáll. Windows alatt az Inno Setup által létrehozott unins000.exe és unins000.dat csak a telepítési gyökérben, rendes fájlként kivétel.
 
 Helyben 21 teszt sikerült. A parancssori próba egyezéskor 0-val, azonos méretű tartalomcsere után 1-gyel tért vissza. A fájllista nem igazolja a jogosultságokat, az összetevők eredetét vagy a fizikai gépen végzett teljes videós munkafolyamatot. A meghallgatás, az offline platformpróba és a források kézi ellenőrzése nyitott.
+
+### 2026-12-20 — Magyar USB-kiejtés a felolvasásban ([#218](https://github.com/RobCZart82/AI-Video-Dubber/pull/218))
+
+A #217 mindkét főági futása sikerült. Az Imre modell fonémáiban az USB egyetlen szóként jelent meg. A felolvasásban most magyar betűnevekkel adjuk át az USB, USB-A, USB-B és USB-C alakokat, néhány gyakori toldalékot és összetételt is kezelve. A felirat eredeti írásmódja megmarad. A TRS, TRRS és DSP betűzése már működött, ezeken nem változtattunk.
+
+A javítás előtt 11 kiejtési elvárás nem teljesült. Utána 82 célzott próba sikerült. Három új, szintetikus mondatból régi és új Imre-hang készült. A két csatlakozót említő mondat az adott mérésben 3,91 helyett 5,26 másodpercig tartott. A tempókorlát változatlan. Nyitott a természetesség meghallgatása és a hosszabb kiejtés hatása a szűk időablakokra. Privát média nem került a tárolóba.
