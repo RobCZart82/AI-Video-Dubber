@@ -187,11 +187,15 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
         text = protected_srt.read_text(encoding="utf-8-sig")
         validate_protected(items, cues(text) if text.strip() else [])
     capacity = {}
+    protected_labels = []
     if gap_audio is not None or gap_labels is not None:
         if not (gap_audio and gap_labels and adaptive and protect_gaps and explain_fallbacks):
             raise ValueError("Approved timing requires audio, labels, protected gaps and detailed report")
         from .silence_audit import approved_capacity
-        capacity = approved_capacity(gap_audio, [(a, b) for a, b, _ in items], read_intervals(gap_labels))
+        labels = read_intervals(gap_labels)
+        protected_labels = [row for row in labels if row[2] == "protected"]
+        validate_protected(items, protected_labels)
+        capacity = approved_capacity(gap_audio, [(a, b) for a, b, _ in items], labels)
     original_items = items
     if share_time and speaker_manifest is None:
         items = pool_short_cues(items)
@@ -335,6 +339,8 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 if removed:
                     adjustments[-1]["quiet_tail_frames_removed"] = removed
             written = True
+    if protected_labels and written:
+        validate_export_protection(srt, dest, protected_labels)
     if adaptive:
         with fallback_report.open("x", encoding="utf-8") as report:
             summary = {"intervals": missed, "details": details, "adjustments": adjustments}
