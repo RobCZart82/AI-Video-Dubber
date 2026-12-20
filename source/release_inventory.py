@@ -108,6 +108,28 @@ def bundle_inventory(folder):
     return files, issues
 
 
+def compare_media_tools(files, tools):
+    """Match staged binaries to inspected tools without executing staged code."""
+    hashes = {tool["name"]: tool.get("sha256") for tool in tools
+              if tool["name"] in MEDIA_TOOLS and tool["status"] == "found"}
+    issues = []
+    for item in files:
+        path = item["path"]
+        name = Path(path).name.casefold().removesuffix(".exe")
+        if name not in MEDIA_TOOLS:
+            continue
+        if item["status"] == "symlink":
+            issues.append(f"{path}: media tool link requires review")
+        elif item["status"] == "hashed":
+            expected = hashes.get(name)
+            item["tool_hash_match"] = item["sha256"] == expected if expected else None
+            if not expected:
+                issues.append(f"{path}: no inspected {name} hash")
+            elif not item["tool_hash_match"]:
+                issues.append(f"{path}: differs from inspected {name}")
+    return issues
+
+
 def inventory(entries, folder, packages, tools=None, bundle=None):
     assets = []
     issues = []
@@ -184,6 +206,7 @@ def inventory(entries, folder, packages, tools=None, bundle=None):
             issues.append(f"{name}: --enable-nonfree detected")
     bundled_files, bundle_issues = bundle_inventory(bundle)
     issues.extend(bundle_issues)
+    issues.extend(compare_media_tools(bundled_files, external_tools))
     return {"platform": platform.system(), "machine": platform.machine(),
             "python": platform.python_version(), "assets": assets,
             "packages": sorted(installed, key=lambda x: x["name"].casefold()),

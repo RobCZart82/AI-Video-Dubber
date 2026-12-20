@@ -82,8 +82,12 @@ license approval.
 Pass `--bundle PATH` with an expanded installer staging directory to include a
 relative-path, size and SHA-256 manifest of its regular files. An empty or link-only tree and incomplete directory scans are inventory issues.
 Links are recorded without following them. Readable files remain in the report.
-Expand package
-formats such as `.pkg` first. This records the staged bytes for comparison; it
+For each staged ffmpeg or ffprobe file (case insensitive, optional .exe),
+`tool_hash_match` compares its SHA-256 with the same tool inspected on PATH.
+A mismatch, missing reference hash (null), or a link under those names raises
+an issue. The scan does not run binaries discovered in the tree. Use a trusted
+PATH matching the target build. Renamed binaries require manual review.
+Expand package formats such as `.pkg` first. This records the staged bytes for comparison; it
 does not identify every component's license or prove that staging matches an
 installed application.
 The native preview build writes this manifest beside the app and the CI

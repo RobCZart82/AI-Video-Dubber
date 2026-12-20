@@ -1744,3 +1744,9 @@ Mindhárom új próba először hibázott, majd mind a 11 leltárteszt sikerült
 A #214 mindkét főági futása sikerült. A helyi FFmpeg a `--version` kapcsolóra 8-as, az FFprobe 1-es hibakódot adott. Mindkettőnél `-version` és `-buildconf` szükséges. A Whisper kapcsolója változatlan. A megtalált médiaeszközöknél a hiányos ellenőrzőösszeg-, verzió- vagy konfigurációs adat és a projekt által kizárt `--enable-nonfree` beállítás most hibát jelez. A hiányzó opcionális program továbbra is csak leltáradat.
 
 A regressziós próbák a módosítás előtt hat hibát jeleztek. Utána mind a 15 leltárteszt sikerült. Linuxon a 7.1.6-os FFmpeg és FFprobe mindkét lekérdezése 0-val tért vissza, a kizárt kapcsoló egyikben sem szerepelt. Nyitott a telepítőkben ténylegesen szereplő binárisok, a hozzájuk tartozó források és a terjesztési feltételek ellenőrzése.
+
+### 2026-12-20 — A csomagolt médiaeszközök azonosítása ([#216](https://github.com/RobCZart82/AI-Video-Dubber/pull/216))
+
+A #215 után mindkét főági futás sikerült. A fejlesztői gépen ellenőrzött FFmpeg és FFprobe eltérhet a telepítőbe kerülő példánytól. A `--bundle` leltár ezért minden ilyen nevű fájl SHA-256 értékét a megfelelő ellenőrzött programéval veti össze, a Windows .exe neveket is beleértve. A fájlok bejárása nem futtatja a talált programokat. Eltérés, hiányzó összehasonlítási alap vagy hivatkozás esetén külön hibát kapunk.
+
+Mindkét új regressziós próba először hibázott. A javítás után 17 leltárteszt sikerült. Linuxon a két valódi program másolata egyezett, majd egy bájt hozzáírása után csak az FFprobe másolatát jelezte a leltár. Az átnevezett fájlokat a név szerinti ellenőrzés nem ismeri fel. Nyitott a tényleges Windows- és macOS-telepítők összevetése a telepített állapottal és a források kézi ellenőrzése.
