@@ -1738,3 +1738,9 @@ A helyi FFmpeg mérés ugyanazon a mintán −1,9 dBTP-t adott. Az új regresszi
 A #213 után mindkét főági futás sikerült. A megadott `--bundle` könyvtár korábban üresen is átmehetett az ellenőrzésen, és a bejárás kihagyhatott olvashatatlan almappákat. A leltár most hibát jelez, ha nincs rendes fájl vagy a bejárás hiányos. A többi fájl ellenőrzőösszege megmarad. A hivatkozásokat nem követjük. A kapcsoló továbbra is elhagyható.
 
 Mindhárom új próba először hibázott, majd mind a 11 leltárteszt sikerült. Linuxon olvasási jog nélküli almappával is igazoltuk a részleges eredményt. Nyitott a tényleges telepítők összevetése a telepített állapottal, a fizikai gépes próba és a terjesztési feltételek kézi felülvizsgálata.
+
+### 2026-12-20 — FFmpeg és FFprobe ellenőrzése a terjesztési leltárban ([#215](https://github.com/RobCZart82/AI-Video-Dubber/pull/215))
+
+A #214 mindkét főági futása sikerült. A helyi FFmpeg a `--version` kapcsolóra 8-as, az FFprobe 1-es hibakódot adott. Mindkettőnél `-version` és `-buildconf` szükséges. A Whisper kapcsolója változatlan. A megtalált médiaeszközöknél a hiányos ellenőrzőösszeg-, verzió- vagy konfigurációs adat és a projekt által kizárt `--enable-nonfree` beállítás most hibát jelez. A hiányzó opcionális program továbbra is csak leltáradat.
+
+A regressziós próbák a módosítás előtt hat hibát jeleztek. Utána mind a 15 leltárteszt sikerült. Linuxon a 7.1.6-os FFmpeg és FFprobe mindkét lekérdezése 0-val tért vissza, a kizárt kapcsoló egyikben sem szerepelt. Nyitott a telepítőkben ténylegesen szereplő binárisok, a hozzájuk tartozó források és a terjesztési feltételek ellenőrzése.

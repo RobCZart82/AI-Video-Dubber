@@ -60,11 +60,14 @@ run does not authorize distribution. Review local paths before sharing reports.
 The inventory covers the active Python environment and records whether the
 local `ffmpeg`, `ffprobe`, `whisper-cli` and
 `whisper-vad-speech-segments` executables are available. For each found tool it
-captures the resolved path, file size, SHA-256 and `--version` output. Missing
+captures the resolved path, file size, SHA-256 and version output (`-version` for
+FFmpeg and FFprobe, `--version` for Whisper). Missing
 tools are reported as `not_found` evidence and do not fail the inventory;
 compare this report with the actual staged installer contents on each target
-platform. For FFmpeg it also records `-buildconf` output and whether that output
-contains `--enable-nonfree`; treat a true value as a release blocker. Reports
+platform. For FFmpeg and FFprobe it also records `-buildconf` output. A found
+media tool with a missing hash, failed or empty version query, unavailable
+build configuration or `--enable-nonfree` triggers an inventory issue and a
+nonzero exit status. Reports
 contain local absolute paths, so review them before sharing.
 This evidence does not establish license compliance or prove that a binary is
 included in an installer. Keep private backups and test videos out of it.
