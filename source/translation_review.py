@@ -75,7 +75,7 @@ def negation_markers(english, hungarian):
     hungarian = re.sub(r"\b(?:nemcsak|nem (?:csak|pusztán|kizárólag))\b", "", hungarian, flags=re.I)
     # A sentence-final ', nem?' is a confirmation tag, as in English 'right?'.
     hungarian = re.sub(r",\s*nem\s*\?", "?", hungarian, flags=re.I)
-    left = bool(re.search(r"\b(?:not|never|no|cannot|without|[a-z]+n['’]t)\b", english, re.I))
+    left = bool(re.search(r"\b(?:not|never|no|none|neither|nor|nobody|nowhere|cannot|without|[a-z]+n['’]t)\b", english, re.I))
     right = bool(re.search(r"\b(?:nem|ne|sem|se|nincs(?:en(?:ek)?)?|sincs(?:en(?:ek)?)?|"
                            r"soha\w*|sosem|senki\w*|semmi\w*|sehol\w*|nélkül\w*|tilos)\b",
                            hungarian, re.I))
@@ -116,6 +116,10 @@ def language_warnings(source, target):
                 flags.append("check_deadline")
                 break
         if guitar:
+            # A song title can contain an apparent negative without negating the sentence.
+            title = r"\bmoney\s+for\s+nothing\b"
+            if re.search(title, left, re.I) and not re.search(title, right, re.I):
+                flags.append("check_term:money_for_nothing")
             for term in ("stratocaster", "humbucker", "single-coil"):
                 pattern = r"\b" + term.replace("-", "[ -]")
                 if re.search(pattern + r"s?\b", left, re.I):

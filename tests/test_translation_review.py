@@ -58,6 +58,12 @@ class TranslationReviewTests(unittest.TestCase):
             ("Don't raise the pickup.", "Emeld meg a hangszedőt.", "possible_missing_negation"),
             ("Raise the pickup.", "Ne emeld meg a hangszedőt.", "possible_added_negation"),
             ("Don’t raise the pickup.", "Ne emeld meg a hangszedőt.", None),
+            ("Neither deal went forward.", "Egyik üzlet sem haladt előre.", None),
+            ("None of them worked.", "Mind működött.", "possible_missing_negation"),
+            ("Nobody played.", "Senki sem játszott.", None),
+            ("Nowhere to play.", "Van hol játszani.", "possible_missing_negation"),
+            ("Nor did he.", "Ő sem.", None),
+            ("Nonetheless, play.", "Mégis játssz.", None),
             ("It is never loud.", "Sosem hangos.", None),
             ("Play without a pick.", "Pengető nélkül játssz.", None),
             ("Not only the thumb.", "Nemcsak a hüvelykujj.", None),
@@ -71,6 +77,16 @@ class TranslationReviewTests(unittest.TestCase):
                                  [{"interval_ms": [0, 100], "flags": [flag]}] if flag else [])
                 self.assertEqual(result["coverage_percent"], 100)
         self.assertEqual(negation_markers("No doubt, it works.", "Kétségtelenül működik."), (False, False))
+
+    def test_song_title_warning_requires_guitar_context_and_missing_title(self):
+        for context, target, warn in [
+            ("Guitar technique", "Pénz a semmiért", True),
+            ("Guitar technique", "A Money for Nothing című dal", False),
+            ("They got", "Ingyenpénzt kaptak", False),
+        ]:
+            result = review([(0, 100, context + " money for nothing.")], [(0, 100, target)])
+            flags = [flag for row in result["language_warnings"] for flag in row["flags"]]
+            self.assertEqual("check_term:money_for_nothing" in flags, warn)
 
     def test_negation_is_checked_per_overlapping_group(self):
         result = review([(0, 100, "Don't play."), (100, 200, "Play now.")],
