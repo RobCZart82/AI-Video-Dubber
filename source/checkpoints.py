@@ -3,12 +3,13 @@
 import hashlib
 import importlib.metadata
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+
+from .file_transfer import publish_output as transfer
 
 
 def digest(path):
@@ -57,16 +58,6 @@ def runtime_fingerprint():
             }
     encoded = json.dumps(runtime, sort_keys=True, ensure_ascii=True).encode("ascii")
     return hashlib.sha256(encoded).hexdigest()
-
-
-def transfer(source, target):
-    try:
-        os.link(source, target)
-    except FileExistsError:
-        raise
-    except OSError:
-        with source.open("rb") as src, target.open("xb") as dst:
-            shutil.copyfileobj(src, dst)
 
 
 class Checkpoints:

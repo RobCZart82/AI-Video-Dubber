@@ -55,8 +55,8 @@ class AuditTests(unittest.TestCase):
         from source.dub import publish_output
         staged, out = self.root / "staged", self.root / "out"
         staged.write_bytes(b"finished")
-        with patch("source.dub.os.link", side_effect=OSError("unsupported")):
-            with patch("source.dub.shutil.copyfileobj", side_effect=OSError("disk full")):
+        with patch("source.file_transfer.os.link", side_effect=OSError("unsupported")):
+            with patch("source.file_transfer.shutil.copyfileobj", side_effect=OSError("disk full")):
                 with self.assertRaisesRegex(OSError, "disk full"):
                     publish_output(staged, out)
             self.assertFalse(out.exists())

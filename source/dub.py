@@ -5,15 +5,14 @@ import argparse
 from collections import deque
 import json
 import math
-import os
 import re
-import shutil
 import subprocess as sp
 import tempfile
 import wave
 from pathlib import Path
 
 from .audio_preserve import build_background
+from .file_transfer import publish_output
 from .speech_mask import detect
 from .sentence_context import marked
 from .pronunciation import hungarian_pronunciation
@@ -433,28 +432,6 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
     audio = [t for t in probe(dest) if t["codec_type"] == "audio"]
     if [t["tags"]["language"] for t in audio] != [source_language, target_language]:
         raise ValueError("Unexpected output tracks")
-
-
-def publish_output(staged, output):
-    """Publish a complete file exclusively, avoiding a second MP4 copy when possible."""
-    try:
-        os.link(staged, output)
-        return
-    except FileExistsError:
-        raise
-    except OSError:
-        # Some removable media do not support hard links.
-        pass
-    with staged.open("rb") as src:
-        dst = output.open("xb")
-        created = os.fstat(dst.fileno())
-        try:
-            with dst:
-                shutil.copyfileobj(src, dst)
-        except BaseException:
-            if output.exists() and os.path.samestat(created, output.lstat()):
-                output.unlink(missing_ok=True)
-            raise
 
 
 def main():

@@ -76,3 +76,31 @@ class RuntimeFingerprintTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RestoreTests(unittest.TestCase):
+    def test_interrupted_copy_can_retry_from_intact_checkpoint(self):
+        from source.checkpoints import Checkpoints
+
+        def fail_copy(src, dst):
+            dst.write(src.read(3))
+            raise OSError("disk full")
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            output, target = root / "out.mp4", root / "voice.wav"
+            original = Checkpoints(output, [])
+            self.assertFalse(original.restore(target))
+            target.write_bytes(b"complete narration")
+            original.save(target)
+            target.unlink()
+            resumed = Checkpoints(output, [])
+            with patch("os.link", side_effect=OSError("unsupported")):
+                with patch("shutil.copyfileobj", side_effect=fail_copy):
+                    with self.assertRaisesRegex(OSError, "disk full"):
+                        resumed.restore(target)
+                self.assertFalse(target.exists())
+                self.assertTrue(resumed.restore(target))
+            self.assertEqual(target.read_bytes(), b"complete narration")
+            resumed.cleanup()
+            self.assertFalse(resumed.folder.exists())
