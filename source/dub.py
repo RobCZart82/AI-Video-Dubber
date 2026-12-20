@@ -19,6 +19,7 @@ from .pronunciation import hungarian_pronunciation
 
 # Leave room for peaks introduced by AAC encoding and decoding.
 MIX_PEAK_LIMIT = 0.85
+VOICE_PEAK_LIMIT = 0.80
 
 
 def probe(path):
@@ -479,8 +480,10 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
             # amix negotiates its layout from its first input. Prefer the wider
             # input rather than accidentally reducing stereo to mono.
             mix = "[2:a:0][1:a:0]" if bed_channels > voice_channels else "[1:a:0][2:a:0]"
-        mix += ("amix=inputs=2:duration=longest:normalize=0,"
-                f"alimiter=limit={MIX_PEAK_LIMIT}:level=0:latency=1,")
+        mix += "amix=inputs=2:duration=longest:normalize=0,"
+    # Allow extra headroom for AAC overshoot on near-full-scale solo voice.
+    peak_limit = MIX_PEAK_LIMIT if bed else VOICE_PEAK_LIMIT
+    mix += f"alimiter=limit={peak_limit}:level=0:latency=1,"
     ff(
         "-i",
         video.resolve(),
