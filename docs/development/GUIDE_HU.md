@@ -88,7 +88,8 @@ mértékegységeket és a szakkifejezéseket. A példaszótár teljes mondatokat
 Ha a beszéd túl hosszú, rövidítsd a mondatot vagy adj több időt a következő
 szünetből. A kézi parancs alapból megáll, ha túl hosszú a narráció.
 
-Az egyszerű mód a közeli zenei kifejezéseket is vizsgálja. Időhiány esetén
+Az egyszerű mód a közeli zenei kifejezéseket is vizsgálja. Rövidítés előtt kipróbálja a teljes
+szöveget, ha legfeljebb 1,10-szeres tempóval elférhet. Szükség esetén
 rövidíthet, a beszédablakok közötti szüneteket szabadon hagyja és legfeljebb
 1,25-szörös tempót használhat. A továbbra is túl hosszú szakaszok eredeti
 hangját megtartja. Az `AVD_ORIGINAL` sorokban láthatók az időpontok.

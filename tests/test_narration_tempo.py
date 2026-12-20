@@ -156,3 +156,23 @@ class AdaptiveTests(unittest.TestCase):
             fallback_mask(text, missed, root/"mask", messages.append)
             self.assertNotIn("Two", (root/"mask").read_text())
             self.assertEqual(messages, ["AVD_ORIGINAL 00:00:01,300 - 00:00:02,300"])
+
+class FullTranslationTests(unittest.TestCase):
+    def test_mild_tempo_before_shortening_in_protected_auto_mode(self):
+        for fitted_frames in (47000, 48001, 0):
+            with self.subTest(fitted_frames=fitted_frames), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                text = root / "text.srt"
+                text.write_text("1\n00:00:00,000 --> 00:00:01,000\nJelen pillanatban jó.\n",
+                                encoding="utf-8")
+                full = b"\x01\x00" * 52000
+                fitted = b"\x02\x00" * fitted_frames
+                short = b"\x03\x00" * 43000
+                with patch("source.dub.sp.run") as piper, patch(
+                        "source.dub.sp.check_output", side_effect=[full, fitted, short]) as ff:
+                    narrate(text, root / "model", root / "voice.wav", root, compact_hu=True,
+                            fallback_report=root / "report", protect_gaps=True, max_tempo=1.25)
+                self.assertIn("atempo=1.10000000", ff.call_args_list[1].args[0])
+                self.assertEqual(piper.call_count, 1 if fitted_frames == 47000 else 2)
+                with wave.open(str(root / "voice.wav")) as audio:
+                    self.assertEqual(audio.readframes(50000), fitted if fitted_frames == 47000 else short)
