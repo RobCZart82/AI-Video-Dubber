@@ -45,6 +45,21 @@ def stream_durations(metadata, picture, audio, *, shift=0.0):
     return video_duration, audio_duration
 
 
+def source_language(tag):
+    """Preserve valid MP4 language codes, including und for untagged audio."""
+    tag = str(tag).strip().lower()
+    if tag in {"en", "eng", "en-us", "en-gb"}:
+        return "eng"
+    return tag if len(tag) == 3 and tag.isascii() and tag.isalpha() else "und"
+
+
+def english_track(tracks):
+    """Only a uniquely tagged, usable English track is safe to auto-select."""
+    matches = [t for t in tracks if t["channels"] in (1, 2)
+               and source_language(t["language"]) == "eng"]
+    return matches[0] if len(matches) == 1 else None
+
+
 def probe_audio_tracks(video, ffprobe="ffprobe"):
     """Return audio stream descriptors for a pre-processing selection dialog."""
     video = Path(video).resolve()
@@ -117,9 +132,13 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe",
     if not audio_tracks:
         raise ValueError("The MP4 has no audio stream")
     if audio_stream_index is None:
-        english = [s for s in audio_tracks if str((s.get("tags") or {}).get("language", "")).lower()
-                   in {"en", "eng", "en-us", "en-gb"}]
-        audio = english[0] if len(english) == 1 else audio_tracks[0]
+        candidates = [{"index": int(t["index"]), "channels": int(t.get("channels") or 0),
+                       "language": (t.get("tags") or {}).get("language", "und")}
+                      for t in audio_tracks]
+        selected = english_track(candidates)
+        if selected is None:
+            raise ValueError("Choose a mono or stereo English track with --audio-stream-index INDEX")
+        audio = next(t for t in audio_tracks if int(t["index"]) == selected["index"])
     else:
         audio = next((s for s in audio_tracks if int(s.get("index", -1)) == audio_stream_index), None)
         if audio is None:

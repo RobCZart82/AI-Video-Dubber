@@ -341,8 +341,10 @@ Simple Mode uses the only English-tagged mono/stereo track when there is one.
 When the choice is ambiguous, the desktop asks you to select a track. The
 selected absolute ffprobe stream index is passed through transcription,
 separation and export. `source.pipeline` accepts `--audio-stream-index INDEX`;
-without it, the pipeline uses the uniquely English-tagged track when available,
-otherwise the first audio track. Individual `source.dub` commands also accept
+without it, the pipeline requires exactly one English-tagged mono/stereo
+track. For an untagged or ambiguous input, check the audio and supply the
+absolute index explicitly. The pipeline preserves three-letter source tags,
+including und. Selecting a track does not change the English recognition model. Individual `source.dub` commands also accept
 the option and default to the first audio track. Other audio tracks and
 subtitles are omitted from export.
 There is no automatic speaker recognition.

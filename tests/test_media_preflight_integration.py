@@ -27,7 +27,7 @@ class MediaPreflightIntegrationTests(unittest.TestCase):
                 "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i",
                 "sine=frequency=880:d=1", "-c:a", "pcm_s16le", str(voice),
             ], check=True, capture_output=True)
-            media = inspect_media(video, root)
+            media = inspect_media(video, root, audio_stream_index=1)
             self.assertAlmostEqual(media["video_start_seconds"], 0.04, places=3)
             from source.media_preflight import _probe
             for index in (0, 1):
@@ -41,7 +41,7 @@ class MediaPreflightIntegrationTests(unittest.TestCase):
                             stream["duration"] = value
                         result = root / f"fallback-{index}-{value is None}.mp4"
                         with patch("source.media_preflight._probe", return_value=metadata):
-                            inspect_media(video, root)
+                            inspect_media(video, root, audio_stream_index=1)
                             export(video, voice, result)
                         self.assertEqual(len([t for t in probe(result) if t["codec_type"] == "audio"]), 2)
             export(video, voice, output)
