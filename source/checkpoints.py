@@ -75,10 +75,31 @@ class Checkpoints:
         self.chain = "v1"
         self.files = []
 
-    def restore(self, target):
+    def select(self, target):
         self.key = self.chain + "-" + target.name
         marker = self.folder / self.key
         self.files.append(marker)
+        return marker
+
+    def restore_pair(self, audio, report):
+        """A missing or corrupt report invalidates the matching voice checkpoint."""
+        chain = self.chain
+        if not self.restore(audio):
+            return False
+        if self.restore(report):
+            return True
+        audio.unlink()
+        self.chain = chain
+        self.select(audio)
+        return False
+
+    def save_pair(self, audio, report):
+        self.save(audio)
+        self.select(report)
+        self.save(report)
+
+    def restore(self, target):
+        marker = self.select(target)
         if not marker.is_file() or marker.is_symlink() or marker.stat().st_size != 64:
             return False
         checksum = marker.read_bytes().decode("ascii", errors="replace")

@@ -268,12 +268,10 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 percent = round(100 * recognized / detected, 1) if detected else 0.0
                 progress(f"AVD_COVERAGE recognized {recognized}/{detected} ms ({percent}%)")
                 if restored:
-                    from .speech_mask import stamp
+                    from .window_transcribe import missed_messages
                     for window in audit["windows"]:
-                        if window["status"] != "recognized":
-                            progress(f"AVD_MISSED {window['status']} "
-                                     f"{stamp(window['start_ms'])} - {stamp(window['end_ms'])} "
-                                     f"(window {window['index']}, {window['attempts']} attempts)")
+                        for message in missed_messages(window):
+                            progress(message)
             elif stage == 2:
                 from .translation_review import review_files
                 try:
@@ -288,7 +286,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
 
         narration_options = ("--fallback-report", report, "--reuse-voice", "--share-time",
                              "--protect-gaps", "--max-tempo", "1.25", "--compact-hu")
-        if saved_review is not None:
+        if saved_review is not None or resume:
             narration_options += ("--explain-fallbacks",)
         if speaker_manifest is not None:
             narration_options = ("--speaker-manifest", Path(speaker_manifest).resolve(),
@@ -327,7 +325,11 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 continue
             progress(f"{i}/{len(steps)} {label}")
             artifact = {1: transcription_cache, 2: target, 4: narration, 5: bed}.get(i)
-            restored = bool(cache and artifact and cache.restore(artifact))
+            paired = i == 4 and speaker_manifest is None
+            if cache and paired:
+                restored = cache.restore_pair(narration, report)
+            else:
+                restored = bool(cache and artifact and cache.restore(artifact))
             if restored:
                 if i == 1:
                     saved = json.loads(transcription_cache.read_text(encoding="utf-8"))
@@ -336,9 +338,10 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 if i in (1, 2):
                     emit_coverage(i, restored=(i == 1))
                 if i == 4 and saved_review is not None:
-                    # Only narration with no fallback intervals is cached.
+                    diagnostics = json.loads(report.read_text(encoding="utf-8"))
                     save_review_drafts(saved_review, source, target, transcription_audit,
-                                       fallback_intervals=[])
+                                       fallback_intervals=[], fallback_details=diagnostics["details"],
+                                       adjustments=diagnostics["adjustments"])
                     progress("AVD_REVIEW_SAVED")
                     progress(f"Review files saved: {saved_review}")
                 progress(f"Reused {artifact.name}")
@@ -389,7 +392,12 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             elif i == 4 and saved_review is not None:
                 raise ValueError("Narration did not provide a fallback report")
             if cache and artifact:
-                cache.save(artifact)
+                if paired:
+                    if not report.is_file() or not isinstance(fallback, dict):
+                        raise ValueError("Missing detailed narration report")
+                    cache.save_pair(narration, report)
+                else:
+                    cache.save(artifact)
         if review_dir is not None:
             save_review_drafts(review_dir, source, target, transcription_audit)
             progress(f"Review drafts prepared: {review_dir}")

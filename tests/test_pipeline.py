@@ -230,7 +230,8 @@ class PipelineTests(unittest.TestCase):
             elif stage in ("speak", "separate-background", "export"):
                 Path(command[6]).write_bytes(stage.encode())
                 if stage == "speak":
-                    Path(command[command.index("--fallback-report") + 1]).write_text("[]")
+                    Path(command[command.index("--fallback-report") + 1]).write_text(
+                        json.dumps({"intervals": [], "details": [], "adjustments": [{"tempo": 1.18}]}))
                     stop = True
 
         with self.assertRaises(Cancelled):
@@ -242,6 +243,9 @@ class PipelineTests(unittest.TestCase):
         run_pipeline(self.video, self.assets, self.mrx, self.output, run=run, resume=True,
                      save_review_dir=folder, progress=lambda _: None)
         self.assertNotIn("speak", calls)
+        saved = json.loads((folder / "translation-review.json").read_text())
+        self.assertEqual(saved["narration_adjustments"], [{"tempo": 1.18}])
+        self.assertEqual(saved["narration_fallback_details"], [])
         self.assertEqual(json.loads((folder / "narration-fallback.json").read_text()),
                          [])
 
@@ -439,7 +443,8 @@ class PipelineTests(unittest.TestCase):
             if stage in ("speak", "separate-background"):
                 Path(command[6]).write_bytes(stage.encode())
             if stage == "speak":
-                Path(command[command.index("--fallback-report") + 1]).write_text("[]")
+                Path(command[command.index("--fallback-report") + 1]).write_text(
+                    json.dumps({"intervals": [], "details": [], "adjustments": [{"tempo": 1.18}]}))
                 stop = True
 
         def job():
@@ -524,7 +529,8 @@ class PipelineTests(unittest.TestCase):
             if stage in ("speak", "separate-background", "export"):
                 Path(command[6]).write_bytes(stage.encode())
             if stage == "speak":
-                Path(command[command.index("--fallback-report") + 1]).write_text("[]")
+                Path(command[command.index("--fallback-report") + 1]).write_text(
+                    json.dumps({"intervals": [], "details": [], "adjustments": [{"tempo": 1.18}]}))
             if stage == "separate-background":
                 stop = True
 
@@ -542,6 +548,22 @@ class PipelineTests(unittest.TestCase):
             job()
         self.assertEqual(calls, ["source.translation_review", "speak", "separate-background"])
 
+    def test_corrupt_narration_report_invalidates_voice(self):
+        from source.checkpoints import Checkpoints
+        cache = Checkpoints(self.output, [self.video])
+        voice, report = self.root / "voice.wav", self.root / "fallback.json"
+        self.assertFalse(cache.restore_pair(voice, report))
+        voice.write_bytes(b"pcm")
+        report.write_bytes(b"details")
+        cache.save_pair(voice, report)
+        voice.unlink()
+        report.unlink()
+        next(p for p in cache.folder.iterdir() if p.read_bytes() == b"details").write_bytes(b"bad")
+        retry = Checkpoints(self.output, [self.video])
+        self.assertFalse(retry.restore_pair(voice, report))
+        self.assertFalse(voice.exists())
+        self.assertFalse(report.exists())
+
     def test_resume_after_cancel_and_corruption(self):
         calls = []
         progress_messages = []
@@ -556,6 +578,9 @@ class PipelineTests(unittest.TestCase):
             elif stage != "source.translation_review":
                 index = 6
                 Path(cmd[index]).write_bytes(stage.encode())
+                if stage == "speak":
+                    Path(cmd[cmd.index("--fallback-report") + 1]).write_text(
+                        json.dumps({"intervals": [], "details": [], "adjustments": []}))
             if stage == "transcribe":
                 Path(cmd[cmd.index("--audit-report") + 1]).write_text(
                     '{"detected_duration_ms": 200, "recognized_duration_ms": 100, '
