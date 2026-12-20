@@ -63,8 +63,8 @@ class MediaPreflightTests(unittest.TestCase):
         result = inspect_media(self.video, self.root)
         self.assertEqual(result["duration_seconds"], 10)
         self.assertEqual(result["audio_duration_seconds"], 10.5)
-        expected = math.ceil(10.5 * (4 * 48000 * 4 + 96000)
-                             + (self.video.stat().st_size + 10.5 * 24000) * 1.1)
+        expected = math.ceil((10.5 * (4 * 48000 * 4 + 96000)
+                              + (self.video.stat().st_size + 10.5 * 24000) * 1.1) * 1.05)
         self.assertEqual(result["estimated_bytes"], expected)
 
     def test_long_stereo_copy_volume_and_low_space(self):

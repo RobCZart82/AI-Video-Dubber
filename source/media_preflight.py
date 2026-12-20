@@ -93,7 +93,8 @@ def _full_peak(duration, rate, channels, video_bytes, links):
         # Budget for copied voice/bed checkpoints and exclusive MP4 publication.
         export += source + voice + movie
         separation += source + voice
-    return math.ceil(max(separation, export))
+    # Leave headroom for container overhead and concurrent volume activity.
+    return math.ceil(max(separation, export) * 1.05)
 
 
 def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe", *, drafts_only=False):
