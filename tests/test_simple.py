@@ -163,6 +163,19 @@ class SimpleTests(unittest.TestCase):
                 w.state = "done"
                 w.close()
 
+    def test_never_silently_substitute_non_english_for_surround(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        w = SimpleWindow()
+        self.addCleanup(w.close)
+        for language in ("hun", "und"):
+            tracks = [dict(index=1, ordinal=1, language="eng", channels=6),
+                      dict(index=2, ordinal=2, language=language, channels=2, codec="aac", title="")]
+            with patch("source.media_preflight.probe_audio_tracks", return_value=tracks), patch(
+                    "source.simple.QInputDialog.getItem", return_value=("", False)) as dialog:
+                self.assertIsNone(w.select_audio_stream(Path("input.mp4")))
+                dialog.assert_called_once()
+
     def test_asks_when_audio_language_tags_are_missing(self):
         from unittest.mock import patch
         app = QApplication.instance() or QApplication([])

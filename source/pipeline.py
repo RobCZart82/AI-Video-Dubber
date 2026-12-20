@@ -177,7 +177,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         if (saved_review.exists() or saved_review.is_symlink() or not saved_review.parent.is_dir()
                 or saved_review.resolve() == output):
             raise ValueError("Choose a new review directory in an existing folder")
-    from .media_preflight import inspect_media
+    from .media_preflight import inspect_media, source_language
     media = (inspect_media(video, output.parent, audio_stream_index, drafts_only=True)
              if review_dir is not None else inspect_media(video, output.parent, audio_stream_index))
     reviewed = reviewed_subtitles(reviewed_source, reviewed_target,
@@ -186,11 +186,10 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     protection = protected_demonstrations(protected_srt, media["audio_duration_seconds"])
     audio_stream_index = media["audio_stream_index"]
     tracks = media["audio_tracks"]
-    if len(tracks) > 1:
-        selected = next(track for track in tracks if track["index"] == audio_stream_index)
-        language = selected["language"].lower()
-        if language not in {"en", "eng", "en-us", "en-gb"}:
-            progress("Warning: selected source audio is not tagged as English")
+    selected = next(track for track in tracks if track["index"] == audio_stream_index)
+    language = source_language(selected["language"])
+    if language != "eng":
+        progress("Warning: selected source audio is not tagged as English")
     progress(f"Input checked: {media['duration_seconds'] / 60:.1f} min, "
              f"{media['audio_channels']} audio channel(s); "
              f"estimated free-space need about {media['estimated_bytes'] / 1_000_000_000:.1f} GB")
@@ -237,7 +236,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             ff("-copyts", "-itsoffset", -media["common_start"], "-i", video,
                "-map", f"0:{media['picture_index']}", "-map", f"0:{audio_stream_index}",
                "-c", "copy", aligned)
-            checked = inspect_media(aligned, output.parent, drafts_only=review_dir is not None)
+            checked = inspect_media(aligned, output.parent, 1, drafts_only=review_dir is not None)
             if checked["common_start"] or checked["video_start_seconds"] > 0.001:
                 raise ValueError("Could not align the common MP4 start")
             # Reuse the validated in-memory inputs, even if the files have changed.
@@ -305,7 +304,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             ("Separating background", "source.dub", "separate-background", video, mrx, bed,
              "--audio-stream-index", str(audio_stream_index)),
             ("Exporting video", "source.dub", "export", video, narration, output,
-             "--speech-mask", source, "--bed", bed,
+             "--source-language", language, "--speech-mask", source, "--bed", bed,
              "--bed-gain-db", str(BALANCED_BED_GAIN_DB),
              "--audio-stream-index", str(audio_stream_index)),
         ]

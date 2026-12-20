@@ -2,7 +2,7 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
-## Hol tartunk 2026. december 19-én?
+## Hol tartunk 2026. december 20-án?
 
 **0.1.10-dev · fejlesztői előzetes.** Az Apple Silicon és Windows x64 előzetes külön előkészített motorhoz csatlakozhat. Az opcionális kiadási jelölt a feldolgozót és a médiaeszközöket is tartalmazza; a modelleket első indításkor kell előkészíteni. A natív CI telepítési és indítási próbákat futtat. A teljes videós folyamat fizikai Windows gépen és a független meghallgatás még nyitott. A nyilvános béta időpontja nyitott.
 
@@ -1676,3 +1676,17 @@ is ellenőrzi a védett időszakokban a kimenet közzététele előtt.
 próba szándékosan hibás időtervvel is igazolta a második ellenőrzést.
 A pontosan érintkező határok megengedettek. A címkézés helyessége és a
 WAV időbeli illeszkedése továbbra is kézi ellenőrzést igényel.
+
+### 2026-12-20 — AVD-010 · Forráshang kiválasztása és nyelvi címkéje
+
+A #206 utáni auditban angol 5.1 mellett a felület automatikusan a magyar sztereó sávra váltott. A javítás után a felület és a parancssor csak egyetlen támogatott, angolként jelölt sávot választhat automatikusan. Egyébként a felület választást kér, a parancssor a `--audio-stream-index` kapcsolót igényli. Az export megőrzi a kiválasztott sáv hárombetűs kódját. A beszédfelismerő továbbra is angol.
+
+A helyi 391 próbából 376 sikerült, 15 opcionális próba kimaradt. A 14 másodperces vegyes bemenet választás nélkül a modellek előtt megállt. Kézi sávindexszel és ellenőrzött feliratokkal a második sáv magyar címkéje és a kódolt hang SHA-256 értéke megmaradt. A többcsatornás hang lekeverése külön feladat.
+
+#### A december 20-i audit további sorrendje
+
+1. **AVD-011.** Részleges felismeréskor a hiány időpontját a napló és a folytatás is őrizze meg. A 15 másodperces próba 3 másodperc szövege mellett legyen látható a 12 másodperces bizonytalan rész.
+2. **AVD-012.** A fordításellenőrző külön jelezze a tört megfordítását, a módosítójel másik hangra és a százalékjel másik számra kerülését.
+3. **AVD-013.** Folytatáskor maradjon meg a narráció gyorsításának és rövidítésének részletes jelentése. Ellenőrizzük a mentés nélküli és az újraindított futás egyezését.
+4. **AVD-009.** A Testing7 új próbájában 37,84 / 114,45 másodperc, a #203 Testing8 mérésében 689,66 / 1195,77 másodperc maradt eredeti hangon. Mérjük az időhöz igazított magyar változatokat változatlan tempókorláttal. A 85, 95 és 98 százalékos narrációs lefedettség javasolt belső, béta és stabil cél. A feliratidő önmagában nem minőségi igazolás.
+5. **AVD-014.** Ellenőrizzük a motiváció és a kötelezettség, valamint a tagadás és a műszaki tartalom megőrzését. Új mintákon, független meghallgatással értékeljük a helyi lektort. Ezután következhet a háttérhang, a fizikai platformpróba és a terjesztési feltételek ellenőrzése.

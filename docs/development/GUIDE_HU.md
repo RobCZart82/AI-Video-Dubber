@@ -218,8 +218,8 @@ python -m source.pipeline input.mp4 assets . unused-output.mp4 \
 
 A megadott MP4-útvonal legyen új. Ebben a módban nem készül videó, az MRX és
 a hangmodell nem szükséges. A `review-drafts` új mappába kerül az angol és
-a magyar SRT, valamint a fordítási és átirat-ellenőrző jelentés. Több hangsávnál
-használd a `--audio-stream-index INDEX` kapcsolót. A feliratokat az eredeti
+a magyar SRT, valamint a fordítási és átirat-ellenőrző jelentés. Ha nincs pontosan egy angolként jelölt mono vagy sztereó sáv,
+ellenőrizd a hangot, majd használd a `--audio-stream-index INDEX` kapcsolót. A feliratokat az eredeti
 hanggal összevetve javítsd, majd add meg őket a `--reviewed-source` és
 `--reviewed-target` kapcsolókkal. A szinkronhang időbeli illeszkedése csak a
 későbbi narrációs próbán derül ki. Meglévő mappát a program nem ír felül.

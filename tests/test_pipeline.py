@@ -600,6 +600,13 @@ class PipelineTests(unittest.TestCase):
                              resume=True, cancelled=lambda: runner.called, progress=lambda _: None)
             self.assertEqual(runner.call_args.args[0][3], "transcribe")
 
+    def test_selected_language_survives_export(self):
+        run = Mock()
+        run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                     audio_stream_index=2, progress=lambda _: None)
+        export = run.call_args.args[0]
+        self.assertEqual(export[export.index("--source-language") + 1], "fra")
+
     def test_resume_invalidates_changed_audio_selection(self):
         calls = []
 

@@ -106,6 +106,19 @@ class MediaPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Could not read the video duration"):
             inspect_media(self.video, self.root)
 
+    def test_ambiguous_or_unknown_requires_explicit_index(self):
+        for language in ("eng", "und", "hun"):
+            self.metadata["streams"][1]["tags"]["language"] = language
+            self.metadata["streams"][2]["tags"]["language"] = language
+            with self.assertRaisesRegex(ValueError, "audio-stream-index"):
+                inspect_media(self.video, self.root)
+            self.assertEqual(inspect_media(self.video, self.root, 2)["audio_stream_index"], 2)
+
+    def test_prefer_supported_english_over_surround(self):
+        self.metadata["streams"][1]["channels"] = 6
+        self.metadata["streams"][2]["tags"]["language"] = "eng"
+        self.assertEqual(inspect_media(self.video, self.root)["audio_stream_index"], 2)
+
     def test_selects_requested_audio_stream(self):
         result = inspect_media(self.video, self.root, audio_stream_index=2)
         self.assertEqual(result["audio_stream_index"], 2)

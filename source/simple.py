@@ -794,7 +794,7 @@ class SimpleWindow(QWidget):
         self.process.setWorkingDirectory(str(ROOT / "worker"))
 
     def select_audio_stream(self, source):
-        from .media_preflight import probe_audio_tracks
+        from .media_preflight import english_track, probe_audio_tracks, source_language
         ffprobe = "ffprobe"
         if self.runtime:
             ffprobe = str(tool_path(self.runtime["bins"], "ffprobe") or ffprobe)
@@ -802,11 +802,7 @@ class SimpleWindow(QWidget):
         supported = [track for track in tracks if track["channels"] in (1, 2)]
         if not supported:
             raise ValueError("No mono or stereo audio track is available")
-        english = [track for track in supported
-                   if track["language"].lower() in {"en", "eng", "en-us", "en-gb"}]
-        selected = english[0] if len(english) == 1 else None
-        if selected is None and len(supported) == 1:
-            selected = supported[0]
+        selected = english_track(supported)
         if selected is None:
             labels = [
                 f"Track {track['ordinal']} · {track['language']} · "
@@ -814,7 +810,7 @@ class SimpleWindow(QWidget):
                 for track in supported
             ]
             default = next((i for i, track in enumerate(supported)
-                            if track["language"].lower() in {"en", "eng", "en-us", "en-gb"}), 0)
+                            if source_language(track["language"]) == "eng"), 0)
             label, accepted = QInputDialog.getItem(
                 self, self.tr_key("audio_track"), self.tr_key("choose_audio_track"),
                 labels, default, False)
