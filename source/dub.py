@@ -288,11 +288,13 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 })
             written = True
     if adaptive:
-        if not written:
-            raise ValueError("No narration fits the available time")
         with fallback_report.open("x", encoding="utf-8") as report:
             summary = {"intervals": missed, "details": details, "adjustments": adjustments}
+            if not written:
+                summary["status"] = "no_narration_fits"
             json.dump(summary if explain_fallbacks else missed, report)
+        if not written:
+            raise ValueError("No narration fits the available time")
 
 
 def read_intervals(path):

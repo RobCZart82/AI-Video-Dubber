@@ -1545,3 +1545,15 @@ a fordítást.
 az eltérő szabályzókat, a tagadást és a többirányú utasításokat. A szabály
 csak néhány kifejezett utasítást ismer fel. A tagadó és összetett mondatok
 irányát kézzel kell ellenőrizni. Valós mintán a pontosság még nincs igazolva.
+
+### 2026-12-20 — Lektori jelentés teljes narrációs kiesésnél ([#199](https://github.com/RobCZart82/AI-Video-Dubber/pull/199))
+
+A #198 öt zöld ellenőrzéssel beolvadt. A december 19-i audit harmadik
+pontja alapján a motor akkor is kiírja a kért jelentést, ha egyetlen mondat
+sem fér el. Bekapcsolt lektori mentésnél a feldolgozó megőrzi a feliratokat,
+az időablakokat és a szükséges tempókat. A hibát továbbadja, export nem indul.
+
+52 célzott teszt sikerült. A valódi Imre modellel egy 100 ms-os mesterséges
+ablakban a szükséges szorzó 15,325 volt. A parancs 1-es hibakóddal zárult,
+a jelentés megmaradt, kész WAV nem keletkezett. A teljes folyamat hibáját
+szimuláltuk. A telepített alkalmazásban ezt az esetet még ellenőrizni kell.

@@ -52,7 +52,7 @@ def report_translation_checks(review, progress):
 
 
 def save_review_drafts(folder, source, target, transcription_audit, *, fallback_intervals=None,
-                       fallback_details=None, adjustments=None):
+                       fallback_details=None, adjustments=None, narration_status=None):
     """Save local drafts in a newly created directory for manual review."""
     from .dub import cues
     from .speech_mask import stamp
@@ -60,6 +60,8 @@ def save_review_drafts(folder, source, target, transcription_audit, *, fallback_
     from .translation_review import review_files
 
     report = review_files(source, target)
+    if narration_status is not None:
+        report["narration_status"] = narration_status
     if adjustments is not None:
         report["narration_adjustments"] = adjustments
     if fallback_details is not None:
@@ -342,7 +344,22 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     progress(f"Review files saved: {saved_review}")
                 progress(f"Reused {artifact.name}")
                 continue
-            run([sys.executable, "-m", script, *map(str, args)], check=True, cwd=ROOT)
+            try:
+                run([sys.executable, "-m", script, *map(str, args)], check=True, cwd=ROOT)
+            except subprocess.CalledProcessError:
+                if i == 4 and saved_review is not None and report.is_file():
+                    try:
+                        failed = json.loads(report.read_text(encoding="utf-8"))
+                        if isinstance(failed, dict) and failed.get("status") == "no_narration_fits":
+                            save_review_drafts(saved_review, source, target, transcription_audit,
+                                               fallback_intervals=failed["intervals"],
+                                               fallback_details=failed["details"], adjustments=[],
+                                               narration_status=failed["status"])
+                            progress("AVD_REVIEW_SAVED")
+                            progress(f"No narration fits. Review files saved: {saved_review}")
+                    except (OSError, ValueError, KeyError) as exc:
+                        progress(f"Could not save narration diagnostics: {exc}")
+                raise
             if i == 1 and transcription_audit.is_file():
                 audit = json.loads(transcription_audit.read_text(encoding="utf-8"))
                 transcription_cache.write_text(json.dumps({

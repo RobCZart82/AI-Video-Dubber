@@ -167,6 +167,37 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("AVD_REVIEW_SAVED", messages)
         self.assertTrue(self.output.is_file())
 
+    def test_failed_narration_saves_diagnostics_without_export(self):
+        folder = self.root / "failed-review"
+        messages = []
+        cue = "1\n00:00:00,000 --> 00:00:01,000\nHello.\n"
+
+        def run(command, **kwargs):
+            stage = command[3] if command[2] == "source.dub" else command[2]
+            if stage == "transcribe":
+                Path(command[6]).write_text(cue)
+                Path(command[command.index("--audit-report") + 1]).write_text(json.dumps({
+                    "detected_duration_ms": 1000, "recognized_duration_ms": 1000,
+                    "detected_windows": [[0, 1000]], "windows": []}))
+            elif stage == "source.translate":
+                Path(command[5]).write_text(cue.replace("Hello", "Szia"))
+            elif stage == "speak":
+                Path(command[command.index("--fallback-report") + 1]).write_text(json.dumps({
+                    "status": "no_narration_fits", "intervals": [[0, 1000]],
+                    "details": [{"required_tempo": 1.5}]}))
+                raise subprocess.CalledProcessError(1, command)
+            elif stage in ("export", "separate-background"):
+                self.fail("Continued after failed narration")
+
+        with self.assertRaises(subprocess.CalledProcessError):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                         save_review_dir=folder, progress=messages.append)
+        saved = json.loads((folder / "translation-review.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["narration_status"], "no_narration_fits")
+        self.assertEqual(saved["narration_fallback_details"], [{"required_tempo": 1.5}])
+        self.assertIn("AVD_REVIEW_SAVED", messages)
+        self.assertFalse(self.output.exists())
+
     def test_save_review_rejects_existing_or_reviewed_inputs_before_processing(self):
         folder = self.root / "saved-review"
         folder.mkdir()

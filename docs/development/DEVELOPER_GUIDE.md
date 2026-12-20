@@ -418,6 +418,10 @@ The directory must be new. It is saved after narration, so it can remain if a
 later stage fails. Choose a new directory when resuming. This option cannot be
 combined with reviewed subtitles or `--prepare-review-dir`.
 
+If no narration fits, the job fails before export. With review saving enabled,
+`translation-review.json` records `narration_status` as `no_narration_fits`
+alongside the failed intervals and required tempo ratios.
+
 In `translation-review.json`, `narration_adjustments` lists only inserted
 clips that used acceleration or shorter wording. Check `tempo` for the
 requested filter factor and `shortened` for wording changes. Durations use
