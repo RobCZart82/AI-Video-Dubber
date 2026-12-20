@@ -1490,3 +1490,17 @@ fogadja el. Egyébként folytatja a korábbi rövidítési eljárást. A szünet
 hangot 1,10-szeres tempóval 47 223 mintára alakított, így az elfért egy
 48 000 mintás ablakban. A magyar beszéd természetességét és a ténylegesen
 elkerült rövidítések számát valós mintán még ellenőrizni kell.
+
+### 2026-12-20 — Tagadó névmások és félrefordított dalcím ([#195](https://github.com/RobCZart82/AI-Video-Dubber/pull/195))
+
+A #194 mind az öt ellenőrzéssel beolvadt. A mentett feliratpárok átnézésekor
+a Testing8 két szakaszán (538,78 és 593,66 s) tévesen hozzáadott tagadást
+jelzett az ellenőrző. Most a `none`, `neither`, `nor`, `nobody` és `nowhere`
+alakokat is felismeri. Az újramérésben mindkét téves jelzés megszűnt.
+A Testing7 elején (1,23–6,05 s) a fordítás szó szerint értelmezte a
+Money for Nothing dalcímet. Gitáros környezetben a hiányzó cím most külön
+lektori jelzést kap. Az eredeti általános tagadási jelzés itt megmaradt.
+
+Az első próbából hiányzott az FFmpeg elérési útja. A médiaeszközökkel
+megismételve mind az 55 célzott teszt sikerült. A változás csak figyelmeztet,
+a fordítást nem írja át. A jelentés és a kiejtés kézi ellenőrzése nyitott.
