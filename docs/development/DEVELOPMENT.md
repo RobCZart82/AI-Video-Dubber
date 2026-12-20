@@ -1597,3 +1597,38 @@ Két külön, tízperces szintetikus sztereó WAV írásakor 48 kHz-en 115 052 5
 96 kHz-en 230 252 544 bájt szabadhely-csökkenést mértünk 100 ms-os mintavétellel.
 A kötet többi használója is befolyásolja az eredményt. Ez a mérő próbája volt.
 A teljes hosszú szinkron, megszakítás és folytatás mérése még nyitott.
+
+### 2026-12-20 — Testing8 megszakítás, folytatás és teljes export ([#203](https://github.com/RobCZart82/AI-Video-Dubber/pull/203))
+
+A #202 öt zöld ellenőrzéssel beolvadt. Az `a9e7e9f` főágon a parancssori
+mérőt futtattuk Apple M1 gépen, macOS 26.7.4, Python 3.11.18 és FFmpeg 7.1
+környezetben, helyi modellekkel. A Testing8 nulláról induló változata
+1351,35 s hosszú, sztereó 44,1 kHz-es. A bemenet SHA-256 értéke
+`69fdb00233e23b3655fd5a220ba79ba3027fe9bfa1ae65bb13efdd70d74032f9`.
+
+Az átírás közben kért leállás az első lépés után, 92,86 s-nál történt.
+Kimeneti videó nem maradt. Ugyanazon célra a `--resume` betöltötte a mentett
+átiratot és 577,897 s alatt elkészült az export. A kódolt kép és az eredeti
+angol hang SHA-256 értéke sávonként egyezett. A magyar sztereó sáv az alapértelmezett.
+
+| Lépés | Idő (s) | Mintavételezett összesített RSS (MB) | Szabadhely-csökkenés a folytatás kezdetétől (MB) |
+|---|---:|---:|---:|
+| Átirat visszaállítása | 0,013 | 29 | 1 |
+| Fordítás | 137,514 | 700 | 2 |
+| Ellenőrzés | 0,085 | 30 | 2 |
+| Narráció | 55,137 | 727 | 137 |
+| Hangszétválasztás | 334,602 | 1791 | 632 |
+| Export | 47,024 | 103 | 1257 |
+
+A 0,5 másodperces mintavétel 1143 mintát adott, egy folyamatolvasási hibával.
+A kötet szabad helye legfeljebb 1 257 484 288 bájttal csökkent az előzetesen
+becsült 1 223 378 751 bájthoz képest. Más folyamatok is írhatnak a kötetre.
+A teljes feldolgozás becsléséhez ezért kísérleti 5% tartalékot adtunk.
+Az új becslés ugyanarra a bemenetre 1 284 547 689 bájt. A 30 célzott teszt
+sikerült. Ez egyetlen mérés, a 48 és 96 kHz-es teljes próba még nyitott.
+
+**Nyitott minőségi probléma.** A fordítás a felismert idő 100%-át lefedte,
+de 117 szakaszon 689,66 s maradt eredeti hangon az 1195,77 s feliratidőből
+(57,7%). Ez időablakarány. A ténylegesen hallható angol beszéd hosszát,
+a gitárhangot és a fordítást független meghallgatással kell ellenőrizni.
+A videó és a nyers jelentések helyben maradtak. A próba nem telepítőteszt.
