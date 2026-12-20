@@ -31,10 +31,13 @@ _USB = re.compile(
 )
 
 
-def _usb_speech(match):
+def _usb_speech(match, compact=False):
     connector, suffix, compound = match.groups()
     letter = {None: "", "A": " á", "B": " bé", "C": " cé"}[connector]
-    return "ú es bé" + letter + (suffix or "") + (" " + compound if compound else "")
+    prefix = "ú es bé" + letter
+    if compact:
+        prefix = prefix.replace(" ", "")
+    return prefix + (suffix or "") + (" " + compound if compound else "")
 
 
 def _music_pattern(name, endings):
@@ -55,11 +58,11 @@ _TERM = re.compile(
 )
 
 
-def hungarian_pronunciation(text):
+def hungarian_pronunciation(text, *, compact_usb=False):
     def spoken(match):
         return GUITAR_TERMS[match[1].casefold()] + (match[2] or "").lower()
 
-    text = _USB.sub(_usb_speech, text)
+    text = _USB.sub(lambda m: _usb_speech(m, compact_usb), text)
     # Restrict the provisional reading to an explicit Hungarian guitar phrase.
     text = re.sub(r"(?<![\w/])single[ -]coil(?=\s+hangszedő\b|\s+hangszedő\w+)",
                   "szingöl koil", text, flags=re.I)
