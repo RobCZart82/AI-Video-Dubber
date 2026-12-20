@@ -46,6 +46,11 @@ def apply_technical_glossary(source, translation, guitar):
         return "És ezt nagyon sokat kell gyakorolni. A pengető valójában a legnagyobb erősítő."
     if key == "and you could do it much better with a pick":
         return "És pengetővel ezt sokkal jobban meg lehet csinálni."
+    # Require local evidence of a song title as well as guitar context.
+    if re.search(r"\bright[ -]hand technique (?:of|in|for) money for nothing\b", source, re.I):
+        translation = re.sub(
+            r"\b([Aa]) pénz jobb oldali technikájáról a semmiért\b",
+            r"\1 Money for Nothing című dal jobbkéz-technikájáról", translation, count=1)
     # Use specific phrases first. Do not treat "pick up" as a noun.
     if re.search(r"\bsingle[ -]coil pickups?\b", source, re.I):
         translation = re.sub(r"\b(?:egy[ -]?tekercses|single[ -]coil)\s+(?=pickup|hangszedő)",

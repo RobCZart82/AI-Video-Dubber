@@ -1504,3 +1504,17 @@ lektori jelzést kap. Az eredeti általános tagadási jelzés itt megmaradt.
 Az első próbából hiányzott az FFmpeg elérési útja. A médiaeszközökkel
 megismételve mind az 55 célzott teszt sikerült. A változás csak figyelmeztet,
 a fordítást nem írja át. A jelentés és a kiejtés kézi ellenőrzése nyitott.
+
+### 2026-12-20 — A Testing7 dalcímének helyreállítása ([#196](https://github.com/RobCZart82/AI-Video-Dubber/pull/196))
+
+A #195 öt zöld ellenőrzéssel beolvadt. A gitáros szótár most felismeri
+a Money for Nothing jobbkéz-technikájáról szóló magyarázat konkrét
+félrefordítását. A javításhoz a gitáros környezet, az angol technikai
+kifejezés és a hibás magyar szövegrész együttes egyezése kell. A mondat
+többi része megmarad. A kézi fordítás továbbra is elsőbbséget élvez.
+
+64 célzott teszt sikerült. A mentett Testing7 feliratpáron a szótár
+újrafuttatása egyetlen szakaszt módosított a memóriában (1,23–6,05 s).
+A címre és a hozzáadott tagadásra vonatkozó két jelzés ott megszűnt.
+Ez mintaspecifikus javítás. Más címek felismerése, az újrafordított videó
+időzítése és a dalcím kiejtése külön ellenőrzést igényel.
