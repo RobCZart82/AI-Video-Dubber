@@ -2,6 +2,8 @@
 """Check whether an MP4 fits the current Simple Mode media limits."""
 import json
 import math
+import os
+import tempfile
 import shutil
 import subprocess
 from pathlib import Path
@@ -63,6 +65,35 @@ def probe_audio_tracks(video, ffprobe="ffprobe"):
             "sample_rate": int(stream.get("sample_rate", 0) or 0),
         })
     return tracks
+
+
+def _supports_links(folder):
+    """Probe the actual output volume using only disposable files."""
+    try:
+        with tempfile.TemporaryDirectory(dir=folder) as scratch:
+            sample = Path(scratch) / "sample"
+            sample.touch()
+            os.link(sample, Path(scratch) / "linked")
+    except OSError:
+        return False
+    return True
+
+
+def _full_peak(duration, rate, channels, video_bytes, links):
+    source = duration * rate * channels * 2
+    voice = duration * 48000 * 2
+    model = duration * 44100 * channels * 2 if rate != 44100 else 0
+    # Separation retains the original, resampled input/output and final bed.
+    separation = 2 * source + 2 * model + voice
+    # Export retains bed, decoded original, decoded bed and preserved mix.
+    # Allow for the added 192 kb/s AAC track even on low-bitrate video.
+    movie = (video_bytes + duration * 24000) * 1.1
+    export = 4 * source + voice + movie
+    if not links:
+        # Budget for copied voice/bed checkpoints and exclusive MP4 publication.
+        export += source + voice + movie
+        separation += source + voice
+    return math.ceil(max(separation, export))
 
 
 def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe", *, drafts_only=False):
@@ -137,11 +168,9 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe",
 
     # Approximate peak scratch space. Drafts only need decoded mono audio and
     # a speech-window copy. Full processing also needs MRX and video output.
-    source_pcm = duration * rate * channels * 2
-    separation_pcm = duration * 44100 * 2 * 2 * 3
     output_bytes = video.stat().st_size
     estimated_bytes = (int(duration * 16000 * 2 * 2 + 4 * 1024 * 1024) if drafts_only else
-                       int(source_pcm + separation_pcm + output_bytes * 1.1))
+                       _full_peak(duration, rate, channels, output_bytes, _supports_links(output_dir)))
     if shift:
         estimated_bytes += output_bytes
     free_bytes = shutil.disk_usage(output_dir).free

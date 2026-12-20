@@ -332,8 +332,10 @@ warranty. See [LICENSE](../../LICENSE). External assets retain their own terms.
 Before loading models or restoring checkpoints, Simple Mode probes the MP4 and
 checks for a video stream, a selected mono/stereo audio stream starting at zero,
 a first picture frame within one second, stream end times and approximate
-free-space needs beside the output. The estimate is
-not a guaranteed upper bound. The six stages are transcription, translation, timing review, narration,
+free-space needs beside the output. Full runs estimate the larger of separation and export storage,
+including narration and the new AAC track. A temporary hard-link test in the
+output directory determines whether to budget extra copies of checkpoints and
+the final MP4. This estimate is approximate. The six stages are transcription, translation, timing review, narration,
 background separation and export. Simple Mode uses a single Hungarian voice.
 Simple Mode uses the only English-tagged mono/stereo track when there is one.
 When the choice is ambiguous, the desktop asks you to select a track. The

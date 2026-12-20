@@ -88,6 +88,11 @@ mértékegységeket és a szakkifejezéseket. A példaszótár teljes mondatokat
 Ha a beszéd túl hosszú, rövidítsd a mondatot vagy adj több időt a következő
 szünetből. A kézi parancs alapból megáll, ha túl hosszú a narráció.
 
+Teljes szinkronnál a program a szétválasztás és az export becsült helyigénye
+közül a nagyobbal számol. A célmappában ideiglenes fájlokkal ellenőrzi a
+merev hivatkozások támogatását. Ha a próba sikertelen, a folytatási fájlok
+és a végső MP4 másolatára is számít. A tényleges helyigény eltérhet.
+
 Az egyszerű mód a közeli zenei kifejezéseket is vizsgálja. Rövidítés előtt kipróbálja a teljes
 szöveget, ha legfeljebb 1,10-szeres tempóval elférhet. Szükség esetén
 rövidíthet, a beszédablakok közötti szüneteket szabadon hagyja és legfeljebb

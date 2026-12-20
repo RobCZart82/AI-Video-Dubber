@@ -1,5 +1,6 @@
 import json
 import tempfile
+import math
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -56,14 +57,29 @@ class MediaPreflightTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Not enough free space"):
                 inspect_media(self.video, self.root)
 
-    def test_estimate_uses_longer_selected_audio_within_sync_tolerance(self):
+    @patch("source.media_preflight._supports_links", return_value=True)
+    def test_estimate_uses_longer_selected_audio_within_sync_tolerance(self, _links):
         self.metadata["streams"][1]["duration"] = "10.5"
         result = inspect_media(self.video, self.root)
         self.assertEqual(result["duration_seconds"], 10)
         self.assertEqual(result["audio_duration_seconds"], 10.5)
-        expected = int(10.5 * 48000 * 2 * 2 + 10.5 * 44100 * 2 * 2 * 3
-                       + self.video.stat().st_size * 1.1)
+        expected = math.ceil(10.5 * (4 * 48000 * 4 + 96000)
+                             + (self.video.stat().st_size + 10.5 * 24000) * 1.1)
         self.assertEqual(result["estimated_bytes"], expected)
+
+    def test_long_stereo_copy_volume_and_low_space(self):
+        for rate in (48000, 96000):
+            for stream in self.metadata["streams"]:
+                stream["duration"] = "3600"
+            self.metadata["streams"][1]["sample_rate"] = str(rate)
+            with patch("source.media_preflight.os.link", side_effect=OSError("unsupported")):
+                estimate = inspect_media(self.video, self.root)["estimated_bytes"]
+                self.assertGreaterEqual(estimate, 3600 * (5 * rate * 4 + 2 * 96000 + 2 * 24000))
+                with patch("source.media_preflight.shutil.disk_usage",
+                           return_value=SimpleNamespace(free=estimate - 1)):
+                    with self.assertRaisesRegex(ValueError, "Not enough free space"):
+                        inspect_media(self.video, self.root)
+            self.assertEqual(list(self.root.iterdir()), [self.video])
 
     def test_rejects_audio_duration_far_from_video(self):
         self.metadata["streams"][1]["duration"] = "12"
