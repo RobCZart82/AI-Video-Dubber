@@ -71,6 +71,38 @@ class InventoryTests(unittest.TestCase):
         }])
         self.assertFalse(report["issues"])
 
+    def test_each_bundled_media_binary_needs_matching_evidence(self):
+        tool = {"name": "ffmpeg", "status": "found", "version_exit_code": 0,
+                "version_output": "ffmpeg version 7", "nonfree_enabled": False,
+                "sha256": hashlib.sha256(b"checked").hexdigest()}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "bin").mkdir()
+            (root / "bin/FFmpeg.EXE").write_bytes(b"checked")
+            (root / "ffmpeg").write_bytes(b"different")
+            (root / "ffprobe.exe").write_bytes(b"checked")
+            (root / "ffmpeg.txt").write_bytes(b"notes")
+            with patch("source.release_inventory.subprocess.run") as run:
+                report = inventory({}, None, [], tools=[tool], bundle=root)
+                run.assert_not_called()
+        self.assertEqual(report["issues"], [
+            "ffmpeg: differs from inspected ffmpeg",
+            "ffprobe.exe: no inspected ffprobe hash",
+        ])
+        self.assertEqual([item.get("tool_hash_match") for item in report["bundle_files"]],
+                         [True, False, None, None])
+
+    def test_bundled_media_link_is_not_verified_by_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "program").write_bytes(b"payload")
+            try:
+                (root / "ffprobe").symlink_to("program")
+            except OSError as exc:
+                self.skipTest(str(exc))
+            report = inventory({}, None, [], tools=[], bundle=root)
+        self.assertEqual(report["issues"], ["ffprobe: media tool link requires review"])
+
     def test_empty_bundle_is_not_equivalent_to_omitting_bundle(self):
         self.assertFalse(inventory({}, None, [], tools=[])["issues"])
         with tempfile.TemporaryDirectory() as tmp:
