@@ -82,6 +82,29 @@ def negation_markers(english, hungarian):
     return left, right
 
 
+def reversed_audio_level(english, hungarian):
+    """Flag opposing explicit instructions for the same control only."""
+    for control, target in (("volume", "hangerőt"), ("gain", "(?:erősítést|gain-?t)")):
+        noun = rf"(?:the |your )?{control}"
+        obj = rf"(?:a |az )?{target}"
+        directions = (
+            (rf"turn (?:up {noun}|{noun} up)|(?:increase|raise) {noun}",
+             rf"(?:növeld|emeld|(?:tekerd|vedd|állítsd) fel) {obj}"),
+            (rf"turn (?:down {noun}|{noun} down)|(?:decrease|lower|reduce) {noun}",
+             rf"(?:csökkentsd|(?:tekerd|vedd|állítsd) le) {obj}"),
+        )
+        source = set()
+        translated = set()
+        for direction, (left, right) in enumerate(directions):
+            if re.search(rf"\b(?:{left})\b", english, re.I):
+                source.add(direction)
+            if re.search(rf"\b(?:{right})\b", hungarian, re.I):
+                translated.add(direction)
+        if len(source) == len(translated) == 1 and source != translated:
+            return True
+    return False
+
+
 def language_warnings(source, target):
     """Advisory EN/HU heuristics. Never rewrite an ambiguous retained word."""
     from .technical_glossary import fender_brand, guitar_context, squier_brand
@@ -100,6 +123,8 @@ def language_warnings(source, target):
             flags.append("possible_missing_negation")
         elif target_negative and not source_negative:
             flags.append("possible_added_negation")
+        if not (source_negative or target_negative) and reversed_audio_level(left, right):
+            flags.append("possible_reversed_audio_level")
         if (re.search(r"\bturn (?:the gain (?:up|down)|(?:up|down) the gain)\b", left, re.I)
                 and re.search(r"\b(nyeremény\w*|nyerőt)\b", right, re.I)):
             flags.append("check_term:audio_gain")
