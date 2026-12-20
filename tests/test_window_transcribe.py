@@ -76,6 +76,24 @@ class WindowTests(unittest.TestCase):
                 self.invoke(windows, texts)
             self.assertFalse(self.out.exists())
 
+    def test_partial_window_keeps_exact_missing_spans_on_resume(self):
+        from source.window_transcribe import missed_messages
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", ""))
+            w.writeframes(bytes(16000 * 2 * 15))
+        report = self.root / "audit.json"
+        with patch("builtins.print") as output:
+            self.invoke([(0, 15000)], [
+                "1\n00:00:00,000 --> 00:00:03,000\nHello\n\n"
+                "2\n00:00:03,000 --> 00:00:15,000\n[inaudible]"], report)
+        data = json.loads(report.read_text())
+        self.assertEqual(data["recognized_duration_ms"], 3000)
+        row = data["windows"][0]
+        self.assertEqual(row["status"], "partial")
+        messages = list(missed_messages(row))
+        self.assertEqual(messages, ["AVD_MISSED uncertain 00:00:03,000 - 00:00:15,000 (window 1, 1 attempt)"])
+        output.assert_any_call(messages[0], flush=True)
+
     def test_long_window_offsets_gaps_and_rounding(self):
         with wave.open(str(self.wav), "wb") as w:
             w.setparams((1, 2, 16000, 0, "NONE", ""))

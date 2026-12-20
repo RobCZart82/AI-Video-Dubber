@@ -33,6 +33,15 @@ def _duration(intervals):
     return total
 
 
+def missed_messages(window):
+    """Report the same missing spans on first processing and checkpoint reuse."""
+    spans = window.get("missing", [window] if window["status"] in ("music", "uncertain") else [])
+    for span in spans:
+        unit = "attempt" if window["attempts"] == 1 else "attempts"
+        yield (f"AVD_MISSED {span['status']} {stamp(span['start_ms'])} - {stamp(span['end_ms'])} "
+               f"(window {window['index']}, {window['attempts']} {unit})")
+
+
 def transcribe_windows(wav, model, vad_model, destination, tmp, audit_report=None):
     """Recognize each VAD window separately; never extend its time boundaries."""
     windows = detect(wav, vad_model, tmp / "vad.srt")
@@ -85,23 +94,40 @@ def transcribe_windows(wav, model, vad_model, destination, tmp, audit_report=Non
                 if attempt == 0:
                     print(f"Speech window {i}: empty recognition; retrying", flush=True)
             before = len(result)
+            missing = []
+            cursor = start
+
+            def mark(a, b, status):
+                if a < b:
+                    missing.append({"start_ms": a, "end_ms": b, "status": status})
+
             for a, b, words in parts:
                 text = " ".join(words.split())
-                if not text or _music_label(text) or _uncertain_label(text):
-                    continue
                 if start + a >= end:
+                    if not text or _music_label(text) or _uncertain_label(text):
+                        continue
                     raise ValueError(f"Whisper cue outside speech window {i}")
-                result.append((start + a, min(end, start + b), text))
-            recognized = len(result) > before
-            if recognized:
+                left, right = start + a, min(end, start + b)
+                mark(cursor, left, "uncertain")
+                cursor = right
+                if _music_label(text):
+                    mark(left, right, "music")
+                elif not text or _uncertain_label(text):
+                    mark(left, right, "uncertain")
+                else:
+                    result.append((left, right, text))
+            mark(cursor, end, "uncertain")
+            if len(result) > before:
                 accepted += 1
+                status = "partial" if missing else "recognized"
             else:
-                label = "music" if music else "uncertain"
-                print(f"AVD_MISSED {label} {stamp(start)} - {stamp(end)} "
-                      f"(window {i}, {attempts} attempts)", flush=True)
-            window_report.append({"index": i, "start_ms": start, "end_ms": end,
-                                  "status": "recognized" if recognized else label,
-                                  "attempts": attempts})
+                status = "music" if music else "uncertain"
+                missing = [{"start_ms": start, "end_ms": end, "status": status}]
+            row = {"index": i, "start_ms": start, "end_ms": end,
+                   "status": status, "attempts": attempts, "missing": missing}
+            for message in missed_messages(row):
+                print(message, flush=True)
+            window_report.append(row)
     if not result:
         detected_ms = sum(b - a for a, b in windows)
         if audit_report is not None:

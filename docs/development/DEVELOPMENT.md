@@ -1690,3 +1690,13 @@ A helyi 391 próbából 376 sikerült, 15 opcionális próba kimaradt. A 14 más
 3. **AVD-013.** Folytatáskor maradjon meg a narráció gyorsításának és rövidítésének részletes jelentése. Ellenőrizzük a mentés nélküli és az újraindított futás egyezését.
 4. **AVD-009.** A Testing7 új próbájában 37,84 / 114,45 másodperc, a #203 Testing8 mérésében 689,66 / 1195,77 másodperc maradt eredeti hangon. Mérjük az időhöz igazított magyar változatokat változatlan tempókorláttal. A 85, 95 és 98 százalékos narrációs lefedettség javasolt belső, béta és stabil cél. A feliratidő önmagában nem minőségi igazolás.
 5. **AVD-014.** Ellenőrizzük a motiváció és a kötelezettség, valamint a tagadás és a műszaki tartalom megőrzését. Új mintákon, független meghallgatással értékeljük a helyi lektort. Ezután következhet a háttérhang, a fizikai platformpróba és a terjesztési feltételek ellenőrzése.
+
+### 2026-12-20 — Lektori jelentések, részleges átirat és folytatás
+
+Az AVD-010 javítása [#207](https://github.com/RobCZart82/AI-Video-Dubber/pull/207) alatt öt sikeres ellenőrzéssel beolvadt. A következő változások a lektori jelentés pontosságát szolgálják.
+
+- **AVD-011.** Az időzített felismerésből hiányzó részeket a rendszer külön jelöli, a zenét elkülöníti a bizonytalan időszakoktól. A mentett átirat visszatöltése ugyanazokat az időpontokat adja. A 15 másodperces próbában 3 másodperc a felismert rész, 12 másodperc ellenőrizendő. Időzítés nélküli szövegből a szavak tényleges határa nem állapítható meg.
+- **AVD-012.** Egyező szám- és jelgyakoriság esetén is összevetjük a törteket, módosított hangokat, százalékokat és néhány műszaki mértékegységet. Az ellenőrzés figyelmeztet, automatikus átírást nem végez.
+- **AVD-013.** Folytatható automatikus narrációnál a WAV és a részletes jelentés együtt érvényes. Sérült jelentésnél a hangot is újra előállítjuk. Az eredeti hangra visszaváltó narrációt továbbra is újraszámoljuk.
+
+A helyi 395 tesztből 380 sikerült, 15 opcionális kimaradt. A 14 másodperces kétsávos videót valós modellekkel a narráció után megszakítottuk. A folytatás újrahasználta a WAV-ot, a két translation-review.json bájtra egyezett és az export elkészült. Külön szimulált próba ellenőrizte az 1,18-szoros gyorsítás megőrzését. A következő szakasz az AVD-009 és az AVD-014 közös minőségi mérése.

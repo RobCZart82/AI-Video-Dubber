@@ -217,3 +217,17 @@ class NarrationFallbackReviewTests(unittest.TestCase):
             invalid = subprocess.run(command + ["--narration-fallbacks", str(fallback)],
                                      capture_output=True, text=True)
             self.assertEqual(invalid.returncode, 2)
+
+
+class ExpressionTests(unittest.TestCase):
+    def test_swapped_attachments(self):
+        for left, right in [("1/2", "2/1"), ("C# then D", "C majd D♯"),
+                            ("5% then 10", "5 majd 10%"), ("48 kHz, 96 Hz", "48 Hz, 96 kHz"),
+                            ("250 kΩ, 22 nF", "250 nF, 22 kΩ"), ("+6 dB, +12", "+6, +12 dB")]:
+            with self.subTest(left=left):
+                data = review([(0, 100, left)], [(0, 100, right)])
+                self.assertEqual(data["numeric_token_warnings"][0]["interval_ms"], [0, 100])
+
+    def test_equivalent_expression_format(self):
+        data = review([(0, 100, "C# 48 kHz 5% 1/2")], [(0, 100, "1 / 2 5 % 48kHz C♯")])
+        self.assertFalse(data["numeric_token_warnings"])

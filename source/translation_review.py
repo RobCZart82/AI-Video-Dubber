@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from .dub import cues
-from .numeric_text import NUMBER, SYMBOL, normalize_symbol
+from .numeric_text import NUMBER, SYMBOL, expressions, normalize_symbol
 from .term_candidates import candidates
 
 
@@ -58,6 +58,8 @@ def numeric_warnings(source, target):
     result = []
     for start, end, left, right in overlap_groups(source, target):
         a, b = number_tokens(left), number_tokens(right)
+        if a == b:
+            a, b = Counter(expressions(left)), Counter(expressions(right))
         if a != b:
             result.append({
                 "interval_ms": [start, end],

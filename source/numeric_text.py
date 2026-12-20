@@ -21,3 +21,17 @@ SYMBOL = r"[%#♯♭±≥≤<>/=+×÷]|(?<=\d)[−–-](?=\s*\d)"
 
 def normalize_symbol(token):
     return normalize_token(token).replace("♯", "#").replace("–", "-")
+
+
+# Compare related symbols as units even when their individual counts agree.
+_EXPRESSION = re.compile(
+    r"(?<!\w)[A-Ga-g][#♯♭]|"
+    r"(?<!\d)\d+\s*/\s*\d+(?!\d)|"
+    r"(?:(?<!\w)[+−-]\s*)?\d+(?:[.,]\d+)?\s*(?:%|(?:dB|[kM]?Hz|[kM]?Ω|[pnuµμ]?F)\b)"
+)
+
+
+def expressions(text):
+    for match in _EXPRESSION.finditer(text):
+        value = normalize_symbol(match.group()).replace("μ", "µ")
+        yield value[0].upper() + value[1:] if value.endswith(("#", "♭")) else value
