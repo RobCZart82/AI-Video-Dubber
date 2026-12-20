@@ -53,6 +53,19 @@ class TempoTests(unittest.TestCase):
         with wave.open(str(self.voice)) as audio:
             self.assertEqual(audio.readframes(72000), bytes(96000) + short)
 
+    def test_no_fit_still_reports_the_required_tempo(self):
+        report = self.root / "failed.json"
+        with patch("source.dub.sp.run"), patch("source.dub.sp.check_output",
+                                              return_value=b"\x01\x00" * 72000):
+            with self.assertRaisesRegex(ValueError, "No narration fits"):
+                narrate(self.srt, self.root / "model", self.voice, self.root,
+                        fallback_report=report, protect_gaps=True, max_tempo=1.25,
+                        explain_fallbacks=True)
+        result = json.loads(report.read_text())
+        self.assertEqual(result["status"], "no_narration_fits")
+        self.assertEqual(result["intervals"], [[0, 1000]])
+        self.assertEqual(result["details"][0]["required_tempo"], 1.5)
+
     def test_strict_default(self):
         with self.assertRaisesRegex(ValueError, "required tempo"):
             self.synth(50000)

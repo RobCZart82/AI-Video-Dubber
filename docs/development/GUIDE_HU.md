@@ -232,6 +232,11 @@ fájlt. A mappa legyen új. A mentés a szinkronhang elkészülte után történ
 egy későbbi hiba esetén is megmaradhat. Folytatáskor válassz új mappát. A kapcsoló
 lektorált feliratokkal és a `--prepare-review-dir` móddal együtt nem használható.
 
+Ha egyetlen mondat sem fér el, a feldolgozás hibával leáll. Bekapcsolt
+lektori mentésnél a `translation-review.json` fájlban a `narration_status`
+értéke `no_narration_fits`. Az időpontok és a szükséges tempók megmaradnak,
+videó nem készül.
+
 A `translation-review.json` fájl `narration_adjustments` listájában keresd a
 gyorsított vagy rövidített, ténylegesen beillesztett részeket. A `tempo`
 a beállított szorzó, a `shortened` a rövidítés jelzője. A hanghosszakat
