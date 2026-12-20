@@ -52,7 +52,7 @@ def report_translation_checks(review, progress):
 
 
 def save_review_drafts(folder, source, target, transcription_audit, *, fallback_intervals=None,
-                       fallback_details=None):
+                       fallback_details=None, adjustments=None):
     """Save local drafts in a newly created directory for manual review."""
     from .dub import cues
     from .speech_mask import stamp
@@ -60,6 +60,8 @@ def save_review_drafts(folder, source, target, transcription_audit, *, fallback_
     from .translation_review import review_files
 
     report = review_files(source, target)
+    if adjustments is not None:
+        report["narration_adjustments"] = adjustments
     if fallback_details is not None:
         report["narration_fallback_details"] = fallback_details
     english = source.read_text(encoding="utf-8-sig")
@@ -364,7 +366,8 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     artifact = None
                 if saved_review is not None:
                     save_review_drafts(saved_review, source, target, transcription_audit,
-                                       fallback_intervals=missed, fallback_details=details)
+                                       fallback_intervals=missed, fallback_details=details,
+                                       adjustments=fallback.get("adjustments") if isinstance(fallback, dict) else None)
                     progress("AVD_REVIEW_SAVED")
                     progress(f"Review files saved: {saved_review}")
             elif i == 4 and saved_review is not None:

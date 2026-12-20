@@ -418,6 +418,12 @@ The directory must be new. It is saved after narration, so it can remain if a
 later stage fails. Choose a new directory when resuming. This option cannot be
 combined with reviewed subtitles or `--prepare-review-dir`.
 
+In `translation-review.json`, `narration_adjustments` lists only inserted
+clips that used acceleration or shorter wording. Check `tempo` for the
+requested filter factor and `shortened` for wording changes. Durations use
+48 kHz frames and timestamps use milliseconds. A cached narration may omit
+this list.
+
 For fresh narration, `narration_fallback_details` in `translation-review.json`
 lists the original audio intervals and required and maximum tempo ratios.
 `tempo_limit` means the required ratio exceeded the cap. `still_too_long`

@@ -232,6 +232,12 @@ fájlt. A mappa legyen új. A mentés a szinkronhang elkészülte után történ
 egy későbbi hiba esetén is megmaradhat. Folytatáskor válassz új mappát. A kapcsoló
 lektorált feliratokkal és a `--prepare-review-dir` móddal együtt nem használható.
 
+A `translation-review.json` fájl `narration_adjustments` listájában keresd a
+gyorsított vagy rövidített, ténylegesen beillesztett részeket. A `tempo`
+a beállított szorzó, a `shortened` a rövidítés jelzője. A hanghosszakat
+48 kHz-es mintákban, az időpontokat ezredmásodpercben adjuk meg. Ha a
+hangot mentésből állítjuk vissza, a lista hiányozhat.
+
 Friss narrációnál a `translation-review.json` fájl `narration_fallback_details`
 listája megadja az eredeti hangon maradt szakaszok időhatárait, a szükséges és
 a megengedett tempószorzót. A `tempo_limit` a határ túllépését jelzi,
