@@ -30,6 +30,9 @@ cleanup() {
 trap cleanup EXIT
 sudo installer -pkg "$pkg" -target /
 test -d "$app"
+label=Preview
+if [[ $AVD_EXPECTED_BUILD_CANDIDATE == 1 ]]; then label=$AVD_EXPECTED_BUILD_VERSION; fi
+python3 -m source.installed_files "dist/AI-Video-Dubber-${label}-macOS-arm64-inventory.json" "$app"
 pkgutil --pkg-info "$receipt" >/dev/null
 installed_version=$(pkgutil --pkg-info "$receipt" | sed -n 's/^version: //p')
 test "$installed_version" = "${AVD_EXPECTED_BUILD_VERSION%%-*}"

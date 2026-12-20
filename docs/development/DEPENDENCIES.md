@@ -97,3 +97,11 @@ installed app's smoke check; Windows CI installs the EXE, launches its smoke
 check and verifies that the uninstaller removes the app executable. These are
 engineering-preview evidence artifacts, not release authorization or
 substitutes for clean physical-machine testing.
+
+Before first launch the installer tests run
+`python -m source.installed_files INVENTORY_JSON INSTALLED_APP_DIRECTORY`
+against the build's staging inventory. Missing, changed or unexpected files
+and changed symlink targets fail the test. On Windows only the regular
+unins000.exe and unins000.dat files added at the install root are allowed.
+The comparison covers file contents and link targets, not permissions or
+extended attributes.

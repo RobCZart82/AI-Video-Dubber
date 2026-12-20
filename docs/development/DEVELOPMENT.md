@@ -1750,3 +1750,9 @@ A regressziós próbák a módosítás előtt hat hibát jeleztek. Utána mind a
 A #215 után mindkét főági futás sikerült. A fejlesztői gépen ellenőrzött FFmpeg és FFprobe eltérhet a telepítőbe kerülő példánytól. A `--bundle` leltár ezért minden ilyen nevű fájl SHA-256 értékét a megfelelő ellenőrzött programéval veti össze, a Windows .exe neveket is beleértve. A fájlok bejárása nem futtatja a talált programokat. Eltérés, hiányzó összehasonlítási alap vagy hivatkozás esetén külön hibát kapunk.
 
 Mindkét új regressziós próba először hibázott. A javítás után 17 leltárteszt sikerült. Linuxon a két valódi program másolata egyezett, majd egy bájt hozzáírása után csak az FFprobe másolatát jelezte a leltár. Az átnevezett fájlokat a név szerinti ellenőrzés nem ismeri fel. Nyitott a tényleges Windows- és macOS-telepítők összevetése a telepített állapottal és a források kézi ellenőrzése.
+
+### 2026-12-20 — Fájlok ellenőrzése a telepített alkalmazás első indítása előtt ([#217](https://github.com/RobCZart82/AI-Video-Dubber/pull/217))
+
+A #216 mindkét főági futása sikerült. A Windows és macOS telepítési próba a csomagolás előtt mentett leltárhoz hasonlítja a telepített fájlok relatív útvonalát, méretét, SHA-256 értékét és a hivatkozások célját. Hiány, változás és többlet esetén a próba az indítás előtt leáll. Windows alatt az Inno Setup által létrehozott unins000.exe és unins000.dat csak a telepítési gyökérben, rendes fájlként kivétel.
+
+Helyben 21 teszt sikerült. A parancssori próba egyezéskor 0-val, azonos méretű tartalomcsere után 1-gyel tért vissza. A fájllista nem igazolja a jogosultságokat, az összetevők eredetét vagy a fizikai gépen végzett teljes videós munkafolyamatot. A meghallgatás, az offline platformpróba és a források kézi ellenőrzése nyitott.
