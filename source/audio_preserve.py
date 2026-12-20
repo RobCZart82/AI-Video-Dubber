@@ -73,7 +73,9 @@ def build_background(original, destination, windows, separated=None, fade_ms=35,
                             raw.byteswap()
                             bg.byteswap()
                         for i in range(count):
-                            distance = min(pos + i - a, b - 1 - pos - i)
+                            # Only crossfade where unmasked audio borders the window.
+                            distance = min(pos + i - a if a else fade,
+                                           b - 1 - pos - i if b < frames else fade)
                             weight = min(1.0, distance / fade) if fade else 1.0
                             for ch in range(channels):
                                 j = i * channels + ch
