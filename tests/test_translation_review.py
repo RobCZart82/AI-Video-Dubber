@@ -110,6 +110,23 @@ class TranslationReviewTests(unittest.TestCase):
 
 
 class AudioReviewTests(unittest.TestCase):
+    def test_opposite_audio_level_instructions_require_matching_controls(self):
+        for english, hungarian, expected in (
+            ("Turn the gain up.", "Csökkentsd az erősítést.", True),
+            ("Lower your volume.", "Tekerd fel a hangerőt.", True),
+            ("Turn down the gain.", "Növeld a gain-t.", True),
+            ("Increase the volume.", "Emeld a hangerőt.", False),
+            ("Turn down the gain.", "Emeld a hangerőt.", False),
+            ("Do not lower the volume.", "Ne emeld a hangerőt.", False),
+            ("Raise the volume and lower the volume.", "Vedd le a hangerőt.", False),
+            ("Turn up the volume.", "Növeld a hangerőt, majd vedd le a hangerőt.", False),
+        ):
+            with self.subTest(english=english, hungarian=hungarian):
+                warnings = review([(100, 200, english)], [(100, 200, hungarian)])["language_warnings"]
+                self.assertEqual(warnings, [{"interval_ms": [100, 200],
+                                             "flags": ["possible_reversed_audio_level"]}]
+                                 if expected else [])
+
     def test_literal_audio_terms(self):
         for english, hungarian, flag in (
             ("Turn down the gain.", "Vedd le a nyereményt.", "check_term:audio_gain"),

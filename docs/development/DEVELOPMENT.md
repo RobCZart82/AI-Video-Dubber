@@ -1532,3 +1532,16 @@ modellel újragenerált narrációban hét gyorsított rész mindegyike belefér
 az időablakába. Rövidített rész nem volt, 17 szakasz maradt eredeti hangon.
 A régi felirat miatt ez nem ellenőrzi a #196 fordítását. A próba nem
 tartalmazott teljes exportot vagy független meghallgatást.
+
+### 2026-12-20 — Ellentétes hangerő- és erősítésutasítások ([#198](https://github.com/RobCZart82/AI-Video-Dubber/pull/198))
+
+A #197 öt zöld ellenőrzéssel beolvadt. A P0 lektori ellenőrzésben a
+`possible_reversed_audio_level` jelzés megadja az időpontot, ha például
+az angol magyarázat az erősítés növelését, a magyar szöveg a csökkentését
+kéri. A hangerőt és az erősítést külön vizsgáljuk. A jelzés nem írja át
+a fordítást.
+
+56 célzott teszt sikerült. Nyolc mondatpáron vizsgáltuk az irányváltást,
+az eltérő szabályzókat, a tagadást és a többirányú utasításokat. A szabály
+csak néhány kifejezett utasítást ismer fel. A tagadó és összetett mondatok
+irányát kézzel kell ellenőrizni. Valós mintán a pontosság még nincs igazolva.
