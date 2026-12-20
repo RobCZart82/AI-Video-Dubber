@@ -360,3 +360,24 @@ védett részbe ér, a program a felolvasás előtt leáll. A kész narrációba
 is ellenőrzi a védett szakaszok csendjét.
 A program nem ellenőrzi a WAV és a felirat közös eredetét. A jelentésben
 az `approved_before_ms` és az `approved_after_ms` mutatja a bővítést.
+
+### Ellenőrzött rövid változat időhiány esetén
+
+A parancssori hangpróbához külön magyar SRT-ben add meg az angol eredetivel
+összevetett rövid változatokat. Az időpontok pontosan egyezzenek a célfelirat
+érintett soraival. A többi sort hagyd ki. Ellenőrizd a neveket, számokat,
+tagadást és a beszélő szándékát is.
+
+```sh
+python -m source.dub speak target-hu.srt imre.onnx voice.wav \
+  --fallback-report attempts.json --explain-fallbacks --protect-gaps \
+  --max-tempo 1.25 --reuse-voice --reviewed-short alternatives.srt
+```
+
+Csak a túl hosszú sor kap új próbát. A rövid változat ugyanabba az időablakba,
+azonos tempókorláttal kerülhet. A sikeres cserét a jelentésben a
+`reviewed_alternative_frames_48k` mező jelöli. A néma vagy túl hosszú változat
+helyén marad az eredeti hang. A próbát ne kombináld csendbővítéssel vagy
+a halk szóvégek levágásával. Az egyszerű mód nem használja ezt a külön fájlt.
+A `check_motivation` jelzésnél ellenőrizd, hogy a fordításban a szándék
+helyére nem került-e puszta kötelezettség.

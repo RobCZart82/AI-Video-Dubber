@@ -171,7 +171,8 @@ def trim_quiet_tail(data, limit, cap):
 
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
             compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None, protect_gaps=False,
-            explain_fallbacks=False, retry_quiet_tail=False, gap_audio=None, gap_labels=None):
+            explain_fallbacks=False, retry_quiet_tail=False, gap_audio=None, gap_labels=None,
+            reviewed_short=None):
     adaptive = fallback_report is not None
     if adaptive and (protected_srt is not None or speaker_manifest is not None):
         raise ValueError("Adaptive timing requires single voice without protected regions")
@@ -196,6 +197,15 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
         protected_labels = [row for row in labels if row[2] == "protected"]
         validate_protected(items, protected_labels)
         capacity = approved_capacity(gap_audio, [(a, b) for a, b, _ in items], labels)
+    alternatives = {}
+    if reviewed_short is not None:
+        if not (adaptive and protect_gaps and explain_fallbacks) or gap_audio or retry_quiet_tail:
+            raise ValueError("Reviewed alternatives require protected gaps and a detailed report without gap/tail trials")
+        allowed = {(a, b) for a, b, _ in items}
+        for a, b, text in cues(reviewed_short.read_text(encoding="utf-8-sig")):
+            if (a, b) not in allowed:
+                raise ValueError("Reviewed alternative must match an original cue exactly")
+            alternatives[a, b] = narration_text(text)
     original_items = items
     if share_time and speaker_manifest is None:
         items = pool_short_cues(items)
@@ -278,6 +288,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 early = min(300, start - floor, needed - extra)
                 start -= early
                 limit += (early + extra) * 96
+            reviewed_frames = None
             removed = 0
             if retry_quiet_tail and original_items[i][1] == end and len(data) > limit:
                 candidate_pcm = trim_quiet_tail(data, limit, max_tempo)
@@ -294,6 +305,22 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                     data = change_tempo(data, tempo)
                 if not any(data):
                     raise ValueError(f"Silent cue {i + 1}")
+                # Try only explicitly reviewed, time-matched text after the normal
+                # render failed. Never move a cue or increase the requested cap.
+                alternative = alternatives.get((original_start, end))
+                if len(data) > limit and alternative and alternative != spoken:
+                    retry = synthesize(alternative, path)
+                    retry_ratio = len(retry) / limit
+                    if any(retry) and retry_ratio <= max_tempo:
+                        retry_frames = len(retry) // 2
+                        retry_tempo = min(max_tempo, retry_ratio * 1.03) if retry_ratio > 1 else 1.0
+                        if retry_tempo > 1:
+                            retry = change_tempo(retry, retry_tempo)
+                        if len(retry) <= limit and any(retry):
+                            reviewed_frames = retry_frames
+                            data, tempo = retry, retry_tempo
+                            shortened = True
+                            print(f"Cue {i + 1}: used reviewed alternative", flush=True)
                 if len(data) > limit:
                     if not adaptive:
                         raise ValueError(f"Shorten cue {i + 1} or extend its time window")
@@ -334,6 +361,8 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                     "full_frames_48k": full_frames, "tempo": round(applied_tempo, 8),
                     "shortened": shortened,
                 })
+                if reviewed_frames is not None:
+                    adjustments[-1]["reviewed_alternative_frames_48k"] = reviewed_frames
                 if capacity and (early or extra):
                     adjustments[-1].update(approved_before_ms=early, approved_after_ms=extra)
                 if removed:
@@ -519,6 +548,8 @@ def main():
                            help="Keep the current Piper voice loaded between cues")
             p.add_argument("--gap-audio", type=Path, help="Aligned original 16-bit PCM WAV")
             p.add_argument("--gap-labels", type=Path, help="Experimental safe/protected SRT for silent gaps")
+            p.add_argument("--reviewed-short", type=Path,
+                           help="Try approved Hungarian SRT alternatives only for otherwise missed cues")
             p.add_argument("--retry-quiet-tail", action="store_true",
                            help="Experimental: trim up to 150 ms of quiet synthesized tail on overrun")
             p.add_argument("--protect-gaps", action="store_true",
@@ -597,7 +628,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad=whole_len={frames},atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks, retry_quiet_tail=a.retry_quiet_tail, gap_audio=a.gap_audio, gap_labels=a.gap_labels)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks, retry_quiet_tail=a.retry_quiet_tail, gap_audio=a.gap_audio, gap_labels=a.gap_labels, reviewed_short=a.reviewed_short)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = audio_track(probe(a.video), a.audio_stream_index)

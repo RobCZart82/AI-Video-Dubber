@@ -875,3 +875,25 @@ a cue, up to 5 s after and 2 s before, with a 300 ms guard. Protected labels als
 overlapping input cues before synthesis. The rendered narration must be silent
 in protected windows. Verify file alignment separately.
 The report records `approved_before_ms` and `approved_after_ms`.
+
+### Reviewed wording for a missed cue
+
+For a local narration trial, supply a second UTF-8 Hungarian SRT with only
+the alternatives you have checked against the English audio. Each interval
+must match an original target cue exactly. Review names, numbers, negation
+and intent first. The command cannot establish equivalent meaning.
+
+```sh
+python -m source.dub speak target-hu.srt imre.onnx voice.wav \
+  --fallback-report attempts.json --explain-fallbacks --protect-gaps \
+  --max-tempo 1.25 --reuse-voice --reviewed-short alternatives.srt
+```
+
+The standard rendering runs first. An overlong cue gets one alternative
+attempt within the same boundaries and tempo cap. A silent or still overlong
+alternative leaves the interval in the fallback list. A successful adjustment
+records `reviewed_alternative_frames_48k` before tempo processing. Keep the
+alternative SRT with the report. Do not combine with gap extension or quiet
+tail removal. Simple Mode does not select alternative wording from this file.
+The advisory `check_motivation` flag highlights a possible change from wanting
+to doing something under obligation. It never rewrites subtitles.
