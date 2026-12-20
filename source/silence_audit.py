@@ -124,6 +124,22 @@ def adjacent_capacity(path, speech, protected, *, screen_noise=False):
         return result
 
 
+def approved_capacity(audio, speech, labels):
+    """Intersect contiguous digital silence with explicitly approved SRT regions."""
+    with wave.open(str(audio), "rb") as stream:
+        duration = stream.getnframes() * 1000 // stream.getframerate()
+    score_candidates(speech, [], labels, duration)
+    protected = [(a, b) for a, b, label in labels if label == "protected"]
+    safe = [(a, b) for a, b, label in labels if label == "safe"]
+    result = {}
+    for row in adjacent_capacity(audio, speech, protected):
+        start, end = speech[row["cue"] - 1]
+        before = next((max(0, start - a - 300) for a, b in safe if a < start <= b), 0)
+        after = next((max(0, b - end - 300) for a, b in safe if a <= end < b), 0)
+        result[start, end] = min(before, row["before_ms"]), min(after, row["after_ms"])
+    return result
+
+
 def assess_fit(speech, capacities, details):
     """Compare unshortened PCM with measured space, without changing audio."""
     slots = {window: i for i, window in enumerate(speech, 1)}

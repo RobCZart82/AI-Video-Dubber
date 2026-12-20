@@ -224,3 +224,38 @@ class TailRetryTests(unittest.TestCase):
             self.assertEqual(result["adjustments"][0]["quiet_tail_frames_removed"], 4800)
             with wave.open(str(root / "voice.wav")) as audio:
                 self.assertEqual(audio.readframes(50000), full[:96000])
+
+
+class ApprovedGapTests(unittest.TestCase):
+    def test_only_approved_silence_can_extend_a_full_cue(self):
+        for case in ("both", "sound", "protected", "unlabelled"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                srt, labels = root / "text.srt", root / "labels.srt"
+                srt.write_text("1\n00:00:01,000 --> 00:00:02,000\nTest\n")
+                label = "protected" if case == "protected" else "safe"
+                start = "250" if case == "unlabelled" else "000"
+                labels.write_text("1\n00:00:00,000 --> 00:00:01,000\nsafe\n\n"
+                                  f"2\n00:00:02,{start} --> 00:00:03,000\n{label}\n")
+                pcm = bytearray(4000 * 4)
+                if case == "sound":
+                    pcm[2050 * 4 + 2] = 1
+                with wave.open(str(root / "original.wav"), "wb") as stream:
+                    stream.setparams((2, 2, 1000, 0, "NONE", "not compressed"))
+                    stream.writeframes(pcm)
+                full = b"\x01\x00" * 96000
+                with patch("source.dub.sp.run"), patch("source.dub.sp.check_output", return_value=full):
+                    def run():
+                        narrate(srt, root / "model", root / "voice.wav", root,
+                                fallback_report=root / "report", explain_fallbacks=True,
+                                protect_gaps=True, gap_audio=root / "original.wav", gap_labels=labels)
+                    if case != "both":
+                        with self.assertRaisesRegex(ValueError, "No narration fits"):
+                            run()
+                        continue
+                    run()
+                adjustment = json.loads((root / "report").read_text())["adjustments"][0]
+                self.assertEqual(adjustment["approved_after_ms"], 700)
+                self.assertEqual(adjustment["approved_before_ms"], 300)
+                with wave.open(str(root / "voice.wav")) as audio:
+                    self.assertEqual(audio.readframes(200000), bytes(700 * 96) + full)

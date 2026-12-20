@@ -171,7 +171,7 @@ def trim_quiet_tail(data, limit, cap):
 
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
             compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None, protect_gaps=False,
-            explain_fallbacks=False, retry_quiet_tail=False):
+            explain_fallbacks=False, retry_quiet_tail=False, gap_audio=None, gap_labels=None):
     adaptive = fallback_report is not None
     if adaptive and (protected_srt is not None or speaker_manifest is not None):
         raise ValueError("Adaptive timing requires single voice without protected regions")
@@ -186,6 +186,12 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
     if protected_srt is not None:
         text = protected_srt.read_text(encoding="utf-8-sig")
         validate_protected(items, cues(text) if text.strip() else [])
+    capacity = {}
+    if gap_audio is not None or gap_labels is not None:
+        if not (gap_audio and gap_labels and adaptive and protect_gaps and explain_fallbacks):
+            raise ValueError("Approved timing requires audio, labels, protected gaps and detailed report")
+        from .silence_audit import approved_capacity
+        capacity = approved_capacity(gap_audio, [(a, b) for a, b, _ in items], read_intervals(gap_labels))
     original_items = items
     if share_time and speaker_manifest is None:
         items = pool_short_cues(items)
@@ -229,7 +235,17 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
             full_frames = len(data) // 2
             applied_tempo = 1.0
             shortened = False
+            original_start = start
             limit = (end - start) * 96
+            early = extra = 0
+            if len(data) > limit and (start, end) in capacity:
+                before, after = capacity[start, end]
+                needed = math.ceil((len(data) - limit) / 96)
+                if needed <= before + after:
+                    extra = min(after, needed)
+                    early = needed - extra
+                    start -= early
+                    limit += needed * 96
             if compact_hu and len(data) > limit:
                 from .narration_compact import compact_hungarian
                 candidate = narration_text(compact_hungarian(words))
@@ -249,7 +265,6 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                         data = alternate
                         shortened = True
                         print(f"Cue {i + 1}: used shorter Hungarian phrasing", flush=True)
-            original_start = start
             if adaptive and not protect_gaps and len(data) > limit:
                 # Take at most 300 ms on either side. Never cross another voice.
                 spare = pending[0][0][0] - end if pending else 0
@@ -301,18 +316,22 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 applied_tempo = tempo
                 print(f"Cue {i + 1}: narration tempo {tempo:.2f}x")
             gap = start * 48 - out.tell()
+            if gap < 0:
+                raise ValueError("Narration overlaps the preceding cue")
             while gap:
                 count = min(gap, 48000)
                 out.writeframesraw(bytes(count * 2))
                 gap -= count
             out.writeframesraw(data)
-            if explain_fallbacks and (shortened or applied_tempo > 1 or removed):
+            if explain_fallbacks and (shortened or applied_tempo > 1 or removed or (capacity and (early or extra))):
                 adjustments.append({
                     "start_ms": original_start, "end_ms": end,
                     "output_start_ms": start, "output_frames_48k": len(data) // 2,
                     "full_frames_48k": full_frames, "tempo": round(applied_tempo, 8),
                     "shortened": shortened,
                 })
+                if capacity and (early or extra):
+                    adjustments[-1].update(approved_before_ms=early, approved_after_ms=extra)
                 if removed:
                     adjustments[-1]["quiet_tail_frames_removed"] = removed
             written = True
@@ -492,6 +511,8 @@ def main():
                            help="Include reasons and tempo ratios in the fallback report object")
             p.add_argument("--reuse-voice", action="store_true",
                            help="Keep the current Piper voice loaded between cues")
+            p.add_argument("--gap-audio", type=Path, help="Aligned original 16-bit PCM WAV")
+            p.add_argument("--gap-labels", type=Path, help="Experimental safe/protected SRT for silent gaps")
             p.add_argument("--retry-quiet-tail", action="store_true",
                            help="Experimental: trim up to 150 ms of quiet synthesized tail on overrun")
             p.add_argument("--protect-gaps", action="store_true",
@@ -570,7 +591,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad=whole_len={frames},atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks, retry_quiet_tail=a.retry_quiet_tail)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks, retry_quiet_tail=a.retry_quiet_tail, gap_audio=a.gap_audio, gap_labels=a.gap_labels)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = audio_track(probe(a.video), a.audio_stream_index)
