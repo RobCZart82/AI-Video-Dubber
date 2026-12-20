@@ -1585,3 +1585,15 @@ csak a saját félkész másolatát távolítja el. A javítás előtt elbukó p
 most ugyanabból a mentésből sikeresen visszaállítja a teljes hangot.
 381 helyi tesztből 379 sikerült, kettő kimaradt. A tárhelyhibát szimuláltuk,
 a fizikai meghajtón végzett hosszú megszakítási próba még nyitott.
+
+### 2026-12-20 — Memória és szabad tárhely lépésenként ([#202](https://github.com/RobCZart82/AI-Video-Dubber/pull/202))
+
+A #201 öt sikeres ellenőrzéssel beolvadt. A [mérő](PIPELINE_BENCHMARK.md)
+lépésenként rögzíti a memória és a teljes futás kezdetéhez viszonyított
+szabadhely-csökkenés mintavételezett csúcsát. Sikertelen induló mérés esetén
+a különbség ismeretlen marad. Tíz célzott teszt sikerült.
+
+Két külön, tízperces szintetikus sztereó WAV írásakor 48 kHz-en 115 052 544,
+96 kHz-en 230 252 544 bájt szabadhely-csökkenést mértünk 100 ms-os mintavétellel.
+A kötet többi használója is befolyásolja az eredményt. Ez a mérő próbája volt.
+A teljes hosszú szinkron, megszakítás és folytatás mérése még nyitott.

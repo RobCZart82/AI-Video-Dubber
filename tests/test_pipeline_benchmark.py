@@ -43,6 +43,10 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(result["status"], "success")
         self.assertEqual([s["stage"] for s in result["stages"]], [1, 2])
         self.assertTrue(all(s["elapsed_seconds"] >= 0 for s in result["stages"]))
+        for stage in result["stages"]:
+            self.assertGreaterEqual(stage["samples"], 1)
+            self.assertGreater(stage["sampled_peak_sum_rss_bytes"], 0)
+            self.assertGreaterEqual(stage["sampled_volume_drop_from_run_start_bytes"], 0)
         self.assertGreaterEqual(result["resources"]["samples"], 2)
         self.assertGreater(result["resources"]["sampled_peak_sum_rss_bytes"], 0)
         self.assertIsNotNone(result["resources"]["minimum_sampled_volume_free_bytes"])
@@ -119,3 +123,30 @@ class BenchmarkTests(unittest.TestCase):
             sampler.sample()
         self.assertEqual(sampler.disk_read_errors, 1)
         self.assertIsNone(sampler.min_free)
+
+    def test_stage_peaks_use_run_baseline_and_reset_between_stages(self):
+        from types import SimpleNamespace
+        sampler = ResourceSampler(psutil, self.root)
+        first, second = {}, {}
+        readings = [1000, 980, 950, 500, 900, 850, 880]
+        with patch("source.pipeline_benchmark.shutil.disk_usage",
+                   side_effect=[SimpleNamespace(free=n) for n in readings]):
+            sampler.sample()
+            sampler.begin_stage(first)
+            sampler.sample()
+            sampler.begin_stage(second)
+            sampler.sample()
+        self.assertEqual(first["sampled_volume_drop_from_run_start_bytes"], 500)
+        self.assertEqual(second["sampled_volume_drop_from_run_start_bytes"], 150)
+        self.assertEqual(second["minimum_sampled_volume_free_bytes"], 850)
+        self.assertEqual(sampler.min_free, 500)
+
+    def test_failed_initial_read_does_not_invent_baseline(self):
+        sampler = ResourceSampler(psutil, self.root)
+        with patch("source.pipeline_benchmark.shutil.disk_usage", side_effect=OSError):
+            sampler.sample()
+        stage = {}
+        sampler.begin_stage(stage)
+        self.assertIsNone(sampler.initial_free)
+        self.assertIsNone(stage["sampled_volume_drop_from_run_start_bytes"])
+        self.assertIsNotNone(stage["minimum_sampled_volume_free_bytes"])

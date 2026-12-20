@@ -25,3 +25,11 @@ mód használatát jelzi, a feliratok útvonalát és szövegét nem rögzíti.
 - A memória a folyamat és észlelt leszármazottai RSS-értékeinek mintavételezett összege. A megosztott lapok többször számíthatnak, rövid csúcsok kimaradhatnak; a `process_read_errors` jelzi a sikertelen olvasásokat. Ez nem pontos fizikai csúcsmemória.
 - A szabad tárhely a kimeneti kötet egészére vonatkozik. Más folyamatok írásai is módosíthatják; a mintavételezés átmeneti csúcsokat kihagyhat. A `disk_read_errors` az olvasási hibák száma.
 - A JSON nem tartalmaz bemeneti útvonalat vagy átiratot. A commitot, a bemenet azonosítóját és időtartamát, a modellek és eszközök verzióját, valamint a futás körülményeit külön rögzítsük a [platform értékelőlapon](PLATFORM_REVIEW_TEMPLATE.md). A jelentés önmagában nem igazol tiszta telepítést vagy hallható minőséget.
+
+A `stages` lista minden lépéshez külön közli a minták számát, a legnagyobb
+összesített RSS-t és a legkevesebb szabad helyet. A mérő lépésváltáskor
+a régi lépés végén és az új elején is mintát vesz.
+A `sampled_volume_drop_from_run_start_bytes` a teljes futás kezdetéhez képest
+mért legnagyobb szabadhely-csökkenés az adott lépésben. Az előző lépések
+megmaradt fájljai is beleszámítanak, ezért ezeket az értékeket ne adjuk össze.
+Ha a kezdő mérés sikertelen, a különbség `null`.

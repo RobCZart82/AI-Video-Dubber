@@ -31,8 +31,24 @@ class ResourceSampler:
         self.peak_rss = None
         self.initial_free = None
         self.min_free = None
+        self.lock = threading.Lock()
+        self.stage = None
+
+    def begin_stage(self, stage):
+        """Attribute boundary measurements to both adjoining stages."""
+        with self.lock:
+            self._sample()
+            self.stage = stage
+            self.stage.update(samples=0, sampled_peak_sum_rss_bytes=None,
+                              minimum_sampled_volume_free_bytes=None,
+                              sampled_volume_drop_from_run_start_bytes=None)
+            self._sample()
 
     def sample(self):
+        with self.lock:
+            self._sample()
+
+    def _sample(self):
         try:
             processes = [self.root, *self.root.children(recursive=True)]
         except (self.psutil.Error, OSError):
@@ -47,13 +63,25 @@ class ResourceSampler:
             except (self.psutil.Error, OSError):
                 self.process_read_errors += 1
         self.samples += 1
+        if self.stage is not None:
+            self.stage["samples"] += 1
+            if readable:
+                key = "sampled_peak_sum_rss_bytes"
+                self.stage[key] = max(self.stage[key] or 0, rss)
         if readable:
             self.peak_rss = max(self.peak_rss or 0, rss)
         try:
             free = shutil.disk_usage(self.output_dir).free
-            if self.initial_free is None:
+            if self.samples == 1:
                 self.initial_free = free
             self.min_free = min(self.min_free if self.min_free is not None else free, free)
+            if self.stage is not None:
+                key = "minimum_sampled_volume_free_bytes"
+                previous = self.stage[key]
+                self.stage[key] = free if previous is None else min(previous, free)
+                if self.initial_free is not None:
+                    self.stage["sampled_volume_drop_from_run_start_bytes"] = max(
+                        0, self.initial_free - self.stage[key])
         except OSError:
             self.disk_read_errors += 1
 
@@ -114,6 +142,7 @@ def benchmark(video, assets, mrx, output, report, *, psutil, resume=False,
                 active["elapsed_seconds"] = round(now - active.pop("_start"), 3)
             active = {"stage": int(match[1]), "total_stages": int(match[2]), "_start": now}
             stages.append(active)
+            sampler.begin_stage(active)
         progress(message)
 
     # Reserve the report before processing; never replace an existing file.
