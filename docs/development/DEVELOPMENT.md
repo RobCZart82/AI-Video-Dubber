@@ -1572,3 +1572,16 @@ sztereó metaadatokkal, szimulált másolással és a becslésnél egy bájttal
 kevesebb hellyel a program már indulás előtt leállt. A valódi rövid többnyelvű
 MP4 próbája sikerült. A hosszú, megszakított és folytatott feldolgozás
 tényleges tárhelycsúcsának mérése külön feladat.
+
+### 2026-12-20 — Félbemaradt másolat eltávolítása folytatáskor ([#201](https://github.com/RobCZart82/AI-Video-Dubber/pull/201))
+
+A #200 öt sikeres ellenőrzéssel beolvadt. A helyhiány próbája közben
+reprodukáltuk, hogy merev hivatkozás nélkül a folytatási fájl másolása
+három bájt után megszakítva részleges munkafájlt hagyott a célútvonalon.
+Ez az azonos útvonalra történő azonnali újrapróbálást akadályozta.
+
+A visszaállítás és az export közös másolási eljárást használ. Hiba esetén
+csak a saját félkész másolatát távolítja el. A javítás előtt elbukó próba
+most ugyanabból a mentésből sikeresen visszaállítja a teljes hangot.
+381 helyi tesztből 379 sikerült, kettő kimaradt. A tárhelyhibát szimuláltuk,
+a fizikai meghajtón végzett hosszú megszakítási próba még nyitott.
