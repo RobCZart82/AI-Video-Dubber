@@ -242,6 +242,17 @@ def review(source, target, *, narration_fallbacks=None):
     }
     if narration_fallbacks is not None:
         report["narration_fallbacks"] = narration_fallback_details(source, target, narration_fallbacks)
+        # Subtitle windows measure scheduling coverage, not audible speech.
+        target_ms = sum(end - start for start, end in b)
+        narrated_ms = sum(end - start for start, end in difference(b, narration_fallbacks))
+        outside_ms = sum(end - start for start, end in difference(narration_fallbacks, b))
+        report["narration_coverage"] = {
+            "target_ms": target_ms,
+            "narrated_window_ms": narrated_ms,
+            "retained_window_ms": target_ms - narrated_ms,
+            "fallback_outside_target_ms": outside_ms,
+            "percent": round(100 * narrated_ms / target_ms, 3) if target_ms else None,
+        }
     return report
 
 
@@ -265,6 +276,8 @@ def main():
         fallbacks = None
         if args.narration_fallbacks is not None:
             fallbacks = json.loads(args.narration_fallbacks.read_text(encoding="utf-8-sig"))
+            if isinstance(fallbacks, dict):
+                fallbacks = fallbacks.get("intervals")
             if fallbacks is None:
                 raise ValueError("Narration fallbacks must be a list of millisecond intervals")
         report = review_files(args.source, args.target, narration_fallbacks=fallbacks)

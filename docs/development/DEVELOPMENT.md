@@ -1708,3 +1708,9 @@ A [#208-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/208) öt siker
 A Testing7 mentett feliratával hat kézzel előkészített rövid változatból egyet használt a program. Az 1,230–6,050 s ablakban az eredeti 326 009 minta helyett 229 599 mintát kapott 48 kHz-en, gyorsítás nélkül. Ezzel 4,82 s feliratidő menthető ebben a futásban. Összesen 14 ablak, 22,27 s maradt eredeti hangon a 114,45 s feliratidőből. A szintézis változékonysága miatt a korábbi 37,84 s-hoz képest a teljes különbség nem tulajdonítható ennek a módosításnak. A privát feliratok és hangok helyben maradtak.
 
 398 helyi tesztből 383 sikerült, 15 opcionális kimaradt. Nyitott az új anyagokon végzett független meghallgatás, a helyi lektor összehasonlítása és az automatikus változatok minőségi mérése. A két auditpont részben teljesült, a próba az egyszerű módban nincs bekapcsolva.
+
+### 2026-12-20 — AVD-009 · A magyar narráció időbeli lefedettsége ([#210](https://github.com/RobCZart82/AI-Video-Dubber/pull/210))
+
+A #209 főági ellenőrzései sikerültek. A lektori translation-review.json új `narration_coverage` mezője a magyar feliratablakok idejéből levonja az eredeti hangon maradt részek metszetét. A `percent` az így megmaradó idő aránya százalékban. A szüneteket nem számoljuk bele. A `fallback_outside_target_ms` eltérő időzítésre figyelmeztethet. Feliratvázlatnál nincs narrációs adat, üres célfeliratnál a százalék értéke null. A parancssori `source.translation_review --narration-fallbacks` a részletes felolvasási jelentést és a régi intervallumlistát is kezeli.
+
+64 célzott teszt sikerült. A szintetikus példában a teljes fordítás mellett 500 ms feliratidőből 300 ms maradt narrációra (60%). A mentett jelentés nem ismétli meg a feliratok szövegét. Ez az időablakok mérése, a hallható beszédhosszt és jelentéshűséget továbbra is külön kell ellenőrizni.

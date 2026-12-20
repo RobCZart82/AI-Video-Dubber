@@ -213,6 +213,10 @@ class NarrationFallbackReviewTests(unittest.TestCase):
             self.assertEqual(detail["source_cues"][0]["text"], "Play softly.")
             self.assertEqual(detail["target_cues"][0]["text"], "Játssz halkan.")
             self.assertEqual([p.read_bytes() for p in (source, target, fallback)], original)
+            fallback.write_text('{"intervals":[[0,1000]],"details":[],"adjustments":[]}', encoding="utf-8")
+            detailed = subprocess.run(command + ["--narration-fallbacks", str(fallback)],
+                                      capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(result.stdout), json.loads(detailed.stdout))
             fallback.write_text("{}", encoding="utf-8")
             invalid = subprocess.run(command + ["--narration-fallbacks", str(fallback)],
                                      capture_output=True, text=True)
@@ -241,3 +245,20 @@ class MotivationTests(unittest.TestCase):
         self.assertFalse(review(source, [(0, 100, "Nagyon kell akarnod a tanulást.")])["language_warnings"])
         self.assertFalse(review([(0, 100, "You have to learn.")],
                                 [(0, 100, "Muszáj tanulnod.")])["language_warnings"])
+
+
+class NarrationCoverageTests(unittest.TestCase):
+    def test_partial_fallback_excludes_gap_and_reports_mismatch(self):
+        cues = [(100, 400, "A"), (600, 800, "B")]
+        data = review(cues, cues, narration_fallbacks=[[300, 700]])
+        self.assertEqual(data["coverage_percent"], 100)
+        self.assertEqual(data["narration_coverage"], {
+            "target_ms": 500, "narrated_window_ms": 300, "retained_window_ms": 200,
+            "fallback_outside_target_ms": 200, "percent": 60.0})
+
+    def test_draft_empty_and_complete_are_distinct(self):
+        cue = [(0, 100, "A")]
+        self.assertNotIn("narration_coverage", review(cue, cue))
+        for target, missed, expected in [([], [], None), (cue, [], 100), (cue, [[0, 100]], 0)]:
+            data = review(cue, target, narration_fallbacks=missed)
+            self.assertEqual(data["narration_coverage"]["percent"], expected)
