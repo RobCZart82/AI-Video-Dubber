@@ -86,3 +86,19 @@ class GlossaryTests(unittest.TestCase):
                          "A Squier gitár vadászokat vonzott.")
         self.assertEqual(apply("The Squier Sonic guitar.", "A Squier Sonic úr.", True),
                          "A Squier Sonic úr.")
+
+    def test_title_repair_needs_both_local_and_domain_evidence(self):
+        source = "A lesson on the right-hand technique in Money for Nothing."
+        literal = "A pénz jobb oldali technikájáról a semmiért."
+        fixed = "A Money for Nothing című dal jobbkéz-technikájáról."
+        self.assertEqual(apply(source, literal, True), fixed)
+        self.assertEqual(apply(source, fixed, True), fixed)
+        self.assertEqual(apply(source, literal, False), literal)
+        self.assertEqual(apply("They got money for nothing.", literal, True), literal)
+        self.assertEqual(apply("Right hand technique of another song.", literal, True), literal)
+
+    def test_title_repair_preserves_surrounding_negation_and_numbers(self):
+        source = "I did not make 2 videos about the right hand technique of money for nothing."
+        target = "Nem készítettem 2 videót a pénz jobb oldali technikájáról a semmiért."
+        self.assertEqual(apply(source, target, True),
+                         "Nem készítettem 2 videót a Money for Nothing című dal jobbkéz-technikájáról.")
