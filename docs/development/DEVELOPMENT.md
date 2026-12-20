@@ -1632,3 +1632,19 @@ de 117 szakaszon 689,66 s maradt eredeti hangon az 1195,77 s feliratidőből
 (57,7%). Ez időablakarány. A ténylegesen hallható angol beszéd hosszát,
 a gitárhangot és a fordítást független meghallgatással kell ellenőrizni.
 A videó és a nyers jelentések helyben maradtak. A próba nem telepítőteszt.
+
+### 2026-12-20 — Kísérlet a generált narráció halk végével ([#204](https://github.com/RobCZart82/AI-Video-Dubber/pull/204))
+
+A #203 öt zöld ellenőrzéssel beolvadt. A külön bekapcsolható parancssori
+próba kizárólag a generált magyar hangot érinti. Ha az önálló mondat a
+tempóhatár mellett is túl hosszú, legfeljebb 150 ms-ot hagy el a végéből,
+csak a szükséges mértékben. A 16 bites minták abszolút értéke az elhagyott
+részben és az előtte megtartott 120 ms-ban sem lépheti túl a 32-t.
+A végső PCM-nek bele kell férnie az eredeti ablakba.
+
+385 helyi tesztből 383 sikerült, kettő kimaradt. A Testing8 mentett magyar
+feliratával, Imre hanggal és 1,25-szörös felső korláttal a végső próbán
+egyetlen 2,92 másodperces ablak fért be így, 6473 minta elhagyásával.
+114 ablak maradt eredeti hangon. A szintézis változékonysága miatt ez nem
+közvetlen összehasonlítás a #203 futásával. A halk szóvégek sérülése
+meghallgatás nélkül nem zárható ki. Az egyszerű módban a próba kikapcsolva marad.

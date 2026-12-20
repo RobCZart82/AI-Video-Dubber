@@ -197,3 +197,30 @@ class FullTranslationTests(unittest.TestCase):
                 self.assertEqual(piper.call_count, 1 if fitted_frames == 47000 else 2)
                 with wave.open(str(root / "voice.wav")) as audio:
                     self.assertEqual(audio.readframes(50000), fitted if fitted_frames == 47000 else short)
+
+
+class TailRetryTests(unittest.TestCase):
+    def test_only_required_tail_removed_and_guard_retained(self):
+        from source.dub import trim_quiet_tail
+        speech = b"\x00\x01" * (1130 * 48)
+        quiet = b"\xe0\xff" * (220 * 48)
+        self.assertEqual(trim_quiet_tail(speech + quiet, 96000, 1.25),
+                         speech + quiet[:120 * 96])
+        for data in (speech + b"\xdf\xff" + quiet[2:], speech + quiet + quiet,
+                     b"\x01\x00" * 64800, speech):
+            self.assertEqual(trim_quiet_tail(data, 96000, 1.25), data)
+
+    def test_opt_in_records_recovery_without_crossing_window(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            text = root / "text.srt"
+            text.write_text("1\n00:00:00,000 --> 00:00:01,000\nTest\n")
+            full = b"\x00\x01" * 40800 + bytes(12000 * 2)
+            with patch("source.dub.sp.run"), patch("source.dub.sp.check_output", return_value=full):
+                narrate(text, root / "model", root / "voice.wav", root, protect_gaps=True,
+                        fallback_report=root / "report", explain_fallbacks=True, retry_quiet_tail=True)
+            result = json.loads((root / "report").read_text())
+            self.assertEqual(result["intervals"], [])
+            self.assertEqual(result["adjustments"][0]["quiet_tail_frames_removed"], 4800)
+            with wave.open(str(root / "voice.wav")) as audio:
+                self.assertEqual(audio.readframes(50000), full[:96000])

@@ -853,3 +853,12 @@ For a branch without a PR, choose Run workflow and select the branch.
 A new commit supersedes the older run of the same workflow on that PR.
 Manual and main runs are independent. Only manual and main native runs
 upload installers. Check the run and commit before using any preview.
+
+### Experimental synthesized tail retry
+
+For `source.dub speak`, add `--retry-quiet-tail` only with
+`--protect-gaps --fallback-report report.json --explain-fallbacks`.
+An individual cue exceeding the tempo cap can lose up to 150 ms of quiet
+synthesized tail. Check `quiet_tail_frames_removed` in the adjustments
+(48 kHz frames). Listen for lost endings, since quiet audio can contain
+speech. This experiment is disabled in Simple Mode.

@@ -151,12 +151,32 @@ def change_tempo(data, tempo):
     ], input=data)
 
 
+def trim_quiet_tail(data, limit, cap):
+    """Experimental 48 kHz mono PCM retry. Keep 120 ms after the last active sample."""
+    import struct
+
+    excess = len(data) // 2 - math.floor(limit // 2 * cap)
+    if not 0 < excess <= 150 * 48:
+        return data
+    required = excess + 120 * 48
+    if len(data) <= required * 2:
+        return data
+    tail = data[-required * 2:]
+    if any(abs(value) > 32 for value, in struct.iter_unpack("<h", tail)):
+        return data
+    if not any(abs(value) > 32 for value, in struct.iter_unpack("<h", data[:-required * 2])):
+        return data
+    return data[:-excess * 2]
+
+
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
             compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None, protect_gaps=False,
-            explain_fallbacks=False):
+            explain_fallbacks=False, retry_quiet_tail=False):
     adaptive = fallback_report is not None
     if adaptive and (protected_srt is not None or speaker_manifest is not None):
         raise ValueError("Adaptive timing requires single voice without protected regions")
+    if retry_quiet_tail and not (adaptive and protect_gaps and explain_fallbacks):
+        raise ValueError("Quiet tail retry requires protected gaps and a detailed fallback report")
     missed = []
     details = []
     adjustments = []
@@ -239,6 +259,12 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 early = min(300, start - floor, needed - extra)
                 start -= early
                 limit += (early + extra) * 96
+            removed = 0
+            if retry_quiet_tail and original_items[i][1] == end and len(data) > limit:
+                candidate_pcm = trim_quiet_tail(data, limit, max_tempo)
+                if len(candidate_pcm) < len(data) and any(candidate_pcm):
+                    removed = (len(data) - len(candidate_pcm)) // 2
+                    data = candidate_pcm
             if len(data) > limit:
                 ratio = len(data) / limit
                 if ratio > max_tempo and not adaptive:
@@ -260,6 +286,8 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                         print(f"Retrying cues {i + 1}-{stop} individually", flush=True)
                         pending.extendleft((cue, path) for cue in reversed(original_items[i:stop]))
                         continue
+                    if removed:
+                        ratio = (len(candidate_pcm) + removed * 2) / limit
                     missed.append((original_start, end))
                     if explain_fallbacks:
                         details.append({
@@ -278,13 +306,15 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 out.writeframesraw(bytes(count * 2))
                 gap -= count
             out.writeframesraw(data)
-            if explain_fallbacks and (shortened or applied_tempo > 1):
+            if explain_fallbacks and (shortened or applied_tempo > 1 or removed):
                 adjustments.append({
                     "start_ms": original_start, "end_ms": end,
                     "output_start_ms": start, "output_frames_48k": len(data) // 2,
                     "full_frames_48k": full_frames, "tempo": round(applied_tempo, 8),
                     "shortened": shortened,
                 })
+                if removed:
+                    adjustments[-1]["quiet_tail_frames_removed"] = removed
             written = True
     if adaptive:
         with fallback_report.open("x", encoding="utf-8") as report:
@@ -462,6 +492,8 @@ def main():
                            help="Include reasons and tempo ratios in the fallback report object")
             p.add_argument("--reuse-voice", action="store_true",
                            help="Keep the current Piper voice loaded between cues")
+            p.add_argument("--retry-quiet-tail", action="store_true",
+                           help="Experimental: trim up to 150 ms of quiet synthesized tail on overrun")
             p.add_argument("--protect-gaps", action="store_true",
                            help="Keep adaptive narration inside speech windows")
             p.add_argument("--share-time", action="store_true", help="Pool touching short single-voice cues")
@@ -538,7 +570,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad=whole_len={frames},atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks, retry_quiet_tail=a.retry_quiet_tail)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = audio_track(probe(a.video), a.audio_stream_index)
