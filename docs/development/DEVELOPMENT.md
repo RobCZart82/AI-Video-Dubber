@@ -1476,3 +1476,17 @@ feliratonként megadja a védett részekkel való ütközés pontos időhatárai
 módszer 1700 ms javaslatából 500 ms ütközést és 1200 ms ellenőrizetlen
 időt mértünk. A Testing7 és Testing8 független jelölése még hiányzik.
 A jelentés a lehetséges teljes bővítést vizsgálja, a narráció változatlan.
+
+### 2026-12-20 — Teljes mondat enyhe gyorsítással ([#194](https://github.com/RobCZart82/AI-Video-Dubber/pull/194))
+
+A #193 öt sikeres ellenőrzéssel beolvadt. A szünetvédett automatikus módban
+a motor rövidítés előtt kipróbálja a teljes magyar mondatot, ha várhatóan
+legfeljebb 1,10-szeres tempóval elfér. Az alacsonyabb beállított korlátot
+is betartja. Csak az időablakba ténylegesen beleférő, nem néma eredményt
+fogadja el. Egyébként folytatja a korábbi rövidítési eljárást. A szünetek
+és a felület változatlanok.
+
+50 célzott teszt sikerült. A valódi FFmpeg egy 52 000 mintás mesterséges
+hangot 1,10-szeres tempóval 47 223 mintára alakított, így az elfért egy
+48 000 mintás ablakban. A magyar beszéd természetességét és a ténylegesen
+elkerült rövidítések számát valós mintán még ellenőrizni kell.

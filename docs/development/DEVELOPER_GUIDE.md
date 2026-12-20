@@ -42,7 +42,7 @@ Use --group imre, opus, whisper, vad or sources for a subset. Run
 Keep a backup. Regenerated upstream ZIPs can differ even at the same commit.
 Investigate mismatches before changing the manifest.
 
-Simple Mode also requires `whisper-vad-speech-segments` on PATH and the pinned Silero model (`python -m source.model_setup assets mrx` prepares the required models). Its translation uses `--technical-glossary` and narration uses `--compact-hu --max-tempo 1.25`; both switches are optional for manual CLI use. Compaction changes wording only. The automatic pipeline can also use spare time as described below.
+Simple Mode also requires `whisper-vad-speech-segments` on PATH and the pinned Silero model (`python -m source.model_setup assets mrx` prepares the required models). Its translation uses `--technical-glossary` and narration uses `--compact-hu --max-tempo 1.25`; both switches are optional for manual CLI use. Before shortening an eligible phrase, protected automatic narration tries the full wording if it could fit at up to 1.10× speed. It checks the resulting audio length before accepting it. The automatic pipeline can also use spare time as described below.
 
 ## Desktop interface
 

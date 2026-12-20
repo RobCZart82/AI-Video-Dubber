@@ -144,6 +144,14 @@ def pool_short_cues(items):
     return groups
 
 
+def change_tempo(data, tempo):
+    return sp.check_output([
+        "ffmpeg", "-v", "error", "-f", "s16le", "-ar", "48000",
+        "-ac", "1", "-i", "-", "-af", f"atempo={tempo:.8f}",
+        "-f", "s16le", "-"
+    ], input=data)
+
+
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
             compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None, protect_gaps=False,
             explain_fallbacks=False):
@@ -203,7 +211,16 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
             if compact_hu and len(data) > limit:
                 from .narration_compact import compact_hungarian
                 candidate = narration_text(compact_hungarian(words))
-                if candidate != spoken:
+                # Prefer the full translation when gentle acceleration actually fits.
+                mild_cap = min(max_tempo, 1.10)
+                if (candidate != spoken and adaptive and protect_gaps
+                        and len(data) / limit <= mild_cap):
+                    mild = min(mild_cap, len(data) / limit * 1.03)
+                    fitted = change_tempo(data, mild)
+                    if len(fitted) <= limit and any(fitted):
+                        data = fitted
+                        print(f"Cue {i + 1}: full narration tempo {mild:.2f}x")
+                if candidate != spoken and len(data) > limit:
                     alternate = synthesize(candidate, path)
                     if any(alternate) and len(alternate) < len(data):
                         data = alternate
@@ -225,11 +242,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                                      f"(required tempo {ratio:.2f}x exceeds {max_tempo:.2f}x)")
                 tempo = min(max_tempo, ratio * 1.03)
                 if ratio <= max_tempo:
-                    data = sp.check_output([
-                        "ffmpeg", "-v", "error", "-f", "s16le", "-ar", "48000",
-                        "-ac", "1", "-i", "-", "-af", f"atempo={tempo:.8f}",
-                        "-f", "s16le", "-"
-                    ], input=data)
+                    data = change_tempo(data, tempo)
                 if not any(data):
                     raise ValueError(f"Silent cue {i + 1}")
                 if len(data) > limit:
