@@ -59,7 +59,9 @@ def save_review_drafts(folder, source, target, transcription_audit, *, fallback_
     from .translate import group_cues
     from .translation_review import review_files
 
-    report = review_files(source, target)
+    report = review_files(source, target, narration_fallbacks=fallback_intervals)
+    # The saved SRT pair already contains the private cue text.
+    report.pop("narration_fallbacks", None)
     if narration_status is not None:
         report["narration_status"] = narration_status
     if adjustments is not None:

@@ -157,6 +157,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(json.loads((folder / "narration-fallback.json").read_text()),
                          [[100, 1000]])
         saved = json.loads((folder / "translation-review.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["narration_coverage"]["percent"], 52.632)
+        self.assertNotIn("narration_fallbacks", saved)
         self.assertEqual(saved["narration_adjustments"], [{"tempo": 1.1}])
         self.assertEqual(saved["narration_fallback_details"], [{"reason": "tempo_limit"}])
         from source.translation_review import review_files
