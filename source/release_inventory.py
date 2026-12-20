@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import platform
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -69,25 +70,37 @@ def bundle_inventory(folder):
     folder = Path(folder)
     if not folder.is_dir():
         return files, [f"Bundle path is not a directory: {folder}"]
-    for path in sorted(folder.rglob("*")):
-        if path.is_symlink():
-            files.append({"path": path.relative_to(folder).as_posix(),
-                          "status": "symlink", "target": path.readlink().as_posix()})
-            continue
-        if not path.is_file():
-            continue
+    pending = [folder]
+    regular_files = 0
+    while pending:
+        path = pending.pop()
         record = {"path": path.relative_to(folder).as_posix()}
         try:
-            record["size"] = path.stat().st_size
+            info = path.lstat()
+            junction = (sys.platform == "win32" and
+                        info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT)
+            if stat.S_ISLNK(info.st_mode) or junction:
+                record.update(status="symlink", target=path.readlink().as_posix())
+                files.append(record)
+                continue
+            if stat.S_ISDIR(info.st_mode):
+                pending.extend(sorted(path.iterdir(), reverse=True))
+                continue
+            if not stat.S_ISREG(info.st_mode):
+                continue
+            regular_files += 1
+            record["size"] = info.st_size
             checksum = hashlib.sha256()
             with path.open("rb") as stream:
                 for part in iter(lambda: stream.read(1024 * 1024), b""):
                     checksum.update(part)
             record.update(status="hashed", sha256=checksum.hexdigest())
         except OSError as exc:
-            record.update(status="inspection_error", inspection_error=str(exc))
+            record.update(status="inspection_error", inspection_error=exc.strerror or type(exc).__name__)
             issues.append(f"{record['path']}: bundle inspection failed")
         files.append(record)
+    if not regular_files and not issues:
+        issues.append("Bundle contains no regular files")
     return files, issues
 
 

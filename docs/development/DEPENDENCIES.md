@@ -77,7 +77,9 @@ issues and make the command return a nonzero status, so they receive explicit
 review before a report is treated as complete. Metadata presence alone is not
 license approval.
 Pass `--bundle PATH` with an expanded installer staging directory to include a
-relative-path, size and SHA-256 manifest of its regular files. Expand package
+relative-path, size and SHA-256 manifest of its regular files. An empty or link-only tree and incomplete directory scans are inventory issues.
+Links are recorded without following them. Readable files remain in the report.
+Expand package
 formats such as `.pkg` first. This records the staged bytes for comparison; it
 does not identify every component's license or prove that staging matches an
 installed application.

@@ -1732,3 +1732,9 @@ Javítás előtt mindkét új sztereó próba hibázott. Utána 46 háttérhang-
 A #212 után mindkét főági futás sikerült. A háttér nélküli narráció eddig elkerülte a limitert. A 48 kHz-es, 660 Hz-es, 0,999 amplitúdójú szintetikus próbán az új hangsáv visszafejtett valódi csúcsa +0,1 dBTP volt. A keveréshez használt 0,85-ös korláttal −0,7 dBTP-t mértünk, ezért az önálló narrációnál 0,80-as korlátot választottunk. A kevert sáv és az eredeti hangsáv másolása változatlan.
 
 A helyi FFmpeg mérés ugyanazon a mintán −1,9 dBTP-t adott. Az új regressziós próba a visszafejtett AAC-t méri, mind a 88 célzott teszt sikerült. Ez a mérés nem garantál minden felvételre azonos csúcsot. Nyitott a dinamikus beszédminták helyi meghallgatása és a fizikai platformpróba.
+
+### 2026-12-20 — Hiányos telepítőleltár felismerése ([#214](https://github.com/RobCZart82/AI-Video-Dubber/pull/214))
+
+A #213 után mindkét főági futás sikerült. A megadott `--bundle` könyvtár korábban üresen is átmehetett az ellenőrzésen, és a bejárás kihagyhatott olvashatatlan almappákat. A leltár most hibát jelez, ha nincs rendes fájl vagy a bejárás hiányos. A többi fájl ellenőrzőösszege megmarad. A hivatkozásokat nem követjük. A kapcsoló továbbra is elhagyható.
+
+Mindhárom új próba először hibázott, majd mind a 11 leltárteszt sikerült. Linuxon olvasási jog nélküli almappával is igazoltuk a részleges eredményt. Nyitott a tényleges telepítők összevetése a telepített állapottal, a fizikai gépes próba és a terjesztési feltételek kézi felülvizsgálata.

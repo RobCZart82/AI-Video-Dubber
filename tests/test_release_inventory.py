@@ -71,6 +71,47 @@ class InventoryTests(unittest.TestCase):
         }])
         self.assertFalse(report["issues"])
 
+    def test_empty_bundle_is_not_equivalent_to_omitting_bundle(self):
+        self.assertFalse(inventory({}, None, [], tools=[])["issues"])
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "empty").mkdir()
+            report = inventory({}, None, [], tools=[], bundle=tmp)
+        self.assertIn("Bundle contains no regular files", report["issues"])
+
+    def test_unreadable_directory_does_not_hide_partial_inventory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app").write_bytes(b"engine")
+            blocked = root / "plugins"
+            blocked.mkdir()
+            original = Path.iterdir
+
+            def listing(path):
+                if path == blocked:
+                    raise PermissionError("unreadable")
+                return original(path)
+
+            with patch.object(Path, "iterdir", listing):
+                report = inventory({}, None, [], tools=[], bundle=root)
+        self.assertEqual(report["issues"], ["plugins: bundle inspection failed"])
+        self.assertEqual(report["bundle_files"][0]["status"], "hashed")
+        self.assertEqual(report["bundle_files"][1]["status"], "inspection_error")
+
+    def test_bundle_does_not_follow_directory_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            staged = root / "staged"
+            staged.mkdir()
+            (root / "outside").write_bytes(b"not bundled")
+            try:
+                (staged / "link").symlink_to("..", target_is_directory=True)
+            except OSError as exc:
+                self.skipTest(str(exc))
+            report = inventory({}, None, [], tools=[], bundle=staged)
+        self.assertEqual(report["bundle_files"], [
+            {"path": "link", "status": "symlink", "target": ".."}])
+        self.assertIn("Bundle contains no regular files", report["issues"])
+
     def test_non_directory_bundle_is_an_issue(self):
         with tempfile.TemporaryDirectory() as tmp:
             file_path = Path(tmp) / "installer.pkg"
