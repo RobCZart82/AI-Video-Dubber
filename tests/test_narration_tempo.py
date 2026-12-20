@@ -66,6 +66,24 @@ class TempoTests(unittest.TestCase):
         self.assertEqual(result["intervals"], [[0, 1000]])
         self.assertEqual(result["details"][0]["required_tempo"], 1.5)
 
+    def test_usb_retry_only_above_cap_with_protected_gaps(self):
+        self.srt.write_text("1\n00:00:00,000 --> 00:00:01,000\nUSB-C\n\n"
+                            "2\n00:00:02,000 --> 00:00:03,000\nUSB-n\n", encoding="utf-8")
+        report = self.root / "fallback.json"
+        clips = [b"\x01\x00" * count for count in (61000, 46000, 60000)]
+        with patch("source.dub.sp.run") as synth, \
+                patch("source.dub.sp.check_output", side_effect=clips), \
+                patch("source.dub.change_tempo", return_value=clips[1]) as tempo:
+            narrate(self.srt, self.root / "model", self.voice, self.root,
+                    max_tempo=1.25, protect_gaps=True, compact_hu=True, fallback_report=report)
+        self.assertEqual([c.kwargs["input"].decode().strip() for c in synth.call_args_list],
+                         ["ú es bé cé", "úesbécé", "ú es bén"])
+        tempo.assert_called_once_with(clips[2], 1.25)
+        self.assertEqual(json.loads(report.read_text()), [])
+        with wave.open(str(self.voice)) as audio:
+            audio.setpos(48000)
+            self.assertFalse(any(audio.readframes(48000)))
+
     def test_strict_default(self):
         with self.assertRaisesRegex(ValueError, "required tempo"):
             self.synth(50000)

@@ -1762,3 +1762,11 @@ Helyben 21 teszt sikerült. A parancssori próba egyezéskor 0-val, azonos mére
 A #217 mindkét főági futása sikerült. Az Imre modell fonémáiban az USB egyetlen szóként jelent meg. A felolvasásban most magyar betűnevekkel adjuk át az USB, USB-A, USB-B és USB-C alakokat, néhány gyakori toldalékot és összetételt is kezelve. A felirat eredeti írásmódja megmarad. A TRS, TRRS és DSP betűzése már működött, ezeken nem változtattunk.
 
 A javítás előtt 11 kiejtési elvárás nem teljesült. Utána 82 célzott próba sikerült. Három új, szintetikus mondatból régi és új Imre-hang készült. A két csatlakozót említő mondat az adott mérésben 3,91 helyett 5,26 másodpercig tartott. A tempókorlát változatlan. Nyitott a természetesség meghallgatása és a hosszabb kiejtés hatása a szűk időablakokra. Privát média nem került a tárolóba.
+
+### 2026-12-20 — AVD-009 · USB-betűzés rövid időablakban ([#219](https://github.com/RobCZart82/AI-Video-Dubber/pull/219))
+
+A #218 mindkét főági futása sikerült. A három Imre-próbamondat mentett régi és betűzött hangját 2–4,5 másodperces ablakokban, 250 ms lépéssel játszottuk vissza a narrációs illesztőben. A 33 ablak összesen 107,25 s. A régi kiejtéssel 23 ablak (83,25 s), a tagolt betűzéssel 17 (63,50 s) fért el.
+
+Ha az eredeti felolvasás már az engedélyezett tempóval is túl hosszú, a védett szünetes, adaptív magyar rövidítés egybeírt betűnevekkel is próbálkozik. A próba az USB-C esetén „úesbécé”. Csak rövidebb, nem néma változatot fogadunk el. A felirat és az 1,25-szörös felső határ változatlan. Az új változat ugyanazon ablakokból 24-et fedett le (86,25 s, 80,42%). A mérés valós FFmpeg tempóillesztést használt, a szintézist ablakonként nem ismételtük.
+
+92 célzott teszt sikerült. A regresszió a határon és fölötte is vizsgálja a próbálkozások számát és a szünetet. Az eredmény nem általánosítható teljes videókra. A betűk érthetősége és természetessége független meghallgatást igényel.

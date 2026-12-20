@@ -117,7 +117,7 @@ def speaker_models(items, default, manifest):
     return [models[label] for label in labels]
 
 
-def narration_text(words):
+def narration_text(words, *, compact_usb=False):
     """Normalize ellipses for TTS only; preserve ordinary dots and subtitles."""
     # Hungarian Piper/eSpeak pronounces both spellings of an ellipsis as
     # three spoken "pont" words. A comma or a single dot are normal pauses.
@@ -126,7 +126,7 @@ def narration_text(words):
     text = re.sub(r"(?:\.{3,}|…)+\s*", ", ", text)
     if not any(ch.isalnum() for ch in text):
         raise ValueError("Narration cue contains no speakable text")
-    return hungarian_pronunciation(text)
+    return hungarian_pronunciation(text, compact_usb=compact_usb)
 
 
 def pool_short_cues(items):
@@ -263,7 +263,10 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                     limit += needed * 96
             if compact_hu and len(data) > limit:
                 from .narration_compact import compact_hungarian
-                candidate = narration_text(compact_hungarian(words))
+                candidate = narration_text(
+                    compact_hungarian(words),
+                    compact_usb=adaptive and protect_gaps and len(data) / limit > max_tempo,
+                )
                 # Prefer the full translation when gentle acceleration actually fits.
                 mild_cap = min(max_tempo, 1.10)
                 if (candidate != spoken and adaptive and protect_gaps
