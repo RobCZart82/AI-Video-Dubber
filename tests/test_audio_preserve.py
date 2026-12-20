@@ -44,6 +44,19 @@ class PreservationTests(unittest.TestCase):
         self.assertEqual(data[100:300], [(0, 0)] * 200)
         self.assertEqual(data[300], (1000, -2000))
 
+    def test_full_mask_never_reintroduces_original_at_file_edges(self):
+        build_background(self.original, self.out, [(0, 10000)], self.other, bed_gain_db=-20)
+        self.assertEqual(self.read(self.out), [(30, -40)] * 10000)
+
+    def test_edge_mutes_fade_only_toward_unmasked_audio(self):
+        build_background(self.original, self.out, [(0, 100), (9900, 10000)], fade_ms=10)
+        data = self.read(self.out)
+        self.assertEqual(data[:90], [(0, 0)] * 90)
+        self.assertEqual(data[94], (500, -1000))
+        self.assertEqual(data[99:9901], self.read(self.original)[99:9901])
+        self.assertEqual(data[9905], (500, -1000))
+        self.assertEqual(data[9910:], [(0, 0)] * 90)
+
     def test_empty(self):
         build_background(self.original, self.out, [])
         self.assertEqual(self.read(self.original), self.read(self.out))

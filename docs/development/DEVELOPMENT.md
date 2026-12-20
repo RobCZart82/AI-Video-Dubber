@@ -1720,3 +1720,9 @@ A #209 főági ellenőrzései sikerültek. A lektori translation-review.json új
 A #210 után a főág mindkét futása sikerült. A tagadás mindkét nyelven megmaradhat akkor is, ha a fordítás egy választható lépésből tiltást csinál, vagy fordítva. A lektori jelentés ezt külön `check_obligation` jelzéssel mutatja. A program nem írja át a feliratot. Ha egy időablakban mindkét jelentés előfordul, a megfeleltetést a lektorra hagyjuk.
 
 A javítás előtt négy jelentéscsere észrevétlen maradt. Utána mind a 28 célzott teszt sikerült, a helyes és vegyes példákkal együtt. A közvetett megfogalmazások megítélése és az új minták független meghallgatása nyitott.
+
+### 2026-12-20 — Háttérhang a fájl két szélén ([#212](https://github.com/RobCZart82/AI-Video-Dubber/pull/212))
+
+A #211 mindkét főági futása sikerült. Ha a beszédablak a fájl elején indul vagy a végéig tart, az átúsztatás az adott szélen visszahozta az eredeti hangot. Az első és az utolsó mintán akár teljes hangerővel is hallatszhatott az eredeti beszéd. Csak a megmaradó eredeti hanggal közös határon keverünk át.
+
+Javítás előtt mindkét új sztereó próba hibázott. Utána 46 háttérhang- és folyamatpróba sikerült. A teljes ablakban végig a 20 dB-lel halkított háttér maradt, a két szélső némítás között az eredeti minták változatlanok. Nyitott a valódi beszédindítások és lecsengések helyi meghallgatása.
