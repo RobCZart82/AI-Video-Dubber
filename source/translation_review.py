@@ -84,6 +84,19 @@ def negation_markers(english, hungarian):
     return left, right
 
 
+def obligation_mismatch(english, hungarian):
+    """Compare explicit permission to skip an action with an explicit ban."""
+    def markers(text, optional, forbidden):
+        return tuple(bool(re.search(pattern, text, re.I)) for pattern in (optional, forbidden))
+
+    left = markers(english, r"\b(?:do|does)(?:\s+not|n['’]t)\s+(?:have|need)\s+to\b",
+                   r"\bmust(?:\s+not|n['’]t)\b(?!\s+(?:only|just|merely)\b)")
+    right = markers(hungarian, r"\bnem\s+(?:kell|kötelező|szükséges)\b",
+                    r"\b(?:nem\s+szabad|tilos)\b")
+    # Mixed instructions in one subtitle group cannot be aligned reliably.
+    return sum(left) == sum(right) == 1 and left != right
+
+
 def reversed_audio_level(english, hungarian):
     """Flag opposing explicit instructions for the same control only."""
     for control, target in (("volume", "hangerőt"), ("gain", "(?:erősítést|gain-?t)")):
@@ -130,6 +143,8 @@ def language_warnings(source, target):
             flags.append("possible_missing_negation")
         elif target_negative and not source_negative:
             flags.append("possible_added_negation")
+        if source_negative and target_negative and obligation_mismatch(left, right):
+            flags.append("check_obligation")
         if not (source_negative or target_negative) and reversed_audio_level(left, right):
             flags.append("possible_reversed_audio_level")
         if (re.search(r"\bturn (?:the gain (?:up|down)|(?:up|down) the gain)\b", left, re.I)

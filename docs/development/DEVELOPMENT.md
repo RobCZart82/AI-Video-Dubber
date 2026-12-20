@@ -1714,3 +1714,9 @@ A Testing7 mentett feliratával hat kézzel előkészített rövid változatból
 A #209 főági ellenőrzései sikerültek. A lektori translation-review.json új `narration_coverage` mezője a magyar feliratablakok idejéből levonja az eredeti hangon maradt részek metszetét. A `percent` az így megmaradó idő aránya százalékban. A szüneteket nem számoljuk bele. A `fallback_outside_target_ms` eltérő időzítésre figyelmeztethet. Feliratvázlatnál nincs narrációs adat, üres célfeliratnál a százalék értéke null. A parancssori `source.translation_review --narration-fallbacks` a részletes felolvasási jelentést és a régi intervallumlistát is kezeli.
 
 64 célzott teszt sikerült. A szintetikus példában a teljes fordítás mellett 500 ms feliratidőből 300 ms maradt narrációra (60%). A mentett jelentés nem ismétli meg a feliratok szövegét. Ez az időablakok mérése, a hallható beszédhosszt és jelentéshűséget továbbra is külön kell ellenőrizni.
+
+### 2026-12-20 — AVD-014 · Nem kötelező vagy tilos? ([#211](https://github.com/RobCZart82/AI-Video-Dubber/pull/211))
+
+A #210 után a főág mindkét futása sikerült. A tagadás mindkét nyelven megmaradhat akkor is, ha a fordítás egy választható lépésből tiltást csinál, vagy fordítva. A lektori jelentés ezt külön `check_obligation` jelzéssel mutatja. A program nem írja át a feliratot. Ha egy időablakban mindkét jelentés előfordul, a megfeleltetést a lektorra hagyjuk.
+
+A javítás előtt négy jelentéscsere észrevétlen maradt. Utána mind a 28 célzott teszt sikerült, a helyes és vegyes példákkal együtt. A közvetett megfogalmazások megítélése és az új minták független meghallgatása nyitott.
