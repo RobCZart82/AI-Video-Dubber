@@ -1663,3 +1663,16 @@ maradt. A valódi Imre hanggal, mesterséges csendben az egy másodperces
 ablak 2135 ms-mal bővült, mind a 150 466 minta elfért. Ez a próba kézi
 jóváhagyást igényel. Az automatikus tartalomfelismerés és a független
 meghallgatás nyitott. Az egyszerű mód működése változatlan.
+
+### 2026-12-20 — A védett címkék ellenőrzése felolvasás előtt és után ([#206](https://github.com/RobCZart82/AI-Video-Dubber/pull/206))
+
+A #205 öt zöld ellenőrzéssel beolvadt. A parancssori kísérletben a
+`protected` címke eddig csak a bővítést korlátozta. Reprodukáltuk, hogy
+az eredeti felirat 1 ms-os átfedése mellett is elindult a felolvasás.
+Most ütközéskor a motor a szintézis előtt leáll. A kész narráció mintáit
+is ellenőrzi a védett időszakokban a kimenet közzététele előtt.
+
+387 helyi próbából 385 sikerült, kettő kimaradt. A kiegészített célzott
+próba szándékosan hibás időtervvel is igazolta a második ellenőrzést.
+A pontosan érintkező határok megengedettek. A címkézés helyessége és a
+WAV időbeli illeszkedése továbbra is kézi ellenőrzést igényel.

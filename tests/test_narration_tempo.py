@@ -259,3 +259,34 @@ class ApprovedGapTests(unittest.TestCase):
                 self.assertEqual(adjustment["approved_before_ms"], 300)
                 with wave.open(str(root / "voice.wav")) as audio:
                     self.assertEqual(audio.readframes(200000), bytes(700 * 96) + full)
+
+    def test_protected_label_checks_original_cue_and_final_pcm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            srt, labels = root / "text.srt", root / "labels.srt"
+            srt.write_text("1\n00:00:01,000 --> 00:00:02,000\nTest\n")
+            with wave.open(str(root / "original.wav"), "wb") as stream:
+                stream.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+                stream.writeframes(bytes(3000 * 96))
+
+            def run():
+                narrate(srt, root / "model", root / "voice.wav", root,
+                        fallback_report=root / "report", explain_fallbacks=True,
+                        protect_gaps=True, gap_audio=root / "original.wav", gap_labels=labels)
+
+            with patch("source.dub.sp.run") as piper, patch(
+                    "source.dub.sp.check_output", return_value=b"\x01\x00" * 48000):
+                labels.write_text("1\n00:00:00,000 --> 00:00:01,001\nprotected\n")
+                with self.assertRaisesRegex(ValueError, "overlaps protected"):
+                    run()
+                piper.assert_not_called()
+                labels.write_text("1\n00:00:00,000 --> 00:00:01,000\nprotected\n")
+                # Even an erroneous plan must not publish narration over a protected segment.
+                with patch("source.silence_audit.approved_capacity", return_value={(1000, 2000): (100, 0)}), \
+                        patch("source.dub.sp.check_output", return_value=b"\x01\x00" * 52800):
+                    with self.assertRaisesRegex(ValueError, "not silent"):
+                        run()
+                self.assertFalse((root / "report").exists())
+                run()
+                with wave.open(str(root / "voice.wav")) as audio:
+                    self.assertEqual(audio.readframes(48000), bytes(96000))

@@ -355,7 +355,8 @@ python -m source.dub speak hu.srt assets/imre/hu_HU-imre-medium.onnx voice.wav \
 Az eredeti hangsávot nulláról induló, a felirattal közös idővonalú 16 bites
 PCM WAV-ként add meg. A címkéző SRT-ben a meghallgatott, felhasználható
 szünet szövege `safe`, a védett részé `protected`. Csak a közvetlenül
-szomszédos, jóváhagyott digitális csend használható. A kézi címkék a bővítést
-korlátozzák, az eredeti felirat és a bemutatók átfedését külön ellenőrizd.
+szomszédos, jóváhagyott digitális csend használható. Ha az eredeti felirat
+védett részbe ér, a program a felolvasás előtt leáll. A kész narrációban
+is ellenőrzi a védett szakaszok csendjét.
 A program nem ellenőrzi a WAV és a felirat közös eredetét. A jelentésben
 az `approved_before_ms` és az `approved_after_ms` mutatja a bővítést.
