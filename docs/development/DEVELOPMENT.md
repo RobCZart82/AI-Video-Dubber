@@ -1726,3 +1726,9 @@ A javítás előtt négy jelentéscsere észrevétlen maradt. Utána mind a 28 c
 A #211 mindkét főági futása sikerült. Ha a beszédablak a fájl elején indul vagy a végéig tart, az átúsztatás az adott szélen visszahozta az eredeti hangot. Az első és az utolsó mintán akár teljes hangerővel is hallatszhatott az eredeti beszéd. Csak a megmaradó eredeti hanggal közös határon keverünk át.
 
 Javítás előtt mindkét új sztereó próba hibázott. Utána 46 háttérhang- és folyamatpróba sikerült. A teljes ablakban végig a 20 dB-lel halkított háttér maradt, a két szélső némítás között az eredeti minták változatlanok. Nyitott a valódi beszédindítások és lecsengések helyi meghallgatása.
+
+### 2026-12-20 — Csúcstartalék háttérhang nélküli AAC-exportnál ([#213](https://github.com/RobCZart82/AI-Video-Dubber/pull/213))
+
+A #212 után mindkét főági futás sikerült. A háttér nélküli narráció eddig elkerülte a limitert. A 48 kHz-es, 660 Hz-es, 0,999 amplitúdójú szintetikus próbán az új hangsáv visszafejtett valódi csúcsa +0,1 dBTP volt. A keveréshez használt 0,85-ös korláttal −0,7 dBTP-t mértünk, ezért az önálló narrációnál 0,80-as korlátot választottunk. A kevert sáv és az eredeti hangsáv másolása változatlan.
+
+A helyi FFmpeg mérés ugyanazon a mintán −1,9 dBTP-t adott. Az új regressziós próba a visszafejtett AAC-t méri, mind a 88 célzott teszt sikerült. Ez a mérés nem garantál minden felvételre azonos csúcsot. Nyitott a dinamikus beszédminták helyi meghallgatása és a fizikai platformpróba.

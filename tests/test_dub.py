@@ -228,13 +228,27 @@ class Tests(unittest.TestCase):
             ff("-f", "lavfi", "-i", "aevalsrc=0.8*sin(2*PI*440*t):s=44100:d=2",
                "-c:a", "pcm_s16le", bed)
             export(video, voice, out, bed)
-            measured = sp.run(["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-i", str(out),
-                               "-map", "0:a:1", "-af", "ebur128=peak=true", "-f", "null", "-"],
-                              capture_output=True, text=True, check=True)
-            peak = re.search(r"True peak:\s+Peak:\s+(-?\d+(?:\.\d+)?) dBFS", measured.stderr)
-            self.assertIsNotNone(peak)
-            self.assertGreater(float(peak[1]), -4.0)
-            self.assertLess(float(peak[1]), -0.7)
+            self.assert_peak_headroom(out)
+
+    def test_voice_only_aac_leaves_true_peak_headroom(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            video, voice, out = root / "in.mp4", root / "voice.wav", root / "out.mp4"
+            ff("-f", "lavfi", "-i", "color=s=128x72:d=2",
+               "-f", "lavfi", "-i", "sine=d=2", "-c:v", "mpeg4", "-c:a", "aac", video)
+            ff("-f", "lavfi", "-i", "aevalsrc=0.999*sin(2*PI*660*t):s=48000:d=1.5",
+               "-c:a", "pcm_s16le", voice)
+            export(video, voice, out)
+            self.assert_peak_headroom(out)
+
+    def assert_peak_headroom(self, out):
+        measured = sp.run(["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-i", str(out),
+                           "-map", "0:a:1", "-af", "ebur128=peak=true", "-f", "null", "-"],
+                          capture_output=True, text=True, check=True)
+        peak = re.search(r"True peak:\s+Peak:\s+(-?\d+(?:\.\d+)?) dBFS", measured.stderr)
+        self.assertIsNotNone(peak)
+        self.assertGreater(float(peak[1]), -4.0)
+        self.assertLess(float(peak[1]), -0.7)
 
     def test_stereo_background_stays_stereo(self):
         with tempfile.TemporaryDirectory() as d:
