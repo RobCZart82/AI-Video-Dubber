@@ -115,6 +115,11 @@ def language_warnings(source, target):
         if not left or not right:
             continue
         flags = []
+        # A requirement to want something can lose the motivation entirely.
+        if (re.search(r"\b(?:have to|got to|must|need to)\s+(?:really\s+)?want to\b", left, re.I)
+                and re.search(r"\b(?:muszáj|kell|kötelező)\b", right, re.I)
+                and not re.search(r"\b(?:akar|szeretné|vágy|kedv|szándék|motivál)\w*", right, re.I)):
+            flags.append("check_motivation")
         if re.search(r"(?<!\w)(\$\d+(?:\.\d+)?|\d+(?:\.\d+)?)(?:,\s+|\s+)\1(?![\w.])", left) or \
                 re.search(r"\b(\w+(?:\s+\w+){2,5})\b[,\s]+\1\b", left, re.I):
             flags.append("possible_source_repetition")

@@ -231,3 +231,13 @@ class ExpressionTests(unittest.TestCase):
     def test_equivalent_expression_format(self):
         data = review([(0, 100, "C# 48 kHz 5% 1/2")], [(0, 100, "1 / 2 5 % 48kHz C♯")])
         self.assertFalse(data["numeric_token_warnings"])
+
+
+class MotivationTests(unittest.TestCase):
+    def test_motivation_is_not_obligation(self):
+        source = [(0, 100, "You've got to really want to learn.")]
+        result = review(source, [(0, 100, "Muszáj tanulnod.")])
+        self.assertIn("check_motivation", result["language_warnings"][0]["flags"])
+        self.assertFalse(review(source, [(0, 100, "Nagyon kell akarnod a tanulást.")])["language_warnings"])
+        self.assertFalse(review([(0, 100, "You have to learn.")],
+                                [(0, 100, "Muszáj tanulnod.")])["language_warnings"])

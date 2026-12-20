@@ -290,3 +290,45 @@ class ApprovedGapTests(unittest.TestCase):
                 run()
                 with wave.open(str(root / "voice.wav")) as audio:
                     self.assertEqual(audio.readframes(48000), bytes(96000))
+
+
+class ReviewedAlternativeTests(unittest.TestCase):
+    def test_only_rescue_missed_cue_inside_original_boundaries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            text, short = root / "text.srt", root / "short.srt"
+            text.write_text("1\n00:00:00,000 --> 00:00:01,000\nLong\n\n"
+                            "2\n00:00:02,000 --> 00:00:03,000\nFits\n")
+            short.write_text(text.read_text().replace("Long", "Short").replace("Fits", "Unused"))
+            options = dict(fallback_report=root / "report", max_tempo=1.25, protect_gaps=True,
+                           explain_fallbacks=True, reviewed_short=short)
+            samples = [b"\x01\x00" * n for n in (72000, 54000, 47500, 46000)]
+            with patch("source.dub.sp.run") as piper, patch("source.dub.sp.check_output", side_effect=samples):
+                narrate(text, root / "model", root / "voice.wav", root, **options)
+            self.assertEqual([c.kwargs["input"] for c in piper.call_args_list],
+                             [b"Long\n", b"Short\n", b"Fits\n"])
+            report = json.loads((root / "report").read_text())
+            self.assertEqual(report["intervals"], [])
+            self.assertEqual(report["adjustments"][0]["reviewed_alternative_frames_48k"], 54000)
+            self.assertLessEqual(report["adjustments"][0]["tempo"], 1.25)
+            with wave.open(str(root / "voice.wav"), "rb") as wav:
+                wav.setpos(48000)
+                self.assertFalse(any(wav.readframes(48000)))
+            short.write_text(short.read_text().replace("01,000", "01,001"))
+            with self.assertRaisesRegex(ValueError, "match an original cue"):
+                narrate(text, root / "model", root / "bad.wav", root, **options)
+
+    def test_silent_or_long_alternative_does_not_replace_original(self):
+        for frames, value in [(47000, 0), (65000, 1)]:
+            with self.subTest(frames=frames), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                text, short = root / "text.srt", root / "short.srt"
+                text.write_text("1\n00:00:00,000 --> 00:00:01,000\nLong\n")
+                short.write_text(text.read_text().replace("Long", "Short"))
+                with patch("source.dub.sp.run"), patch("source.dub.sp.check_output",
+                        side_effect=[b"\x01\x00" * 72000, bytes([value, 0]) * frames]):
+                    with self.assertRaisesRegex(ValueError, "No narration fits"):
+                        narrate(text, root / "model", root / "out.wav", root, reviewed_short=short,
+                                fallback_report=root / "report", max_tempo=1.25,
+                                protect_gaps=True, explain_fallbacks=True)
+                self.assertEqual(json.loads((root / "report").read_text())["intervals"], [[0, 1000]])

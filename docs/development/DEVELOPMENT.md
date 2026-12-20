@@ -1700,3 +1700,11 @@ Az AVD-010 javítása [#207](https://github.com/RobCZart82/AI-Video-Dubber/pull/
 - **AVD-013.** Folytatható automatikus narrációnál a WAV és a részletes jelentés együtt érvényes. Sérült jelentésnél a hangot is újra előállítjuk. Az eredeti hangra visszaváltó narrációt továbbra is újraszámoljuk.
 
 A helyi 395 tesztből 380 sikerült, 15 opcionális kimaradt. A 14 másodperces kétsávos videót valós modellekkel a narráció után megszakítottuk. A folytatás újrahasználta a WAV-ot, a két translation-review.json bájtra egyezett és az export elkészült. Külön szimulált próba ellenőrizte az 1,18-szoros gyorsítás megőrzését. A következő szakasz az AVD-009 és az AVD-014 közös minőségi mérése.
+
+### 2026-12-20 — AVD-009 és AVD-014 · Első ellenőrzött változatok
+
+A [#208-as PR](https://github.com/RobCZart82/AI-Video-Dubber/pull/208) öt sikeres ellenőrzés után beolvadt. A következő parancssori próba csak akkor használja az időpontra illesztett, külön megadott magyar szöveget, ha az alapváltozat túl hosszú. A tempóhatár és az időablak azonos marad. A fordításellenőrző a szándék elvesztésének néhány esetét külön jelzi. A szöveg jelentését továbbra is embernek kell ellenőriznie.
+
+A Testing7 mentett feliratával hat kézzel előkészített rövid változatból egyet használt a program. Az 1,230–6,050 s ablakban az eredeti 326 009 minta helyett 229 599 mintát kapott 48 kHz-en, gyorsítás nélkül. Ezzel 4,82 s feliratidő menthető ebben a futásban. Összesen 14 ablak, 22,27 s maradt eredeti hangon a 114,45 s feliratidőből. A szintézis változékonysága miatt a korábbi 37,84 s-hoz képest a teljes különbség nem tulajdonítható ennek a módosításnak. A privát feliratok és hangok helyben maradtak.
+
+398 helyi tesztből 383 sikerült, 15 opcionális kimaradt. Nyitott az új anyagokon végzett független meghallgatás, a helyi lektor összehasonlítása és az automatikus változatok minőségi mérése. A két auditpont részben teljesült, a próba az egyszerű módban nincs bekapcsolva.
