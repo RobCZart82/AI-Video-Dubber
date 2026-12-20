@@ -79,9 +79,8 @@ class MediaPreflightIntegrationTests(unittest.TestCase):
         self.assertAlmostEqual(result["duration_seconds"], 2, delta=0.1)
         self.assertLessEqual(abs(result["duration_seconds"] - result["audio_duration_seconds"]), 1)
         duration = max(result["duration_seconds"], result["audio_duration_seconds"])
-        expected = int(duration * result["audio_sample_rate"] * result["audio_channels"] * 2
-                       + duration * 44100 * 2 * 2 * 3 + video_size * 1.1)
-        self.assertEqual(result["estimated_bytes"], expected)
+        minimum = duration * (4 * result["audio_sample_rate"] * 2 + 96000 + 24000)
+        self.assertGreaterEqual(result["estimated_bytes"], minimum + video_size)
 
 
 if __name__ == "__main__":

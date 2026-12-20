@@ -1557,3 +1557,18 @@ az időablakokat és a szükséges tempókat. A hibát továbbadja, export nem i
 ablakban a szükséges szorzó 15,325 volt. A parancs 1-es hibakóddal zárult,
 a jelentés megmaradt, kész WAV nem keletkezett. A teljes folyamat hibáját
 szimuláltuk. A telepített alkalmazásban ezt az esetet még ellenőrizni kell.
+
+### 2026-12-20 — A teljes szinkron tárhelybecslése ([#200](https://github.com/RobCZart82/AI-Video-Dubber/pull/200))
+
+A #199 öt zöld ellenőrzéssel beolvadt. A december 19-i audit negyedik
+pontjához a szétválasztás és az export egyidejű munkafájljait szakaszonként
+becsüljük. Az exportnál négy forrás-felbontású PCM fájlt, a 48 kHz-es
+narrációt és az új 192 kbit/s AAC hangsávot is figyelembe vesszük. Ha a
+célmappában a merev hivatkozás próbája sikertelen, további helyet számolunk
+a háttér, a narráció és a videó másolatára. Ez folytatás nélkül túlbecsülhet.
+
+380 helyi tesztből 378 sikerült, kettő kimaradt. Egyórás 48 és 96 kHz-es
+sztereó metaadatokkal, szimulált másolással és a becslésnél egy bájttal
+kevesebb hellyel a program már indulás előtt leállt. A valódi rövid többnyelvű
+MP4 próbája sikerült. A hosszú, megszakított és folytatott feldolgozás
+tényleges tárhelycsúcsának mérése külön feladat.
