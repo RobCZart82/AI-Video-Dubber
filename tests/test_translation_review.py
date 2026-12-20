@@ -238,6 +238,23 @@ class ExpressionTests(unittest.TestCase):
 
 
 class MotivationTests(unittest.TestCase):
+    def test_optional_action_and_prohibition_are_distinct(self):
+        for left, right, warn in [
+            ("You don’t have to unplug it.", "Nem szabad kihúznod.", True),
+            ("You do not need to play.", "Tilos játszanod.", True),
+            ("You mustn't unplug it.", "Nem kell kihúznod.", True),
+            ("You must not play.", "Nem kötelező játszanod.", True),
+            ("You don't need to play.", "Nem kell játszanod.", False),
+            ("You must not only play but also sing. Never stop.", "Nem kell csak játszanod. Soha ne állj meg.", False),
+            ("You must not play.", "Tilos játszanod.", False),
+            ("You don't have to play but must not leave.", "Nem kell játszanod, de tilos elmenned.", False),
+            ("You must not play.", "Nem kell és nem szabad játszanod.", False),
+        ]:
+            with self.subTest(left=left, right=right):
+                result = review([(0, 100, left)], [(0, 100, right)])
+                expected = [{"interval_ms": [0, 100], "flags": ["check_obligation"]}] if warn else []
+                self.assertEqual(result["language_warnings"], expected)
+
     def test_motivation_is_not_obligation(self):
         source = [(0, 100, "You've got to really want to learn.")]
         result = review(source, [(0, 100, "Muszáj tanulnod.")])
