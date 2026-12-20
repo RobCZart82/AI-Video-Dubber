@@ -13,7 +13,8 @@ import sys
 
 ROOT = Path(__file__).parent
 GROUPS = {"imre", "opus", "vad", "whisper", "sources"}
-TOOLS = ("ffmpeg", "ffprobe", "whisper-cli", "whisper-vad-speech-segments")
+MEDIA_TOOLS = ("ffmpeg", "ffprobe")
+TOOLS = (*MEDIA_TOOLS, "whisper-cli", "whisper-vad-speech-segments")
 
 
 def tool_inventory():
@@ -36,23 +37,26 @@ def tool_inventory():
         except OSError as exc:
             record["inspection_error"] = str(exc)
         try:
-            version = subprocess.run([str(path), "--version"], capture_output=True,
+            option = "-version" if name in MEDIA_TOOLS else "--version"
+            version = subprocess.run([str(path), option], capture_output=True,
                                       text=True, timeout=10, check=False)
             output = (version.stdout + "\n" + version.stderr).strip()
             record["version_output"] = output[:4096] if output else None
             record["version_exit_code"] = version.returncode
         except (OSError, subprocess.TimeoutExpired) as exc:
             record["version_error"] = str(exc)
-        if name == "ffmpeg":
+        if name in MEDIA_TOOLS:
             try:
                 build = subprocess.run([str(path), "-buildconf"], capture_output=True,
                                        text=True, timeout=10, check=False)
                 configuration = (build.stdout + "\n" + build.stderr).strip()
                 record["build_configuration_output"] = configuration[:8192] or None
                 record["build_configuration_exit_code"] = build.returncode
+                options = configuration.partition("configuration:")[2].split()
                 record["nonfree_enabled"] = (
                     "--enable-nonfree" in configuration.split()
-                    if build.returncode == 0 and configuration else None
+                    if build.returncode == 0 and any(opt.startswith("--") for opt in options)
+                    else None
                 )
             except (OSError, subprocess.TimeoutExpired) as exc:
                 record["build_configuration_error"] = str(exc)
@@ -165,13 +169,26 @@ def inventory(entries, folder, packages, tools=None, bundle=None):
             "license_metadata_status": "present" if usable_license else "missing_or_unknown",
             "notice_files": sorted(notices, key=lambda x: x["path"].casefold()),
         })
+    external_tools = tool_inventory() if tools is None else tools
+    for tool in external_tools:
+        name = tool["name"]
+        if name not in MEDIA_TOOLS or tool["status"] != "found":
+            continue
+        if not tool.get("sha256"):
+            issues.append(f"{name}: binary hash unavailable")
+        if tool.get("version_exit_code") != 0 or not tool.get("version_output"):
+            issues.append(f"{name}: version unavailable")
+        if tool.get("nonfree_enabled") is None:
+            issues.append(f"{name}: build configuration unavailable")
+        elif tool["nonfree_enabled"]:
+            issues.append(f"{name}: --enable-nonfree detected")
     bundled_files, bundle_issues = bundle_inventory(bundle)
     issues.extend(bundle_issues)
     return {"platform": platform.system(), "machine": platform.machine(),
             "python": platform.python_version(), "assets": assets,
             "packages": sorted(installed, key=lambda x: x["name"].casefold()),
             "bundle_files": bundled_files,
-            "external_tools": tool_inventory() if tools is None else tools,
+            "external_tools": external_tools,
             "issues": issues, "redistribution_review": "manual_review_required"}
 
 

@@ -19,7 +19,7 @@ class InventoryTests(unittest.TestCase):
                                 (b"b", "wrong_hash"), (b"a", "verified")]:
                 if data is not None:
                     (root / "imre/demo").write_bytes(data)
-                report = inventory(entries, root, [])
+                report = inventory(entries, root, [], tools=[])
                 self.assertEqual(report["assets"][0]["integrity"], state)
                 self.assertEqual(bool(report["issues"]), state != "verified")
                 self.assertEqual(report["redistribution_review"], "manual_review_required")
@@ -141,6 +141,38 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(run.call_args_list[1].args[0][-1], "-buildconf")
         self.assertTrue(all(item["status"] == "not_found" for item in records[1:]))
 
+    def test_media_tool_options_and_whisper_version(self):
+        version = SimpleNamespace(stdout="version 1", stderr="", returncode=0)
+        config = SimpleNamespace(stdout="", stderr="configuration: --enable-gpl", returncode=0)
+        with patch("source.release_inventory.shutil.which", return_value=__file__), \
+             patch("source.release_inventory.subprocess.run",
+                   side_effect=[version, config, version, config, version, version]) as run:
+            records = tool_inventory()
+        self.assertEqual([call.args[0][-1] for call in run.call_args_list],
+                         ["-version", "-buildconf", "-version", "-buildconf",
+                          "--version", "--version"])
+        self.assertFalse(records[1]["nonfree_enabled"])
+        self.assertFalse(inventory({}, None, [], tools=records)["issues"])
+
+    def test_failed_or_unrecognized_build_is_not_a_clean_result(self):
+        version = SimpleNamespace(stdout="version 1", stderr="", returncode=0)
+        for code, output in [(1, "configuration: --enable-gpl"), (0, "banner only"), (0, "configuration:"), (0, "")]:
+            with self.subTest(code=code, output=output):
+                build = SimpleNamespace(stdout=output, stderr="", returncode=code)
+                with patch("source.release_inventory.shutil.which",
+                           side_effect=lambda name: __file__ if name == "ffprobe" else None), \
+                     patch("source.release_inventory.subprocess.run", side_effect=[version, build]):
+                    report = inventory({}, None, [])
+                self.assertEqual(report["issues"], ["ffprobe: build configuration unavailable"])
+
+    def test_media_tool_evidence_must_be_complete(self):
+        record = {"name": "ffmpeg", "status": "found", "nonfree_enabled": False,
+                  "version_exit_code": 1, "version_output": "error"}
+        self.assertEqual(inventory({}, None, [], tools=[record])["issues"],
+                         ["ffmpeg: binary hash unavailable", "ffmpeg: version unavailable"])
+        self.assertFalse(inventory({}, None, [], tools=[
+            {"name": "ffmpeg", "status": "not_found"}])["issues"])
+
     def test_external_tool_marks_nonfree_ffmpeg_build(self):
         with tempfile.TemporaryDirectory() as tmp:
             binary = Path(tmp) / "ffmpeg"
@@ -154,6 +186,8 @@ class InventoryTests(unittest.TestCase):
                        side_effect=[version, build]):
                 records = tool_inventory()
         self.assertTrue(records[0]["nonfree_enabled"])
+        self.assertEqual(inventory({}, None, [], tools=records)["issues"],
+                         ["ffmpeg: --enable-nonfree detected"])
 
 
 class NoticeTests(unittest.TestCase):
