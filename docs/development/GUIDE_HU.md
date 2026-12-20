@@ -333,3 +333,13 @@ hangtérképpel készíthető `speakers.json` fájl átadható a teljes folyamat
 a `--speaker-manifest` kapcsolóval. A többhangos futás megáll, ha egy
 szakasz nem fér el az engedélyezett tempóval. Ilyenkor ellenőrizd és rövidítsd
 a fordítást. Az egyszerű mód automatikus beszélőválasztása még nyitott.
+
+### Kísérleti próba a szintetizált hang végével
+
+A `source.dub speak` parancsnál a `--retry-quiet-tail` csak a
+`--protect-gaps --fallback-report report.json --explain-fallbacks` kapcsolókkal
+használható. A tempóhatáron túlcsúszó önálló mondat generált hangjának
+végéből legfeljebb 150 ms halk részt hagy el. A jelentésben a
+`quiet_tail_frames_removed` a kihagyott 48 kHz-es minták száma.
+Ellenőrizd a szóvégeket meghallgatással. A halk hang is hordozhat beszédet.
+Az egyszerű mód ezt a kísérletet nem használja.
