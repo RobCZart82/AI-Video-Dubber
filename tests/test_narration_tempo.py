@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import json
 import tempfile
 import unittest
 import wave
@@ -33,7 +34,6 @@ class TempoTests(unittest.TestCase):
             return ff
 
     def test_overlong_pool_retries_once_without_moving_cues(self):
-        import json
         self.srt.write_text("1\n00:00:00,000 --> 00:00:01,000\nOne\n\n"
                             "2\n00:00:01,000 --> 00:00:02,000\nTwo\n")
         report = self.root / "fallback.json"
@@ -44,6 +44,7 @@ class TempoTests(unittest.TestCase):
             narrate(self.srt, self.root / "model", self.voice, self.root, share_time=True,
                     protect_gaps=True, fallback_report=report, max_tempo=1.25, explain_fallbacks=True)
         result = json.loads(report.read_text())
+        self.assertEqual(result["adjustments"], [])
         self.assertEqual(result["intervals"], [[0, 1000]])
         self.assertEqual(result["details"], [{
             "start_ms": 0, "end_ms": 1000, "required_tempo": 3.125,
@@ -136,7 +137,6 @@ class TempoTests(unittest.TestCase):
 class AdaptiveTests(unittest.TestCase):
     def test_borrow_and_restore_original(self):
         from source.pipeline import fallback_mask
-        import json
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             text, report, audio = root/"test.srt", root/"report", root/"out.wav"
@@ -171,7 +171,15 @@ class FullTranslationTests(unittest.TestCase):
                 with patch("source.dub.sp.run") as piper, patch(
                         "source.dub.sp.check_output", side_effect=[full, fitted, short]) as ff:
                     narrate(text, root / "model", root / "voice.wav", root, compact_hu=True,
-                            fallback_report=root / "report", protect_gaps=True, max_tempo=1.25)
+                            fallback_report=root / "report", protect_gaps=True, max_tempo=1.25,
+                            explain_fallbacks=True)
+                summary = json.loads((root / "report").read_text())
+                self.assertEqual(summary["adjustments"], [{
+                    "start_ms": 0, "end_ms": 1000, "output_start_ms": 0,
+                    "output_frames_48k": 47000 if fitted_frames == 47000 else 43000,
+                    "full_frames_48k": 52000, "tempo": 1.1 if fitted_frames == 47000 else 1.0,
+                    "shortened": fitted_frames != 47000,
+                }])
                 self.assertIn("atempo=1.10000000", ff.call_args_list[1].args[0])
                 self.assertEqual(piper.call_count, 1 if fitted_frames == 47000 else 2)
                 with wave.open(str(root / "voice.wav")) as audio:

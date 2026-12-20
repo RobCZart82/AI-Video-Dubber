@@ -1518,3 +1518,17 @@ többi része megmarad. A kézi fordítás továbbra is elsőbbséget élvez.
 A címre és a hozzáadott tagadásra vonatkozó két jelzés ott megszűnt.
 Ez mintaspecifikus javítás. Más címek felismerése, az újrafordított videó
 időzítése és a dalcím kiejtése külön ellenőrzést igényel.
+
+### 2026-12-20 — Gyorsított és rövidített narráció lektori ellenőrzése ([#197](https://github.com/RobCZart82/AI-Video-Dubber/pull/197))
+
+A #196 öt sikeres ellenőrzéssel beolvadt. Friss lektori mentéskor a
+`narration_adjustments` lista a ténylegesen beillesztett, gyorsított vagy
+rövidített hangokhoz megadja az időablakot, a kezdést, a teljes és a végső
+hanghosszt, a tempószorzót és a rövidítés tényét. Elvetett próbát nem számolunk.
+Visszaállított hanghoz korábbi mérés hiányában nem készítünk becslést.
+
+50 célzott teszt sikerült. A Testing7 régi magyar feliratával és az Imre
+modellel újragenerált narrációban hét gyorsított rész mindegyike belefért
+az időablakába. Rövidített rész nem volt, 17 szakasz maradt eredeti hangon.
+A régi felirat miatt ez nem ellenőrzi a #196 fordítását. A próba nem
+tartalmazott teljes exportot vagy független meghallgatást.

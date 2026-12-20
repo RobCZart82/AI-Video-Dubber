@@ -160,6 +160,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
         raise ValueError("Adaptive timing requires single voice without protected regions")
     missed = []
     details = []
+    adjustments = []
     if not math.isfinite(max_tempo) or not 1 <= max_tempo <= 2:
         raise ValueError("Maximum narration tempo must be between 1 and 2")
     items = cues(srt.read_text(encoding="utf-8-sig"))
@@ -207,6 +208,8 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
             if not any(data):
                 raise ValueError(f"Silent cue {i + 1}")
             full_frames = len(data) // 2
+            applied_tempo = 1.0
+            shortened = False
             limit = (end - start) * 96
             if compact_hu and len(data) > limit:
                 from .narration_compact import compact_hungarian
@@ -219,11 +222,13 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                     fitted = change_tempo(data, mild)
                     if len(fitted) <= limit and any(fitted):
                         data = fitted
+                        applied_tempo = mild
                         print(f"Cue {i + 1}: full narration tempo {mild:.2f}x")
                 if candidate != spoken and len(data) > limit:
                     alternate = synthesize(candidate, path)
                     if any(alternate) and len(alternate) < len(data):
                         data = alternate
+                        shortened = True
                         print(f"Cue {i + 1}: used shorter Hungarian phrasing", flush=True)
             original_start = start
             if adaptive and not protect_gaps and len(data) > limit:
@@ -266,6 +271,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                         })
                     print(f"Cue {i+1}: original audio {original_start}-{end} ms ({ratio:.3f}x)", flush=True)
                     continue
+                applied_tempo = tempo
                 print(f"Cue {i + 1}: narration tempo {tempo:.2f}x")
             gap = start * 48 - out.tell()
             while gap:
@@ -273,12 +279,20 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 out.writeframesraw(bytes(count * 2))
                 gap -= count
             out.writeframesraw(data)
+            if explain_fallbacks and (shortened or applied_tempo > 1):
+                adjustments.append({
+                    "start_ms": original_start, "end_ms": end,
+                    "output_start_ms": start, "output_frames_48k": len(data) // 2,
+                    "full_frames_48k": full_frames, "tempo": round(applied_tempo, 8),
+                    "shortened": shortened,
+                })
             written = True
     if adaptive:
         if not written:
             raise ValueError("No narration fits the available time")
         with fallback_report.open("x", encoding="utf-8") as report:
-            json.dump({"intervals": missed, "details": details} if explain_fallbacks else missed, report)
+            summary = {"intervals": missed, "details": details, "adjustments": adjustments}
+            json.dump(summary if explain_fallbacks else missed, report)
 
 
 def read_intervals(path):
