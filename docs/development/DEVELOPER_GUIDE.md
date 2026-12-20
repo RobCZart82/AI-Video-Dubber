@@ -862,3 +862,13 @@ An individual cue exceeding the tempo cap can lose up to 150 ms of quiet
 synthesized tail. Check `quiet_tail_frames_removed` in the adjustments
 (48 kHz frames). Listen for lost endings, since quiet audio can contain
 speech. This experiment is disabled in Simple Mode.
+
+### Experimental approved silence
+
+Add `--gap-audio original.wav --gap-labels labels.srt` to `source.dub speak`
+with `--protect-gaps --fallback-report timing.json --explain-fallbacks`.
+Use aligned zero-start original 16-bit PCM and SRT labels `safe` or
+`protected`. Only adjacent digital silence explicitly marked safe may extend
+a cue, up to 5 s after and 2 s before, with a 300 ms guard. Labels constrain
+extensions only. Check original cue overlap and file alignment separately.
+The report records `approved_before_ms` and `approved_after_ms`.

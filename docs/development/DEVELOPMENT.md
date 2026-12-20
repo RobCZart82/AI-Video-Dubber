@@ -1648,3 +1648,18 @@ egyetlen 2,92 másodperces ablak fért be így, 6473 minta elhagyásával.
 114 ablak maradt eredeti hangon. A szintézis változékonysága miatt ez nem
 közvetlen összehasonlítás a #203 futásával. A halk szóvégek sérülése
 meghallgatás nélkül nem zárható ki. Az egyszerű módban a próba kikapcsolva marad.
+
+### 2026-12-20 — Kétirányú időbővítés jóváhagyott csendben ([#205](https://github.com/RobCZart82/AI-Video-Dubber/pull/205))
+
+A #204 öt zöld ellenőrzéssel beolvadt. A parancssori próba a teljes mondat
+tényleges hanghossza alapján először a következő, majd a megelőző csendet
+használja fel. Csak akkor bővít, ha a teljes mondat gyorsítás nélkül elfér.
+A határ 5 másodperc utána és 2 előtte, 300 ms ráhagyással. A halk zaj,
+az ismeretlen és a védett szakasz bővítésre nem használható.
+
+386 tesztből 384 sikerült, kettő kimaradt. A kétirányú próbában 700 ms
+későbbi befejezéssel és 300 ms korábbi kezdéssel a teljes PCM változatlan
+maradt. A valódi Imre hanggal, mesterséges csendben az egy másodperces
+ablak 2135 ms-mal bővült, mind a 150 466 minta elfért. Ez a próba kézi
+jóváhagyást igényel. Az automatikus tartalomfelismerés és a független
+meghallgatás nyitott. Az egyszerű mód működése változatlan.

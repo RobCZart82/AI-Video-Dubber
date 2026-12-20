@@ -343,3 +343,19 @@ végéből legfeljebb 150 ms halk részt hagy el. A jelentésben a
 `quiet_tail_frames_removed` a kihagyott 48 kHz-es minták száma.
 Ellenőrizd a szóvégeket meghallgatással. A halk hang is hordozhat beszédet.
 Az egyszerű mód ezt a kísérletet nem használja.
+
+### Kézzel jóváhagyott csend felhasználása (kísérleti)
+
+```sh
+python -m source.dub speak hu.srt assets/imre/hu_HU-imre-medium.onnx voice.wav \
+  --protect-gaps --fallback-report timing.json --explain-fallbacks \
+  --gap-audio original.wav --gap-labels labels.srt
+```
+
+Az eredeti hangsávot nulláról induló, a felirattal közös idővonalú 16 bites
+PCM WAV-ként add meg. A címkéző SRT-ben a meghallgatott, felhasználható
+szünet szövege `safe`, a védett részé `protected`. Csak a közvetlenül
+szomszédos, jóváhagyott digitális csend használható. A kézi címkék a bővítést
+korlátozzák, az eredeti felirat és a bemutatók átfedését külön ellenőrizd.
+A program nem ellenőrzi a WAV és a felirat közös eredetét. A jelentésben
+az `approved_before_ms` és az `approved_after_ms` mutatja a bővítést.
