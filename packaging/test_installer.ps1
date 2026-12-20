@@ -27,6 +27,9 @@ try {
     $installedVersion = Get-ItemPropertyValue -Path $receipt -Name DisplayVersion
     if ($installedVersion -ne $env:AVD_EXPECTED_BUILD_VERSION) { throw 'Installed version mismatch' }
     $app = Join-Path $installDir 'AI Video Dubber.exe'
+    $label = if ($metadata.candidate) { $metadata.version } else { 'Preview' }
+    python -m source.installed_files "dist/AI-Video-Dubber-$label-Windows-x64-inventory.json" $installDir
+    if ($LASTEXITCODE) { throw 'Installed files differ from staging' }
     $bytes = [IO.File]::ReadAllBytes($app)
     $pe = [BitConverter]::ToInt32($bytes, 0x3c)
     if ([BitConverter]::ToUInt16($bytes, ($pe + 24 + 68)) -ne 2) {
