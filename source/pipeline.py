@@ -312,6 +312,31 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             steps[-1] += ("--protected-srt", protected)
         if review_dir is not None:
             steps = steps[:2]
+        def apply_narration_report():
+            """Replay the same mask, diagnostics and review files for fresh and cached audio."""
+            if report.exists():
+                fallback = json.loads(report.read_text(encoding="utf-8"))
+                if cache and not isinstance(fallback, dict):
+                    raise ValueError("Missing detailed narration report")
+                missed = fallback["intervals"] if isinstance(fallback, dict) else fallback
+                details = fallback["details"] if isinstance(fallback, dict) else None
+                if missed:
+                    mask = tmp / "remaining.srt"
+                    fallback_mask(target, missed, mask, progress)
+                    from .dub import cues
+                    retained_ms = sum(b - a for a, b in missed)
+                    subtitle_ms = sum(b - a for a, b, _ in cues(target.read_text(encoding="utf-8-sig")))
+                    progress(f"AVD_RETAINED_MS {retained_ms}/{subtitle_ms}")
+                    steps[-1] = tuple(mask if arg == source else arg for arg in steps[-1])
+                if saved_review is not None:
+                    save_review_drafts(saved_review, source, target, transcription_audit,
+                                       fallback_intervals=missed, fallback_details=details,
+                                       adjustments=fallback.get("adjustments") if isinstance(fallback, dict) else None)
+                    progress("AVD_REVIEW_SAVED")
+                    progress(f"Review files saved: {saved_review}")
+            elif cache or saved_review is not None:
+                raise ValueError("Narration did not provide a fallback report")
+
         for i, (label, script, *args) in enumerate(steps, 1):
             if cancelled():
                 raise Cancelled("Cancelled before next stage")
@@ -339,13 +364,8 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     transcription_audit.write_text(json.dumps(saved["audit"]), encoding="utf-8")
                 if i in (1, 2):
                     emit_coverage(i, restored=(i == 1))
-                if i == 4 and saved_review is not None:
-                    diagnostics = json.loads(report.read_text(encoding="utf-8"))
-                    save_review_drafts(saved_review, source, target, transcription_audit,
-                                       fallback_intervals=[], fallback_details=diagnostics["details"],
-                                       adjustments=diagnostics["adjustments"])
-                    progress("AVD_REVIEW_SAVED")
-                    progress(f"Review files saved: {saved_review}")
+                if paired:
+                    apply_narration_report()
                 progress(f"Reused {artifact.name}")
                 continue
             try:
@@ -371,32 +391,10 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 }, ensure_ascii=False), encoding="utf-8")
             if i in (1, 2):
                 emit_coverage(i)
-            if i == 4 and report.exists():
-                fallback = json.loads(report.read_text(encoding="utf-8"))
-                missed = fallback["intervals"] if isinstance(fallback, dict) else fallback
-                details = fallback["details"] if isinstance(fallback, dict) else None
-                if missed:
-                    mask = tmp / "remaining.srt"
-                    fallback_mask(target, missed, mask, progress)
-                    from .dub import cues
-                    retained_ms = sum(b - a for a, b in missed)
-                    subtitle_ms = sum(b - a for a, b, _ in cues(target.read_text(encoding="utf-8-sig")))
-                    progress(f"AVD_RETAINED_MS {retained_ms}/{subtitle_ms}")
-                    steps[-1] = tuple(mask if arg == source else arg for arg in steps[-1])
-                    # A cached WAV alone would lose the fallback intervals on resume.
-                    artifact = None
-                if saved_review is not None:
-                    save_review_drafts(saved_review, source, target, transcription_audit,
-                                       fallback_intervals=missed, fallback_details=details,
-                                       adjustments=fallback.get("adjustments") if isinstance(fallback, dict) else None)
-                    progress("AVD_REVIEW_SAVED")
-                    progress(f"Review files saved: {saved_review}")
-            elif i == 4 and saved_review is not None:
-                raise ValueError("Narration did not provide a fallback report")
+            if paired:
+                apply_narration_report()
             if cache and artifact:
                 if paired:
-                    if not report.is_file() or not isinstance(fallback, dict):
-                        raise ValueError("Missing detailed narration report")
                     cache.save_pair(narration, report)
                 else:
                     cache.save(artifact)

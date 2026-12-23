@@ -214,6 +214,50 @@ class PipelineTests(unittest.TestCase):
         runner.assert_not_called()
         self.assertEqual(marker.read_text(), "keep")
 
+    def test_resume_replays_partial_narration_without_synthesizing_again(self):
+        calls, messages, masks = [], [], []
+        timings = "1\n00:00:00,000 --> 00:00:01,000\n{}\n\n2\n00:00:01,000 --> 00:00:02,000\n{}\n"
+
+        def run(cmd, **kwargs):
+            stage = cmd[3] if cmd[2] == "source.dub" else cmd[2]
+            calls.append(stage)
+            if stage == "transcribe":
+                Path(cmd[6]).write_text(timings.format("One", "Two"))
+                Path(cmd[cmd.index("--audit-report") + 1]).write_text(json.dumps({
+                    "detected_duration_ms": 2000, "recognized_duration_ms": 2000, "windows": []}))
+            elif stage == "source.translate":
+                Path(cmd[5]).write_text(timings.format("Egy", "Ketto"))
+            elif stage == "speak":
+                Path(cmd[6]).write_bytes(b"partial")
+                Path(cmd[cmd.index("--fallback-report") + 1]).write_text(json.dumps({
+                    "intervals": [[0, 1000]], "details": [{"reason": "tempo_limit"}], "adjustments": []}))
+            elif stage == "separate-background":
+                Path(cmd[6]).write_bytes(b"bed")
+            elif stage == "export":
+                masks.append(Path(cmd[cmd.index("--speech-mask") + 1]).read_text())
+                self.assertEqual(Path(cmd[5]).read_bytes(), b"partial")
+                if len(masks) == 1:
+                    raise OSError("interrupted export")
+                Path(cmd[6]).write_bytes(b"done")
+
+        def job(folder=None):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=run, resume=True,
+                         progress=messages.append, save_review_dir=folder)
+
+        with self.assertRaisesRegex(OSError, "interrupted export"):
+            job()
+        folder = self.root / "review"
+        job(folder)
+        self.assertEqual(calls.count("speak"), 1)
+        self.assertEqual(calls.count("separate-background"), 1)
+        self.assertEqual(masks[0], masks[1])
+        self.assertNotIn("Egy", masks[1])
+        self.assertIn("Ketto", masks[1])
+        self.assertEqual(messages.count("AVD_RETAINED_MS 1000/2000"), 2)
+        self.assertEqual(json.loads((folder / "narration-fallback.json").read_text()), [[0, 1000]])
+        self.assertEqual(json.loads((folder / "translation-review.json").read_text())
+                         ["narration_fallback_details"], [{"reason": "tempo_limit"}])
+
     def test_save_review_from_cached_narration_has_no_fallbacks(self):
         stop = False
         calls = []

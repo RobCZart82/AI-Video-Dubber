@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 23. – Folytatás eredeti nyelven maradt szakaszokkal
+
+A [#220](https://github.com/RobCZart82/AI-Video-Dubber/pull/220) mind az öt ellenőrzése sikerült, a javítások a főágra kerültek. A következő változtatás az egyszerű mód megszakított munkáit gyorsítja. A kész egyszólamú narrációt a részletes jelentéssel együtt mentjük akkor is, ha egyes mondatok nem fértek el. Folytatáskor a friss futással azonos kód építi fel a hangmaszkot, a kihagyási jelzéseket és a menthető jelentést. Sérült mentésnél továbbra is újra elkészül a narráció.
+
+A 43 helyi feldolgozási és mentési teszt sikerült. Az új szimulált exporthiba után két futásban összesen egy beszédgenerálás és egy háttérleválasztás történt. A két maszk egyezett, az eredeti hang mindkét alkalommal 1000/2000 ms maradt. Valódi hosszú videón a gyorsulást még nem mértük. Frissült a fejlesztői útmutató és mindkét kézikönyv.
+
 ## 2026. december 23. – Az 08a4a96 auditjának első javítási köre
 
 **0.1.10-dev, audit/windows-media-quality.** A cél a Windowsos beolvasás és a kiadás előtti ellenőrzések megbízhatósága. Az ffprobe JSON-ját bájtként olvassuk. Az Árvíztűrő 🎸 című MP4 CP1250 kódlappal, kikapcsolt Python UTF-8 módban is helyesen olvasható. A RIFF méretkorlátot formátumonként ellenőrizzük, hogy a hosszú anyagoknál a kisebb feliratvázlat továbbra is elkészülhessen.

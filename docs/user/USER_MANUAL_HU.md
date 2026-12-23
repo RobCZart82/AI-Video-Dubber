@@ -240,6 +240,8 @@ A beállítást és a teljes feldolgozás parancsát a [fejlesztői
 
 Egyszerű módban válaszd ki újra ugyanazt a videót és ugyanazt a még nem létező kimeneti fájlt. A program ellenőrzi a korábban elkészült lépéseket. A megszakított lépés elölről indul.
 
+Ha a magyar narráció már elkészült, a program akkor is felhasználhatja újra, ha egyes mondatok eredeti nyelven maradtak. A hangot és a kihagyott időszakok listáját együtt ellenőrzi. Ha a korábbi ellenőrzési mappa már létezik, a jelentés mentéséhez válassz új mappanevet.
+
 A kimenet mellett egy rejtett `.avd-` kezdetű mappában feliratok és hangfelvételek maradhatnak. Privát videóhoz válassz saját, nem megosztott mappát. Sikeres export után a program eltávolítja a felhasznált mentéseket. A régi mentések a videó vagy a modell változása után megmaradhatnak. Leállított alkalmazás mellett törölheted a már nem szükséges mentési mappát.
 
 ## Hosszú videók és fordítási jelzések
