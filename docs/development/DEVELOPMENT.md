@@ -2,6 +2,16 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 23. – Az 08a4a96 auditjának első javítási köre
+
+**0.1.10-dev, audit/windows-media-quality.** A cél a Windowsos beolvasás és a kiadás előtti ellenőrzések megbízhatósága. Az ffprobe JSON-ját bájtként olvassuk. Az Árvíztűrő 🎸 című MP4 CP1250 kódlappal, kikapcsolt Python UTF-8 módban is helyesen olvasható. A RIFF méretkorlátot formátumonként ellenőrizzük, hogy a hosszú anyagoknál a kisebb feliratvázlat továbbra is elkészülhessen.
+
+Exportkor ellenőrizzük az egyetlen tényleges képsávot és a két hang alapértelmezett jelzőjét. A három másodperces jelpróba megőrizte az eredeti PCM-et a maszkon kívül. A rövid, fordított be/ki utasítások mindkét auditpéldája időbélyeges figyelmeztetést kapott. A kézi fordítási kulcs megőrzi a kérdőjelet és a szám előtti kettőspontot. A jelzés nem általános jelentésvizsgálat.
+
+A Windows-útvonalak, a tesztfájl sorvége és az FFmpeg 9 mintakészítése javítva. Rögzített LF a kézikönyv szöveges bemenetein. Mindkét nyelvű kézikönyv, PDF, kiadási jegyzet és a fejlesztői útmutató frissült.
+
+**Ellenőrzés.** Windows, Python 3.13.3, FFmpeg 9.0.2, Qt offscreen, az audit ideiglenesmappa-kezelésével. 425 tesztből 417 sikeres, 7 kihagyott, 1 sikertelen. A DesktopTests.test_export QProcess pipe hibát jelzett, a közvetlen export sikerült. Mindkét PDF ellenőrzése sikeres. Nyitott a fizikai Windows-próba, a teljes modelllánc, a hallgatási teszt, a párhuzamos folytatás és a háttérben végzett médiafelmérés. Helyi fejlesztői ág, PR még nincs.
+
 ## Hol tartunk 2026. december 20-án?
 
 **0.1.10-dev · fejlesztői előzetes.** Az Apple Silicon és Windows x64 előzetes külön előkészített motorhoz csatlakozhat. Az opcionális kiadási jelölt a feldolgozót és a médiaeszközöket is tartalmazza; a modelleket első indításkor kell előkészíteni. A natív CI telepítési és indítási próbákat futtat. A teljes videós folyamat fizikai Windows gépen és a független meghallgatás még nyitott. A nyilvános béta időpontja nyitott.

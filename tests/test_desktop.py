@@ -61,7 +61,7 @@ class DesktopTests(unittest.TestCase):
                 self.ui.QFileDialog, "getSaveFileName", return_value=(str(out), "")
             ):
                 w.start()
-                self.assertTrue(spy.wait(30000))
+                self.assertTrue(spy.wait(30000), w.process.errorString() + " " + w.log.toPlainText())
                 self.assertTrue(w.panel.isEnabled())
                 self.assertTrue(out.exists(), w.log.toPlainText())
                 self.assertEqual(probe(out)[-1]["tags"]["language"], "hun")

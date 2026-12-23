@@ -19,7 +19,7 @@ def stamp(ms):
 
 
 def key(text):
-    tokens = re.findall(NUMBER + r"|\w+|" + SYMBOL, text.casefold())
+    tokens = re.findall(NUMBER + r"|\w+|\?|:(?=\s*\d)|" + SYMBOL, text.casefold())
     return " ".join(map(normalize_symbol, tokens))
 
 

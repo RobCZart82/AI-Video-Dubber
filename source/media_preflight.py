@@ -13,10 +13,13 @@ def _probe(video, ffprobe="ffprobe"):
     try:
         result = subprocess.run(
             [str(ffprobe), "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)],
-            check=True, capture_output=True, text=True, timeout=30,
+            check=True, capture_output=True, timeout=30,
         )
-        return json.loads(result.stdout)
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        metadata = json.loads(result.stdout)
+        if not isinstance(metadata, dict) or not isinstance(metadata.get("streams", []), list):
+            raise ValueError("Invalid ffprobe metadata")
+        return metadata
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError) as exc:
         raise ValueError(f"Could not inspect video with ffprobe: {exc}") from exc
 
 
@@ -185,6 +188,12 @@ def inspect_media(video, output_dir, audio_stream_index=None, ffprobe="ffprobe",
     rate = int(audio.get("sample_rate", 0) or 0)
     if rate <= 0:
         raise ValueError("Could not read the source audio sample rate")
+
+    # Each intermediate must fit a classic 32-bit RIFF chunk, even on large disks.
+    formats = [(16000, 1)] if drafts_only else [(rate, channels), (44100, channels), (48000, 1)]
+    for hz, count in formats:
+        if duration > (2**32 - 1 - 36) // (2 * count) / hz:
+            raise ValueError("Intermediate WAV exceeds the RIFF size limit. Split the video into shorter clips.")
 
     # Approximate peak scratch space. Drafts only need decoded mono audio and
     # a speech-window copy. Full processing also needs MRX and video output.

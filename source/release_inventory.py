@@ -168,7 +168,7 @@ def inventory(entries, folder, packages, tools=None, bundle=None):
         for item in package.files or ():
             if not item.name.lower().startswith(("license", "copying", "notice")):
                 continue
-            notice = {"path": str(item)}
+            notice = {"path": item.as_posix()}
             try:
                 path = package.locate_file(item)
                 if path.is_file():

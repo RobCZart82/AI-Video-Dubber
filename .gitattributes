@@ -1,1 +1,5 @@
 *.pdf binary
+docs/user/USER_MANUAL_*.md text eol=lf
+source/manual_pdf.py text eol=lf
+requirements-docs.txt text eol=lf
+docs/fonts/dejavu/LICENSE_DEJAVU text eol=lf

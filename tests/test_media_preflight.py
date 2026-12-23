@@ -10,6 +10,23 @@ from source.media_preflight import inspect_media
 
 
 class MediaPreflightTests(unittest.TestCase):
+    def test_long_stereo_only_allows_drafts(self):
+        for stream in self.metadata["streams"]:
+            stream["duration"] = "25200"
+        with self.assertRaisesRegex(ValueError, "RIFF"):
+            inspect_media(self.video, self.root)
+        self.assertEqual(inspect_media(self.video, self.root, drafts_only=True)["duration_seconds"], 25200)
+
+    def test_probe_uses_utf8_bytes(self):
+        from source.media_preflight import _probe
+        raw = json.dumps({"title": "Árvíz 🎸"}, ensure_ascii=False).encode()
+        with patch("source.media_preflight.subprocess.run", return_value=SimpleNamespace(stdout=raw)) as run:
+            self.assertEqual(_probe(self.video)["title"], "Árvíz 🎸")
+            self.assertFalse(run.call_args.kwargs.get("text"))
+            run.return_value.stdout = bytes([255])
+            with self.assertRaisesRegex(ValueError, "ffprobe"):
+                _probe(self.video)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

@@ -13,6 +13,22 @@ from source.translate import key, stamp
 
 
 class Tests(unittest.TestCase):
+    def test_distinct_manual_phrases(self):
+        self.assertNotEqual(key("Turn it on?"), key("Turn it on!"))
+        self.assertNotEqual(key("1:2"), key("1 2"))
+        self.assertEqual(key("1:2"), key("1 : 2"))
+
+    def test_wrong_default_track_rejected(self):
+        picture = {"codec_type": "video", "index": 0, "disposition": {"attached_pic": 0}, "duration": "3"}
+        original = {"codec_type": "audio", "index": 1, "duration": "3",
+                    "tags": {"language": "eng"}, "disposition": {"default": 1}}
+        dubbed = dict(original, tags={"language": "hun"}, disposition={"default": 0})
+        with patch("source.media_preflight._probe", return_value={"streams": [picture, original]}), \
+                patch("source.dub.probe", side_effect=[[original], [picture, original, dubbed]]), \
+                patch("source.dub.ff"):
+            with self.assertRaisesRegex(ValueError, "default audio"):
+                export(Path("in.mp4"), Path("voice.wav"), Path("out.mp4"))
+
     def test_times(self):
         self.assertEqual(stamp(3600005), "01:00:00,005")
         self.assertEqual(

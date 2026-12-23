@@ -4,6 +4,8 @@
 
 [Magyar változat](RELEASE_NOTES_HU.md) · [User manual](USER_MANUAL_EN.md) · [Troubleshooting](TROUBLESHOOTING_EN.md)
 
+Unicode MP4 metadata works independently of the Windows code page. Long jobs now check intermediate WAV sizes. Export verifies the default audio track. Short on/off instructions can trigger a review warning.
+
 ## Intended scope
 
 Simple Mode is intended for English MP4 videos dubbed into Hungarian with one

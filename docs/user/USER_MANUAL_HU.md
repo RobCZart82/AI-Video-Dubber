@@ -241,3 +241,9 @@ A beállítást és a teljes feldolgozás parancsát a [fejlesztői
 Egyszerű módban válaszd ki újra ugyanazt a videót és ugyanazt a még nem létező kimeneti fájlt. A program ellenőrzi a korábban elkészült lépéseket. A megszakított lépés elölről indul.
 
 A kimenet mellett egy rejtett `.avd-` kezdetű mappában feliratok és hangfelvételek maradhatnak. Privát videóhoz válassz saját, nem megosztott mappát. Sikeres export után a program eltávolítja a felhasznált mentéseket. A régi mentések a videó vagy a modell változása után megmaradhatnak. Leállított alkalmazás mellett törölheted a már nem szükséges mentési mappát.
+
+## Hosszú videók és fordítási jelzések
+
+Ha a köztes WAV túl nagy lenne, oszd rövidebb részekre a videót. A határ a mintavételtől és a csatornaszámtól függ. A feliratvázlat külön is elkészíthető, ha a kisebb hangfájl elfér.
+
+A lefedettség időt mér. A possible_reversed_switch jelzésnél hallgasd vissza, hogy a be- és kikapcsolási utasítás helyes-e. A program nem írja át a szöveget.

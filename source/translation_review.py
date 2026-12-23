@@ -139,6 +139,13 @@ def language_warnings(source, target):
         if len(left.split()) >= 20 and len(right.split()) * 2 < len(left.split()):
             flags.append("possible_omission")
         source_negative, target_negative = negation_markers(left, right)
+        # Restrict this hint to single, unambiguous commands.
+        command = re.fullmatch(r"(?:please\s+)?(?:turn|switch)\s+(?:it\s+)?(on|off)[.!]?", left.strip(), re.I)
+        action = re.fullmatch(r"(?:kapcsold?\s+(be|ki)|(be|ki)kapcsol)(?:\s+azt)?[.!]?", right.strip(), re.I)
+        if command and action and not (source_negative or target_negative):
+            expected = "be" if command[1].lower() == "on" else "ki"
+            if (action[1] or action[2]).lower() != expected:
+                flags.append("possible_reversed_switch")
         if source_negative and not target_negative:
             flags.append("possible_missing_negation")
         elif target_negative and not source_negative:

@@ -142,6 +142,6 @@ class PreviewTests(unittest.TestCase):
                         self.assertFalse(dialog.listen.isEnabled())
                 dialog.listen.click()
                 open_url.assert_called_once()
-                self.assertEqual(open_url.call_args.args[0].toLocalFile(), str(latest))
+                self.assertEqual(Path(open_url.call_args.args[0].toLocalFile()), latest)
             dialog.reject()
             window.close()

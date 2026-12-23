@@ -21,7 +21,7 @@ class MediaPreflightIntegrationTests(unittest.TestCase):
             subprocess.run([
                 "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=s=128x72:d=2:r=25",
                 "-f", "lavfi", "-i", "sine=frequency=440:d=2", "-map", "0:v", "-map", "1:a",
-                "-vf", "setpts=PTS+0.04/TB", "-vsync", "0", "-c:v", "mpeg4", "-c:a", "aac", str(video),
+                "-vf", "setpts=PTS+0.04/TB", "-fps_mode", "passthrough", "-c:v", "mpeg4", "-c:a", "aac", str(video),
             ], check=True, capture_output=True)
             subprocess.run([
                 "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i",
