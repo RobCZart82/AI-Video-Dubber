@@ -319,7 +319,7 @@ class SimpleTests(unittest.TestCase):
             self.assertIsNone(w.cancel_dir)
             with patch("source.simple.QDesktopServices.openUrl", return_value=True) as open_url:
                 w.open_button.click()
-                self.assertEqual(open_url.call_args.args[0].toLocalFile(), str(root / "vázlat"))
+                self.assertEqual(Path(open_url.call_args.args[0].toLocalFile()), root / "vázlat")
             with patch("source.simple.QFileDialog.getOpenFileName", return_value=("", "")) as choose:
                 w.choose_reviewed_subtitles()
                 self.assertEqual(choose.call_args.args[2], str(root / "vázlat/source-en-grouped.srt"))
@@ -357,7 +357,7 @@ class SimpleTests(unittest.TestCase):
             self.assertTrue(w.open_saved_review_action.isEnabled())
             with patch("source.simple.QDesktopServices.openUrl", return_value=True) as open_url:
                 w.open_saved_review_action.trigger()
-                self.assertEqual(open_url.call_args.args[0].toLocalFile(), str(destination))
+                self.assertEqual(Path(open_url.call_args.args[0].toLocalFile()), destination)
             w.clear_save_review_action.trigger()
             self.assertIsNone(w.save_review_folder)
             self.assertFalse(w.open_saved_review_action.isEnabled())

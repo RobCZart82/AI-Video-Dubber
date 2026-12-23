@@ -24,7 +24,7 @@ class ReleaseSourceTests(unittest.TestCase):
         self.git("config", "user.name", "Test")
         self.git("config", "user.email", "test@example.invalid")
         self.git("config", "core.autocrlf", "false")
-        (self.repo / "script.py").write_text("print('hello')\n", encoding="utf-8")
+        (self.repo / "script.py").write_bytes(b"print('hello')\n")
         (self.repo / "data.bin").write_bytes(bytes(range(256)))
         self.git("add", ".")
         self.git("commit", "-qm", "Initial")

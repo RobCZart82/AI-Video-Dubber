@@ -897,3 +897,13 @@ alternative SRT with the report. Do not combine with gap extension or quiet
 tail removal. Simple Mode does not select alternative wording from this file.
 The advisory `check_motivation` flag highlights a possible change from wanting
 to doing something under obligation. It never rewrites subtitles.
+
+## Windows and media regression checks (2026-12-23)
+
+Use an MP4 with a Unicode title such as Árvíztűrő 🎸. Compare probe_audio_tracks with Python -X utf8=0 and -X utf8=1 on a Windows machine using CP1250. The results should match. ffprobe JSON is read as bytes to avoid locale-dependent pipe decoding.
+
+Full jobs check each intermediate against the classic RIFF limit before processing. Draft jobs only need 16 kHz mono PCM. Test seven hours at 48 kHz stereo with synthetic metadata. Full processing should reject it and draft preparation should pass the size check. This estimate uses declared durations and cannot account for malformed timestamps or decoder padding.
+
+The export check requires one non-cover picture, the expected language pair and audio default flags [0, 1]. Verify stream hashes separately for release acceptance. Run python -m unittest -v and python -m source.manual_pdf --check after a fresh checkout. The PDF inputs use LF on both Windows and Unix.
+
+Manual phrase keys now retain question marks and colons before numbers. Review existing --phrases dictionaries for entries that relied on ignoring those characters. The possible_reversed_switch advisory only checks short, isolated on/off commands. Review warnings by ear before publication.

@@ -519,7 +519,12 @@ def export(video, voice, dest, bed=None, *, source_language="eng", target_langua
         "+faststart",
         dest,
     )
-    audio = [t for t in probe(dest) if t["codec_type"] == "audio"]
+    streams = probe(dest)
+    pictures = [t for t in streams if t["codec_type"] == "video"
+                and not t.get("disposition", {}).get("attached_pic")]
+    audio = [t for t in streams if t["codec_type"] == "audio"]
+    if len(pictures) != 1 or [t.get("disposition", {}).get("default") for t in audio] != [0, 1]:
+        raise ValueError("Expected one picture and the dubbed track as the only default audio")
     if [t["tags"]["language"] for t in audio] != [source_language, target_language]:
         raise ValueError("Unexpected output tracks")
 

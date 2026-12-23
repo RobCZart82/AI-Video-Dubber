@@ -4,6 +4,8 @@
 
 [English version](RELEASE_NOTES_EN.md) · [Felhasználói kézikönyv](USER_MANUAL_HU.md) · [Hibaelhárítás](TROUBLESHOOTING_HU.md)
 
+Az MP4 metaadatainak beolvasása független a Windows kódlapjától. A program előre ellenőrzi a köztes WAV-fájlok méretét, exportkor pedig az alapértelmezett hangsávot. A rövid be- és kikapcsolási utasításoknál figyelmeztethet a fordított jelentésre.
+
 ## Tervezett felhasználás
 
 Az egyszerű mód angol MP4-videókból készít magyar szinkront egy szintetikus
