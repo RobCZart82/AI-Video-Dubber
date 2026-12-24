@@ -229,6 +229,8 @@ For narration alone, use `python -m source.dub speak translated.srt fallback.onn
 
 In Simple Mode, select the same input and the same unused output filename. Completed stages are checked before reuse. An interrupted stage starts over.
 
+Completed narration can be reused even when some lines stayed in the original language. The app verifies the audio and its list of retained intervals together. Choose a new review folder name if the previous one already exists.
+
 Subtitles and audio may remain in a hidden folder starting with `.avd-` beside the output. Choose a private folder for sensitive videos. Successful export removes the checkpoints used. Older checkpoints may remain after video or model changes. With the app closed you may delete checkpoint folders you no longer need.
 
 ## Long videos and translation hints

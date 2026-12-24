@@ -372,8 +372,9 @@ There is no automatic speaker recognition.
   resulting mix for English leakage and instrument attacks.
 - Simple Mode passes `--resume` and `--cancel-file`. Cancellation takes effect
   between stages. Reuse requires matching inputs and the same unused output
-  path. A narration with fallback is regenerated on resume to retain the
-  correct mask. Runtime versions and, for a frozen worker, the executable
+  path. Single-voice narration and its detailed report are cached together.
+  On resume the verified intervals rebuild the export mask and progress messages.
+  If either file is missing or fails verification, narration is regenerated. Runtime versions and, for a frozen worker, the executable
   hash also participate in checkpoint identity. Treat adjacent `.avd-*`
   directories as private media.
 
@@ -429,10 +430,9 @@ alongside the failed intervals and required tempo ratios.
 In `translation-review.json`, `narration_adjustments` lists only inserted
 clips that used acceleration or shorter wording. Check `tempo` for the
 requested filter factor and `shortened` for wording changes. Durations use
-48 kHz frames and timestamps use milliseconds. A cached narration may omit
-this list.
+48 kHz frames and timestamps use milliseconds. Cached single-voice narration retains this list.
 
-For fresh narration, `narration_fallback_details` in `translation-review.json`
+For fresh and restored single-voice narration, `narration_fallback_details` in `translation-review.json`
 lists the original audio intervals and required and maximum tempo ratios.
 `tempo_limit` means the required ratio exceeded the cap. `still_too_long`
 means the processed audio still exceeded its window after acceleration.
