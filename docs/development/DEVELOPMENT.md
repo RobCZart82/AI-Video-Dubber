@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 24. – Ismétlődő beszédrészletek felismerése
+
+A #222 után a rövid, változatlanul ismételt hangrészleteknél elhagyható a Whisper újraindítása. Egy feldolgozáson belül legfeljebb 32, elsőre sikeresen felismert, legfeljebb 12 másodperces részletet tartunk memóriában. Csak azonos PCM esetén használjuk fel a szöveget, az időzítés mindig az új ablaké. A zenei és bizonytalan jelzések újrapróbálása változatlan. A naplóban a felhasznált korábbi szöveget a reused=true és attempts=0 értékek jelzik.
+
+90 célzott teszt sikerült. A szimulált felismerő három ablakra kétszer indult, egyetlen eltérő minta is új hívást eredményezett. A teszt ellenőrzi a lefedettséget, a régi bejegyzések kiszorítását és a feldolgozások elkülönítését is. Valódi videón az időnyereség még nincs mérve.
+
 ## 2026. december 23. – Folytatás eredeti nyelven maradt szakaszokkal
 
 A [#220](https://github.com/RobCZart82/AI-Video-Dubber/pull/220) mind az öt ellenőrzése sikerült, a javítások a főágra kerültek. A következő változtatás az egyszerű mód megszakított munkáit gyorsítja. A kész egyszólamú narrációt a részletes jelentéssel együtt mentjük akkor is, ha egyes mondatok nem fértek el. Folytatáskor a friss futással azonos kód építi fel a hangmaszkot, a kihagyási jelzéseket és a menthető jelentést. Sérült mentésnél továbbra is újra elkészül a narráció.

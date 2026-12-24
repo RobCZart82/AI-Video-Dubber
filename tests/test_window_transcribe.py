@@ -19,7 +19,8 @@ class WindowTests(unittest.TestCase):
         self.out = self.root / "out.srt"
         with wave.open(str(self.wav), "wb") as w:
             w.setparams((1, 2, 16000, 0, "NONE", ""))
-            w.writeframes(b"\x01\x00" * 64000)
+            # Default windows must differ when mocking distinct recognition outputs.
+            w.writeframes(b"".join(i.to_bytes(2, "little") * 1600 for i in range(40)))
 
     def invoke(self, windows, texts, report=None):
         lengths = []
@@ -34,6 +35,40 @@ class WindowTests(unittest.TestCase):
             transcribe_windows(self.wav, self.root / "model", self.root / "vad",
                                self.out, self.root, audit_report=report)
         return lengths
+
+    def test_cache_evicts_least_recently_used_window(self):
+        samples = list(range(32)) + [0, 32, 0, 1]
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", ""))
+            w.writeframes(b"".join(i.to_bytes(2, "little") * 1600 for i in samples))
+        windows = [(i * 100, i * 100 + 100) for i in range(len(samples))]
+        self.assertEqual(len(self.invoke(windows, ["Word"] * 34)), 34)
+
+    def test_exact_repeat_reuses_text_but_not_timestamps(self):
+        report = self.root / "audit.json"
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", ""))
+            clip = bytes([1, 0]) * 16000
+            w.writeframes(clip + clip[:-2] + bytes(2) + clip)
+        windows = [(0, 1000), (1000, 2000), (2000, 3000)]
+        self.assertEqual(self.invoke(windows, ["First", "Different"], report), [16000, 16000])
+        self.assertEqual(cues(self.out.read_text()), [(0, 1000, "First"),
+                         (1000, 2000, "Different"), (2000, 3000, "First")])
+        data = json.loads(report.read_text())
+        self.assertEqual(data["recognized_duration_ms"], 3000)
+        self.assertEqual(data["windows"][2]["attempts"], 0)
+        self.assertTrue(data["windows"][2]["reused"])
+        self.assertEqual(self.invoke([(0, 1000)], ["New job"]), [16000])
+
+    def test_repeated_music_and_retries_are_not_cached(self):
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((1, 2, 16000, 0, "NONE", ""))
+            w.writeframes(bytes(96000))
+        windows = [(0, 1000), (1000, 2000), (2000, 3000)]
+        calls = self.invoke(windows, ["[Music]", "[Music]", "", "Recovered", "Again"])
+        self.assertEqual(calls, [16000] * 5)
+        self.assertEqual(cues(self.out.read_text()), [(1000, 2000, "Recovered"),
+                                                      (2000, 3000, "Again")])
 
     def test_retry_cannot_reuse_previous_window_text(self):
         with wave.open(str(self.wav), "wb") as w:
