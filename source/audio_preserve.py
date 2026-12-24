@@ -76,7 +76,12 @@ def build_background(original, destination, windows, separated=None, fade_ms=35,
                             # Only crossfade where unmasked audio borders the window.
                             distance = min(pos + i - a if a else fade,
                                            b - 1 - pos - i if b < frames else fade)
-                            weight = min(1.0, distance / fade) if fade else 1.0
+                            # Complementary smoothstep gains have zero slope at
+                            # both ends and sum to one for correlated material.
+                            weight = 1.0
+                            if distance < fade:
+                                t = distance / fade
+                                weight = t * t * (3 - 2 * t)
                             for ch in range(channels):
                                 j = i * channels + ch
                                 raw[j] = round(raw[j] * (1 - weight) + bg[j] * gain * weight)

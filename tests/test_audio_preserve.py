@@ -91,6 +91,32 @@ class PreservationTests(unittest.TestCase):
         self.assertEqual(data[135:3965], [(150, -200)] * 3830)
         self.assertEqual(data[6035:9865], [(150, -200)] * 3830)
 
+    def test_smooth_stereo_edges_across_block_boundary(self):
+        # A constant difference isolates the envelope from waveform changes.
+        self.write(self.original, 30000, -30000)
+        self.write(self.other, 0, 0)
+        build_background(self.original, self.out, [(100, 9900)], self.other, 35)
+        data = self.read(self.out)
+        edge = data[100:136]
+        self.assertEqual(edge, data[9864:9900][::-1])
+        self.assertEqual(edge[0], (30000, -30000))
+        self.assertEqual(edge[-1], (0, 0))
+        self.assertTrue(all(left == -right for left, right in edge))
+        steps = [a[0] - b[0] for a, b in zip(edge, edge[1:])]
+        self.assertGreaterEqual(min(steps), 0)
+        self.assertLess(max(steps[0], steps[-1]), 80)  # linear ramp: 857
+        self.assertEqual(data[8191:8193], [(0, 0)] * 2)
+
+    def test_identical_background_keeps_transients_and_tiny_gaps(self):
+        with wave.open(str(self.original), "wb") as stream:
+            stream.setparams((2, 2, 48000, 0, "NONE", ""))
+            stream.writeframes(struct.pack("<hhhhhh", -32768, 32767, 1, -1, 0, 0) * 8000)
+        build_background(self.original, self.out, [(0, 180), (181, 190), (190, 500)],
+                         self.original)
+        self.assertEqual(self.read(self.out), self.read(self.original))
+        build_background(self.original, self.out, [(0, 180), (181, 190), (190, 500)])
+        self.assertEqual(self.read(self.out)[8640:8688], self.read(self.original)[8640:8688])
+
     def test_invalid_gain(self):
         for gain in (1, -61, float("nan"), float("inf")):
             with self.assertRaises(ValueError):

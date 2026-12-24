@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 24. – Simább átmenet a beszédablakok határán
+
+A #223 beolvasztása után az eredeti és a leválasztott háttér közötti lineáris átmenetet köbös görbére cseréltük. A 35 ms-os alapidő és a háttér csillapítása változatlan. Az átmenet két végén kisebb, középen nagyobb a meredekség. Az azonos jelek egységnyi összsúllyal keverednek a külön csillapítás előtt.
+
+100 célzott teszt sikerült. Az 1 kHz-es, 30 000 egységnyi állandó szintkülönbségű próbán az első lépés 857 helyett 72 PCM-egység. A 48 kHz-es sztereó próbában az 1 ms-os szünet mind a 48 mintapárja változatlan maradt. Ez a korlátozó és az AAC-kódolás előtti eredmény. A valódi gitárlecsengés és a maradék angol beszéd hallás utáni összevetése nyitott.
+
 ## 2026. december 24. – Ismétlődő beszédrészletek felismerése
 
 A #222 után a rövid, változatlanul ismételt hangrészleteknél elhagyható a Whisper újraindítása. Egy feldolgozáson belül legfeljebb 32, elsőre sikeresen felismert, legfeljebb 12 másodperces részletet tartunk memóriában. Csak azonos PCM esetén használjuk fel a szöveget, az időzítés mindig az új ablaké. A zenei és bizonytalan jelzések újrapróbálása változatlan. A naplóban a felhasznált korábbi szöveget a reused=true és attempts=0 értékek jelzik.
