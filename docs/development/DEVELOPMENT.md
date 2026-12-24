@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 24. – Hangszedőválasztás és hangerő a magyar szinkronban
+
+A #224 után a gitáros oktatóvideók rövid utasításait vizsgáltuk. A zenei szövegkörnyezetben használt műszaki szótár külön kezeli a nyaki, középső és hídi hangszedő kiválasztását, a hangerőt és az erősítést. Az egyszerű utasításoknál a possible_wrong_pickup_position figyelmeztetés jelzi, ha másik hangszedő szerepel a magyar feliratban. A kézi fordítás elsőbbsége megmarad.
+
+117 célzott helyi teszt sikerült. Az új próbák a három hangszedő mind a kilenc forrás–cél párosítását, két angol szórendet, a tagadást, a kérdéseket, a számszerű utasításokat és a kézi felülbírálást is ellenőrzik. A szabályok szöveges ellenőrzése nem méri a narráció természetességét vagy az időablakba illeszkedést.
+
 ## 2026. december 24. – Simább átmenet a beszédablakok határán
 
 A #223 beolvasztása után az eredeti és a leválasztott háttér közötti lineáris átmenetet köbös görbére cseréltük. A 35 ms-os alapidő és a háttér csillapítása változatlan. Az átmenet két végén kisebb, középen nagyobb a meredekség. Az azonos jelek egységnyi összsúllyal keverednek a külön csillapítás előtt.

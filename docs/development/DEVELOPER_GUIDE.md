@@ -363,6 +363,13 @@ There is no automatic speaker recognition.
   toward coverage. In transcription-audit.json a hit has reused=true and
   attempts=0. Long windows, music-only labels and retries are not cached.
   Re-encoding, gain changes or shifted boundaries can prevent a match.
+- With the technical glossary and music context, standalone commands such as
+  "Switch to the bridge pickup" and "Turn the gain down" use Hungarian templates.
+  Explicit neck, middle and bridge pickup references establish music context.
+  Questions, negated commands, extra instructions and dB amounts do not match
+  these templates. Manual phrase overrides take precedence. Review reports flag
+  possible_wrong_pickup_position for conflicting explicit positions in simple
+  commands, including manually edited subtitles. This is advisory only.
 - Translation uses `--group-cues --technical-glossary`. Touching unfinished
   fragments can share a window. Some music rules consult the adjacent cue
   on either side across gaps up to three seconds without merging timestamps.

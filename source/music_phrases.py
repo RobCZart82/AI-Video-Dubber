@@ -4,9 +4,10 @@ import re
 
 from .sentence_context import marked, neighbours
 
+PICKUP_POSITIONS = {"neck": "nyaki", "middle": "középső", "bridge": "hídi"}
 _MUSIC = re.compile(
     r"\b(?:guitars?|piano|pianist|chords?|melody|tunes?|bassline|strumming|"
-    r"fingerpicking|banjo|violin|ukulele|harmonica|keyboards)\b", re.I)
+    r"(?:neck|bridge|middle) pickup|fingerpicking|banjo|violin|ukulele|harmonica|keyboards)\b", re.I)
 _MARKER = ("-", "–", "—", "[", "(", "♪", "♫")
 
 
@@ -22,6 +23,20 @@ def music_phrase(unit, music):
     if not music or unit.startswith(_MARKER):
         return None
     text = " ".join(unit.lower().replace("’", "'").split()).rstrip(".")
+    # Match the entire command so amounts, negation and extra steps survive.
+    command = text.removesuffix("!")
+    pickup = re.fullmatch(r"(switch to|select|use) the (neck|middle|bridge) pickup", command)
+    if pickup:
+        position = PICKUP_POSITIONS[pickup[2]]
+        if pickup[1] == "switch to":
+            return f"Válts a {position} hangszedőre!"
+        verb = "Válaszd" if pickup[1] == "select" else "Használd"
+        return f"{verb} a {position} hangszedőt!"
+    level = re.fullmatch(r"turn (?:(up|down) the (volume|gain)|the (volume|gain) (up|down))", command)
+    if level:
+        direction = "fel" if (level[1] or level[4]) == "up" else "le"
+        control = "a hangerőt" if (level[2] or level[3]) == "volume" else "az erősítést"
+        return f"Tekerd {direction} {control}!"
     match = re.fullmatch(
         r"((?:a |like a )?)(?:barrel[ -]?house|blues) (?:piano player|pianist)( or something)?",
         text)

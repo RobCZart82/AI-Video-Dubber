@@ -122,6 +122,7 @@ def reversed_audio_level(english, hungarian):
 
 def language_warnings(source, target):
     """Advisory EN/HU heuristics. Never rewrite an ambiguous retained word."""
+    from .music_phrases import PICKUP_POSITIONS
     from .technical_glossary import fender_brand, guitar_context, squier_brand
     guitar = guitar_context(source)
     for start, end, left, right in overlap_groups(source, target):
@@ -139,6 +140,15 @@ def language_warnings(source, target):
         if len(left.split()) >= 20 and len(right.split()) * 2 < len(left.split()):
             flags.append("possible_omission")
         source_negative, target_negative = negation_markers(left, right)
+        pickup = re.fullmatch(r"(?:switch to|select|use) the (neck|middle|bridge) pickup[.!]?",
+                              left.strip(), re.I)
+        translated = re.fullmatch(
+            r"(?:válts|válaszd|használd) (?:a )?(nyaki|középső|hídi) hangszedő(?:re|t)[.!]?",
+            right.strip(), re.I)
+        if pickup and translated:
+            expected = PICKUP_POSITIONS[pickup[1].lower()]
+            if translated[1].lower() != expected:
+                flags.append("possible_wrong_pickup_position")
         # Restrict this hint to single, unambiguous commands.
         command = re.fullmatch(r"(?:please\s+)?(?:turn|switch)\s+(?:it\s+)?(on|off)[.!]?", left.strip(), re.I)
         action = re.fullmatch(r"(?:kapcsold?\s+(be|ki)|(be|ki)kapcsol)(?:\s+azt)?[.!]?", right.strip(), re.I)
