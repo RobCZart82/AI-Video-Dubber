@@ -349,6 +349,13 @@ the option and default to the first audio track. Other audio tracks and
 subtitles are omitted from export.
 There is no automatic speaker recognition.
 
+- Within one transcription job, the last 32 distinct successful short clips
+  (up to 12 seconds, at most 12,288,000 bytes of cached PCM) are kept in
+  memory in least-recently-used order. Only byte-identical decoded audio
+  reuses first-pass text. Each repeat gets its own timestamps and counts
+  toward coverage. In transcription-audit.json a hit has reused=true and
+  attempts=0. Long windows, music-only labels and retries are not cached.
+  Re-encoding, gain changes or shifted boundaries can prevent a match.
 - Translation uses `--group-cues --technical-glossary`. Touching unfinished
   fragments can share a window. Some music rules consult the adjacent cue
   on either side across gaps up to three seconds without merging timestamps.

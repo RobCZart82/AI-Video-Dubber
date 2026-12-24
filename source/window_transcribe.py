@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Experimental transcription constrained to detected speech windows."""
+from collections import OrderedDict
 import re
 import json
 import subprocess
@@ -51,20 +52,27 @@ def transcribe_windows(wav, model, vad_model, destination, tmp, audit_report=Non
     result = []
     accepted = 0
     window_report = []
+    # Exact short-window PCM only. At most 32 * 12 s * 16 kHz * 2 bytes.
+    recent = OrderedDict()
     with wave.open(str(wav), "rb") as source:
         for i, (start, end) in enumerate(windows, 1):
             clip = tmp / "speech-window.wav"
             prefix = tmp / "speech-window"
             timed = end - start > 12000
             options = ["-osrt", "-ml", "180", "-sow"] if timed else ["-nt", "-otxt"]
-            with wave.open(str(clip), "wb") as audio:
-                audio.setparams(source.getparams())
-                source.setpos(start * 16)
-                audio.writeframes(read_pcm16(source, (end - start) * 16))
-            parts = []
+            source.setpos(start * 16)
+            pcm = read_pcm16(source, (end - start) * 16)
+            cached = None if timed else recent.get(pcm)
+            if cached is None:
+                with wave.open(str(clip), "wb") as audio:
+                    audio.setparams(source.getparams())
+                    audio.writeframes(pcm)
+            else:
+                recent.move_to_end(pcm)
+            parts = [] if cached is None else [(0, end - start, cached)]
             music = False
             attempts = 0
-            for attempt in range(2):
+            for attempt in range(2 if cached is None else 0):
                 attempts += 1
                 retry_as_unit = attempt > 0 or not timed
                 command_options = (["-nt", "-otxt"] if retry_as_unit else options)
@@ -125,6 +133,13 @@ def transcribe_windows(wav, model, vad_model, destination, tmp, audit_report=Non
                 missing = [{"start_ms": start, "end_ms": end, "status": status}]
             row = {"index": i, "start_ms": start, "end_ms": end,
                    "status": status, "attempts": attempts, "missing": missing}
+            if cached is not None:
+                row["reused"] = True
+            elif not timed and status == "recognized" and attempts == 1:
+                recent[pcm] = result[-1][2]
+                if len(recent) > 32:
+                    recent.popitem(last=False)
+            del pcm
             for message in missed_messages(row):
                 print(message, flush=True)
             window_report.append(row)
