@@ -1786,3 +1786,9 @@ A #218 mindkét főági futása sikerült. A három Imre-próbamondat mentett r�
 Ha az eredeti felolvasás már az engedélyezett tempóval is túl hosszú, a védett szünetes, adaptív magyar rövidítés egybeírt betűnevekkel is próbálkozik. A próba az USB-C esetén „úesbécé”. Csak rövidebb, nem néma változatot fogadunk el. A felirat és az 1,25-szörös felső határ változatlan. Az új változat ugyanazon ablakokból 24-et fedett le (86,25 s, 80,42%). A mérés valós FFmpeg tempóillesztést használt, a szintézist ablakonként nem ismételtük.
 
 92 célzott teszt sikerült. A regresszió a határon és fölötte is vizsgálja a próbálkozások számát és a szünetet. Az eredmény nem általánosítható teljes videókra. A betűk érthetősége és természetessége független meghallgatást igényel.
+
+## 2026. december 24. – A kihagyott időszakok gyorsabb feldolgozása
+
+A 0.1.10-dev mentett változatában minden feliratnál újraindult a kihagyott időszakok keresése. A rendezett időablakokat most egyetlen előrehaladó mutató követi. Az átfedő, fordított vagy üres időablakoknál a program írás előtt leáll. Részleges fedésnél továbbra is megmarad a feliratsor a maszkban.
+
+74 célzott teszt sikerült. Linuxon, Python 3.12.16 alatt 6000 felirat és 2000 kihagyás mellett öt futás mediánja 476 ms-ról 35 ms-ra csökkent. A két SRT SHA-256 értéke egyezett. A mérés csak a maszk előállítására vonatkozik. A #221 beolvasztása után a 91f284b változattal 75 célzott teszt sikerült, a folytatás tesztjével együtt. Az ismételt mérés 51 ms volt, változatlan kimenettel.
