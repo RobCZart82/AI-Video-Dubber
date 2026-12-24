@@ -167,6 +167,13 @@ python -m source.dub export input.mp4 hu.wav bilingual.mp4 --speech-mask speech.
 The optional CLI gain is limited to -60 through 0 dB (default 0, unchanged).
 It attenuates only the separated background inside speech windows, with the
 existing crossfades. The original PCM outside the mask remains unchanged.
+
+Inside each fade, the replacement weight follows cubic smoothstep
+`t²(3 − 2t)` and the original weight is its complement. This reduces the
+gain step at either end while increasing the slope near the midpoint.
+The default 35 ms duration and bed gain are unchanged. Test speech onset
+and guitar decay by ear, especially when the separated bed contains residual
+speech. PCM comparisons apply before limiting and AAC encoding.
 Both a mask and a separated bed are required for nonzero gain. This is not
 selective speech removal: music/effects underneath speech also become quieter.
 Compare listening results before choosing a setting. The desktop export exposes the same setting as Background level during speech; it is enabled when both inputs are supplied and resets to 0 if either is cleared.
