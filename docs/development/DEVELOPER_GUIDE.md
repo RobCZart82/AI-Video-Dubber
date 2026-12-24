@@ -907,3 +907,7 @@ Full jobs check each intermediate against the classic RIFF limit before processi
 The export check requires one non-cover picture, the expected language pair and audio default flags [0, 1]. Verify stream hashes separately for release acceptance. Run python -m unittest -v and python -m source.manual_pdf --check after a fresh checkout. The PDF inputs use LF on both Windows and Unix.
 
 Manual phrase keys now retain question marks and colons before numbers. Review existing --phrases dictionaries for entries that relied on ignoring those characters. The possible_reversed_switch advisory only checks short, isolated on/off commands. Review warnings by ear before publication.
+
+## Fallback mask regression check
+
+Run `python -m unittest tests.test_fallback_mask`. Ordered, non-overlapping fallback windows are scanned in O(cues + windows) time after parsing. Only fully contained cues leave the mask. Verify both the renumbered SRT and the original-audio events against the exhaustive reference. For a timing comparison use 6000 cues spaced 500 ms apart, each 400 ms long, retaining the original audio for every third cue starting at zero. Compare median time over five runs and verify identical output bytes.

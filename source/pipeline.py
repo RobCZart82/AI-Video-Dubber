@@ -25,9 +25,19 @@ def fallback_mask(target, missed, mask, progress):
     """Leave original audio untouched for whole turns that could not fit."""
     from .dub import cues
     from .speech_mask import stamp
+    # Both timelines are ordered. Never advance past a window that may
+    # cover several consecutive cues.
+    previous_end = 0
+    for start, end in missed:
+        if start < previous_end or end <= start:
+            raise ValueError("Expected ordered, non-overlapping fallback intervals")
+        previous_end = end
     kept = []
+    cursor = 0
     for a, b, text in cues(target.read_text(encoding="utf-8-sig")):
-        if not any(start <= a and b <= end for start, end in missed):
+        while cursor < len(missed) and missed[cursor][1] <= a:
+            cursor += 1
+        if cursor == len(missed) or missed[cursor][0] > a or missed[cursor][1] < b:
             kept.append(f"{len(kept)+1}\n{stamp(a)} --> {stamp(b)}\n{text}\n")
     mask.write_text("\n".join(kept), encoding="utf-8")
     for start, end in missed:
