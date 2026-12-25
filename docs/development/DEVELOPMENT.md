@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 25. – Rövid narrációk időzítési túlfutása
+
+A #225 után a védett szünetekkel futó adaptív narráció egy újabb próbát kap, ha az első tempószűrés a beállított korlát alatt is túl hosszú hangot ad. A második próbához az eredeti, gyorsítás előtti mintákat használjuk. A korlát és a szünetek változatlanok. Néma vagy hosszú eredménynél a meglévő tartalék megoldások következnek.
+
+97 célzott teszt sikerült. Helyi FFmpeg-próba 48 kHz-es, 220 Hz-es szinuszjellel, szimulált Piper-kimenettel: a 6912 mintás jel 1,236× tempónál 5819 mintát adott az 5760 mintás ablakra, 1,25× mellett 5601 mintával elfért. A regressziós teszt a pontos határt, egyetlen minta túllépését, a néma eredményt és a következő mondat kezdését is ellenőrzi. Valós magyar beszéden a megmentett mondatok arányát és érthetőségét még mérni kell.
+
 ## 2026. december 24. – Hangszedőválasztás és hangerő a magyar szinkronban
 
 A #224 után a gitáros oktatóvideók rövid utasításait vizsgáltuk. A zenei szövegkörnyezetben használt műszaki szótár külön kezeli a nyaki, középső és hídi hangszedő kiválasztását, a hangerőt és az erősítést. Az egyszerű utasításoknál a possible_wrong_pickup_position figyelmeztetés jelzi, ha másik hangszedő szerepel a magyar feliratban. A kézi fordítás elsőbbsége megmarad.

@@ -455,6 +455,12 @@ requested filter factor and `shortened` for wording changes. Durations use
 
 For fresh and restored single-voice narration, `narration_fallback_details` in `translation-review.json`
 lists the original audio intervals and required and maximum tempo ratios.
+In adaptive narration with protected gaps, if the primary tempo filter returns
+non-silent audio longer than the cue and its speed was below the configured
+cap, retry once at the cap from the same unaccelerated samples. Accept only
+non-silent audio that fits. This does not move timestamps, trim audio or
+raise the cap. A separately reviewed alternative keeps its own timing path.
+
 `tempo_limit` means the required ratio exceeded the cap. `still_too_long`
 means the processed audio still exceeded its window after acceleration.
 
