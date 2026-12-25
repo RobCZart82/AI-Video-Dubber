@@ -102,6 +102,36 @@ class TempoTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Shorten"):
             self.synth(55000, 48001, 1.25)
 
+    def test_adaptive_filter_overrun_retries_original_pcm_once(self):
+        self.srt.write_text("1\n00:00:00,000 --> 00:00:00,120\nOne\n\n"
+                            "2\n00:00:00,200 --> 00:00:00,300\nTwo\n")
+        original = b"\x01\x00" * 6912
+        overrun = b"\x02\x00" * 5819
+        second = b"\x04\x00" * 4800
+        for frames, value in [(5601, 3), (5760, 3), (5761, 3), (5500, 0)]:
+            with self.subTest(frames=frames, value=value):
+                retry = bytes([value, 0]) * frames
+                report = self.root / f"report-{frames}.json"
+                with patch("source.dub.sp.run"), patch("source.dub.sp.check_output",
+                        side_effect=[original, second]), patch("source.dub.change_tempo",
+                        side_effect=[overrun, retry]) as fit:
+                    narrate(self.srt, self.root / "model", self.voice, self.root,
+                            max_tempo=1.25, protect_gaps=True, fallback_report=report,
+                            explain_fallbacks=True)
+                self.assertEqual(fit.call_count, 2)
+                fit.assert_called_with(original, 1.25)
+                data = json.loads(report.read_text())
+                fits = frames <= 5760 and value != 0
+                self.assertEqual(data["intervals"], [] if fits else [[0, 120]])
+                if fits:
+                    self.assertEqual(data["adjustments"][0]["tempo"], 1.25)
+                    self.assertEqual(data["adjustments"][0]["output_frames_48k"], frames)
+                else:
+                    self.assertEqual(data["details"][0]["reason"], "still_too_long")
+                with wave.open(str(self.voice)) as audio:
+                    expected = retry if fits else b""
+                    self.assertEqual(audio.readframes(14400), expected.ljust(19200, b"\0") + second)
+
     def test_no_acceleration_if_fits(self):
         ff = self.synth(47000, cap=1.25)
         self.assertEqual(ff.call_count, 1)

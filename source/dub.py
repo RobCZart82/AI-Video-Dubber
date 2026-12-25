@@ -306,7 +306,15 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                                      f"(required tempo {ratio:.2f}x exceeds {max_tempo:.2f}x)")
                 tempo = min(max_tempo, ratio * 1.03)
                 if ratio <= max_tempo:
-                    data = change_tempo(data, tempo)
+                    rendered = change_tempo(data, tempo)
+                    # atempo can overshoot on short clips. Retry from the
+                    # untouched PCM once, without borrowing time or trimming.
+                    if (adaptive and protect_gaps and tempo < max_tempo
+                            and len(rendered) > limit and any(rendered)):
+                        retry = change_tempo(data, max_tempo)
+                        if len(retry) <= limit and any(retry):
+                            rendered, tempo = retry, max_tempo
+                    data = rendered
                 if not any(data):
                     raise ValueError(f"Silent cue {i + 1}")
                 # Try only explicitly reviewed, time-matched text after the normal
