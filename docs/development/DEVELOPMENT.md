@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 27. – Kézzel jóváhagyott rövid narráció időzítése
+
+A #226 után a parancssori --reviewed-short mód is ugyanazt a tempóillesztést használja. Ha a szűrő a korlát alatti gyorsításnál túlfut, egyszer újrapróbáljuk a rövid változat eredeti mintáiból, újabb beszédgenerálás nélkül. Néma vagy hosszú eredménynél megmarad az eredeti hangsáv az adott időszakban. Az egyszerű mód továbbra sem olvas be külön rövidített feliratot.
+
+98 célzott teszt sikerült. Valódi FFmpeg és szimulált Piper mellett a 9000 mintás elsődleges hang helyett a 6912 mintás alternatíva 1,236× gyorsítással 5819, majd 1,25× mellett 5601 mintát adott az 5760 mintás ablakban. A jelentés a sikeres tempót és az alternatíva eredeti hosszát rögzítette. Valódi beszéddel az érthetőséget külön kell vizsgálni.
+
 ## 2026. december 25. – Rövid narrációk időzítési túlfutása
 
 A #225 után a védett szünetekkel futó adaptív narráció egy újabb próbát kap, ha az első tempószűrés a beállított korlát alatt is túl hosszú hangot ad. A második próbához az eredeti, gyorsítás előtti mintákat használjuk. A korlát és a szünetek változatlanok. Néma vagy hosszú eredménynél a meglévő tartalék megoldások következnek.

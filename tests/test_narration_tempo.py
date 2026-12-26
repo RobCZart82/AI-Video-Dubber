@@ -366,6 +366,38 @@ class ReviewedAlternativeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "match an original cue"):
                 narrate(text, root / "model", root / "bad.wav", root, **options)
 
+    def test_reviewed_filter_overrun_uses_unmodified_alternative(self):
+        for frames, value in [(5760, 3), (5761, 3), (5601, 0)]:
+            with self.subTest(frames=frames, value=value), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                text, short = root / "text.srt", root / "short.srt"
+                text.write_text("1\n00:00:00,000 --> 00:00:00,120\nLong\n\n"
+                                "2\n00:00:00,200 --> 00:00:00,300\nNext\n")
+                short.write_text("1\n00:00:00,000 --> 00:00:00,120\nShort\n")
+                alternative = bytes([1, 0]) * 6912
+                retry = bytes([value, 0]) * frames
+                following = bytes([4, 0]) * 4800
+                with patch("source.dub.sp.run"), patch("source.dub.sp.check_output",
+                        side_effect=[bytes([5, 0]) * 9000, alternative, following]), patch(
+                        "source.dub.change_tempo", side_effect=[bytes([2, 0]) * 5819, retry]) as fit:
+                    narrate(text, root / "model", root / "out.wav", root, reviewed_short=short,
+                            fallback_report=root / "report", max_tempo=1.25,
+                            protect_gaps=True, explain_fallbacks=True)
+                self.assertEqual(fit.call_count, 2)
+                fit.assert_called_with(alternative, 1.25)
+                data = json.loads((root / "report").read_text())
+                fits = frames <= 5760 and value != 0
+                self.assertEqual(data["intervals"], [] if fits else [[0, 120]])
+                if fits:
+                    change = data["adjustments"][0]
+                    self.assertEqual(change["reviewed_alternative_frames_48k"], 6912)
+                    self.assertEqual(change["tempo"], 1.25)
+                else:
+                    self.assertEqual(data["adjustments"], [])
+                with wave.open(str(root / "out.wav")) as audio:
+                    expected = retry if fits else b""
+                    self.assertEqual(audio.readframes(14400), expected.ljust(19200, b"\0") + following)
+
     def test_silent_or_long_alternative_does_not_replace_original(self):
         for frames, value in [(47000, 0), (65000, 1)]:
             with self.subTest(frames=frames), tempfile.TemporaryDirectory() as tmp:
