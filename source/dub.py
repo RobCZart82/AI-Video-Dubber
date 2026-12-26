@@ -152,6 +152,20 @@ def change_tempo(data, tempo):
     ], input=data)
 
 
+def _fit_tempo(data, limit, cap, *, retry_allowed):
+    """Fit eligible PCM without chaining filters or extending the cue."""
+    if len(data) <= limit:
+        return data, 1.0
+    tempo = min(cap, len(data) / limit * 1.03)
+    rendered = change_tempo(data, tempo)
+    # atempo can overshoot on short clips. Retry once from untouched PCM.
+    if retry_allowed and tempo < cap and len(rendered) > limit and any(rendered):
+        retry = change_tempo(data, cap)
+        if len(retry) <= limit and any(retry):
+            return retry, cap
+    return rendered, tempo
+
+
 def trim_quiet_tail(data, limit, cap):
     """Experimental 48 kHz mono PCM retry. Keep 120 ms after the last active sample."""
     import struct
@@ -304,17 +318,8 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 if ratio > max_tempo and not adaptive:
                     raise ValueError(f"Shorten cue {i + 1} or extend its time window "
                                      f"(required tempo {ratio:.2f}x exceeds {max_tempo:.2f}x)")
-                tempo = min(max_tempo, ratio * 1.03)
                 if ratio <= max_tempo:
-                    rendered = change_tempo(data, tempo)
-                    # atempo can overshoot on short clips. Retry from the
-                    # untouched PCM once, without borrowing time or trimming.
-                    if (adaptive and protect_gaps and tempo < max_tempo
-                            and len(rendered) > limit and any(rendered)):
-                        retry = change_tempo(data, max_tempo)
-                        if len(retry) <= limit and any(retry):
-                            rendered, tempo = retry, max_tempo
-                    data = rendered
+                    data, tempo = _fit_tempo(data, limit, max_tempo, retry_allowed=adaptive and protect_gaps)
                 if not any(data):
                     raise ValueError(f"Silent cue {i + 1}")
                 # Try only explicitly reviewed, time-matched text after the normal
@@ -325,9 +330,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                     retry_ratio = len(retry) / limit
                     if any(retry) and retry_ratio <= max_tempo:
                         retry_frames = len(retry) // 2
-                        retry_tempo = min(max_tempo, retry_ratio * 1.03) if retry_ratio > 1 else 1.0
-                        if retry_tempo > 1:
-                            retry = change_tempo(retry, retry_tempo)
+                        retry, retry_tempo = _fit_tempo(retry, limit, max_tempo, retry_allowed=True)
                         if len(retry) <= limit and any(retry):
                             reviewed_frames = retry_frames
                             data, tempo = retry, retry_tempo

@@ -459,7 +459,7 @@ In adaptive narration with protected gaps, if the primary tempo filter returns
 non-silent audio longer than the cue and its speed was below the configured
 cap, retry once at the cap from the same unaccelerated samples. Accept only
 non-silent audio that fits. This does not move timestamps, trim audio or
-raise the cap. A separately reviewed alternative keeps its own timing path.
+raise the cap. The same filter retry applies to eligible reviewed alternatives.
 
 `tempo_limit` means the required ratio exceeded the cap. `still_too_long`
 means the processed audio still exceeded its window after acceleration.
@@ -917,7 +917,9 @@ python -m source.dub speak target-hu.srt imre.onnx voice.wav \
 ```
 
 The standard rendering runs first. An overlong cue gets one alternative
-attempt within the same boundaries and tempo cap. A silent or still overlong
+synthesis within the same boundaries and tempo cap. If the first tempo
+filter overruns below the cap, the unaccelerated alternative audio gets
+one more filter pass at the cap. This does not run Piper again. A silent or still overlong
 alternative leaves the interval in the fallback list. A successful adjustment
 records `reviewed_alternative_frames_48k` before tempo processing. Keep the
 alternative SRT with the report. Do not combine with gap extension or quiet
