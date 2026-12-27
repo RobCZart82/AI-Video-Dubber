@@ -187,7 +187,10 @@ def trim_quiet_tail(data, limit, cap):
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
             compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None, protect_gaps=False,
             explain_fallbacks=False, retry_quiet_tail=False, gap_audio=None, gap_labels=None,
-            reviewed_short=None):
+            reviewed_short=None, include_script=False):
+    script = []
+    if include_script and not (explain_fallbacks and fallback_report):
+        raise ValueError("Script requires a detailed fallback report")
     adaptive = fallback_report is not None
     if adaptive and (protected_srt is not None or speaker_manifest is not None):
         raise ValueError("Adaptive timing requires single voice without protected regions")
@@ -258,6 +261,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
             (start, end, words), path = pending.popleft()
             i = by_start[start]
             spoken = narration_text(words)
+            selected = spoken
             data = synthesize(spoken, path)
             if not any(data):
                 raise ValueError(f"Silent cue {i + 1}")
@@ -294,6 +298,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 if candidate != spoken and len(data) > limit:
                     alternate = synthesize(candidate, path)
                     if any(alternate) and len(alternate) < len(data):
+                        selected = candidate
                         data = alternate
                         shortened = True
                         print(f"Cue {i + 1}: used shorter Hungarian phrasing", flush=True)
@@ -332,6 +337,7 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                         retry_frames = len(retry) // 2
                         retry, retry_tempo = _fit_tempo(retry, limit, max_tempo, retry_allowed=True)
                         if len(retry) <= limit and any(retry):
+                            selected = alternative
                             reviewed_frames = retry_frames
                             data, tempo = retry, retry_tempo
                             shortened = True
@@ -369,6 +375,14 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
                 out.writeframesraw(bytes(count * 2))
                 gap -= count
             out.writeframesraw(data)
+            if include_script:
+                script.append({
+                    "start_ms": original_start, "end_ms": end, "spoken": selected,
+                    "choice": ("reviewed" if reviewed_frames is not None else
+                               "compact" if shortened else "full"),
+                    "full_frames_48k": full_frames, "output_frames_48k": len(data) // 2,
+                    "output_start_ms": start, "tempo": applied_tempo,
+                })
             if explain_fallbacks and (shortened or applied_tempo > 1 or removed or (capacity and (early or extra))):
                 adjustments.append({
                     "start_ms": original_start, "end_ms": end,
@@ -388,6 +402,8 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
     if adaptive:
         with fallback_report.open("x", encoding="utf-8") as report:
             summary = {"intervals": missed, "details": details, "adjustments": adjustments}
+            if include_script:
+                summary["script"] = script
             if not written:
                 summary["status"] = "no_narration_fits"
             json.dump(summary if explain_fallbacks else missed, report)
@@ -564,6 +580,7 @@ def main():
         if name == "speak":
             p.add_argument("--fallback-report", type=Path,
                            help="Allow bounded timing shifts and list intervals requiring original audio")
+            p.add_argument("--include-script", action="store_true")
             p.add_argument("--explain-fallbacks", action="store_true",
                            help="Include reasons and tempo ratios in the fallback report object")
             p.add_argument("--reuse-voice", action="store_true",
@@ -650,7 +667,7 @@ def main():
                     ff("-i", model_output, "-af", f"aresample={rate},apad=whole_len={frames},atrim=end_sample={frames}",
                        "-c:a", "pcm_s16le", out)
             elif a.action == "speak":
-                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks, retry_quiet_tail=a.retry_quiet_tail, gap_audio=a.gap_audio, gap_labels=a.gap_labels, reviewed_short=a.reviewed_short)
+                narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks, retry_quiet_tail=a.retry_quiet_tail, gap_audio=a.gap_audio, gap_labels=a.gap_labels, reviewed_short=a.reviewed_short, include_script=a.include_script)
             else:
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
                     track = audio_track(probe(a.video), a.audio_stream_index)

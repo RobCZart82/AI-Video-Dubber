@@ -563,6 +563,23 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("Example", messages[1])
         self.assertIn('"12": 1', messages[2])
 
+    def test_opt_in_script_pipeline(self):
+        source, target = self.reviewed_pair()
+        path = self.root / "script.json"
+
+        def run(cmd, **kwargs):
+            if cmd[3] == "speak":
+                self.assertIn("--include-script", cmd)
+                report = Path(cmd[cmd.index("--fallback-report") + 1])
+                report.write_text(json.dumps({
+                    "intervals": [], "details": [], "adjustments": [],
+                    "script": [{"start_ms": 100, "end_ms": 1000, "choice": "full", "spoken": "Szia"}],
+                }), encoding="utf-8")
+
+        run_pipeline(self.video, self.assets, self.mrx, self.output, reviewed_source=source,
+                     reviewed_target=target, narration_report=path, run=run, progress=lambda _: None)
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8"))[0]["source"], "Hello")
+
     def test_short_subtitle_validation_and_resume(self):
         source, target = self.reviewed_pair()
         short = self.root / "short.srt"
@@ -873,3 +890,42 @@ class PipelineTests(unittest.TestCase):
                 return subprocess.check_output(["ffmpeg", "-nostdin", "-v", "error", "-i",
                     str(path), "-map", track, "-c", "copy", "-f", "hash", "-"])
             self.assertEqual(digest(self.video), digest(self.output))
+
+
+class NarrationAuditTests(unittest.TestCase):
+    def test_short_checks(self):
+        from source.pipeline import check_short
+        stamp = "1\n00:00:00,000 --> 00:00:01,000\n"
+        for text, expected in [("2 dB.", "numeric"), ("12 Hz.", "numeric"),
+                               ("Nem kell 12 dB.", "language")]:
+            messages = []
+            check_short(stamp + "Set it to 12 dB.", stamp + "Legyen 12 dB.",
+                        stamp + text, messages.append)
+            self.assertTrue(any(expected in m and "reviewed_short" in m for m in messages), messages)
+
+    def test_reversed_instructions(self):
+        from source.translation_review import language_warnings
+        for en, wrong, correct, flag in [
+            ("You must not unplug it.", "Nem tilos kihúzni.", "Nem szabad kihúzni.", "check_obligation"),
+            ("Turn up the volume.", "Halkítsd le a hangerőt.", "Hangosítsd fel a hangerőt.",
+             "possible_reversed_audio_level"),
+            ("Reduce the gain.", "Hangosítsd az erősítést.", "Csökkentsd az erősítést.",
+             "possible_reversed_audio_level"),
+        ]:
+            for hu in (wrong, correct):
+                warnings = language_warnings([(0, 1000, en)], [(0, 1000, hu)])
+                self.assertEqual(any(flag in w["flags"] for w in warnings), hu == wrong, hu)
+
+    def test_script_file(self):
+        from source.pipeline import save_script
+        srt = "1\n00:00:00,000 --> 00:00:01,000\n"
+        report = {"script": [{"start_ms": 0, "end_ms": 1000, "spoken": "Jó.", "choice": "reviewed"}],
+                  "details": [{"start_ms": 1000, "end_ms": 2000, "reason": "tempo_limit"}]}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "review.json"
+            save_script(path, report, srt + "Okay", srt + "Rendben")
+            first, second = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual((first["source"], first["translation"], first["spoken"]), ("Okay", "Rendben", "Jó."))
+            self.assertIsNone(second["spoken"])
+            with self.assertRaises(FileExistsError):
+                save_script(path, report, srt + "Okay", srt + "Rendben")

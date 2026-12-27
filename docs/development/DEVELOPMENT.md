@@ -2,6 +2,15 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 27. – AVD-015–018 · Narráció lektorálása (PR #229)
+
+- AVD-015. Az időben illeszkedő rövidítéseket a teljes magyar szövegbe helyettesítve ellenőrizzük. A reviewed_short jelölés a választható változatra figyelmeztet, nem írja át a lektor munkáját. A 12 dB helyett 2 dB vagy 12 Hz próbája jelzést adott.
+- AVD-016. A „must not” és „nem tilos” páros külön figyelmeztetést kap. Az összetett mondatok továbbra is kézi ellenőrzést igényelnek.
+- AVD-017. A halkítás és hangosítás ellentétes irányát azonos szabályzónál jelezzük. A szabad átfogalmazások felismerése továbbra is korlátozott.
+- AVD-018. Az egyhangú pipeline opcionális --narration-report lektor.json kapcsolója új helyi fájlban tárolja a forrást, a fordítást, a beszédmotornak átadott szöveget, a választás típusát, a tempót és a hosszakat 48 kHz-es mintákban. Eredeti hangnál a kihagyás okát menti. A jelentés privát, ne kerüljön a tárolóba. A fájl nem bizonyítja a kiejtés helyességét.
+
+97 célzott helyi teszt sikerült (pipeline, translation_review, narration_tempo), köztük szimulált beszédgenerálás és jelentésmentés. A tempókorlát 1,25× maradt. Nyitott a valódi beszéd meghallgatása és a grafikus jelentésexport.
+
 ## 2026. december 27. – Rövidített magyar felirat az egyszerű módban
 
 A #227 után a lektorált feliratpárhoz külön rövidített SRT választható. A kiválasztás és az indítás ellenőrzi a magyar időablakokat. A feldolgozó a beolvasott szöveg másolatát használja és annak tartalmát figyelembe veszi folytatáskor. A fájl kiválasztása önmagában nem cseréli le az elférő mondatokat. Többhangú munkánál az opció nem használható.

@@ -93,6 +93,8 @@ def obligation_mismatch(english, hungarian):
                    r"\bmust(?:\s+not|n['’]t)\b(?!\s+(?:only|just|merely)\b)")
     right = markers(hungarian, r"\bnem\s+(?:kell|kötelező|szükséges)\b",
                     r"\b(?:nem\s+szabad|tilos)\b")
+    if left == (False, True) and re.search(r"\bnem\s+tilos\b", hungarian, re.I):
+        return True
     # Mixed instructions in one subtitle group cannot be aligned reliably.
     return sum(left) == sum(right) == 1 and left != right
 
@@ -104,9 +106,9 @@ def reversed_audio_level(english, hungarian):
         obj = rf"(?:a |az )?{target}"
         directions = (
             (rf"turn (?:up {noun}|{noun} up)|(?:increase|raise) {noun}",
-             rf"(?:növeld|emeld|(?:tekerd|vedd|állítsd) fel) {obj}"),
+             rf"(?:növeld|emeld|hangosítsd(?: fel)?|(?:tekerd|vedd|állítsd) fel) {obj}"),
             (rf"turn (?:down {noun}|{noun} down)|(?:decrease|lower|reduce) {noun}",
-             rf"(?:csökkentsd|(?:tekerd|vedd|állítsd) le) {obj}"),
+             rf"(?:csökkentsd|halkítsd(?: le)?|(?:tekerd|vedd|állítsd) le) {obj}"),
         )
         source = set()
         translated = set()

@@ -349,7 +349,7 @@ class ReviewedAlternativeTests(unittest.TestCase):
                             "2\n00:00:02,000 --> 00:00:03,000\nFits\n")
             short.write_text(text.read_text().replace("Long", "Short").replace("Fits", "Unused"))
             options = dict(fallback_report=root / "report", max_tempo=1.25, protect_gaps=True,
-                           explain_fallbacks=True, reviewed_short=short)
+                           explain_fallbacks=True, reviewed_short=short, include_script=True)
             samples = [b"\x01\x00" * n for n in (72000, 54000, 47500, 46000)]
             with patch("source.dub.sp.run") as piper, patch("source.dub.sp.check_output", side_effect=samples):
                 narrate(text, root / "model", root / "voice.wav", root, **options)
@@ -357,6 +357,8 @@ class ReviewedAlternativeTests(unittest.TestCase):
                              [b"Long\n", b"Short\n", b"Fits\n"])
             report = json.loads((root / "report").read_text())
             self.assertEqual(report["intervals"], [])
+            self.assertEqual([(r["choice"], r["spoken"]) for r in report["script"]],
+                             [("reviewed", "Short"), ("full", "Fits")])
             self.assertEqual(report["adjustments"][0]["reviewed_alternative_frames_48k"], 54000)
             self.assertLessEqual(report["adjustments"][0]["tempo"], 1.25)
             with wave.open(str(root / "voice.wav"), "rb") as wav:
