@@ -68,6 +68,10 @@ STRINGS = {
     "review_files": ("Choose reviewed subtitles…", "Lektorált feliratok kiválasztása…"),
     "review_source": ("Choose reviewed English SRT", "Lektorált angol SRT kiválasztása"),
     "review_target": ("Choose reviewed Hungarian SRT", "Lektorált magyar SRT kiválasztása"),
+    "short_choose": ("Choose shorter Hungarian alternatives…", "Rövidített magyar felirat kiválasztása…"),
+    "short_clear": ("Remove shorter alternatives", "Rövidített felirat mellőzése"),
+    "short_error": ("Use exact Hungarian cue times.", "Az időpontok egyezzenek a magyar feliratéival."),
+    "short_active": ("Short alternatives", "Rövidített változat"),
     "review_auto": ("Use automatic subtitles", "Automatikus feliratok használata"),
     "review_active": ("Reviewed subtitles selected", "Lektorált feliratok kiválasztva"),
     "review_invalid": ("The subtitle pair could not be used.", "A feliratpár nem használható."),
@@ -283,6 +287,7 @@ class SimpleWindow(QWidget):
         self.lang = self.settings.value("language", default)
         self.video = None
         self.reviewed_pair = None
+        self.reviewed_short = None
         self.protected_file = None
         self.draft_folder = None
         self.save_review_folder = None
@@ -340,6 +345,8 @@ class SimpleWindow(QWidget):
         self.clear_save_review_action = self.menu.addAction("", self.clear_save_review_folder)
         self.open_saved_review_action = self.menu.addAction("", self.open_saved_review_folder)
         self.review_action = self.menu.addAction("", self.choose_reviewed_subtitles)
+        self.short_action = self.menu.addAction("", self.choose_short)
+        self.clear_short_action = self.menu.addAction("", self.clear_short)
         self.auto_action = self.menu.addAction("", self.use_automatic_subtitles)
         self.protect_action = self.menu.addAction("", self.choose_protected_intervals)
         self.edit_protect_action = self.menu.addAction("", self.edit_protected_intervals)
@@ -465,6 +472,10 @@ class SimpleWindow(QWidget):
         self.open_saved_review_action.setEnabled(not busy and self.saved_review_ready)
         self.review_action.setText(self.tr_key("review_files"))
         self.review_action.setEnabled(not busy and self.video is not None)
+        self.short_action.setText(self.tr_key("short_choose"))
+        self.short_action.setEnabled(not busy and self.reviewed_pair is not None)
+        self.clear_short_action.setText(self.tr_key("short_clear"))
+        self.clear_short_action.setEnabled(not busy and self.reviewed_short is not None)
         self.auto_action.setText(self.tr_key("review_auto"))
         self.auto_action.setEnabled(not busy and self.reviewed_pair is not None)
         for action, key in ((self.protect_action, "protect_choose"),
@@ -531,6 +542,8 @@ class SimpleWindow(QWidget):
             self.status.setText(f"{self.status.text()}\n{self.tr_key('review_active')}")
         if self.protected_file and not busy:
             self.status.setText(f"{self.status.text()}\n{self.tr_key('protect_active')}")
+        if self.reviewed_short and not busy:
+            self.status.setText(f"{self.status.text()}\n{self.tr_key('short_active')}: {self.reviewed_short.name}")
         if self.save_review_folder and not busy:
             self.status.setText(f"{self.status.text()}\n{self.tr_key('save_review_selected')} · "
                                 f"{self.save_review_folder}")
@@ -634,6 +647,7 @@ class SimpleWindow(QWidget):
         video = source if source and source.suffix.lower() == ".mp4" else None
         if video != self.video:
             self.reviewed_pair = None
+            self.reviewed_short = None
             self.protected_file = None
             self.save_review_folder = None
             self.saved_review_ready = False
@@ -679,14 +693,38 @@ class SimpleWindow(QWidget):
             QMessageBox.warning(self, self.tr_key("review_files"), self.tr_key("review_invalid") + "\n" + str(exc))
             return
         self.reviewed_pair = pair
+        self.reviewed_short = None
         self.save_review_folder = None
         self.saved_review_ready = False
         self.paths_changed()
+
+    def choose_short(self):
+        if not self.reviewed_pair or self.state in BUSY_STATES:
+            return
+        selected, _ = QFileDialog.getOpenFileName(self, self.tr_key("short_choose"),
+                                                  str(self.reviewed_pair[1].parent), "SRT (*.srt)")
+        if not selected:
+            return
+        try:
+            from .pipeline import reviewed_subtitles, short_subtitles
+            path = Path(selected).resolve()
+            short_subtitles(path, reviewed_subtitles(*self.reviewed_pair, None), self.reviewed_pair)
+        except (OSError, ValueError, RuntimeError) as exc:
+            QMessageBox.warning(self, self.tr_key("short_choose"), self.tr_key("short_error") + "\n" + str(exc))
+            return
+        self.reviewed_short = path
+        self.paths_changed()
+
+    def clear_short(self):
+        if self.state not in BUSY_STATES:
+            self.reviewed_short = None
+            self.paths_changed()
 
     def use_automatic_subtitles(self):
         if self.state in BUSY_STATES:
             return
         self.reviewed_pair = None
+        self.reviewed_short = None
         self.paths_changed()
 
     @staticmethod
@@ -935,8 +973,9 @@ class SimpleWindow(QWidget):
             return
         if self.reviewed_pair:
             try:
-                from .pipeline import reviewed_subtitles
-                reviewed_subtitles(*self.reviewed_pair, None)
+                from .pipeline import reviewed_subtitles, short_subtitles
+                reviewed = reviewed_subtitles(*self.reviewed_pair, None)
+                short_subtitles(self.reviewed_short, reviewed, self.reviewed_pair)
             except (OSError, ValueError, RuntimeError) as exc:
                 QMessageBox.warning(self, self.tr_key("review_files"), self.tr_key("review_invalid") + "\n" + str(exc))
                 return
@@ -980,6 +1019,8 @@ class SimpleWindow(QWidget):
         if self.reviewed_pair:
             args.extend(("--reviewed-source", str(self.reviewed_pair[0]),
                          "--reviewed-target", str(self.reviewed_pair[1])))
+        if self.reviewed_short:
+            args.extend(("--reviewed-short", str(self.reviewed_short)))
         if self.protected_file:
             args.extend(("--protected-srt", str(self.protected_file)))
         if self.save_review_folder:

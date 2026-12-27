@@ -563,6 +563,44 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("Example", messages[1])
         self.assertIn('"12": 1', messages[2])
 
+    def test_short_subtitle_validation_and_resume(self):
+        source, target = self.reviewed_pair()
+        short = self.root / "short.srt"
+        pair = dict(reviewed_source=source, reviewed_target=target)
+        def job(**options):
+            run_pipeline(self.video, self.assets, self.mrx, self.output,
+                         reviewed_short=short, run=run, progress=lambda _: None, **options)
+
+        spoken = []
+        def run(cmd, **kwargs):
+            if cmd[2] == "source.dub" and cmd[3] == "speak":
+                self.assertIn("--explain-fallbacks", cmd)
+                snapshot = Path(cmd[cmd.index("--reviewed-short") + 1])
+                self.assertNotEqual(snapshot, short)
+                spoken.append(snapshot.read_text(encoding="utf-8"))
+                Path(cmd[6]).write_bytes(b"voice")
+                Path(cmd[cmd.index("--fallback-report") + 1]).write_text(
+                    json.dumps({"intervals": [], "details": [], "adjustments": []}))
+            elif cmd[2] == "source.dub":
+                raise Cancelled("stop after voice")
+
+        with self.assertRaisesRegex(ValueError, "reviewed subtitle pair"):
+            job()
+        with self.assertRaisesRegex(ValueError, "single-voice"):
+            job(**pair, speaker_manifest="speakers.json")
+        with self.assertRaisesRegex(ValueError, "separate SRT"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output,
+                         reviewed_short=source, run=run, progress=lambda _: None, **pair)
+        for text in ("", target.read_text().replace("01,000", "00,999")):
+            short.write_text(text)
+            with self.assertRaisesRegex(ValueError, "match"):
+                job(**pair)
+        for word in ("Hej", "Hej", "Hahó"):
+            short.write_text(target.read_text().replace("Szia", word), encoding="utf-8")
+            with self.assertRaises(Cancelled):
+                job(**pair, resume=True)
+        self.assertEqual([s.splitlines()[-1] for s in spoken], ["Hej", "Hahó"])
+
     def test_reviewed_translation_change_invalidates_resume(self):
         source, target = self.reviewed_pair()
         calls = []

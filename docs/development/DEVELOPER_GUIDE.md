@@ -923,7 +923,12 @@ one more filter pass at the cap. This does not run Piper again. A silent or stil
 alternative leaves the interval in the fallback list. A successful adjustment
 records `reviewed_alternative_frames_48k` before tempo processing. Keep the
 alternative SRT with the report. Do not combine with gap extension or quiet
-tail removal. Simple Mode does not select alternative wording from this file.
+tail removal. In Simple Mode select a reviewed English/Hungarian pair first, then
+choose **Choose shorter Hungarian alternatives…**. The pipeline also accepts
+`--reviewed-short alternatives.srt` alongside `--reviewed-source` and
+`--reviewed-target` for single-voice jobs. The app snapshots the validated
+text and includes its digest in checkpoint identity. Switching the input,
+changing the reviewed pair or enabling automatic subtitles clears the choice.
 The advisory `check_motivation` flag highlights a possible change from wanting
 to doing something under obligation. It never rewrites subtitles.
 

@@ -224,6 +224,15 @@ class SimpleTests(unittest.TestCase):
                 w.review_action.trigger()
             self.assertEqual(w.reviewed_pair, (en.resolve(), hu.resolve()))
             self.assertIn("Lektorált feliratok", w.status.text())
+            self.assertTrue(w.short_action.isEnabled())
+            short = root / "short.srt"
+            short.write_text(hu.read_text(encoding="utf-8").replace("Szia.", "Hej."), encoding="utf-8")
+            with patch("source.simple.QFileDialog.getOpenFileName", return_value=(str(short), "")):
+                w.short_action.trigger()
+                self.assertIn(short.name, w.status.text())
+                w.clear_short_action.trigger()
+                self.assertIsNone(w.reviewed_short)
+                w.short_action.trigger()
             valid = hu.read_text(encoding="utf-8")
             hu.write_text(valid.replace("00:00:01,000", "00:00:00,500"), encoding="utf-8")
             with patch.object(w.process, "start") as launch, \
@@ -240,10 +249,13 @@ class SimpleTests(unittest.TestCase):
                 args = launch.call_args.args[1]
                 self.assertEqual(args[args.index("--reviewed-source") + 1], str(en.resolve()))
                 self.assertEqual(args[args.index("--reviewed-target") + 1], str(hu.resolve()))
+                self.assertEqual(args[args.index("--reviewed-short") + 1], str(short.resolve()))
             w.cleanup_cancel()
             w.state = "ready"
             w.refresh()
             w.auto_action.trigger()
+            self.assertIsNone(w.reviewed_short)
+            self.assertFalse(w.short_action.isEnabled())
             self.assertIsNone(w.reviewed_pair)
             self.assertFalse(w.auto_action.isEnabled())
             w.close()

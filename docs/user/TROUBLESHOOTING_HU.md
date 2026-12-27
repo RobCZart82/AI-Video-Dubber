@@ -58,3 +58,9 @@ Ellenőrizd a feliratok szakkifejezéseit és számait. A fejlesztői mód
 ellenőrzött beszédmaszkot és háttérhangerő-beállítást is kínál. A kész
 eredményt továbbra is hallgasd meg. Az egyidejű beszélőket a rendszer
 nem kezeli megbízhatóan.
+
+## Egy hosszú mondat angolul maradt
+
+Válaszd ki a lektorált angol és magyar feliratot, majd a menüben a **Rövidített magyar felirat kiválasztása…** lehetőséget. Külön UTF-8 SRT-fájlba csak a rövidítendő magyar sorokat másold. Az időpontokat ezredmásodpercre pontosan hagyd meg, és csak a szöveget rövidítsd. Ellenőrizd a számokat, neveket és a tagadást.
+
+A rövid változat csak akkor kerül sorra, ha a normál narráció nem fér el. Ha a rövidítés sem fér el, az eredeti hang marad. A **Rövidített felirat mellőzése** törli a kijelölést, a fájlt megtartja. Videó- vagy feliratpárváltás után válaszd ki újra.

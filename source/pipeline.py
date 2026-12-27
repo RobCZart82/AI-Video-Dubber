@@ -2,6 +2,7 @@
 """Experimental local English-to-Hungarian automatic dubbing pipeline."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -121,6 +122,25 @@ def reviewed_subtitles(source_path, target_path, audio_seconds):
     return source_text, target_text
 
 
+def short_subtitles(path, reviewed, pair):
+    """Snapshot optional alternatives against exact reviewed target boundaries."""
+    if path is None:
+        return None
+    if reviewed is None:
+        raise ValueError("Short alternatives require a reviewed subtitle pair")
+    from .dub import cues
+    path = Path(path)
+    if path.suffix.lower() != ".srt" or not path.is_file():
+        raise ValueError("Choose an existing short SRT file")
+    if any(path.samefile(item) for item in pair):
+        raise ValueError("Choose a separate SRT for short alternatives")
+    text = path.read_text(encoding="utf-8-sig")
+    allowed = {(a, b) for a, b, _ in cues(reviewed[1])}
+    if not text.strip() or any((a, b) not in allowed for a, b, _ in cues(text)):
+        raise ValueError("Each short alternative must match a Hungarian cue exactly")
+    return text
+
+
 def protected_demonstrations(path, audio_seconds):
     """Load manually marked demonstration intervals before starting a job."""
     if path is None:
@@ -171,10 +191,12 @@ def reviewed_voice_models(manifest, reviewed, default_voice):
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
                  cancelled=lambda: False, resume=False, audio_stream_index=None,
                  reviewed_source=None, reviewed_target=None, protected_srt=None,
-                 speaker_manifest=None, prepare_review_dir=None, save_review_dir=None):
+                 reviewed_short=None, speaker_manifest=None, prepare_review_dir=None, save_review_dir=None):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
+    if reviewed_short is not None and speaker_manifest is not None:
+        raise ValueError("Short alternatives require single-voice narration")
     review_dir = Path(prepare_review_dir).absolute() if prepare_review_dir is not None else None
     if review_dir is not None:
         if any(value is not None for value in (reviewed_source, reviewed_target, protected_srt, speaker_manifest)):
@@ -195,6 +217,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     reviewed = reviewed_subtitles(reviewed_source, reviewed_target,
                                   media["audio_duration_seconds"] if reviewed_source is not None
                                   else media["duration_seconds"])
+    short_text = short_subtitles(reviewed_short, reviewed, (reviewed_source, reviewed_target))
     protection = protected_demonstrations(protected_srt, media["audio_duration_seconds"])
     audio_stream_index = media["audio_stream_index"]
     tracks = media["audio_tracks"]
@@ -234,11 +257,12 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         subtitle_inputs = ([Path(reviewed_source).resolve(), Path(reviewed_target).resolve()]
                            if reviewed is not None else sorted(p for p in opus.rglob("*") if p.is_file()))
         protection_inputs = [Path(protected_srt).resolve()] if protection is not None else []
+        short_key = hashlib.sha256(short_text.encode("utf-8")).hexdigest() if short_text else ""
         cache = Checkpoints(output, [
             video, *model_files, *subtitle_inputs, *protection_inputs,
             *sorted(Path(__file__).parent.glob("*.py")),
         ], namespace=(f"audio-stream-{audio_stream_index}-"
-                      f"runtime-{runtime_fingerprint()}"))
+                      f"runtime-{runtime_fingerprint()}-short-{short_key}"))
     with tempfile.TemporaryDirectory(prefix="avd-", dir=output.parent) as folder:
         tmp = Path(folder)
         if media.get("common_start"):
@@ -298,7 +322,11 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
 
         narration_options = ("--fallback-report", report, "--reuse-voice", "--share-time",
                              "--protect-gaps", "--max-tempo", "1.25", "--compact-hu")
-        if saved_review is not None or resume:
+        if short_text is not None:
+            short_path = tmp / "reviewed-short.srt"
+            short_path.write_text(short_text, encoding="utf-8")
+            narration_options += ("--reviewed-short", short_path)
+        if saved_review is not None or resume or short_text is not None:
             narration_options += ("--explain-fallbacks",)
         if speaker_manifest is not None:
             narration_options = ("--speaker-manifest", Path(speaker_manifest).resolve(),
@@ -431,6 +459,8 @@ def main():
                         help="Reviewed English speech intervals and text in SRT format")
     parser.add_argument("--reviewed-target", type=Path,
                         help="Reviewed Hungarian translation matching the source intervals")
+    parser.add_argument("--reviewed-short", type=Path,
+                        help="Optional shorter Hungarian SRT matching reviewed target cues")
     parser.add_argument("--protected-srt", type=Path,
                         help="Manually marked demonstration intervals to keep free of narration")
     parser.add_argument("--speaker-manifest", type=Path,
@@ -446,7 +476,7 @@ def main():
                      cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists(),
                      audio_stream_index=args.audio_stream_index,
                      reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target,
-                     protected_srt=args.protected_srt, speaker_manifest=args.speaker_manifest,
+                     reviewed_short=args.reviewed_short, protected_srt=args.protected_srt, speaker_manifest=args.speaker_manifest,
                      prepare_review_dir=args.prepare_review_dir, save_review_dir=args.save_review_dir)
     except Cancelled:
         parser.exit(3, "Cancelled before next stage\n")
