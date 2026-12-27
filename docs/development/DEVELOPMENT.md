@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 27. – AVD-018 · Jelentésmentés egyszerű módban (PR #230)
+
+A #229 parancssori jelentését a fogaskerék menüből is lehet kérni. A privát szöveg miatt a mentés alapból ki van kapcsolva, videóváltáskor töröljük a cél kiválasztását. A meglévő fájlokat a kiválasztáskor és az indításkor ellenőrizzük, a feldolgozó kizárólag új fájlt nyit. A menü angol és magyar nyelvű.
+
+114 helyi próba sikerült, köztük 17 képernyő nélküli Qt-teszt. Az új próba lefedi a fájlnév kiegészítését, a megszakított választást, a törlést, a forrásváltást, az időközben létrejött fájl védelmét és az indítási argumentumot. Nyitott a natív fájlválasztó kézi próbája és a felolvasott szöveg összevetése a hanggal.
+
 ## 2026. december 27. – AVD-015–018 · Narráció lektorálása (PR #229)
 
 - AVD-015. Az időben illeszkedő rövidítéseket a teljes magyar szövegbe helyettesítve ellenőrizzük. A reviewed_short jelölés a választható változatra figyelmeztet, nem írja át a lektor munkáját. A 12 dB helyett 2 dB vagy 12 Hz próbája jelzést adott.

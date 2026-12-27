@@ -61,3 +61,9 @@ Multiple simultaneous speakers are not reliably handled.
 Select a reviewed English and Hungarian subtitle pair, then **Choose shorter Hungarian alternatives…**. Copy only the affected Hungarian cues into a separate UTF-8 SRT. Keep start and end times identical to the millisecond. Shorten only the wording and check numbers, names and negation.
 
 The shorter version is tried only if normal narration does not fit. If both fail, the original audio remains. **Remove shorter alternatives** clears the selection without deleting the file. Select it again after changing the video or subtitle pair.
+
+## Which lines did the narrator use?
+
+Select a video, open the gear menu and choose **Save narration report during dubbing…**. Choose a new JSON filename. The report is written when dubbing succeeds. Existing files are never replaced. Selecting another video clears the destination.
+
+The `spoken` field shows the text sent to the speech engine. The `choice` field distinguishes manually shortened (`reviewed`), automatically shortened (`compact`) and full (`full`) lines. The value `original_audio` means the original audio was retained. Keep this report local because it can contain private text.

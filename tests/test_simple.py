@@ -337,6 +337,47 @@ class SimpleTests(unittest.TestCase):
                 self.assertEqual(choose.call_args.args[2], str(root / "vázlat/source-en-grouped.srt"))
             w.close()
 
+    def test_narration_report_destination(self):
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video = root / "lesson.mp4"
+            video.touch()
+            w = SimpleWindow(QSettings(str(root / "settings.ini"), QSettings.Format.IniFormat))
+            self.assertFalse(w.report_action.isEnabled())
+            w.source_edit.setText(str(video))
+            path = root / "report.json"
+            with patch("source.simple.QFileDialog.getSaveFileName", return_value=(str(root / "report"), "")):
+                w.report_action.trigger()
+                self.assertEqual(w.report_path, path)
+                self.assertIn(str(path), w.status.text())
+                w.report_clear.trigger()
+                self.assertIsNone(w.report_path)
+                w.report_action.trigger()
+                w.source_edit.setText(str(root / "other.mp4"))
+                self.assertIsNone(w.report_path)
+                w.source_edit.setText(str(video))
+                w.report_action.trigger()
+            with patch("source.simple.QFileDialog.getSaveFileName", return_value=("", "")):
+                w.report_action.trigger()
+                self.assertEqual(w.report_path, path)
+            with patch.object(w, "select_audio_stream", return_value=1), patch.object(w.process, "start") as launch:
+                path.write_text("existing")
+                with patch("source.simple.QMessageBox.warning") as warning:
+                    w.start_job()
+                    warning.assert_called_once()
+                    launch.assert_not_called()
+                    self.assertEqual(path.read_text(), "existing")
+                path.unlink()
+                w.start_job()
+                args = launch.call_args.args[1]
+                self.assertEqual(args[args.index("--narration-report") + 1], str(path))
+                self.assertFalse(w.report_clear.isEnabled())
+                self.assertFalse(w.report_action.isEnabled())
+                w.cleanup_cancel()
+            w.deleteLater()
+
     def test_save_review_files_during_automatic_dub(self):
         from unittest.mock import patch
         from PySide6.QtCore import QProcess
