@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 27. – Rövidített magyar felirat az egyszerű módban
+
+A #227 után a lektorált feliratpárhoz külön rövidített SRT választható. A kiválasztás és az indítás ellenőrzi a magyar időablakokat. A feldolgozó a beolvasott szöveg másolatát használja és annak tartalmát figyelembe veszi folytatáskor. A fájl kiválasztása önmagában nem cseréli le az elférő mondatokat. Többhangú munkánál az opció nem használható.
+
+Helyben 72 teszt sikerült, a 16 Qt-teszt PySide6 hiányában kimaradt. A megszakításos próba ellenőrizte a változatlan narráció újrafelhasználását és módosítás után az újraszintetizálást. A két nyelvű hibaelhárításban szerepel az új menüpont.
+
 ## 2026. december 27. – Kézzel jóváhagyott rövid narráció időzítése
 
 A #226 után a parancssori --reviewed-short mód is ugyanazt a tempóillesztést használja. Ha a szűrő a korlát alatti gyorsításnál túlfut, egyszer újrapróbáljuk a rövid változat eredeti mintáiból, újabb beszédgenerálás nélkül. Néma vagy hosszú eredménynél megmarad az eredeti hangsáv az adott időszakban. Az egyszerű mód továbbra sem olvas be külön rövidített feliratot.

@@ -55,3 +55,9 @@ new voice. Listen to the relevant passages on both tracks. Check technical
 terms and numbers in the subtitles. The developer workflow offers reviewed
 speech masks and background-level controls; results still need listening.
 Multiple simultaneous speakers are not reliably handled.
+
+## A long sentence stayed in English
+
+Select a reviewed English and Hungarian subtitle pair, then **Choose shorter Hungarian alternatives…**. Copy only the affected Hungarian cues into a separate UTF-8 SRT. Keep start and end times identical to the millisecond. Shorten only the wording and check numbers, names and negation.
+
+The shorter version is tried only if normal narration does not fit. If both fail, the original audio remains. **Remove shorter alternatives** clears the selection without deleting the file. Select it again after changing the video or subtitle pair.
