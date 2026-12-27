@@ -64,3 +64,9 @@ nem kezeli megbízhatóan.
 Válaszd ki a lektorált angol és magyar feliratot, majd a menüben a **Rövidített magyar felirat kiválasztása…** lehetőséget. Külön UTF-8 SRT-fájlba csak a rövidítendő magyar sorokat másold. Az időpontokat ezredmásodpercre pontosan hagyd meg, és csak a szöveget rövidítsd. Ellenőrizd a számokat, neveket és a tagadást.
 
 A rövid változat csak akkor kerül sorra, ha a normál narráció nem fér el. Ha a rövidítés sem fér el, az eredeti hang marad. A **Rövidített felirat mellőzése** törli a kijelölést, a fájlt megtartja. Videó- vagy feliratpárváltás után válaszd ki újra.
+
+## Hol látom, melyik mondatot olvasta fel a program?
+
+A videó kiválasztása után nyisd meg a fogaskerék menüt, és válaszd a **Narrációs jelentés mentése szinkronizáláskor…** pontot. Adj meg új JSON-fájlnevet. A jelentés a sikeres szinkronizálás végén készül el. Meglévő fájlhoz válassz másik nevet. Videóváltáskor újra ki kell választanod a mentési helyet.
+
+A `spoken` mező a beszédmotornak átadott szöveg. A `choice` értéke `reviewed` a kézzel rövidített, `compact` az automatikusan rövidített és `full` a teljes változatnál. Az `original_audio` az eredeti hangsáv megtartását jelzi. A jelentés privát szöveget tartalmazhat, tartsd helyben.

@@ -92,6 +92,13 @@ STRINGS = {
                      "A vázlatok előkészítése sikertelen. Lásd a részleteket."),
     "draft_open": ("Open review folder", "Lektori mappa megnyitása"),
     "draft_open_failed": ("Could not open the review folder.", "A lektori mappa nem nyitható meg."),
+    "report_action": ("Save narration report during dubbing…", "Narrációs jelentés mentése szinkronizáláskor…"),
+    "report_clear": ("Clear narration report destination", "Jelentés mentési helyének törlése"),
+    "report_title": ("New local JSON with source, translation and spoken text",
+                     "Új helyi JSON az eredeti, a fordított és a felolvasott szöveggel"),
+    "report_invalid": ("Choose a new .json file in an existing folder.",
+                       "Válassz új .json fájlt egy létező mappában."),
+    "report_path": ("Narration report", "Narrációs jelentés"),
     "save_review_action": ("Save review files during dubbing…", "Lektori fájlok mentése szinkronizáláskor…"),
     "clear_save_review": ("Clear review file destination", "Lektori mentési hely törlése"),
     "open_saved_review": ("Open saved review folder", "Mentett lektori mappa megnyitása"),
@@ -286,6 +293,7 @@ class SimpleWindow(QWidget):
         default = "hu" if QLocale.system().language() == QLocale.Language.Hungarian else "en"
         self.lang = self.settings.value("language", default)
         self.video = None
+        self.report_path = None
         self.reviewed_pair = None
         self.reviewed_short = None
         self.protected_file = None
@@ -344,6 +352,8 @@ class SimpleWindow(QWidget):
         self.save_review_action = self.menu.addAction("", self.choose_save_review_folder)
         self.clear_save_review_action = self.menu.addAction("", self.clear_save_review_folder)
         self.open_saved_review_action = self.menu.addAction("", self.open_saved_review_folder)
+        self.report_action = self.menu.addAction("", self.choose_report)
+        self.report_clear = self.menu.addAction("", self.clear_report)
         self.review_action = self.menu.addAction("", self.choose_reviewed_subtitles)
         self.short_action = self.menu.addAction("", self.choose_short)
         self.clear_short_action = self.menu.addAction("", self.clear_short)
@@ -470,6 +480,10 @@ class SimpleWindow(QWidget):
                                            and (not self.preview or bool(self.runtime)) and not self.bundle_error)
         self.clear_save_review_action.setEnabled(not busy and self.save_review_folder is not None)
         self.open_saved_review_action.setEnabled(not busy and self.saved_review_ready)
+        self.report_action.setText(self.tr_key("report_action"))
+        self.report_action.setEnabled(not busy and self.video is not None)
+        self.report_clear.setText(self.tr_key("report_clear"))
+        self.report_clear.setEnabled(not busy and self.report_path is not None)
         self.review_action.setText(self.tr_key("review_files"))
         self.review_action.setEnabled(not busy and self.video is not None)
         self.short_action.setText(self.tr_key("short_choose"))
@@ -544,6 +558,8 @@ class SimpleWindow(QWidget):
             self.status.setText(f"{self.status.text()}\n{self.tr_key('protect_active')}")
         if self.reviewed_short and not busy:
             self.status.setText(f"{self.status.text()}\n{self.tr_key('short_active')}: {self.reviewed_short.name}")
+        if self.report_path and not busy:
+            self.status.setText(f"{self.status.text()}\n{self.tr_key('report_path')} · {self.report_path}")
         if self.save_review_folder and not busy:
             self.status.setText(f"{self.status.text()}\n{self.tr_key('save_review_selected')} · "
                                 f"{self.save_review_folder}")
@@ -646,6 +662,7 @@ class SimpleWindow(QWidget):
         source = Path(value) if value.strip() else None
         video = source if source and source.suffix.lower() == ".mp4" else None
         if video != self.video:
+            self.report_path = None
             self.reviewed_pair = None
             self.reviewed_short = None
             self.protected_file = None
@@ -882,6 +899,33 @@ class SimpleWindow(QWidget):
             return None
         return folder
 
+    def valid_report(self, path):
+        if (path.suffix.lower() != ".json" or path.exists() or path.is_symlink()
+                or not path.parent.is_dir() or path == self.save_review_folder):
+            QMessageBox.warning(self, self.windowTitle(), self.tr_key("report_invalid"))
+            return False
+        return True
+
+    def choose_report(self):
+        if self.video is None or self.state in BUSY_STATES:
+            return
+        suggested = self.video.with_name(self.video.stem + "-HU.json")
+        name, _ = QFileDialog.getSaveFileName(
+            self, self.tr_key("report_title"), str(self.report_path or suggested), "JSON (*.json)",
+            options=QFileDialog.Option.DontConfirmOverwrite)
+        if name:
+            path = Path(name)
+            if not path.suffix:
+                path = path.with_suffix(".json")
+            if self.valid_report(path):
+                self.report_path = path
+                self.refresh()
+
+    def clear_report(self):
+        if self.state not in BUSY_STATES:
+            self.report_path = None
+            self.refresh()
+
     def choose_save_review_folder(self):
         if self.video is None or self.state in BUSY_STATES or self.reviewed_pair:
             return
@@ -965,6 +1009,8 @@ class SimpleWindow(QWidget):
         except (ValueError, RuntimeError, OSError):
             QMessageBox.warning(self, self.windowTitle(), self.tr_key(error))
             return
+        if self.report_path and not self.valid_report(self.report_path):
+            return
         if self.save_review_folder and (self.reviewed_pair or self.save_review_folder.exists()
                                         or self.save_review_folder.is_symlink()
                                         or not self.save_review_folder.parent.is_dir()
@@ -1023,6 +1069,8 @@ class SimpleWindow(QWidget):
             args.extend(("--reviewed-short", str(self.reviewed_short)))
         if self.protected_file:
             args.extend(("--protected-srt", str(self.protected_file)))
+        if self.report_path:
+            args.extend(("--narration-report", str(self.report_path)))
         if self.save_review_folder:
             args.extend(("--save-review-dir", str(self.save_review_folder)))
         args.extend(("--audio-stream-index", str(audio_stream_index)))
