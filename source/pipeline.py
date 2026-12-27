@@ -45,7 +45,7 @@ def fallback_mask(target, missed, mask, progress):
         progress(f"AVD_ORIGINAL {stamp(start)} - {stamp(end)}")
 
 
-def report_translation_checks(review, progress):
+def report_translation_checks(review, progress, *, short=False):
     """Report advisory checks with timestamps for the CLI and Simple Mode."""
     from .speech_mask import stamp
 
@@ -58,6 +58,8 @@ def report_translation_checks(review, progress):
     for item in review["pronunciation_candidates"]:
         checks.append((*item["interval_ms"], "pronunciation", item["term"]))
     for start, end, kind, detail in sorted(checks, key=lambda x: (x[0], x[1], x[2])):
+        if short:
+            detail = {"reviewed_short": detail}
         progress(f"AVD_REVIEW {kind} {stamp(start)} - {stamp(end)} "
                  + json.dumps(detail, sort_keys=True))
 
@@ -141,6 +143,35 @@ def short_subtitles(path, reviewed, pair):
     return text
 
 
+def check_short(source, target, short_text, progress):
+    from .dub import cues
+    from .translation_review import review
+
+    replacements = {(a, b): text for a, b, text in cues(short_text)}
+    combined = [(a, b, replacements.get((a, b), text)) for a, b, text in cues(target)]
+    checks = review(cues(source), combined)
+    for key in ("numeric_token_warnings", "language_warnings", "pronunciation_candidates"):
+        checks[key] = [item for item in checks[key]
+                       if any(a < item["interval_ms"][1] and b > item["interval_ms"][0]
+                              for a, b in replacements)]
+    report_translation_checks(checks, progress, short=True)
+
+
+def save_script(path, fallback, source, target):
+    from .dub import cues
+
+    english, hungarian = cues(source), cues(target)
+    rows = []
+    for row in [*fallback["script"], *fallback["details"]]:
+        start, end = row["start_ms"], row["end_ms"]
+        entry = {"choice": "original_audio", "spoken": None, **row}
+        for key, items in (("source", english), ("translation", hungarian)):
+            entry[key] = " ".join(text for a, b, text in items if a < end and b > start)
+        rows.append(entry)
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(sorted(rows, key=lambda row: row["start_ms"]), stream, ensure_ascii=False, indent=2)
+
+
 def protected_demonstrations(path, audio_seconds):
     """Load manually marked demonstration intervals before starting a job."""
     if path is None:
@@ -191,10 +222,15 @@ def reviewed_voice_models(manifest, reviewed, default_voice):
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
                  cancelled=lambda: False, resume=False, audio_stream_index=None,
                  reviewed_source=None, reviewed_target=None, protected_srt=None,
-                 reviewed_short=None, speaker_manifest=None, prepare_review_dir=None, save_review_dir=None):
+                 reviewed_short=None, narration_report=None, speaker_manifest=None, prepare_review_dir=None, save_review_dir=None):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
     if output.suffix.lower() != ".mp4" or output.exists():
         raise ValueError("Choose a new MP4 output filename")
+    if narration_report is not None:
+        narration_report = Path(narration_report)
+        if (speaker_manifest or prepare_review_dir or narration_report.suffix.lower() != ".json"
+                or narration_report.exists() or narration_report.is_symlink() or not narration_report.parent.is_dir()):
+            raise ValueError("Choose a new JSON report for single-voice dubbing")
     if reviewed_short is not None and speaker_manifest is not None:
         raise ValueError("Short alternatives require single-voice narration")
     review_dir = Path(prepare_review_dir).absolute() if prepare_review_dir is not None else None
@@ -262,7 +298,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             video, *model_files, *subtitle_inputs, *protection_inputs,
             *sorted(Path(__file__).parent.glob("*.py")),
         ], namespace=(f"audio-stream-{audio_stream_index}-"
-                      f"runtime-{runtime_fingerprint()}-short-{short_key}"))
+                      f"runtime-{runtime_fingerprint()}-short-{short_key}-script-{int(narration_report is not None)}"))
     with tempfile.TemporaryDirectory(prefix="avd-", dir=output.parent) as folder:
         tmp = Path(folder)
         if media.get("common_start"):
@@ -319,6 +355,8 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 percent = round(100 * translated / source_duration, 1) if source_duration else 0.0
                 progress(f"AVD_COVERAGE translated {translated}/{source_duration} ms ({percent}%)")
                 report_translation_checks(timing, progress)
+                if short_text is not None:
+                    check_short(*reviewed, short_text, progress)
 
         narration_options = ("--fallback-report", report, "--reuse-voice", "--share-time",
                              "--protect-gaps", "--max-tempo", "1.25", "--compact-hu")
@@ -326,7 +364,9 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             short_path = tmp / "reviewed-short.srt"
             short_path.write_text(short_text, encoding="utf-8")
             narration_options += ("--reviewed-short", short_path)
-        if saved_review is not None or resume or short_text is not None:
+        if narration_report is not None:
+            narration_options += ("--include-script",)
+        if saved_review is not None or resume or short_text is not None or narration_report is not None:
             narration_options += ("--explain-fallbacks",)
         if speaker_manifest is not None:
             narration_options = ("--speaker-manifest", Path(speaker_manifest).resolve(),
@@ -372,7 +412,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                                        adjustments=fallback.get("adjustments") if isinstance(fallback, dict) else None)
                     progress("AVD_REVIEW_SAVED")
                     progress(f"Review files saved: {saved_review}")
-            elif cache or saved_review is not None:
+            elif cache or saved_review is not None or narration_report is not None:
                 raise ValueError("Narration did not provide a fallback report")
 
         for i, (label, script, *args) in enumerate(steps, 1):
@@ -436,6 +476,9 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     cache.save_pair(narration, report)
                 else:
                     cache.save(artifact)
+        if narration_report is not None:
+            save_script(narration_report, json.loads(report.read_text(encoding="utf-8")),
+                        source.read_text(encoding="utf-8"), target.read_text(encoding="utf-8"))
         if review_dir is not None:
             save_review_drafts(review_dir, source, target, transcription_audit)
             progress(f"Review drafts prepared: {review_dir}")
@@ -467,6 +510,7 @@ def main():
                         help="Reviewed cue-to-voice assignments for aligned reviewed subtitles")
     parser.add_argument("--prepare-review-dir", type=Path,
                         help="Save local subtitle drafts and reports in a new directory, then stop")
+    parser.add_argument("--narration-report", type=Path, help="New local JSON containing spoken text")
     parser.add_argument("--save-review-dir", type=Path,
                         help="Save generated subtitles and fallback intervals during automatic dubbing")
     args = parser.parse_args()
@@ -476,7 +520,7 @@ def main():
                      cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists(),
                      audio_stream_index=args.audio_stream_index,
                      reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target,
-                     reviewed_short=args.reviewed_short, protected_srt=args.protected_srt, speaker_manifest=args.speaker_manifest,
+                     reviewed_short=args.reviewed_short, narration_report=args.narration_report, protected_srt=args.protected_srt, speaker_manifest=args.speaker_manifest,
                      prepare_review_dir=args.prepare_review_dir, save_review_dir=args.save_review_dir)
     except Cancelled:
         parser.exit(3, "Cancelled before next stage\n")
