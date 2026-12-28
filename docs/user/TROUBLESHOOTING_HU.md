@@ -70,3 +70,8 @@ A rövid változat csak akkor kerül sorra, ha a normál narráció nem fér el.
 A videó kiválasztása után nyisd meg a fogaskerék menüt, és válaszd a **Narrációs jelentés mentése szinkronizáláskor…** pontot. Adj meg új JSON-fájlnevet. A jelentés a sikeres szinkronizálás végén készül el. Meglévő fájlhoz válassz másik nevet. Videóváltáskor újra ki kell választanod a mentési helyet.
 
 A `spoken` mező a beszédmotornak átadott szöveg. A `choice` értéke `reviewed` a kézzel rövidített, `compact` az automatikusan rövidített és `full` a teljes változatnál. Az `original_audio` az eredeti hangsáv megtartását jelzi. A jelentés privát szöveget tartalmazhat, tartsd helyben.
+
+
+## Felirat szerkesztése feldolgozás közben
+
+A futó munka a beolvasott feliratot használja. A későbbi módosításokat új indításkor veszi át. Ha az ellenőrzött szöveg vagy a védett szakaszok szövegfájlja megváltozik, a folytatás újraszámolhatja a korábbi lépéseket.

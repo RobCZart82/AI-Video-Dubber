@@ -517,6 +517,28 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exactly"):
             reviewed_subtitles(source, target, 3)
 
+    def test_resume_keys_follow_validated_text_during_editor_save(self):
+        from source.checkpoints import Checkpoints
+        source, target = self.reviewed_pair()
+        original = target.read_text(encoding="utf-8")
+        folders = []
+
+        def capture(*args, **kwargs):
+            folders.append(Checkpoints(*args, **kwargs).folder)
+            raise Cancelled("stop after cache selection")
+
+        def edit(message):
+            if message == "Checking local checkpoints":
+                target.write_text(original.replace("Szia", "Hello"), encoding="utf-8")
+
+        with patch("source.checkpoints.Checkpoints", side_effect=capture):
+            for progress in (lambda _: None, edit, lambda _: None):
+                with self.assertRaises(Cancelled):
+                    run_pipeline(self.video, self.assets, self.mrx, self.output, resume=True,
+                                 reviewed_source=source, reviewed_target=target, progress=progress)
+        self.assertEqual(folders[0], folders[1])
+        self.assertNotEqual(folders[1], folders[2])
+
     def test_reviewed_pair_skips_automatic_transcription_and_translation(self):
         source, target = self.reviewed_pair()
         (self.assets / "whisper/ggml-base.en.bin").unlink()
@@ -929,3 +951,17 @@ class NarrationAuditTests(unittest.TestCase):
             self.assertIsNone(second["spoken"])
             with self.assertRaises(FileExistsError):
                 save_script(path, report, srt + "Okay", srt + "Rendben")
+
+
+    def test_script_spanning_source_and_adjacent_translations(self):
+        from source.pipeline import save_script
+        source = "00:00:00,000 --> 00:00:02,000\nBoth"
+        target = "00:00:00,000 --> 00:00:01,000\nA\n\n00:00:01,000 --> 00:00:02,000\nB"
+        report = {"script": [{"start_ms": 1000, "end_ms": 2000}],
+                  "details": [{"start_ms": 0, "end_ms": 1000}]}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "script.json"
+            save_script(path, report, source, target)
+            rows = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual([(r["source"], r["translation"]) for r in rows],
+                             [("Both", "A"), ("Both", "B")])

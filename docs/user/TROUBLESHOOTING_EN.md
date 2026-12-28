@@ -67,3 +67,8 @@ The shorter version is tried only if normal narration does not fit. If both fail
 Select a video, open the gear menu and choose **Save narration report during dubbing…**. Choose a new JSON filename. The report is written when dubbing succeeds. Existing files are never replaced. Selecting another video clears the destination.
 
 The `spoken` field shows the text sent to the speech engine. The `choice` field distinguishes manually shortened (`reviewed`), automatically shortened (`compact`) and full (`full`) lines. The value `original_audio` means the original audio was retained. Keep this report local because it can contain private text.
+
+
+## Editing subtitles during processing
+
+A running job uses the subtitles it already read. Restart to pick up later edits. Changes to reviewed text or protected intervals can cause earlier stages to run again when resuming.
