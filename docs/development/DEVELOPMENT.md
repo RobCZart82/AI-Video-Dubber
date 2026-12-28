@@ -2,6 +2,18 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 28. – AVD-022 részpróba és AVD-027 beszédmotor-felület (PR #233)
+
+A 3600 két másodperces ablakból álló [mérés](PIPELINE_BENCHMARK.md) megmutatta, hogy minden figyelmeztetés újra végigkereste a rövidítéseket. Az időrendben ellenőrzött ablakok végpontjai között most binárisan keresünk. Három helyi futás mediánja 834 ms-ról 302 ms-ra csökkent. 7200 jelzés és 3600 jelentéssor maradt. Száz további, változó elhelyezésű mintán az összes üzenet sorrendje és tartalma megegyezett.
+
+A Piper külön adapterben marad, munkánként újrahasználható hanggal. A közös kimenet 48 kHz-es, monó, előjeles 16 bites PCM. Az időzítés, a rövidítési próbák és az 1,25× korlát a közös feldolgozóban maradnak. 107 célzott helyi teszt sikerült, köztük helyettesítő motorral a rövidített újrapróbálás és a hibás mintahossz elutasítása.
+
+Nyitott a teljes videós idő- és memóriamérés, a második motor és a vakpróba. A feliratmérésből nem következtetünk a teljes szinkron sebességére vagy hangminőségére.
+
+## 2026. december 28. – Első béta előtti motorfejlesztési ciklus
+
+A [jóváhagyott ütemterv](BETA_ENGINE_HU.md) külön kezeli az első béta feltételeit és a 0.2.0, 0.3.0, 1.0.0 céljait. Az AVD-022 méréssel és az AVD-027 motorhatárral indulunk. A Piper Imre megmarad. Az új magyar hangról vakpróba és licencvizsgálat után döntünk. Kiadás nem indul.
+
 ## 2026. december 28. – AVD-019–021 · Javítások (PR #232)
 
 - AVD-019. Az ellenőrzött, feliratonként feloldott modellútvonalakból készül a folytatási kulcs és a szintézis ideiglenes kiosztása. A megszakításos A → B → A próbán egyetlen A render készült, a folytatás ezt használta. Valódi többhangú meghallgatás még szükséges.

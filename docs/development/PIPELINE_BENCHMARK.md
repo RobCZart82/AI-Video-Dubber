@@ -33,3 +33,7 @@ A `sampled_volume_drop_from_run_start_bytes` a teljes futás kezdetéhez képest
 mért legnagyobb szabadhely-csökkenés az adott lépésben. Az előző lépések
 megmaradt fájljai is beleszámítanak, ezért ezeket az értékeket ne adjuk össze.
 Ha a kezdő mérés sikertelen, a különbség `null`.
+
+## AVD-022 · Hosszú feliratok külön mérése
+
+A projekt gyökeréből futtasd háromszor a `python3 -m source.subtitle_benchmark --cues 3600` parancsot. A mediánt hasonlítsd össze azonos gépen. Minden sor két másodperc. A 12 dB helyett 2 dB szándékos hiba, amelyet a teljes magyar sorhoz és az angol eredetihez viszonyítva is jelzünk. A mérés 7200 jelzést és 3600 jelentéssort vár. A JSON ideiglenes mappába kerül. Az időérték nem CI-küszöb. Nincs média, beszédszintézis vagy videóexport ebben a részpróbában.

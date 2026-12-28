@@ -105,3 +105,7 @@ and changed symlink targets fail the test. On Windows only the regular
 unins000.exe and unins000.dat files added at the install root are allowed.
 The comparison covers file contents and link targets, not permissions or
 extended attributes.
+
+## Beta engine candidates (2026-12-28)
+
+The internal SpeechEngine interface adds no runtime dependency. Piper remains the default. The [Supertonic 3 model card](https://huggingface.co/Supertone/supertonic-3) distinguishes MIT sample code from [OpenRAIL-M model terms](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE). No assets or third-party code were imported. Before any distribution, record the precise revision, provenance, checksums, usage restrictions, notice requirements and offline test results for each component. See the [beta plan](BETA_ENGINE_HU.md).
