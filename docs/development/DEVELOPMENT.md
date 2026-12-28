@@ -2,6 +2,22 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 28. – Audit és javítási sorrend (5bf993a)
+
+A szintetikus audit három hibát igazolt. A javítások induláskor nyitottak.
+
+1. AVD-019. A kiosztás átírásakor a folytatás másik beszélő hangját veheti át. A gyorsítótár és a szintézis ugyanazt az ellenőrzött kiosztást használja. Próba megszakítással és A → B → A váltással.
+2. AVD-020. Két rövidítés felcserélt 12 és 2 dB értékei egyetlen angol sor alatt észrevétlenek maradnak. A teljes magyar sorhoz is mérjük az eltérést, csak figyelmeztetéssel.
+3. AVD-021. Az export alatt foglalttá váló jelentésnév miatt a kész videó is hibásnak látszik. A videó és a jelentés állapotát külön jelezzük, felülírás nélkül, új szintézis nélküli mentési lehetőséggel.
+
+További vizsgálatok, nem igazolt hibák, tervezett sorrendben
+
+- AVD-022. Hosszú videó teljesítményének mérése.
+- AVD-024. Magyar beszéd érthetősége és természetessége meghallgatással.
+- AVD-025. Műszaki kiejtési szótár bővítése a minták alapján.
+- AVD-023. A mentett jelentés grafikus áttekintése.
+- AVD-026. Tiszta Windows- és macOS-telepítési próba.
+
 ## 2026. december 28. – Feliratok és narrációs jelentés (fix/subtitle-snapshots)
 
 A folytatáshoz az ellenőrzött szövegekből képezzük a kulcsot, így a szerkesztő későbbi mentése nem kapcsolhat régi hangot új szöveghez. A jelentés időrendben halad, és újra felhasználja a több soron átívelő forrásfeliratot. Két új regressziós próba ellenőrzi a mentés időzítését és a szomszédos időhatárokat. A futási eredmények a PR ellenőrzéseinél követhetők. Valós hosszú videós időmérés még szükséges.
