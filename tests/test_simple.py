@@ -375,7 +375,18 @@ class SimpleTests(unittest.TestCase):
                 self.assertEqual(args[args.index("--narration-report") + 1], str(path))
                 self.assertFalse(w.report_clear.isEnabled())
                 self.assertFalse(w.report_action.isEnabled())
-                w.cleanup_cancel()
+                from PySide6.QtCore import QProcess
+                w.consume_output("AVD_REPORT_REC")
+                w.consume_output("OVERED\n")
+                w.output.touch()
+                w.finished(0, QProcess.ExitStatus.NormalExit)
+                self.assertEqual(w.state, "done")
+                self.assertIn("report.recovered.json", w.status.text())
+                self.assertIn(w.tr_key("report_recovered"), w.status.text())
+                w.state = "running"
+                w.consume_output("AVD_REPORT_FAILED\n")
+                w.finished(0, QProcess.ExitStatus.NormalExit)
+                self.assertIn(w.tr_key("report_failed"), w.status.text())
             w.deleteLater()
 
     def test_save_review_files_during_automatic_dub(self):

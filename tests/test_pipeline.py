@@ -406,6 +406,77 @@ class PipelineTests(unittest.TestCase):
         demo.write_text("", encoding="utf-8")
         self.assertEqual(protected_demonstrations(demo, 3), ("", []))
 
+    def test_voice_snapshot_survives_edit_and_resume(self):
+        from source.dub import speaker_models
+        source, target = self.reviewed_pair()
+        manifest = self.root / "voices.json"
+        for label in "AB":
+            (self.root / (label + ".onnx")).write_bytes(b"model")
+            (self.root / (label + ".onnx.json")).write_text("{}")
+
+        def assign(label):
+            manifest.write_text(json.dumps({"speakers": {"A": "A.onnx", "B": "B.onnx"}, "cues": [label]}))
+
+        renders = []
+
+        def run(cmd, **kwargs):
+            if cmd[3] == "speak":
+                assign("B")
+                frozen = Path(cmd[cmd.index("--speaker-manifest") + 1])
+                model = speaker_models([1], None, frozen)[0]
+                renders.append(model.name)
+                Path(cmd[6]).write_text(model.name)
+            elif cmd[3] == "separate-background":
+                if interrupt:
+                    raise Cancelled()
+                Path(cmd[6]).write_bytes(b"bed")
+            elif cmd[3] == "export":
+                self.assertEqual(Path(cmd[5]).read_text(), "A.onnx")
+
+        for interrupt in (True, False):
+            assign("A")
+            try:
+                run_pipeline(self.video, self.assets, self.mrx, self.output, reviewed_source=source,
+                             reviewed_target=target, speaker_manifest=manifest, resume=True,
+                             run=run, progress=lambda _: None)
+            except Cancelled:
+                self.assertTrue(interrupt)
+        self.assertEqual(renders, ["A.onnx"])
+
+    def test_short_numbers_in_merged_source(self):
+        from source.pipeline import check_short
+        source = "00:00:00,000 --> 00:00:02,000\nFirst 12 dB, then 2 dB."
+        template = "00:00:00,000 --> 00:00:01,000\n{} dB.\n\n00:00:01,000 --> 00:00:02,000\n{} dB."
+        for values, expected in [((12, 2), 0), ((2, 12), 2)]:
+            messages = []
+            check_short(source, template.format(12, 2), template.format(*values), messages.append)
+            self.assertEqual(sum(m.startswith("AVD_REVIEW numeric") for m in messages), expected)
+
+    def test_report_collision_after_export(self):
+        source, target = self.reviewed_pair()
+        path = self.root / "script.json"
+        recovery = self.root / "script.recovered.json"
+
+        def run(cmd, **kwargs):
+            if cmd[3] == "speak":
+                report = Path(cmd[cmd.index("--fallback-report") + 1])
+                report.write_text(json.dumps({"intervals": [], "details": [], "script": []}))
+            elif cmd[3] == "export":
+                self.output.write_bytes(b"video")
+                path.write_text("existing")
+
+        for blocked in (False, True):
+            messages = []
+            run_pipeline(self.video, self.assets, self.mrx, self.output, reviewed_source=source,
+                         reviewed_target=target, narration_report=path, run=run, progress=messages.append)
+            self.assertIn("AVD_REPORT_FAILED" if blocked else "AVD_REPORT_RECOVERED", messages)
+            self.assertEqual(path.read_text(), "existing")
+            self.assertEqual(self.output.read_bytes(), b"video")
+            self.assertEqual(recovery.read_text(), "keep" if blocked else "[]")
+            recovery.write_text("keep")
+            path.unlink()
+            self.output.unlink()
+
     def test_reviewed_speaker_manifest_uses_strict_narration(self):
         source, target = self.reviewed_pair()
         model = self.root / "other.onnx"
@@ -421,7 +492,7 @@ class PipelineTests(unittest.TestCase):
                      run=lambda command, **kwargs: calls.append(command), progress=lambda _: None)
         speak = next(c for c in calls if c[2:4] == ["source.dub", "speak"])
         self.assertIn("--speaker-manifest", speak)
-        self.assertEqual(speak[speak.index("--speaker-manifest") + 1], str(manifest.resolve()))
+        self.assertNotEqual(speak[speak.index("--speaker-manifest") + 1], str(manifest.resolve()))
         self.assertNotIn("--fallback-report", speak)
         self.assertNotIn("--share-time", speak)
 

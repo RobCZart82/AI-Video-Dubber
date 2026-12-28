@@ -98,6 +98,9 @@ STRINGS = {
                      "Új helyi JSON az eredeti, a fordított és a felolvasott szöveggel"),
     "report_invalid": ("Choose a new .json file in an existing folder.",
                        "Válassz új .json fájlt egy létező mappában."),
+    "report_recovered": ("Report saved under a new name", "A jelentés új néven készült el"),
+    "report_failed": ("Video exported, but the report could not be saved.",
+                      "A videó elkészült, de a jelentés mentése sikertelen."),
     "report_path": ("Narration report", "Narrációs jelentés"),
     "save_review_action": ("Save review files during dubbing…", "Lektori fájlok mentése szinkronizáláskor…"),
     "clear_save_review": ("Clear review file destination", "Lektori mentési hely törlése"),
@@ -292,6 +295,7 @@ class SimpleWindow(QWidget):
         self.settings = settings if settings is not None else QSettings("RobCZart", "AI Video Dubber")
         default = "hu" if QLocale.system().language() == QLocale.Language.Hungarian else "en"
         self.lang = self.settings.value("language", default)
+        self.report_result = None
         self.video = None
         self.report_path = None
         self.reviewed_pair = None
@@ -558,7 +562,9 @@ class SimpleWindow(QWidget):
             self.status.setText(f"{self.status.text()}\n{self.tr_key('protect_active')}")
         if self.reviewed_short and not busy:
             self.status.setText(f"{self.status.text()}\n{self.tr_key('short_active')}: {self.reviewed_short.name}")
-        if self.report_path and not busy:
+        if self.state == "done" and self.report_result:
+            self.status.setText(f"{self.status.text()}\n{self.tr_key(self.report_result)}")
+        if self.report_path and not busy and self.report_result != "report_failed":
             self.status.setText(f"{self.status.text()}\n{self.tr_key('report_path')} · {self.report_path}")
         if self.save_review_folder and not busy:
             self.status.setText(f"{self.status.text()}\n{self.tr_key('save_review_selected')} · "
@@ -662,6 +668,7 @@ class SimpleWindow(QWidget):
         source = Path(value) if value.strip() else None
         video = source if source and source.suffix.lower() == ".mp4" else None
         if video != self.video:
+            self.report_result = None
             self.report_path = None
             self.reviewed_pair = None
             self.reviewed_short = None
@@ -918,11 +925,13 @@ class SimpleWindow(QWidget):
             if not path.suffix:
                 path = path.with_suffix(".json")
             if self.valid_report(path):
+                self.report_result = None
                 self.report_path = path
                 self.refresh()
 
     def clear_report(self):
         if self.state not in BUSY_STATES:
+            self.report_result = None
             self.report_path = None
             self.refresh()
 
@@ -1095,6 +1104,7 @@ class SimpleWindow(QWidget):
             self.cancel_dir = None
 
     def reset_log(self):
+        self.report_result = None
         self.original_times.clear()
         self.retained_summary = None
         self.missed_windows.clear()
@@ -1125,6 +1135,12 @@ class SimpleWindow(QWidget):
         lines = (self.pending + data).split("\n")
         self.pending = lines.pop()[-4096:]
         for line in lines:
+            if self.report_path and self.state == "running":
+                if line.rstrip("\r") == "AVD_REPORT_RECOVERED":
+                    self.report_result = "report_recovered"
+                    self.report_path = self.report_path.with_suffix(".recovered.json")
+                elif line.rstrip("\r") == "AVD_REPORT_FAILED":
+                    self.report_result = "report_failed"
             if line.rstrip("\r") == "AVD_REVIEW_SAVED" and self.state == "running":
                 self.saved_review_ready = bool(self.save_review_folder and self.save_review_folder.is_dir())
             summary = re.fullmatch(r"AVD_RETAINED_MS (\d{1,15})/(\d{1,15})\r?", line)
