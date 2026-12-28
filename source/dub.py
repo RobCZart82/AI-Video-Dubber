@@ -14,6 +14,7 @@ from pathlib import Path
 from .audio_preserve import build_background
 from .file_transfer import publish_output
 from .speech_mask import detect
+from .speech_engine import PiperEngine, SpeechEngine
 from .sentence_context import marked
 from .pronunciation import hungarian_pronunciation
 
@@ -187,7 +188,7 @@ def trim_quiet_tail(data, limit, cap):
 def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None, max_tempo=1.0,
             compact_hu=False, share_time=False, reuse_voice=False, fallback_report=None, protect_gaps=False,
             explain_fallbacks=False, retry_quiet_tail=False, gap_audio=None, gap_labels=None,
-            reviewed_short=None, include_script=False):
+            reviewed_short=None, include_script=False, engine: SpeechEngine = None):
     script = []
     if include_script and not (explain_fallbacks and fallback_report):
         raise ValueError("Script requires a detailed fallback report")
@@ -231,28 +232,15 @@ def narrate(srt, model, dest, tmp, *, protected_srt=None, speaker_manifest=None,
     pending = deque(zip(items, models))
     by_start = {start: i for i, (start, _, _) in enumerate(original_items)}
     written = False
-    # Keep one model and one scratch WAV per job, including compact retries.
-    voice = active_model = None
+    if engine is None:
+        engine = PiperEngine(reuse_voice)
 
     def synthesize(text, path):
-        nonlocal voice, active_model
-        path = path.resolve()
         clip.unlink(missing_ok=True)
-        if reuse_voice:
-            from piper_tts import PiperVoice
-            if active_model != path:
-                voice = None
-                voice = PiperVoice.load(path)
-                active_model = path
-            with wave.open(str(clip), "wb") as stream:
-                voice.synthesize_wav(text, stream)
-        else:
-            sp.run(["piper", "-m", str(path), "-f", str(clip)],
-                   input=(text + "\n").encode(), check=True)
-        return sp.check_output([
-            "ffmpeg", "-nostdin", "-v", "error", "-i", str(clip),
-            "-ac", "1", "-ar", "48000", "-f", "s16le", "-"
-        ])
+        data = engine.synthesize(text, path, clip)
+        if not isinstance(data, bytes) or len(data) % 2:
+            raise ValueError("Invalid 16-bit speech PCM")
+        return data
 
     with tempfile.TemporaryDirectory(dir=tmp) as scratch, wave.open(str(dest), "wb") as out:
         clip = Path(scratch) / "cue.wav"

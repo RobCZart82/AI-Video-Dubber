@@ -2,6 +2,7 @@
 """Experimental local English-to-Hungarian automatic dubbing pipeline."""
 
 import argparse
+from bisect import bisect_right
 import hashlib
 import json
 from pathlib import Path
@@ -161,10 +162,16 @@ def check_short(source, target, short_text, progress):
             progress(f"AVD_REVIEW numeric {stamp(a)} - {stamp(b)} "
                      + json.dumps({"reviewed_short": "check_numbers_against_full_translation"}))
     checks = review(cues(source), combined)
+    # cues() guarantees sorted, non-overlapping half-open intervals.
+    windows = list(replacements)
+    ends = [end for _, end in windows]
+
+    def overlaps(start, end):
+        index = bisect_right(ends, start)
+        return index < len(windows) and windows[index][0] < end
+
     for key in ("numeric_token_warnings", "language_warnings", "pronunciation_candidates"):
-        checks[key] = [item for item in checks[key]
-                       if any(a < item["interval_ms"][1] and b > item["interval_ms"][0]
-                              for a, b in replacements)]
+        checks[key] = [item for item in checks[key] if overlaps(*item["interval_ms"])]
     report_translation_checks(checks, progress, short=True)
 
 
