@@ -2,6 +2,14 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 28. – AVD-019–021 · Javítások (PR #232)
+
+- AVD-019. Az ellenőrzött, feliratonként feloldott modellútvonalakból készül a folytatási kulcs és a szintézis ideiglenes kiosztása. A megszakításos A → B → A próbán egyetlen A render készült, a folytatás ezt használta. Valódi többhangú meghallgatás még szükséges.
+- AVD-020. A rövidítés számértékeit soronként a teljes magyar változathoz is hasonlítjuk. A 12 és 2 dB cseréje két jelzést adott, a változatlan kontroll egyet sem. A szándékos átrendezést lektor dönti el.
+- AVD-021. Ha a jelentés neve export közben foglalttá válik, ugyanabban a mappában a név.recovered.json fájlba mentünk újraszintetizálás nélkül. Ha ez is foglalt, mindkét korábbi fájl érintetlen marad. A felület külön jelzi a jelentéshibát, a videó sikeres marad. Írhatatlan mappánál nincs automatikus mentés máshová.
+
+48 pipeline- és 17 képernyő nélküli Qt-teszt sikerült helyben. A platformpróbák és az AVD-022–026 feladatai nyitottak.
+
 ## 2026. december 28. – Audit és javítási sorrend (5bf993a)
 
 A szintetikus audit három hibát igazolt. A javítások induláskor nyitottak.
