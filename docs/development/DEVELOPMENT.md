@@ -2,6 +2,10 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 28. – Feliratok és narrációs jelentés (fix/subtitle-snapshots)
+
+A folytatáshoz az ellenőrzött szövegekből képezzük a kulcsot, így a szerkesztő későbbi mentése nem kapcsolhat régi hangot új szöveghez. A jelentés időrendben halad, és újra felhasználja a több soron átívelő forrásfeliratot. Két új regressziós próba ellenőrzi a mentés időzítését és a szomszédos időhatárokat. A futási eredmények a PR ellenőrzéseinél követhetők. Valós hosszú videós időmérés még szükséges.
+
 ## 2026. december 27. – AVD-018 · Jelentésmentés egyszerű módban (PR #230)
 
 A #229 parancssori jelentését a fogaskerék menüből is lehet kérni. A privát szöveg miatt a mentés alapból ki van kapcsolva, videóváltáskor töröljük a cél kiválasztását. A meglévő fájlokat a kiválasztáskor és az indításkor ellenőrizzük, a feldolgozó kizárólag új fájlt nyit. A menü angol és magyar nyelvű.

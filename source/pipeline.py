@@ -162,14 +162,25 @@ def save_script(path, fallback, source, target):
 
     english, hungarian = cues(source), cues(target)
     rows = []
-    for row in [*fallback["script"], *fallback["details"]]:
+    positions = {"source": 0, "translation": 0}
+    events = [*fallback["script"], *fallback["details"]]
+    for row in sorted(events, key=lambda event: event["start_ms"]):
         start, end = row["start_ms"], row["end_ms"]
         entry = {"choice": "original_audio", "spoken": None, **row}
         for key, items in (("source", english), ("translation", hungarian)):
-            entry[key] = " ".join(text for a, b, text in items if a < end and b > start)
+            # Keep spanning cues available to subsequent narration events.
+            i = positions[key]
+            while i < len(items) and items[i][1] <= start:
+                i += 1
+            positions[key] = i
+            parts = []
+            while i < len(items) and items[i][0] < end:
+                parts.append(items[i][2])
+                i += 1
+            entry[key] = " ".join(parts)
         rows.append(entry)
     with path.open("x", encoding="utf-8") as stream:
-        json.dump(sorted(rows, key=lambda row: row["start_ms"]), stream, ensure_ascii=False, indent=2)
+        json.dump(rows, stream, ensure_ascii=False, indent=2)
 
 
 def protected_demonstrations(path, audio_seconds):
@@ -290,15 +301,15 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     if resume:
         from .checkpoints import Checkpoints, runtime_fingerprint
         progress("Checking local checkpoints")
-        subtitle_inputs = ([Path(reviewed_source).resolve(), Path(reviewed_target).resolve()]
-                           if reviewed is not None else sorted(p for p in opus.rglob("*") if p.is_file()))
-        protection_inputs = [Path(protected_srt).resolve()] if protection is not None else []
-        short_key = hashlib.sha256(short_text.encode("utf-8")).hexdigest() if short_text else ""
+        subtitle_inputs = [] if reviewed else sorted(p for p in opus.rglob("*") if p.is_file())
+        # Hash the validated snapshots, even if an editor saves new files during preflight.
+        snapshots = (reviewed, short_text, protection[0] if protection else None)
+        subtitle_key = hashlib.sha256(json.dumps(snapshots).encode("utf-8")).hexdigest()
         cache = Checkpoints(output, [
-            video, *model_files, *subtitle_inputs, *protection_inputs,
+            video, *model_files, *subtitle_inputs,
             *sorted(Path(__file__).parent.glob("*.py")),
         ], namespace=(f"audio-stream-{audio_stream_index}-"
-                      f"runtime-{runtime_fingerprint()}-short-{short_key}-script-{int(narration_report is not None)}"))
+                      f"runtime-{runtime_fingerprint()}-subtitles-{subtitle_key}-script-{int(narration_report is not None)}"))
     with tempfile.TemporaryDirectory(prefix="avd-", dir=output.parent) as folder:
         tmp = Path(folder)
         if media.get("common_start"):
