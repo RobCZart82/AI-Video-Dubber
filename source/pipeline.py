@@ -148,7 +148,18 @@ def check_short(source, target, short_text, progress):
     from .translation_review import review
 
     replacements = {(a, b): text for a, b, text in cues(short_text)}
-    combined = [(a, b, replacements.get((a, b), text)) for a, b, text in cues(target)]
+    from .numeric_text import numbers
+    from .speech_mask import stamp
+    from .translation_review import numeric_warnings
+
+    combined = []
+    for a, b, text in cues(target):
+        short = replacements.get((a, b), text)
+        combined.append((a, b, short))
+        if short != text and (numeric_warnings([(a, b, text)], [(a, b, short)])
+                              or list(numbers(text)) != list(numbers(short))):
+            progress(f"AVD_REVIEW numeric {stamp(a)} - {stamp(b)} "
+                     + json.dumps({"reviewed_short": "check_numbers_against_full_translation"}))
     checks = review(cues(source), combined)
     for key in ("numeric_token_warnings", "language_warnings", "pronunciation_candidates"):
         checks[key] = [item for item in checks[key]
@@ -212,7 +223,7 @@ def check_demonstration_overlap(source, target, protected):
 def reviewed_voice_models(manifest, reviewed, default_voice):
     """Resolve the voices for an explicitly reviewed, cue-aligned multi-voice job."""
     if manifest is None:
-        return []
+        return [], None
     if reviewed is None:
         raise ValueError("A speaker manifest requires reviewed source and target subtitles")
     from .dub import cues, speaker_models
@@ -221,13 +232,16 @@ def reviewed_voice_models(manifest, reviewed, default_voice):
     if [(a, b) for a, b, _ in source] != [(a, b) for a, b, _ in target]:
         raise ValueError("Speaker assignments require identical source and target cue timings")
     models = speaker_models(target, default_voice, Path(manifest))
-    files = [Path(manifest).resolve()]
+    files = []
+    # Resolve relative model names once, before the manifest can change.
+    labels = [str(model) for model in models]
+    snapshot = json.dumps({"speakers": {name: name for name in labels}, "cues": labels})
     for model in dict.fromkeys(models):
         config = model.with_suffix(".onnx.json")
         if model.suffix.lower() != ".onnx" or not config.is_file():
             raise ValueError(f"Missing Piper model configuration: {config}")
         files.extend((model, config))
-    return files
+    return files, snapshot
 
 
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
@@ -279,7 +293,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     vad = assets / "vad/ggml-silero-v5.1.2.bin"
     opus = assets / "opus"
     voice = assets / "imre/hu_HU-imre-medium.onnx"
-    voice_files = reviewed_voice_models(speaker_manifest, reviewed, voice)
+    voice_files, assignment = reviewed_voice_models(speaker_manifest, reviewed, voice)
     model_files = []
     if review_dir is None:
         model_files.extend((mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth"))
@@ -303,7 +317,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         progress("Checking local checkpoints")
         subtitle_inputs = [] if reviewed else sorted(p for p in opus.rglob("*") if p.is_file())
         # Hash the validated snapshots, even if an editor saves new files during preflight.
-        snapshots = (reviewed, short_text, protection[0] if protection else None)
+        snapshots = (reviewed, short_text, assignment, protection[0] if protection else None)
         subtitle_key = hashlib.sha256(json.dumps(snapshots).encode("utf-8")).hexdigest()
         cache = Checkpoints(output, [
             video, *model_files, *subtitle_inputs,
@@ -380,7 +394,9 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         if saved_review is not None or resume or short_text is not None or narration_report is not None:
             narration_options += ("--explain-fallbacks",)
         if speaker_manifest is not None:
-            narration_options = ("--speaker-manifest", Path(speaker_manifest).resolve(),
+            frozen_manifest = tmp / "speakers.json"
+            frozen_manifest.write_text(assignment, encoding="utf-8")
+            narration_options = ("--speaker-manifest", frozen_manifest,
                                  "--reuse-voice", "--max-tempo", "1.25", "--compact-hu")
         steps = [
             ("Transcribing speech", "source.dub", "transcribe", video, whisper, source,
@@ -488,8 +504,20 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 else:
                     cache.save(artifact)
         if narration_report is not None:
-            save_script(narration_report, json.loads(report.read_text(encoding="utf-8")),
-                        source.read_text(encoding="utf-8"), target.read_text(encoding="utf-8"))
+            # The MP4 has already been published. Keep private text in the chosen folder.
+            try:
+                payload = json.loads(report.read_text(encoding="utf-8"))
+                texts = source.read_text(encoding="utf-8"), target.read_text(encoding="utf-8")
+                try:
+                    save_script(narration_report, payload, *texts)
+                except FileExistsError:
+                    recovered = narration_report.with_suffix(".recovered.json")
+                    save_script(recovered, payload, *texts)
+                    progress("AVD_REPORT_RECOVERED")
+                    progress(f"Narration report saved as {recovered}")
+            except OSError as exc:
+                progress("AVD_REPORT_FAILED")
+                progress(f"Video exported. Could not save narration report: {exc}")
         if review_dir is not None:
             save_review_drafts(review_dir, source, target, transcription_audit)
             progress(f"Review drafts prepared: {review_dir}")
