@@ -5,7 +5,7 @@ RobCZart · 0.1.10-dev · GPL-3.0-or-later
 Create an English/Hungarian MP4 with selectable audio tracks. The desktop and command-line
 prototype runs locally after setup. Use the manual workflow for pre-render subtitle review.
 
-[Magyar útmutató](GUIDE_HU.md) · [Dependencies and distribution](DEPENDENCIES.md) · [Fejlesztési napló](DEVELOPMENT.md) · [Audio preservation plan](AUDIO_PRESERVATION.md)
+[Magyar útmutató](GUIDE_HU.md) · [Dependencies and distribution](DEPENDENCIES.md) · [Fejlesztési napló](DEVELOPMENT.md) · [Audio preservation plan](AUDIO_PRESERVATION.md) · [Béta motorfejlesztési terv](BETA_ENGINE_HU.md)
 
 ## Setup
 
