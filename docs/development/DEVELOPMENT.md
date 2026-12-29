@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 29. – AVD-026, a telepített béta kimeneti hangja (PR #236)
+
+A helyes nyelvi címke és az eredeti sávok egyezése mellett is átmehetett néma, csonka vagy az angol sávot megismétlő magyar kimenet. A telepített alkalmazás videópróbájában most mindkét hangsávot végigdekódoljuk. A rövid beszédmintán legfeljebb 250 ms hosszkülönbséget engedünk a kódolási eltérések miatt. Két teljes, legalább 100-as effektív értékű 100 ms-os blokkot kérünk 16 bites PCM-ben, így egyetlen kattanás kevés. Az azonos dekódolt hangot elutasítjuk.
+
+A néma, félhosszú és másolt sáv a javítás előtt átment, utána mindhárom fennakadt. A különböző teszthangokat tartalmazó videó végig sikeres volt. Helyben 391 teszt sikerült, 63 kimaradt. A küszöbök csak a próbára vonatkoznak. Háttérzaj, újrakódolt angol beszéd vagy hibás fordítás továbbra is átmehet. Nyitott a valódi macOS-es videópróba, a tiszta gépes teszt és a meghallgatás.
+
 ## 2026. december 29. – AVD-025, személynevek a magyar narrációban (PR #235)
 
 A helyi gitáros próbákban a Knopfler név kiejtését kézzel kellett javítani. A teljes név és a vezetéknév külön is előfordul. Az önálló Mark többértelmű, ezért azt hagyjuk változatlanul.

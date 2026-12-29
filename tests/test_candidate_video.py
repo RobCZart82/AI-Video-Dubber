@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import importlib.util
+import shutil
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -41,3 +43,33 @@ class CandidateVideoTests(unittest.TestCase):
             output.touch()
             with self.assertRaisesRegex(ValueError, "new test output"):
                 candidate.run_test(root, root / "worker", root / "source.mp4", root, root, output)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "media tools required")
+    def test_real_candidate_audio(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "input.mp4"
+            tools = Path(shutil.which("ffmpeg")).parent
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=64x64:d=2",
+                            "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
+                            "-c:v", "mpeg4", "-c:a", "aac", "-metadata:s:a:0", "language=eng",
+                            source], check=True)
+            for name, audio, reason in [
+                ("valid", "sine=frequency=660:duration=2", None),
+                ("silent", "anullsrc=d=2", "silent"),
+                ("short", "sine=frequency=660:duration=1", "duration"),
+                ("duplicate", None, "duplicate"),
+            ]:
+                with self.subTest(name=name):
+                    output = root / (name + ".mp4")
+                    inputs = ["-f", "lavfi", "-i", audio] if audio else []
+                    subprocess.run(["ffmpeg", "-v", "error", "-i", source, *inputs,
+                                    "-map", "0:v", "-map", "0:a", "-map", "1:a" if audio else "0:a",
+                                    "-c", "copy", "-c:a:1", "aac" if audio else "copy",
+                                    "-metadata:s:a:1", "language=hun", "-disposition:a:0", "0",
+                                    "-disposition:a:1", "default", output], check=True)
+                    if reason:
+                        with self.assertRaisesRegex(ValueError, reason):
+                            candidate.check_output(tools, source, output)
+                    else:
+                        candidate.check_output(tools, source, output)

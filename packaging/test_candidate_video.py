@@ -2,10 +2,13 @@
 """Run an installed candidate worker on a disposable video and inspect its output."""
 
 import argparse
+from array import array
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 
 
 def streams(probe, video):
@@ -39,6 +42,37 @@ def stream_hash(ffmpeg, video, selector):
     return result.stdout.strip()
 
 
+def audio_summary(ffmpeg, video, selector):
+    """Decode the disposable sample strictly, with bounded memory even on longer inputs."""
+    digest = hashlib.sha256()
+    frames = active = 0
+    with tempfile.TemporaryFile() as pcm:
+        subprocess.run([ffmpeg, "-nostdin", "-v", "error", "-xerror", "-i", video,
+                        "-map", selector, "-ac", "2", "-ar", "8000", "-f", "s16le", "-"],
+                       stdout=pcm, check=True, timeout=120)
+        pcm.seek(0)
+        # 100 ms of stereo PCM. Require sustained signal rather than a single click.
+        while block := pcm.read(3200):
+            digest.update(block)
+            frames += len(block) // 4
+            samples = array("h", block)
+            if len(block) == 3200 and sum(x * x for x in samples) >= len(samples) * 100 ** 2:
+                active += 1
+    return frames, active, digest.digest()
+
+
+def check_dub_audio(ffmpeg, output):
+    original, _, source_hash = audio_summary(ffmpeg, output, "0:a:0")
+    dubbed, active, dub_hash = audio_summary(ffmpeg, output, "0:a:1")
+    # Allow 250 ms for encoder padding and rounding between sample rates.
+    if not original or not dubbed or abs(original - dubbed) > 2000:
+        raise ValueError("Hungarian track duration differs from the original")
+    if active < 2:
+        raise ValueError("Hungarian track is silent or has insufficient signal")
+    if source_hash == dub_hash:
+        raise ValueError("Hungarian track is a duplicate of the original")
+
+
 def check_output(tools, source, output):
     suffix = ".exe" if os.name == "nt" else ""
     probe, ffmpeg = (tools / (name + suffix) for name in ("ffprobe", "ffmpeg"))
@@ -47,6 +81,7 @@ def check_output(tools, source, output):
     for selector in ("0:v:0", "0:a:0"):
         if stream_hash(ffmpeg, source, selector) != stream_hash(ffmpeg, output, selector):
             raise ValueError(f"Original encoded stream changed: {selector}")
+    check_dub_audio(ffmpeg, output)
 
 
 def run_test(tools, worker, source, assets, mrx, output):
@@ -74,7 +109,7 @@ def run_test(tools, worker, source, assets, mrx, output):
             print(log.read_text(encoding="utf-8", errors="replace")[-12000:])
             raise
     check_output(tools, source, output)
-    print("Candidate video passed track, language, default and encoded-stream checks.")
+    print("Candidate video passed track, language, default, encoded-stream and decoded audio checks.")
 
 
 def main():
@@ -90,7 +125,7 @@ def main():
     try:
         if args.verify_only:
             check_output(args.tools.resolve(), args.source.resolve(), args.output.resolve())
-            print("Candidate video passed track, language, default and encoded-stream checks.")
+            print("Candidate video passed track, language, default, encoded-stream and decoded audio checks.")
         else:
             run_test(*(getattr(args, name).resolve() for name in
                        ("tools", "worker", "source", "assets", "mrx", "output")))
