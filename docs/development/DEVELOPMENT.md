@@ -2,6 +2,14 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 29. – AVD-025, személynevek a magyar narrációban (PR #235)
+
+A helyi gitáros próbákban a Knopfler név kiejtését kézzel kellett javítani. A teljes név és a vezetéknév külön is előfordul. Az önálló Mark többértelmű, ezért azt hagyjuk változatlanul.
+
+A beszédmotor a „Mark Knopfler” nevet „Márk Nopfler” alakban kapja, a megjelenített felirat változatlan. Az ismert ragokat megtartjuk. Az ismeretlen neveket továbbra is jelezzük. Helyben visszahallgattuk az eredeti és a módosított szintetikus Imre-mondatot, valamint két ragos példát. A módosítás előtt hat teszteset hibázott, utána mind a 13 célzott teszt sikerült. A teljes helyi futásban 390 siker, 63 kihagyás, 0 hiba volt.
+
+A Testing3 további nyitott kérdése, hogy az eredeti beszéd végét hogyan lehet a magyar felirattól függetlenül finomítani. A túl korai visszakeverésnél angol szóvég hallatszik, a túl későinél elvész az első pengetés. Külön hangpróba szükséges.
+
 ## 2026. december 29. – Testing6 és Testing7, fejlesztésre váró pontok (PR #234)
 
 A felhasználó a Testing7 két lektorált szinkronját közel tökéletesnek értékelte. Ez a [motorfejlesztés](BETA_ENGINE_HU.md) hallható minőségi célja. A #233-as motor kézi szöveg-, időzítés-, kiejtés- és keverésjavítással mind a 36 + 96 szakaszt megtartotta. A legnagyobb gyorsítás videónként 1,11× és 1,18× volt. Az 1,25× korlát marad. Nyitott kérdés, mennyi kézi javítás hagyható el azonos minőség mellett.

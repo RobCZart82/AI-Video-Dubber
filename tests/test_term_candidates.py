@@ -33,6 +33,6 @@ class TermCandidates(unittest.TestCase):
         self.assertEqual(scan([(0, 100, "Pad kick")], [(0, 100, "Padló kick")]), [])
 
     def test_known_phrase_and_unknown_artist(self):
-        text = "Sultans of Swing, Knopfler"
+        text = "Sultans of Swing, Mark Knopfler, Knopfler, Hendrix"
         result = scan([(0, 100, text)], [(0, 100, text)])
-        self.assertEqual([x["term"] for x in result], ["Knopfler"])
+        self.assertEqual([x["term"] for x in result], ["Hendrix"])

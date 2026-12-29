@@ -32,3 +32,18 @@ class MusicPronunciation(unittest.TestCase):
     def test_boundaries(self):
         other = "GibsonX, jazz.wav, /blues/, Gibson-xyz, jazz@example.org, bluescreen."
         self.assertEqual(narration_text(other), other)
+
+    def test_artist_names_in_narration(self):
+        for text, spoken in [
+            ("Mark Knopfler", "Márk Nopfler"),
+            ("MARK  KNOPFLER-rel", "Márk Nopflerrel"),
+            ("Mark\nKnopflertől", "Márk Nopflertől"),
+            ("Knopflernek és Knopflerről", "Nopflernek és Nopflerről"),
+            ("Mark és Knopfler.", "Mark és Nopfler."),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(narration_text(text), spoken)
+
+    def test_artist_name_boundaries(self):
+        text = "Mark, Knopfler.wav /Knopfler/ Knopfler@example.com KnopflerX Knopfler-xyz"
+        self.assertEqual(narration_text(text), text)
