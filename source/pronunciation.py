@@ -8,7 +8,11 @@ GUITAR_TERMS = {
 }
 
 # Reviewed speech spellings. Each entry accepts only its own known endings.
+_KNOPFLER_ENDINGS = ("t", "nek", "rel", "hez", "től", "ről", "é", "ét")
 _MUSIC = {
+    # Match the full name first. Never rewrite "Mark" in isolation.
+    "mark knopfler": ("Márk Nopfler", _KNOPFLER_ENDINGS),
+    "knopfler": ("Nopfler", _KNOPFLER_ENDINGS),
     "dire straits": ("Dájör Sztrétsz", ("et", "ben")),
     "les paul": ("Lesz Pól", ("t", "lal", "on")),
     "gibson": ("Gibszon", ("t", "nal", "on", "ok")),
