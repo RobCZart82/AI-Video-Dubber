@@ -4,7 +4,8 @@
 
 A Windows CI valódi médiaeszközökkel és egy rövid, generált képű
 beszédmintával a telepített motor teljes feldolgozását is ellenőrzi. Ez a
-teszt nem mér hangszeres minőséget, és nem igazolja a fizikai Windows gép
+teszt mindkét kimeneti hangsávot dekódolja, ellenőrzi a hosszukat, a magyar
+sáv jelszintjét és kiszűri az azonos dekódolt hangot. Nem mér hangszeres minőséget, és nem igazolja a fizikai Windows gép
 telepítési folyamatát.
 
 Az opcionális [erőforrásmérő](PIPELINE_BENCHMARK.md) a teljes futás idő- és mintavételezett erőforrásadatait külön JSON-ba írja. A jelentés hivatkozását és mérési korlátait itt rögzítsük.
@@ -47,6 +48,7 @@ Rögzítsük, melyik forrásmintán melyik szakaszt futtattuk. A privát/jogvéd
 - [ ] Hangszeres/zenei szakasz: beszédmentes részen az eredeti hangszerhang megmarad.
 - [ ] Beszéd és hangszer együtt: a magyar narráció érthető; beszédmaradék, hangszín- vagy tranzienstorzulás időponttal rögzítve.
 - [ ] Angol átirat, magyar fordítás, név/szám/tagadás/szakterminusok lektorálva.
+- [ ] Meghallgatva az elején, közepén és végén is magyar beszéd hallható a megfelelő helyeken. A jelszintpróba önmagában ezt nem igazolja.
 - [ ] Magyar és eredeti angol hangsáv megvan; a kívánt alapértelmezett sáv helyes.
 - [ ] Kép és eredeti kódolt hangfolyam egyezését ellenőriztük, ahol a konténer és export ezt támogatja.
 - [ ] Kimenetet lejátszottuk az alkalmazástól független lejátszóban.
