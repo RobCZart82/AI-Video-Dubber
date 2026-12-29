@@ -2,6 +2,20 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 29. – Testing6 és Testing7, fejlesztésre váró pontok (PR #234)
+
+A felhasználó a Testing7 két lektorált szinkronját közel tökéletesnek értékelte. Ez a [motorfejlesztés](BETA_ENGINE_HU.md) hallható minőségi célja. A #233-as motor kézi szöveg-, időzítés-, kiejtés- és keverésjavítással mind a 36 + 96 szakaszt megtartotta. A legnagyobb gyorsítás videónként 1,11× és 1,18× volt. Az 1,25× korlát marad. Nyitott kérdés, mennyi kézi javítás hagyható el azonos minőség mellett.
+
+A következő összehasonlító próbákban külön ellenőrizzük az alábbiakat.
+
+- **AVD-030/031 – Beszéd zene közben.** Az ablakos átirat négy közbeszólást kihagyott, a folyamatos az éneket is beszédnek vette. A lektor kapjon időpontos eltéréslistát. Mind a négy megszólalás kerüljön elő, az ének maradjon eredeti.
+- **AVD-025/039 – Nevek és szaknyelv.** A felirat őrizze meg a nevek és dalcímek írásmódját. A beszédhez külön kiejtést és magyar ragos mondatot is próbáljunk. Gitáros szövegben ellenőrizzük a bund, a húrszám és az akkord jelentését.
+- **AVD-038 – Gitár a narráció alatt.** A Testing6 visszajelzése alapján a beszéd közben induló gitár túl halk volt. Csak az átfedésben próbáljunk enyhébb csillapítást. Meghallgatáskor külön értékeljük az első pengetést, a lecsengést és az áthallatszó angol beszédet.
+- **AVD-033/034 – Ritmus.** Az ütemszámolásnál és a kétszer ismételt 5–4–6–4 húrsorrendnél mérjük az egyes számok kezdetét a pengetéshez képest. A teljes mondat időtartama elfedheti az elcsúszást.
+- **AVD-040 – Párbeszéd.** A kérdezőt ugyanazon hang emelésével és gyorsításával különítettük el. Rövid, átfedő válaszokon próbáljunk két önálló hangot, külön állítható időzítéssel.
+
+A privát minták helyben maradnak. A következő próbán rögzítsük a kézi beavatkozások számát és típusát is.
+
 ## 2026. december 28. – AVD-022 részpróba és AVD-027 beszédmotor-felület (PR #233)
 
 A 3600 két másodperces ablakból álló [mérés](PIPELINE_BENCHMARK.md) megmutatta, hogy minden figyelmeztetés újra végigkereste a rövidítéseket. Az időrendben ellenőrzött ablakok végpontjai között most binárisan keresünk. Három helyi futás mediánja 834 ms-ról 302 ms-ra csökkent. 7200 jelzés és 3600 jelentéssor maradt. Száz további, változó elhelyezésű mintán az összes üzenet sorrendje és tartalma megegyezett.
