@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 29. – Helyi szinkronkísérletek mentése (PR #237)
+
+A Testing3, Testing6–8 és a december 18-i összehasonlítás újrahasználható részei [külön fejlesztői példába](DUBBING_LAB_HU.md) kerültek. Az egyedi időpontok és magánfelvételek helyben maradtak. A külön kiejtési szöveg, a javított szavak időzítése, a háttér halkítása és a két változat hosszának összevetése így a béta működésének módosítása nélkül vizsgálható.
+
+Nyolc új szintetikus próba sikerült, köztük a kétcsatornás háttér és az eredeti kép és hang megőrzése. A teljes helyi futásban 399 siker, 63 kihagyás és nulla hiba volt. Nyitott az automatikus időablak-választás és a meghallgatásos összevetés. A kísérleti értékek nem váltak gyári beállítássá.
+
 ## 2026. december 29. – AVD-026, a telepített béta kimeneti hangja (PR #236)
 
 A helyes nyelvi címke és az eredeti sávok egyezése mellett is átmehetett néma, csonka vagy az angol sávot megismétlő magyar kimenet. A telepített alkalmazás videópróbájában most mindkét hangsávot végigdekódoljuk. A rövid beszédmintán legfeljebb 250 ms hosszkülönbséget engedünk a kódolási eltérések miatt. Két teljes, legalább 100-as effektív értékű 100 ms-os blokkot kérünk 16 bites PCM-ben, így egyetlen kattanás kevés. Az azonos dekódolt hangot elutasítjuk.
