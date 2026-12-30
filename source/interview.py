@@ -22,13 +22,24 @@ def _activity(voice, ticks):
         rate = src.getframerate()
         if src.getsampwidth() != 2 or src.getnchannels() not in (1, 2) or rate < 100:
             raise ValueError("Interview mode requires 16-bit mono/stereo PCM narration")
+        channels = src.getnchannels()
+        pending = False
         for i in range((src.getnframes() * 100 + rate - 1) // rate):
             stop = min(src.getnframes(), (i + 1) * rate // 100)
             pcm = _samples(read_pcm16(src, stop - src.tell()))
-            if max(pcm) > 90 or min(pcm) < -90:
-                if i >= ticks:
-                    raise ValueError("Active narration beyond original audio")
+            # Compare mean squares per channel so opposite phases cannot cancel.
+            continuing = 0 < i <= ticks and active[i - 1]
+            threshold = 45 if continuing else 90
+            count = len(pcm) // channels
+            loud = any(sum(x * x for x in pcm[ch::channels]) > count * threshold**2
+                       for ch in range(channels))
+            if loud and i >= ticks:
+                raise ValueError("Active narration beyond original audio")
+            if loud and continuing:
                 active[i] = 1
+            elif loud and pending:
+                active[i - 1] = active[i] = 1
+            pending = loud
     if not any(active):
         raise ValueError("No active interview narration")
     return active
@@ -52,13 +63,45 @@ def _lower(gain, start, end, floor, attack, hold, release):
     _ramp(gain, end, 1, release, floor)
 
 
+def _restore_speech(gain, active, start, end):
+    """Return to the original over 100 ms, without raising an adjacent voice."""
+    i = start
+    while i < end:
+        if active[i]:
+            i += 1
+            continue
+        first = i
+        # A previous release must not reappear after the untranslated cue.
+        # Look at most 3.08 s past it (maximum mask tail plus its fade).
+        stop = min(len(active), end + 250 + 58)
+        while i < stop and not active[i]:
+            i += 1
+        # Leave the next 300 ms attack intact if there is room after the cue.
+        fade_end = i - 30 if i < len(active) and i - end >= 30 else i
+        for j in range(first + 1, fade_end + 1):
+            distance = min(j - first, 10)
+            if i < len(active):
+                distance = min(distance, fade_end - j)
+            weight = (1 - math.cos(math.pi * distance / 10)) / 2
+            gain[j] += (1 - gain[j]) * weight
+
+
 def _envelope(active, windows, level):
     gain = array("d", [1.0]) * (len(active) + 1)
+    untranslated = []
     for start, end in windows:
-        a, b = start // 10, (end + 9) // 10
-        # An untranslated window must not suppress the only available speech.
-        if any(active[a:b]):
-            _lower(gain, a, b, .37, 35, 0, 58)
+        # Never let a shared fractional tick trigger a whole source cue.
+        a, b = (start + 9) // 10, end // 10
+        first = active.find(b"\x01\x01", a, b)
+        if first < 0:
+            if untranslated and untranslated[-1][1] == a:
+                untranslated[-1] = (untranslated[-1][0], b)
+            elif b > a:
+                untranslated.append((a, b))
+            continue
+        last = active.rfind(b"\x01\x01", a, b) + 2
+        # Limit the influence of a broad subtitle around a short spoken line.
+        _lower(gain, max(a, first - 50), min(b, last + 250), .37, 35, 0, 58)
     i = 0
     while i < len(active):
         if not active[i]:
@@ -68,6 +111,8 @@ def _envelope(active, windows, level):
         while i < len(active) and active[i]:
             i += 1
         _lower(gain, start, i, level, 30, 23, 175)
+    for a, b in untranslated:
+        _restore_speech(gain, active, a, b)
     return gain
 
 
