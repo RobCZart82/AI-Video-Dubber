@@ -124,6 +124,16 @@ Az opcionális AI-szeparációt az alábbi rész ismerteti. A grafikus exportban
 beszédmaszk. A magyar AAC export nem veszteségmentes.
 
 
+### Interjú háttérhanggal (kísérleti, parancssori export)
+
+```sh
+python -m source.dub export input.mp4 hu.wav interview.mp4 --speech-mask en.srt --interview-level 0.25
+```
+
+A videó kezdetéhez igazított, különálló magyar narrációt adj meg 16 bites mono vagy sztereó PCM WAV formában. A beszédszünetek legyenek csendesek. Az eredeti beszéd idejét az ellenőrzött angol SRT jelöli. A magyar hang alatt az eredeti jel 20–30%-a maradhat meg. A példában 25%. A kapcsoló nélkül az eddigi export működik.
+
+A mód a teljes eredeti sávot használja. A külön háttér (`--bed`), annak erősítése és a védett bemutató (`--protected-srt`) ehhez a próbához nem választható. Gitáros bemutatón előbb hallgasd meg a [visszakeverést](AUDIO_PRESERVATION.md).
+
 ### Automatikus beszédmaszk
 
 A rögzített whisper.cpp forrásból fordítsd le a

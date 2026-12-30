@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import cmath
+import contextlib
+import io
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import wave
+
+from source.dub import ff, main, probe
+from source.interview import interview_bed
+
+
+def write(path, rate, channels, raw):
+    with wave.open(str(path), "wb") as stream:
+        stream.setparams((channels, 2, rate, 0, "NONE", "not compressed"))
+        stream.writeframes(raw)
+
+
+class Interview(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.src = self.root / "source.wav"
+        self.voice = self.root / "voice.wav"
+        self.out = self.root / "out.wav"
+        write(self.src, 1000, 2, struct.pack("<hh", 10000, -20000) * 7003)
+        write(self.voice, 2000, 1, bytes(4000) + struct.pack("<h", -1000) * 2000)
+
+    def render(self, windows=(), level=.25):
+        interview_bed(self.src, self.out, self.voice, windows, level)
+        with wave.open(str(self.out), "rb") as stream:
+            return list(struct.iter_unpack("<hh", stream.readframes(stream.getnframes())))
+
+    def test_voice_and_original_tail(self):
+        data = self.render([(500, 4500)])
+        self.assertEqual(len(data), 7003)
+        self.assertEqual(data[0], (10000, -20000))
+        self.assertEqual(data[600], (3700, -7400))
+        self.assertEqual(data[1000:2000], [(2500, -5000)] * 1000)
+        self.assertEqual(data[2200], (2500, -5000))
+        self.assertEqual(data[4100], (3700, -7400))
+        self.assertEqual(data[5100:], [(10000, -20000)] * 1903)
+        self.assertLess(max(abs(a[0]-b[0]) for a, b in zip(data, data[1:])), 45)
+
+    def test_right_only_voice_and_interrupted_release(self):
+        pulse = struct.pack("<hh", 0, -32768) * 100
+        write(self.voice, 1000, 2, pulse + bytes(2000) + pulse)
+        data = self.render([(4000, 5000)], .30)
+        self.assertEqual(data[0], (3000, -6000))
+        self.assertEqual(data[600], data[0])
+        self.assertLess(max(x for x, _ in data[:700]), 3500)
+        self.assertEqual(data[4300], (10000, -20000))
+
+    def test_partial_final_block_and_silent_channel(self):
+        write(self.src, 44100, 2, struct.pack("<hh", 0, 5000) * 44101)
+        write(self.voice, 22050, 1, bytes(44100) + struct.pack("<h", 300))
+        self.assertEqual(self.render(level=.20)[-1], (0, 1000))
+
+    def test_bad_inputs(self):
+        for level in (.19, .31, float("nan")):
+            with self.assertRaises(ValueError):
+                self.render(level=level)
+        for mask in [[(3, 2)], [(0, 100), (90, 200)], [(0, 9000)]]:
+            with self.assertRaises(ValueError):
+                self.render(mask)
+        write(self.voice, 1000, 1, bytes(800))
+        with self.assertRaisesRegex(ValueError, "No active"):
+            self.render()
+        self.assertFalse(self.out.exists())
+
+    def cli(self, *args):
+        argv = ["dub", "export", "input.mp4", "voice.wav", self.root / "output.mp4", *args]
+        with patch.object(sys, "argv", [str(x) for x in argv]):
+            main()
+
+    def test_incompatible_modes(self):
+        for args in [[], ["--speech-mask", "a", "--bed", "b"],
+                     ["--speech-mask", "a", "--protected-srt", "b"]]:
+            with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                self.cli("--interview-level", "0.25", *args)
+            self.assertIn("--interview-level requires", err.getvalue())
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg needed")
+    def test_cli_export_preserves_original(self):
+        src, out, mask = [self.root / name for name in ("in.mp4", "out.mp4", "en.srt")]
+        ff("-f", "lavfi", "-i", "color=s=128x72:d=3", "-f", "lavfi", "-i", "sine=d=3",
+           "-c:v", "mpeg4", "-c:a", "aac", src)
+        ff("-f", "lavfi", "-i", "sine=frequency=880:d=2", self.root / "hu.wav")
+        mask.write_text("1\n00:00:00,000 --> 00:00:02,500\nSpeech\n")
+        argv = ["dub", "export", src, self.root / "hu.wav", out, "--speech-mask", mask,
+                "--interview-level", "0.25"]
+        with patch.object(sys, "argv", list(map(str, argv))):
+            main()
+        tracks = [t for t in probe(out) if t["codec_type"] == "audio"]
+        self.assertEqual([t["tags"]["language"] for t in tracks], ["eng", "hun"])
+
+        def digest(path):
+            return subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path),
+                                            "-map", "0:a:0", "-c", "copy", "-f", "hash", "-"])
+        self.assertEqual(digest(src), digest(out))
+
+        # Test both tones in the decoded mix, independent of encoder phase.
+        pcm = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(out),
+                                       "-map", "0:a:1", "-ss", "0.5", "-t", "1",
+                                       "-ar", "8000", "-ac", "1", "-f", "s16le", "-"])
+        signal = struct.unpack("<8000h", pcm)
+
+        def amplitude(hz):
+            return abs(sum(x * cmath.exp(-2j * cmath.pi * hz * i / 8000)
+                           for i, x in enumerate(signal))) / 4000
+
+        self.assertGreater(amplitude(880), 2000)
+        self.assertAlmostEqual(amplitude(440) / amplitude(880), .25, delta=.04)

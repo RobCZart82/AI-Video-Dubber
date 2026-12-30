@@ -426,8 +426,10 @@ def validate_export_protection(speech, voice, protected):
 
 
 def preserved_bed(video, speech, destination, tmp, separated=None, *, bed_gain_db=0.0,
-                  protected=(), audio_stream_index=None):
+                  protected=(), audio_stream_index=None, interview_level=None, narration=None):
     """Decode the original and build a speech-window-aware background."""
+    if interview_level is not None and (separated or protected or bed_gain_db or narration is None):
+        raise ValueError("Interview mode requires narration and an unseparated, unprotected source")
     track = audio_track(probe(video), audio_stream_index)
     if not track or int(track["channels"]) not in (1, 2):
         raise ValueError("Preservation requires mono or stereo source audio")
@@ -448,7 +450,11 @@ def preserved_bed(video, speech, destination, tmp, separated=None, *, bed_gain_d
         if any(b * src.getframerate() > src.getnframes() * 1000 for _, b, _ in protected):
             raise ValueError("Protected demonstration outside original audio duration")
     windows = [(a, b) for a, b, _ in speech_items]
-    build_background(original, destination, windows, replacement, bed_gain_db=bed_gain_db)
+    if interview_level is not None:
+        from .interview import interview_bed
+        interview_bed(original, destination, narration, windows, interview_level)
+    else:
+        build_background(original, destination, windows, replacement, bed_gain_db=bed_gain_db)
 
 
 def language_code(value):
@@ -600,6 +606,8 @@ def main():
             p.add_argument(
                 "--bed", type=Path, help="Optional aligned dialogue-free background"
             )
+            p.add_argument("--interview-level", type=float, metavar="GAIN",
+                           help="Experimental voice-over with --speech-mask (0.20 to 0.30)")
             p.add_argument("--bed-gain-db", type=float, default=0.0,
                            help="Attenuate separated background inside speech windows (-60 to 0 dB)")
             p.add_argument("--speech-mask", type=Path,
@@ -617,6 +625,11 @@ def main():
                     raise ValueError("Background gain must be between -60 and 0 dB")
                 if a.bed_gain_db != 0 and (a.bed is None or a.speech_mask is None):
                     raise ValueError("Background gain requires --bed and --speech-mask")
+                if a.interview_level is not None:
+                    if a.speech_mask is None or a.bed is not None or a.protected_srt is not None:
+                        raise ValueError("--interview-level requires --speech-mask without --bed or --protected-srt")
+                    if not .20 <= a.interview_level <= .30:
+                        raise ValueError("Interview level must be between 0.20 and 0.30")
                 protected = []
                 if a.protected_srt is not None:
                     if a.speech_mask is None:
@@ -628,6 +641,7 @@ def main():
                     bed = tmp / "preserved.wav"
                     preserved_bed(a.video, a.speech_mask, bed, tmp, a.bed,
                                   bed_gain_db=a.bed_gain_db, protected=protected,
+                                  interview_level=a.interview_level, narration=a.voice,
                                   audio_stream_index=a.audio_stream_index)
                 export(a.video, a.voice, out, bed, source_language=a.source_language,
                        target_language=a.target_language,
