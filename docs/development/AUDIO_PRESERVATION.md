@@ -60,7 +60,15 @@ A teljes folyamat alapértelmezésben a kiválasztott eredeti hangsávot keveri 
 - A vezérlés a narráció 10 ms-os aktivitásjelét használja. A két sáv teljesítményét ugyanazokon az aktív blokkokon hasonlítja össze, 450 ms-os középre igazított ablakban. A narráció hangosabbik csatornáját és az eredeti csatornák átlagos teljesítményét veszi alapul.
 - Azonos effektív szintnél 15% a cél. Ha az eredeti 6 dB-lel hangosabb, 10%, ha 6 dB-lel halkabb, 20%. Közöttük a dB-különbséggel arányosan változik. A két eredeti csatorna azonos szorzót kap.
 - Az előretekintés 80 ms, a tartás 180 ms. A felfutás időállandója 28 ms, a visszaengedésé 320 ms. Az aktív blokkoknál a szorzó 10–20% között marad. Szünetben fokozatosan visszatérhet 100%-ra. A magyar hang nélküli eredeti beszéd gyorsabb visszaengedést kap.
-- A kézzel védett, narrációmentes szakaszokban az eredeti PCM változatlan. Az automatikus hangszer- és zajmintafelismerés még nyitott. A bemutatott zajminták egymáshoz viszonyított szintjét is mérjük, mert az önálló normalizálás meghamisítaná az összehasonlítást.
+- A kézzel védett, narrációmentes szakaszokban az eredeti PCM változatlan. Az automatikus felismerés első változata tartós, periodikus jelre figyel. A bemutatott zajminták egymáshoz viszonyított szintjét is mérjük, mert az önálló normalizálás meghamisítaná az összehasonlítást.
+
+## Automatikus visszakeverés pengetésnél és halk búgásnál
+
+Az automatikus keverő a forrásbeszéd maszkjában és a magyar narrációban egyszerre üres, legalább 300 ms hosszú szüneteket vizsgálja, ha a háttér még halkított. A forrásból legfeljebb az első 400 ms-ot olvassa vissza. Két egymást követő 100 ms-os blokkban közös ismétlődést keres normalizált autokorrelációval (kb. 45–900 Hz, 0,70 fölötti korreláció). A nagyobb váltakozó energiájú csatornát vizsgálja, így az ellenfázisú sztereó jel sem tűnik el. A mérés 8 kHz-es vagy nagyobb mintavételnél működik.
+
+Találatkor a szünet elejétől 60 ms alatt visszaállhat az eredeti szint. A következő beszéd előtt 80 ms marad a halkításra. A felismert rész közepén nincs külön normalizálás. A kézi védelem továbbra is elsőbbséget élvez. Üres maszk, túl rövid szünet vagy bizonytalan jel esetén megmarad a megszokott dinamikus keverés.
+
+A módszer nem azonosít hangszert. A tartott hangot vagy az ismétlődő búgást felismerheti, de a zajos akkord és a rövid ütés kimaradhat. Hibás beszédmaszk esetén egy kitartott magánhangzó is okozhat téves találatot. Ha a pengetés közvetlenül a beszéd végére esik, a 60 ms-os átmenet érintheti a kezdetét. Pontos mérési bemutatónál továbbra is ajánlott a védett időablak.
 
 ## Interjúkeverés az exportban · első kísérlet
 

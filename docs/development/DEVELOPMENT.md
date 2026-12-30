@@ -2,6 +2,14 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 30. – AVD-044/045, tartós hangok gyors visszakeverése (PR #242)
+
+A beszéd után lassan visszatérő háttér a halk zajminták egymáshoz viszonyított szintjét is megváltoztathatta. A [keverő](AUDIO_PRESERVATION.md) ezért a két beszédidősor közös szünetében periodikus hangot keres. Találatkor a szünet elejétől gyorsabban visszaadja a sztereó eredetit. A beszéd alatti 10–20%-os szabály és a kézi védelem változatlan.
+
+A javítás előtt a lecsengő pengetés és három különböző szintű búgás próbája hibázott. Hat új szintetikus teszttel helyben 424 siker, 63 kihagyás és nulla hiba volt. A helyi Fender-próbán a meglévő angol átirattal és a lektorált magyar narrációval, kézi védelem nélkül tíz vizsgálható szünetből négyben találtunk periodikus hangot. A neon és a három búgásminta belső mérési ablakában a kódolás előtti PCM egyezett az eredetivel. A narráció medián előnye 14,39 dB maradt.
+
+Nyitott a következő videókon végzett vakpróba, a maszkból kimaradt beszéd téves felismerése, a közvetlenül induló pengetés első 60 ms-a és a nem periodikus bemutatók kezelése. A négy találat egyetlen felvételből származik. Magánfelvétel, átirat és egyedi időpont nem került a tárolóba.
+
 ## 2026. december 30. – AVD-045/046, dinamikus háttér az automatikus szinkronban (PR #241)
 
 Az Eddie V2 esetében elfogadott 25% a Fender V2-ben túl hangosnak bizonyult. A Fender V3 változó csillapítása kedvezőbb visszajelzést kapott. Az új alapbeállítás ezért a narrációhoz és az eredetihez egyaránt igazodik. A cél 15%, a határok 10 és 20%. A [keverési leírás](AUDIO_PRESERVATION.md) tartalmazza az időállandókat. A [korábbi MRX út](GUIDE_HU.md) kapcsolóval választható. A kézi export és a tempókorlát változatlan.

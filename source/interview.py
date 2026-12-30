@@ -6,6 +6,7 @@ import sys
 import wave
 
 from .audio_preserve import read_pcm16
+from .demo_onsets import recover_demos
 
 
 def _samples(data):
@@ -190,6 +191,7 @@ def interview_bed(original, destination, voice, windows, level, *, protected=())
         ticks = (frames * 100 + rate - 1) // rate
         if level is None:
             gain, active = _sidechain(src, voice, ticks, windows)
+            recover_demos(src, gain, active, windows)
         else:
             active = _activity(voice, ticks)
             gain = _envelope(active, windows, level)
