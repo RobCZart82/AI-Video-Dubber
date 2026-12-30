@@ -135,6 +135,8 @@ python -m source.pipeline input.mp4 assets mrx separated.mp4 --separated-backgro
 
 A második parancs a korábbi MRX-szétválasztást és −6 dB-es háttérbeállítást választja. Az első parancsnál az mrx útvonal a parancssor kompatibilitása miatt maradt meg, a keveréshez nem kell betölteni a súlyokat. A két mód külön ellenőrzőpontokat használ. A kézi export következő kapcsolója csak a rögzített szintű próbára vonatkozik.
 
+Az automatikus mód a beszédszünetben induló, tartós hangnál gyorsabban visszaengedi az eredetit. Rövid pengetés, összetett akkord vagy mérési célú hangminta esetén ellenőrizd a belépést és a lecsengést. Ha pontosan meg kell tartani a határokat, jelöld meg őket a `--protected-srt` fájlban.
+
 ### Interjú háttérhanggal (kísérleti, parancssori export)
 
 ```sh
