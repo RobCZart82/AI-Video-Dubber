@@ -60,8 +60,54 @@ class Interview(unittest.TestCase):
 
     def test_partial_final_block_and_silent_channel(self):
         write(self.src, 44100, 2, struct.pack("<hh", 0, 5000) * 44101)
-        write(self.voice, 22050, 1, bytes(44100) + struct.pack("<h", 300))
+        write(self.voice, 22050, 1, bytes(42776) + struct.pack("<h", 300) * 663)
         self.assertEqual(self.render(level=.20)[-1], (0, 1000))
+
+    def test_isolated_impulse_is_not_narration(self):
+        for peak in (91, -32768):
+            write(self.voice, 48000, 1, bytes(96000) + struct.pack("<h", peak) + bytes(48000))
+            with self.assertRaisesRegex(ValueError, "No active"):
+                self.render([(0, 5000)])
+
+    def test_click_before_real_voice_and_quiet_tail(self):
+        raw = struct.pack("<h", 32767) + bytes(5998)
+        raw += struct.pack("<h", 1000) * 100 + struct.pack("<h", 60) * 500
+        write(self.voice, 1000, 1, raw)
+        data = self.render([(0, 2000), (3000, 3100)])
+        self.assertEqual(data[1000], (10000, -20000))
+        self.assertEqual(data[3599], (2500, -5000))
+
+    def test_disjoint_cues_in_same_tick(self):
+        for start in (5009, 5010):
+            write(self.voice, 1000, 1, bytes(start * 2) + struct.pack("<h", 500) * 800)
+            data = self.render([(0, 5001)])
+            self.assertEqual(data[1500], (10000, -20000))
+            self.assertEqual(data[start], (2500, -5000))
+
+    def test_untranslated_speech_between_two_clips(self):
+        pulse = struct.pack("<h", 1000) * 1000
+        write(self.voice, 1000, 1, bytes(2000) + pulse + bytes(2200) + pulse)
+        data = self.render([(1000, 2000), (2000, 3100), (3100, 4100)])
+        self.assertEqual(data[1999], (2500, -5000))
+        self.assertEqual(data[3100], (2500, -5000))
+        self.assertEqual(data[2100:3000], [(10000, -20000)] * 900)
+        self.assertLess(max(abs(a[0]-b[0]) for a, b in zip(data, data[1:])), 150)
+
+    def test_original_does_not_dip_again_after_untranslated_line(self):
+        data = self.render([(1000, 2000), (2000, 3100)])
+        self.assertEqual(data[2100:], [(10000, -20000)] * (len(data) - 2100))
+
+    def test_earlier_untranslated_cue_preserves_next_attack(self):
+        baseline = self.render()
+        data = self.render([(0, 500)])
+        self.assertEqual(data[700:1000], baseline[700:1000])
+
+    def test_short_voice_does_not_lower_entire_long_cue(self):
+        write(self.voice, 1000, 1, bytes(6000) + struct.pack("<h", 700) * 800)
+        data = self.render([(0, 7000)])
+        self.assertEqual(data[1000], (10000, -20000))
+        self.assertEqual(data[3500], (2500, -5000))
+        self.assertEqual(data[6950], (10000, -20000))
 
     def test_bad_inputs(self):
         for level in (.19, .31, float("nan")):

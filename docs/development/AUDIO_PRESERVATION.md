@@ -55,9 +55,11 @@ flowchart TD
 
 ## Interjúkeverés az exportban · első kísérlet
 
-A [parancssori próba](GUIDE_HU.md) a magyar narrációt 10 ms-os blokkokban vizsgálja. Bármelyik csatornán 90-nél nagyobb abszolút PCM16 minta aktivitást jelez. Ez tiszta, különálló felolvasást feltételez. Zajos vagy előre kevert narrációnál a háttér folyamatosan halk maradhat.
+A [parancssori próba](GUIDE_HU.md) a narrációt 10 ms-os blokkokban vizsgálja. A belépéshez két egymást követő blokkban kell legalább egy csatornán 90 fölötti PCM16 effektív érték. A már megkezdett beszéd halk szóvégeit 45 fölött követjük. Az egyetlen impulzusból álló WAV nem érvényes narráció. Ezek kísérleti értékek külön felvett, tiszta magyar sávhoz.
 
-A magyar hang helye vezérli a halkítást akkor is, ha a felirat pontatlan. Az azt átfedő angol beszédablakon belül a szünetekben legfeljebb 37%-ra tér vissza az eredeti. Átfedés nélküli angol ablak önmagában nem indít halkítást. Az egymásba érő átmenetek közül a halkabb érvényesül. A vezérlés mindkét csatornán azonos, a pontok között mintánként lineáris. A hangszeres szakaszok gyors visszaállítása és az automatikus felismerés még nyitott.
+A tényleges magyar hang vezérli a halkítást. A 37%-os eredeti beszédszinthez az angol ablakon belül két teljes, egymást követő aktív blokk kell. A korlátozás az első ilyen pár előtt legfeljebb 500 ms-mal kezdődik és az utolsó után legfeljebb 2500 ms-ig tart, az átmeneteken felül. A két időhatár között még lehet hosszabb szünet. Az átfedésből csak becsüljük, hogy készült-e magyar fordítás.
+
+Ha nincs ilyen átfedés, a narrációmentes részen 100 ms alatt visszaengedjük az eredeti beszédet. Közeli magyar megszólalásnál a visszatérés rövidülhet. Ha az ablak után van rá hely, a következő narráció előtt megmarad a 300 ms-os halkítás. A vezérlés mindkét csatornán azonos, a pontok között mintánként lineáris. A hangszeres szakaszok gyors visszaállítása és az automatikus felismerés még nyitott.
 
 A `python -m unittest tests.test_interview_bed` szintetikus próbái a kész AAC sávon is ellenőrzik a két teszthang arányát.
 

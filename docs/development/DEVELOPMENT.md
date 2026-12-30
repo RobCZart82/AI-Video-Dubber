@@ -2,6 +2,20 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 30. – AVD-041–043, beszédhatárok az interjúban (PR #240)
+
+A [keverő](AUDIO_PRESERVATION.md) csatornánkénti effektív értéket mér, két egymást követő blokkot kér a belépéshez, majd alacsonyabb küszöbbel követi a szóvéget. Csak teljes blokkok igazolhatják az angol ablak átfedését. Külön visszaállítás védi a magyar hang nélküli megszólalást.
+
+Az első öt új próba a javítás előtt hibázott. A javítás után mind a hét új eset sikerült. 48 kHz-en az 5009 és 5010 ms-os kezdésnél egyaránt 100% volt a korábbi háttér. A következő, lefordítatlan mondat fél másodpercénél 29,32% helyett 100%-ot mértünk. Az egyetlen kattanást tartalmazó narrációt az export elutasította. A teljes helyi futásban 412 siker, 63 kihagyás és nulla hiba volt.
+
+A küszöbök és a gyors átmenetek természetessége új felvételeken meghallgatást igényel. A tisztán hangszeres belépéshez továbbra is az AVD-044–045 szükséges. A tempókorlát és az alapértelmezett export változatlan.
+
+## 2026. december 30. – Interjúkeverési audit és javítási sorrend
+
+A #239 után egyetlen impulzus tíz másodpercnyi eredeti hangot halkíthatott le. Az 5001 ms-nál végződő maszknál a narráció kezdetének 5009-ről 5010 ms-ra tolása a korábbi háttérszintet 37%-ról 100%-ra változtatta. Egy közvetlenül következő, fordítás nélkül maradt mondat első fél másodperce után is csak 29,32% maradt az eredetiből.
+
+Elsőként az aktivitásérzékelést (AVD-041), az átfedésvizsgálatot (AVD-042) és a lefordítatlan beszéd védelmét (AVD-043) javítjuk. Ezután a hangszerbelépés felismerése (AVD-044), az adaptív visszakeverés (AVD-045), az automatikus folyamat (AVD-046), a grafikus felület (AVD-047) és új videók vakpróbája (AVD-048) következik.
+
 ## 2026. december 30. – Interjúkeverés a parancssori exportban (PR #239)
 
 Az Eddie V2 első önállóan tesztelhető lépéseként a [kísérleti interjúmód](GUIDE_HU.md) a külön magyar WAV hangját követi. A beszéd idején 20–30% között választható az eredeti sztereó jel szintje. A felirat önmagában pontatlanul jelezte a magyar mondat végét, ezért az angol maszk csak az átfedő eredeti beszéd visszatérését korlátozza. Az alapértelmezett keverés, a grafikus felület és a tempókorlát változatlan.
