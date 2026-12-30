@@ -2,6 +2,14 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 30. – Interjúkeverés a parancssori exportban (PR #239)
+
+Az Eddie V2 első önállóan tesztelhető lépéseként a [kísérleti interjúmód](GUIDE_HU.md) a külön magyar WAV hangját követi. A beszéd idején 20–30% között választható az eredeti sztereó jel szintje. A felirat önmagában pontatlanul jelezte a magyar mondat végét, ezért az angol maszk csak az átfedő eredeti beszéd visszatérését korlátozza. Az alapértelmezett keverés, a grafikus felület és a tempókorlát változatlan.
+
+Hat új szintetikus próba készült. A sztereó arány, a jobb oldali narráció, a megszakított visszaállás, a tört blokk, a hibás bemenetek és a tényleges MP4-export ellenőrzése sikerült. A dekódolt magyar sávban a két teszthang mért aránya a 0,25 ± 0,04 tartományba esett. A külön eredeti hangsáv kódolt adatai megegyeztek. Helyben 405 siker, 63 kihagyás és nulla hiba volt.
+
+Nyitott a gitárbelépés felismerése, a gyors visszakeverés, a védett szakaszok kezelése és a vakpróba új videókon. A kísérlethez privát média nem került a tárolóba.
+
 ## 2026. december 30. – Testing4, Eddie V2 mint interjúreferencia (PR #238)
 
 A felhasználó az újrakevert, lektorált interjút elfogadta. Az [önálló szinkron célja](BETA_ENGINE_HU.md) ennek a természetességét, érthetőségét és háttérarányát megközelíteni új videókon is. A Testing7 továbbra is összehasonlítási alap. A privát anyagok helyben maradnak.

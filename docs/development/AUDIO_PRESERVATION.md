@@ -53,6 +53,14 @@ flowchart TD
 - A fejlesztői útmutató `source.audio_quality` parancsa referencia-, kevert és becsült háttérből számol hibacsökkenést, jelszintváltozást, telített mintákat és PCM-egyezést; az új csatornánkénti eredmények segítenek észrevenni, ha a sztereó egyik oldala romlik. Kontrollált, igazított beszédsávval külön beszédmaradék-projekció, ellenőrzött SRT-ablakokkal pedig szakaszonkénti eredmény kérhető. Ez mérnöki mérőszám, nem hallásminőségi vagy beszédérthetőségi pontszám.
 - A későbbi idővonalon lehessen megjelölni a fordítandó beszédet, a védett eredeti hangot és a bizonytalan részeket.
 
+## Interjúkeverés az exportban · első kísérlet
+
+A [parancssori próba](GUIDE_HU.md) a magyar narrációt 10 ms-os blokkokban vizsgálja. Bármelyik csatornán 90-nél nagyobb abszolút PCM16 minta aktivitást jelez. Ez tiszta, különálló felolvasást feltételez. Zajos vagy előre kevert narrációnál a háttér folyamatosan halk maradhat.
+
+A magyar hang helye vezérli a halkítást akkor is, ha a felirat pontatlan. Az azt átfedő angol beszédablakon belül a szünetekben legfeljebb 37%-ra tér vissza az eredeti. Átfedés nélküli angol ablak önmagában nem indít halkítást. Az egymásba érő átmenetek közül a halkabb érvényesül. A vezérlés mindkét csatornán azonos, a pontok között mintánként lineáris. A hangszeres szakaszok gyors visszaállítása és az automatikus felismerés még nyitott.
+
+A `python -m unittest tests.test_interview_bed` szintetikus próbái a kész AAC sávon is ellenőrzik a két teszthang arányát.
+
 ## Tervezett interjúprofil · Eddie V2
 
 A tolmácsolt interjúban a magyar hang alatt halkan hallható az eredeti beszéd is. Az alábbi értékek egy helyi próba kiindulópontjai. A százalék a teljes sztereó jel amplitúdójára vonatkozik a végső csúcshatároló előtt.
