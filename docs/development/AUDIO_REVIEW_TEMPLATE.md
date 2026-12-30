@@ -14,6 +14,14 @@
 - Modell- és eszközverziók/hash-ek:
 - Beszédmaszk és fordítás felülvizsgálva: igen / nem
 
+## Kiegészítés az önálló interjús próbához
+
+- [Összehasonlítás](DUBBING_LAB_HU.md) típusa (a kulcs feloldása után) – alap és automatikus / automatikus és lektorált
+- Korábban nem használt bemenet, kézi előkészítés nélkül mentett első kimenet – igen / nem
+- Keverés módja és háttérszintek a kulcs feloldása után –
+- Kézi javítások száma külön szöveg, kiejtés, időzítés és keverés szerint –
+- Utómunka percben tíz percnyi forrásra, kihagyások és újragenerálások száma –
+
 ## Vak összehasonlítás előkészítése
 
 - A és B ugyanabból a forrásból készült; a vizsgált változtatáson kívül a fordítás, narráció, időzítés és exportbeállítás azonos.
@@ -77,6 +85,10 @@ Minden megfigyeléshez írjunk időpontot és külön A/B megjegyzést. A skála
 | Beszéd hangszer/zene felett | | | | |
 | Beszédhatár és átmenet | | | | |
 | Csendes rész, sustain vagy zörej | | | | |
+| Interjú – halk eredeti beszéd mellett érthető magyar hang | | | | |
+| Interjú – szóvég, teremhang és taps két megszólalás között | | | | |
+| Interjú – első pengetés és lecsengés | | | | |
+| Ragozott név, dalcím és szakkifejezés | | | | |
 | Hosszabb vagy összetett mondat | | | | |
 
 Külön ellenőrizzük a következő fordítási hibákat; hiba esetén idézzük az időpontot és a jelentésváltozást:

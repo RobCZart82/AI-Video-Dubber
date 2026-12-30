@@ -2,6 +2,18 @@
 
 A 0.1.0-beta.1 tervezett kiadási jelölt. A fejlesztői verzió és a címkék változatlanok. A cél helyi angol–magyar szinkron, az összetevők telepítése után hálózat és fizetős API nélkül. A privát felvételek, feliratok és hangminták helyben maradnak.
 
+## Önálló szinkron új videókon
+
+Az Eddie V2 a kézzel támogatott interjúk helyi minőségi referenciája. A cél, hogy a felhasználó kiválaszthassa a videót és a profilt, majd mondatonkénti beavatkozás nélkül érthető magyar szinkront kapjon. Az eredeti teremhang, közönség és hangszer maradjon hallható. A bizonytalan részekhez kapjon időpontos hibajegyzéket. A minőséget [új felvételeken mérjük](DUBBING_LAB_HU.md). A tervezett javulást csak ilyen mérés után számszerűsítsük.
+
+| Ütem | Következő fejlesztés | Ellenőrzés |
+|---|---|---|
+| Első béta előtt · AVD-022/025/026 | Alapmérés Imrével, majd választható [interjúkeverés](AUDIO_PRESERVATION.md) állítható háttérrel. A videó neveiből, címeiből és szakkifejezéseiből helyi kiejtési lista készüljön. | Ellenőrzött több szavas és ragozott alakok csak a felolvasásban változzanak. A többértelmű név kapjon jelzést. A profil csak sikeres vakpróba után kerüljön a bétába. |
+| 0.2.0 · AVD-033/035/038 | A mért időablakhoz igazítsuk a szöveget. A hibás szakaszt korlátozott számban generáljuk újra. Külön vizsgáljuk a beszéd alatt induló zenét. | A rövidebb változat őrizze meg a jelentést, férjen el legfeljebb 1,25× tempóval és ne fedje el a következő megszólalást. Sikertelenségkor őrizzük meg a korábbi érvényes változatot és jelöljük a hibát. |
+| 0.3.0 · AVD-039/040 | A helyi lektor a szomszédos mondatok, a beszélő és a videó szójegyzéke alapján javítson. A hangkarakter külön állítható legyen a tempótól. | Ellenőrizzük a neveket, számokat, tagadásokat, hozzáadott vagy elveszett állításokat és a beszélőváltást. Bizonytalan jelentésnél maradjon kézi döntés. |
+
+Az interjúkeverés a lent felsorolt sebességi profiloktól független beállítás. A béta ellenőrzése először csak jelez. Az automatikus átírás és újragenerálás későbbi lépés.
+
 ## A funkciólista lezárásáig
 
 1. **AVD-022.** Rögzítsük az alapállapotot. Külön mérjük a hosszú feliratok kezelését és a [teljes folyamatot](PIPELINE_BENCHMARK.md). Azonos gépen és bemeneten rögzítsük az eltelt időt, a memóriaigényt, a lefedettséget, a kihagyott beszédet és az ismételt generálások számát. A rövidítés és a gyorsítás hatását külön vizsgáljuk.

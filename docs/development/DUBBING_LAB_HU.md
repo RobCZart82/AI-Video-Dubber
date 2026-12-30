@@ -14,6 +14,15 @@ A tároló gyökeréből a `python -m unittest -v tests.test_dubbing_lab` paranc
 | Testing8, convert és package | scripts, millimetres, package | Írott és kimondott alak, tört hüvelyk és magyar alapértelmezett hangsáv |
 | December 18-i összehasonlítás | compare_lengths, place_words | Két változat azonos időablakban, javítás csak üres helyen |
 
+## Eddie V2 · az önálló működés próbája
+
+1. A kézzel javított interjú csak viszonyítási alap. Rögzítsük előre a beállításokat, majd válasszunk a hangoláshoz nem használt interjút, hangszeres bemutatót és közönségkérdéseket tartalmazó videót. A referencia névlistája, időpontjai és javított szövege ne kerüljenek a bemenetbe.
+2. Ugyanazon új forráson, azonos gépen és hanggal készítsünk alapváltozatot és új automatikus változatot. Mindkettőt mentsük el az első kézi javítás előtt. Külön készítsünk lektorált változatot ugyanebből a forrásból.
+3. Két külön, azonos hangosságú [vakpróbában](AUDIO_REVIEW_TEMPLATE.md) hasonlítsuk az automatikus eredményt előbb az alaphoz, majd a lektorált változathoz. Csak az értékelés után fedjük fel a sorrendet. A referencia és egy másik videó közvetlen összevetése félrevezető lehet.
+4. Mérjük a lefedett beszédidőt, a kihagyott és levágott mondatokat, a tempót, az újragenerálásokat és az utómunka perceit tíz percnyi forrásra vetítve. A [teljesítményt](PIPELINE_BENCHMARK.md) külön rögzítsük Mac mini M1 és Windows x64 gépen, offline. Kritikus jelentéshiba, sérült hangszerbelépés vagy gyengébb érthetőség esetén vizsgáljuk ki az esetet a profil elfogadása előtt.
+
+A tárolóba csak összesített eredmény és saját, szintetikus regressziós példa kerülhet. A helyi próba nem része a lenti példakódnak.
+
 ## Kis helyi próba
 
 ```python

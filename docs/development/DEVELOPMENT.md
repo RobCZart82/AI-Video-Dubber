@@ -2,6 +2,14 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 30. – Testing4, Eddie V2 mint interjúreferencia (PR #238)
+
+A felhasználó az újrakevert, lektorált interjút elfogadta. Az [önálló szinkron célja](BETA_ENGINE_HU.md) ennek a természetességét, érthetőségét és háttérarányát megközelíteni új videókon is. A Testing7 továbbra is összehasonlítási alap. A privát anyagok helyben maradnak.
+
+A kézzel támogatott, 55 perc 21 másodperces próbában mind az 580 szakaszhoz készült hang. 41 felirat szövege változott, 113 szakaszban külön felolvasási alakot használtunk. A két csoport átfed. A legnagyobb tempószorzó 1,197 volt. A [keverési próba](AUDIO_PRESERVATION.md) után a magyar sáv hangossága −17,9 LUFS, valódi csúcsa −2,1 dBTP volt. A teljes dekódolás sikerült, a kép és a külön angol hangsáv kódolt adatai megegyeztek az eredetivel.
+
+A változás a tervet és az értékelési módszert rögzíti. A helyi regresszióban a szinkronlabor, a zenei kiejtés és a vakpróba 21 tesztje sikerült. Ezek a meglévő működést ellenőrzik. Nyitott kérdés, hogy kézi időpontok és előre összeállított névlista nélkül megmarad-e az első pengetés, természetes-e a kiejtés, és mennyi utómunka kell az [új mintákon](AUDIO_REVIEW_TEMPLATE.md).
+
 ## 2026. december 29. – Helyi szinkronkísérletek mentése (PR #237)
 
 A Testing3, Testing6–8 és a december 18-i összehasonlítás újrahasználható részei [külön fejlesztői példába](DUBBING_LAB_HU.md) kerültek. Az egyedi időpontok és magánfelvételek helyben maradtak. A külön kiejtési szöveg, a javított szavak időzítése, a háttér halkítása és a két változat hosszának összevetése így a béta működésének módosítása nélkül vizsgálható.
