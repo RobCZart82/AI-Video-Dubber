@@ -142,7 +142,7 @@ class PipelineTests(unittest.TestCase):
                     "detected_windows": [[100, 1000], [2000, 3000]], "windows": []}))
             elif stage == "source.translate":
                 Path(command[5]).write_text(hu, encoding="utf-8")
-            elif stage in ("speak", "separate-background", "export"):
+            elif stage in ("speak", "dynamic-background", "export"):
                 Path(command[6]).write_bytes(stage.encode())
                 if stage == "speak":
                     self.assertIn("--explain-fallbacks", command)
@@ -188,7 +188,7 @@ class PipelineTests(unittest.TestCase):
                     "status": "no_narration_fits", "intervals": [[0, 1000]],
                     "details": [{"required_tempo": 1.5}]}))
                 raise subprocess.CalledProcessError(1, command)
-            elif stage in ("export", "separate-background"):
+            elif stage in ("export", "dynamic-background"):
                 self.fail("Continued after failed narration")
 
         with self.assertRaises(subprocess.CalledProcessError):
@@ -242,7 +242,7 @@ class PipelineTests(unittest.TestCase):
 
         def job(folder=None):
             run_pipeline(self.video, self.assets, self.mrx, self.output, run=run, resume=True,
-                         progress=messages.append, save_review_dir=folder)
+                         progress=messages.append, save_review_dir=folder, separated_background=True)
 
         with self.assertRaisesRegex(OSError, "interrupted export"):
             job()
@@ -273,7 +273,7 @@ class PipelineTests(unittest.TestCase):
                     "detected_windows": [[100, 1000]], "windows": []}))
             elif stage == "source.translate":
                 Path(command[5]).write_text("1\n00:00:00,100 --> 00:00:01,000\nSzia.\n")
-            elif stage in ("speak", "separate-background", "export"):
+            elif stage in ("speak", "dynamic-background", "export"):
                 Path(command[6]).write_bytes(stage.encode())
                 if stage == "speak":
                     Path(command[command.index("--fallback-report") + 1]).write_text(
@@ -387,7 +387,7 @@ class PipelineTests(unittest.TestCase):
 
         def run(command, **kwargs):
             calls.append(command)
-            if command[2:4] == ["source.dub", "export"]:
+            if command[2:4] == ["source.dub", "dynamic-background"]:
                 snapshot = Path(command[command.index("--protected-srt") + 1])
                 self.assertEqual(snapshot.read_text(encoding="utf-8"), demo.read_text(encoding="utf-8"))
             if command[2:4] == ["source.dub", "speak"]:
@@ -426,7 +426,7 @@ class PipelineTests(unittest.TestCase):
                 model = speaker_models([1], None, frozen)[0]
                 renders.append(model.name)
                 Path(cmd[6]).write_text(model.name)
-            elif cmd[3] == "separate-background":
+            elif cmd[3] == "dynamic-background":
                 if interrupt:
                     raise Cancelled()
                 Path(cmd[6]).write_bytes(b"bed")
@@ -557,7 +557,7 @@ class PipelineTests(unittest.TestCase):
             nonlocal stop
             stage = command[3] if command[2] == "source.dub" else command[2]
             calls.append(stage)
-            if stage in ("speak", "separate-background"):
+            if stage in ("speak", "dynamic-background"):
                 Path(command[6]).write_bytes(stage.encode())
             if stage == "speak":
                 Path(command[command.index("--fallback-report") + 1]).write_text(
@@ -627,7 +627,7 @@ class PipelineTests(unittest.TestCase):
         run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
                      reviewed_source=source, reviewed_target=target, progress=lambda _: None)
         self.assertEqual(calls[0][0], "source.translation_review")
-        self.assertEqual(calls[1:], [["source.dub", "speak"], ["source.dub", "separate-background"],
+        self.assertEqual(calls[1:], [["source.dub", "speak"], ["source.dub", "dynamic-background"],
                                     ["source.dub", "export"]])
 
     def test_reviewed_translation_emits_advisory_checks_without_recognition_audit(self):
@@ -720,12 +720,12 @@ class PipelineTests(unittest.TestCase):
             nonlocal stop
             stage = command[3] if command[2] == "source.dub" else command[2]
             calls.append(stage)
-            if stage in ("speak", "separate-background", "export"):
+            if stage in ("speak", "dynamic-background", "export"):
                 Path(command[6]).write_bytes(stage.encode())
             if stage == "speak":
                 Path(command[command.index("--fallback-report") + 1]).write_text(
                     json.dumps({"intervals": [], "details": [], "adjustments": [{"tempo": 1.18}]}))
-            if stage == "separate-background":
+            if stage == "dynamic-background":
                 stop = True
 
         def job():
@@ -740,7 +740,7 @@ class PipelineTests(unittest.TestCase):
         stop = False
         with self.assertRaises(Cancelled):
             job()
-        self.assertEqual(calls, ["source.translation_review", "speak", "separate-background"])
+        self.assertEqual(calls, ["source.translation_review", "speak", "dynamic-background"])
 
     def test_corrupt_narration_report_invalidates_voice(self):
         from source.checkpoints import Checkpoints
@@ -874,6 +874,21 @@ class PipelineTests(unittest.TestCase):
             job()
         self.assertEqual(calls, ["transcribe"])
 
+    def test_legacy_separation_remains_selectable(self):
+        runner = Mock()
+        run_pipeline(self.video, self.assets, self.mrx, self.output, run=runner,
+                     separated_background=True, progress=lambda _: None)
+        background, export = [c.args[0] for c in runner.call_args_list[-2:]]
+        self.assertEqual(background[3], "separate-background")
+        self.assertIn("--speech-mask", export)
+        self.assertEqual(export[export.index("--bed-gain-db") + 1], "-6.0")
+
+    def test_default_does_not_require_mrx_weights(self):
+        (self.mrx / "checkpoints/default_mrx_pre_trained_weights.pth").unlink()
+        runner = Mock()
+        self.invoke(runner)
+        self.assertEqual(runner.call_args_list[-2].args[0][3], "dynamic-background")
+
     def test_order_and_mask(self):
         run = Mock()
         self.invoke(run)
@@ -895,10 +910,13 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(commands[3][-3:], ["--max-tempo", "1.25", "--compact-hu"])
         self.assertIn("--audio-stream-index", commands[-1])
         self.assertEqual(commands[-1][-2:], ["--audio-stream-index", "1"])
-        self.assertIn("--speech-mask", commands[-1])
-        self.assertIn(commands[0][6], commands[-1])
-        self.assertEqual(commands[-1][commands[-1].index("--bed") + 1], commands[-2][-3])
-        self.assertIn("-6.0", commands[-1])
+        self.assertEqual(commands[-2][3], "dynamic-background")
+        self.assertIn("--speech-mask", commands[-2])
+        self.assertIn(commands[0][6], commands[-2])
+        self.assertEqual(commands[-2][5], commands[3][6])
+        self.assertEqual(commands[-1][commands[-1].index("--bed") + 1], commands[-2][6])
+        self.assertNotIn("--speech-mask", commands[-1])
+        self.assertNotIn("--bed-gain-db", commands[-1])
         self.assertFalse(Path(commands[0][6]).parent.exists())
         self.assertEqual(self.video.read_bytes(), b"original")
 
@@ -917,7 +935,8 @@ class PipelineTests(unittest.TestCase):
         self.output.unlink()
         (self.mrx / "mrx.py").unlink()
         with self.assertRaises(ValueError):
-            self.invoke(run)
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=run,
+                         separated_background=True, progress=lambda _: None)
         run.assert_not_called()
 
     def test_missing_vad_stops_before_processing(self):
@@ -967,9 +986,6 @@ class PipelineTests(unittest.TestCase):
                 Path(command[6]).write_text(fixture)
             elif command[3] == "speak":
                 ff("-f", "lavfi", "-i", "sine=frequency=900:d=0.8",
-                   "-c:a", "pcm_s16le", command[6])
-            elif command[3] == "separate-background":
-                ff("-i", self.video, "-map", "0:a:0", "-af", "volume=0.5",
                    "-c:a", "pcm_s16le", command[6])
             else:
                 subprocess.run(command, **kwargs)

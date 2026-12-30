@@ -53,6 +53,15 @@ flowchart TD
 - A fejlesztői útmutató `source.audio_quality` parancsa referencia-, kevert és becsült háttérből számol hibacsökkenést, jelszintváltozást, telített mintákat és PCM-egyezést; az új csatornánkénti eredmények segítenek észrevenni, ha a sztereó egyik oldala romlik. Kontrollált, igazított beszédsávval külön beszédmaradék-projekció, ellenőrzött SRT-ablakokkal pedig szakaszonkénti eredmény kérhető. Ez mérnöki mérőszám, nem hallásminőségi vagy beszédérthetőségi pontszám.
 - A későbbi idővonalon lehessen megjelölni a fordítandó beszédet, a védett eredeti hangot és a bizonytalan részeket.
 
+## Automatikus szinkron – 10–20% eredeti hang
+
+A teljes folyamat alapértelmezésben a kiválasztott eredeti hangsávot keveri Imre vagy más narrátor alá. A százalék a csúcshatároló előtti lineáris amplitúdó. Az angol szöveg és a háttér együtt halkul. A kézi, rögzített szintű interjúpróbát alább külön tárgyaljuk.
+
+- A vezérlés a narráció 10 ms-os aktivitásjelét használja. A két sáv teljesítményét ugyanazokon az aktív blokkokon hasonlítja össze, 450 ms-os középre igazított ablakban. A narráció hangosabbik csatornáját és az eredeti csatornák átlagos teljesítményét veszi alapul.
+- Azonos effektív szintnél 15% a cél. Ha az eredeti 6 dB-lel hangosabb, 10%, ha 6 dB-lel halkabb, 20%. Közöttük a dB-különbséggel arányosan változik. A két eredeti csatorna azonos szorzót kap.
+- Az előretekintés 80 ms, a tartás 180 ms. A felfutás időállandója 28 ms, a visszaengedésé 320 ms. Az aktív blokkoknál a szorzó 10–20% között marad. Szünetben fokozatosan visszatérhet 100%-ra. A magyar hang nélküli eredeti beszéd gyorsabb visszaengedést kap.
+- A kézzel védett, narrációmentes szakaszokban az eredeti PCM változatlan. Az automatikus hangszer- és zajmintafelismerés még nyitott. A bemutatott zajminták egymáshoz viszonyított szintjét is mérjük, mert az önálló normalizálás meghamisítaná az összehasonlítást.
+
 ## Interjúkeverés az exportban · első kísérlet
 
 A [parancssori próba](GUIDE_HU.md) a narrációt 10 ms-os blokkokban vizsgálja. A belépéshez két egymást követő blokkban kell legalább egy csatornán 90 fölötti PCM16 effektív érték. A már megkezdett beszéd halk szóvégeit 45 fölött követjük. Az egyetlen impulzusból álló WAV nem érvényes narráció. Ezek kísérleti értékek külön felvett, tiszta magyar sávhoz.

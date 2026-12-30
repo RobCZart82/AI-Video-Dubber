@@ -109,6 +109,40 @@ class Interview(unittest.TestCase):
         self.assertEqual(data[3500], (2500, -5000))
         self.assertEqual(data[6950], (10000, -20000))
 
+    def test_sidechain_relative_levels_and_stereo(self):
+        for source, key, expected in [(16000, 4000, .10), (8000, 8000, .15),
+                                      (4000, 16000, .20)]:
+            with self.subTest(source=source, key=key):
+                write(self.src, 1000, 2, struct.pack("<hh", source, -source) * 5000)
+                write(self.voice, 2000, 2, bytes(8000) + struct.pack("<hh", 0, key) * 2000)
+                data = self.render(level=None)
+                self.assertEqual(data[500], (source, -source))
+                self.assertEqual(data[1600], (round(source * expected), -round(source * expected)))
+                self.assertTrue(all(.10 <= x / source <= .20 and x == -y
+                                    for x, y in data[1000:2000]))
+                self.assertEqual(data[4900], data[500])
+
+    def test_sidechain_lookahead_hold_recovery(self):
+        data = self.render(level=None)
+        self.assertEqual(data[900][0], 10000)
+        self.assertLess(data[970][0], 10000)
+        self.assertEqual(data[2100], data[1900])
+        self.assertLess(data[2100][0], data[2400][0])
+        self.assertLess(data[2400][0], data[3000][0])
+        self.assertEqual(data[4200][0], 10000)
+
+    def test_sidechain_preserves_protected_demo_and_untranslated_turn(self):
+        interview_bed(self.src, self.out, self.voice, [], None, protected=[(2071, 2323, "demo")])
+        with wave.open(str(self.out), "rb") as stream:
+            stream.setpos(2071)
+            self.assertEqual(stream.readframes(252), struct.pack("<hh", 10000, -20000) * 252)
+        self.assertEqual(self.render([(2000, 3400)], None)[2210], (10000, -20000))
+
+    def test_dynamic_silence_rejected(self):
+        write(self.voice, 1000, 1, bytes(4000))
+        with self.assertRaisesRegex(ValueError, "No active"):
+            self.render(level=None)
+
     def test_bad_inputs(self):
         for level in (.19, .31, float("nan")):
             with self.assertRaises(ValueError):
@@ -164,3 +198,21 @@ class Interview(unittest.TestCase):
 
         self.assertGreater(amplitude(880), 2000)
         self.assertAlmostEqual(amplitude(440) / amplitude(880), .25, delta=.04)
+
+        # Same tones with the automatic sidechain. No legacy gain is applied again.
+        bed = self.root / "dynamic.wav"
+        argv = ["dub", "dynamic-background", src, self.root / "hu.wav", bed,
+                "--speech-mask", mask]
+        with patch.object(sys, "argv", list(map(str, argv))):
+            main()
+        dynamic = self.root / "dynamic.mp4"
+        argv = ["dub", "export", src, self.root / "hu.wav", dynamic, "--bed", bed]
+        with patch.object(sys, "argv", list(map(str, argv))):
+            main()
+        self.assertEqual(digest(src), digest(dynamic))
+        pcm = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(dynamic),
+                                       "-map", "0:a:1", "-ss", "0.5", "-t", "1",
+                                       "-ar", "8000", "-ac", "1", "-f", "s16le", "-"])
+        signal = struct.unpack("<8000h", pcm)
+        self.assertGreater(amplitude(880), 2000)
+        self.assertAlmostEqual(amplitude(440) / amplitude(880), .15, delta=.025)

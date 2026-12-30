@@ -252,7 +252,7 @@ def reviewed_voice_models(manifest, reviewed, default_voice):
 
 
 def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.run,
-                 cancelled=lambda: False, resume=False, audio_stream_index=None,
+                 cancelled=lambda: False, resume=False, audio_stream_index=None, separated_background=False,
                  reviewed_source=None, reviewed_target=None, protected_srt=None,
                  reviewed_short=None, narration_report=None, speaker_manifest=None, prepare_review_dir=None, save_review_dir=None):
     video, assets, mrx, output = (Path(p).resolve() for p in (video, assets, mrx, output))
@@ -303,7 +303,8 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
     voice_files, assignment = reviewed_voice_models(speaker_manifest, reviewed, voice)
     model_files = []
     if review_dir is None:
-        model_files.extend((mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth"))
+        if separated_background:
+            model_files.extend((mrx / "mrx.py", mrx / "checkpoints/default_mrx_pre_trained_weights.pth"))
         model_files.extend(voice_files if speaker_manifest is not None
                            else (voice, voice.with_suffix(".onnx.json")))
     if reviewed is None:
@@ -329,7 +330,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         cache = Checkpoints(output, [
             video, *model_files, *subtitle_inputs,
             *sorted(Path(__file__).parent.glob("*.py")),
-        ], namespace=(f"audio-stream-{audio_stream_index}-"
+        ], namespace=(f"separate-{int(separated_background)}-audio-stream-{audio_stream_index}-"
                       f"runtime-{runtime_fingerprint()}-subtitles-{subtitle_key}-script-{int(narration_report is not None)}"))
     with tempfile.TemporaryDirectory(prefix="avd-", dir=output.parent) as folder:
         tmp = Path(folder)
@@ -413,15 +414,23 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             ("Checking translation timing", "source.translation_review", source, target, "--strict-timing"),
             ("Generating narration", "source.dub", "speak", target, voice, narration,
              *narration_options),
-            ("Separating background", "source.dub", "separate-background", video, mrx, bed,
-             "--audio-stream-index", str(audio_stream_index)),
-            ("Exporting video", "source.dub", "export", video, narration, output,
-             "--source-language", language, "--speech-mask", source, "--bed", bed,
-             "--bed-gain-db", str(BALANCED_BED_GAIN_DB),
-             "--audio-stream-index", str(audio_stream_index)),
         ]
+        selection = ("--audio-stream-index", str(audio_stream_index))
+        if separated_background:
+            background = ("Separating background", "source.dub", "separate-background",
+                          video, mrx, bed, *selection)
+            options = ("--speech-mask", source, "--bed", bed,
+                       "--bed-gain-db", str(BALANCED_BED_GAIN_DB))
+        else:
+            background = ("Mixing original audio", "source.dub", "dynamic-background",
+                          video, narration, bed, "--speech-mask", source, *selection)
+            options = ("--bed", bed)
+        steps.extend([background, ("Exporting video", "source.dub", "export", video,
+                                   narration, output, "--source-language", language,
+                                   *options, *selection)])
+        mask_step = -1 if separated_background else -2
         if protection is not None:
-            steps[-1] += ("--protected-srt", protected)
+            steps[mask_step] += ("--protected-srt", protected)
         if review_dir is not None:
             steps = steps[:2]
         def apply_narration_report():
@@ -439,7 +448,9 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     retained_ms = sum(b - a for a, b in missed)
                     subtitle_ms = sum(b - a for a, b, _ in cues(target.read_text(encoding="utf-8-sig")))
                     progress(f"AVD_RETAINED_MS {retained_ms}/{subtitle_ms}")
-                    steps[-1] = tuple(mask if arg == source else arg for arg in steps[-1])
+                    # The sidechain needs the original unvoiced cues for fast recovery.
+                    if separated_background:
+                        steps[-1] = tuple(mask if arg == source else arg for arg in steps[-1])
                 if saved_review is not None:
                     save_review_drafts(saved_review, source, target, transcription_audit,
                                        fallback_intervals=missed, fallback_details=details,
@@ -540,6 +551,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("video", "assets", "mrx", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--separated-background", action="store_true",
+                        help="Use legacy MRX separation instead of automatic 10–20%% ducking")
     parser.add_argument("--cancel-file", type=Path, help="Stop before next stage if this file exists")
     parser.add_argument("--resume", action="store_true", help="Keep and reuse verified stage outputs")
     parser.add_argument("--audio-stream-index", type=int,
@@ -562,7 +575,7 @@ def main():
     args = parser.parse_args()
     try:
         run_pipeline(args.video, args.assets, args.mrx, args.output,
-                     resume=args.resume, progress=lambda message: print(message, flush=True),
+                     resume=args.resume, separated_background=args.separated_background, progress=lambda message: print(message, flush=True),
                      cancelled=lambda: args.cancel_file is not None and args.cancel_file.exists(),
                      audio_stream_index=args.audio_stream_index,
                      reviewed_source=args.reviewed_source, reviewed_target=args.reviewed_target,

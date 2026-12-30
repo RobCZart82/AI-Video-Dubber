@@ -2,6 +2,14 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2026. december 30. – AVD-045/046, dinamikus háttér az automatikus szinkronban (PR #241)
+
+Az Eddie V2 esetében elfogadott 25% a Fender V2-ben túl hangosnak bizonyult. A Fender V3 változó csillapítása kedvezőbb visszajelzést kapott. Az új alapbeállítás ezért a narrációhoz és az eredetihez egyaránt igazodik. A cél 15%, a határok 10 és 20%. A [keverési leírás](AUDIO_PRESERVATION.md) tartalmazza az időállandókat. A [korábbi MRX út](GUIDE_HU.md) kapcsolóval választható. A kézi export és a tempókorlát változatlan.
+
+A helyi Fender-próba ugyanazon narrációval, 400 ms-os ablakokban, −28 dBFS fölötti magyar és −32 dBFS fölötti eredeti jelnél készült. A magyar hang medián előnye 6,96-ról 14,39 dB-re nőtt. A 10 dB alatti ablakok aránya 78,8%-ról 9,0%-ra csökkent. A négy kézzel védett bemutató PCM-je egyezett az eredetivel. A mérést a kódolás előtt végeztük. Csak az összesítés került ide.
+
+Az azonos szintű próba először túlzott csillapítást jelzett a mondatszéli csend miatt. A két sávot most azonos aktív időpontokban mérjük. A helyi futásban 418 próba sikerült, 63 kimaradt. A regresszió kiterjed a sztereó jelre, az átmenetekre, a védelemre, a régi módra és a kész AAC arányára. Nyitott az automatikus hangszerfelismerés, a grafikus finomhangolás és az új anyagokon végzett vakpróba. A mérésből a természetesség nem dönthető el.
+
 ## 2026. december 30. – AVD-041–043, beszédhatárok az interjúban (PR #240)
 
 A [keverő](AUDIO_PRESERVATION.md) csatornánkénti effektív értéket mér, két egymást követő blokkot kér a belépéshez, majd alacsonyabb küszöbbel követi a szóvéget. Csak teljes blokkok igazolhatják az angol ablak átfedését. Külön visszaállítás védi a magyar hang nélküli megszólalást.

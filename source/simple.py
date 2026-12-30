@@ -123,7 +123,7 @@ STRINGS = {
     "stage2": ("Translating", "Fordítás"),
     "stage3": ("Checking timing", "Időzítés ellenőrzése"),
     "stage4": ("Generating voice", "Szinkronhang készítése"),
-    "stage5": ("Separating background", "Háttérhang elkülönítése"),
+    "stage5": ("Mixing original audio", "Eredeti hang dinamikus keverése"),
     "stage6": ("Exporting video", "Videó exportálása"),
     "coverage_recognized": ("Recognized / detected speech", "Felismert / észlelt beszéd"),
     "coverage_translated": ("Translated / recognized speech", "Lefordított / felismert beszéd"),

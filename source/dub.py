@@ -559,6 +559,7 @@ def main():
         ("transcribe", ["video", "model"]),
         ("detect-speech", ["video", "model"]),
         ("separate-background", ["video", "model"]),
+        ("dynamic-background", ["video", "voice"]),
     ]:
         p = sub.add_parser(name)
         for arg in args + ["output"]:
@@ -568,9 +569,12 @@ def main():
                            help="Experimental: transcribe detected speech windows separately")
             p.add_argument("--audit-report", type=Path,
                            help="Write VAD and recognition coverage as JSON")
-        if name in ("export", "transcribe", "detect-speech", "separate-background"):
+        if name in ("export", "transcribe", "detect-speech", "separate-background", "dynamic-background"):
             p.add_argument("--audio-stream-index", type=int,
                            help="Absolute ffprobe stream index for the selected source audio")
+        if name == "dynamic-background":
+            p.add_argument("--speech-mask", required=True, type=Path)
+            p.add_argument("--protected-srt", type=Path)
         if name == "speak":
             p.add_argument("--fallback-report", type=Path,
                            help="Allow bounded timing shifts and list intervals requiring original audio")
@@ -613,7 +617,7 @@ def main():
             p.add_argument("--speech-mask", type=Path,
                            help="Reviewed source speech SRT; preserve original outside these intervals")
     a = parser.parse_args()
-    suffix = {"export": ".mp4", "speak": ".wav", "transcribe": ".srt", "detect-speech": ".srt", "separate-background": ".wav"}[a.action]
+    suffix = {"export": ".mp4", "speak": ".wav", "transcribe": ".srt", "detect-speech": ".srt", "separate-background": ".wav", "dynamic-background": ".wav"}[a.action]
     if a.output.exists() or a.output.suffix.lower() != suffix:
         parser.error("Choose an unused " + suffix + " filename")
     try:
@@ -646,6 +650,20 @@ def main():
                 export(a.video, a.voice, out, bed, source_language=a.source_language,
                        target_language=a.target_language,
                        audio_stream_index=a.audio_stream_index)
+            elif a.action == "dynamic-background":
+                from .interview import interview_bed
+                protected = read_intervals(a.protected_srt) if a.protected_srt else []
+                if protected:
+                    validate_export_protection(a.speech_mask, a.voice, protected)
+                track = audio_track(probe(a.video), a.audio_stream_index)
+                if not track or int(track["channels"]) not in (1, 2):
+                    raise ValueError("Dynamic mixing requires mono or stereo audio")
+                if abs(float(track.get("start_time", 0))) > 0.001:
+                    raise ValueError("Dynamic mixing requires zero-start source audio")
+                original = tmp / "original.wav"
+                ff("-i", a.video.resolve(), "-map", f"0:{track['index']}", "-c:a", "pcm_s16le", original)
+                windows = [(a, b) for a, b, _ in read_intervals(a.speech_mask)]
+                interview_bed(original, out, a.voice, windows, None, protected=protected)
             elif a.action == "separate-background":
                 from .separate_background import load_model, separate_wav
                 track = audio_track(probe(a.video), a.audio_stream_index)
