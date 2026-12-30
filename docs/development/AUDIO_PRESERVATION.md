@@ -53,6 +53,21 @@ flowchart TD
 - A fejlesztői útmutató `source.audio_quality` parancsa referencia-, kevert és becsült háttérből számol hibacsökkenést, jelszintváltozást, telített mintákat és PCM-egyezést; az új csatornánkénti eredmények segítenek észrevenni, ha a sztereó egyik oldala romlik. Kontrollált, igazított beszédsávval külön beszédmaradék-projekció, ellenőrzött SRT-ablakokkal pedig szakaszonkénti eredmény kérhető. Ez mérnöki mérőszám, nem hallásminőségi vagy beszédérthetőségi pontszám.
 - A későbbi idővonalon lehessen megjelölni a fordítandó beszédet, a védett eredeti hangot és a bizonytalan részeket.
 
+## Tervezett interjúprofil · Eddie V2
+
+A tolmácsolt interjúban a magyar hang alatt halkan hallható az eredeti beszéd is. Az alábbi értékek egy helyi próba kiindulópontjai. A százalék a teljes sztereó jel amplitúdójára vonatkozik a végső csúcshatároló előtt.
+
+| Helyzet | Helyi próba | Ellenőrzés |
+|---|---|---|
+| Magyar megszólalás | Kb. 300 ms előzetes halkítás, majd 25% (−12,04 dB) | A tényleges narráció határait kövessük. A teremhang maradjon folyamatos mindkét csatornán. |
+| Magyar szünet, az angol beszéd folytatódik | Általában legfeljebb 37% | Az angol szóvég ne ugorjon elő két mondat között. |
+| Szabad háttér, taps | 230 ms tartás, majd 1,75 s alatt vissza 100%-ig | Rövid szünetben se pumpáljon. Új megszólalás előtt ismét halkuljon. |
+| Gitárbemutató | 65 ms tartás, 420 ms visszaállás | Az első pengetés és a lecsengés külön is hallható legyen. |
+
+A gitárrészeket a próbában kézzel jelöltük. Az automatikus határfelismerést külön kell igazolni. Szintetikus sztereó próbában vonjuk ki a keverékből a pontosan illesztett magyar sávot, majd csatornánként mérjük a maradék és az eredeti RMS-arányát. A stabil beszédszakaszokon 0,25 az elvárt arány ennél a beállításnál. Néma bemenetnél külön vizsgáljuk a csendet. Az átmeneteket, a megszakított visszaállást és a hangszer kezdetét külön teszteljük. A [vakpróbán](AUDIO_REVIEW_TEMPLATE.md) a magyar érthetőség és a háttér folytonossága együtt dönt.
+
+Az alábbi táblázat beszédmaradékra vonatkozó követelményei a beszédeltávolításra érvényesek. Az interjúprofilban a zavaró áthallás számít hibának.
+
 ## Elfogadási kritériumok
 
 | Teszteset | Elvárt eredmény |
