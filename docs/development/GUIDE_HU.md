@@ -124,6 +124,17 @@ Az opcionális AI-szeparációt az alábbi rész ismerteti. A grafikus exportban
 beszédmaszk. A magyar AAC export nem veszteségmentes.
 
 
+### Automatikus háttérkeverés
+
+Az egyszerű mód teljes szinkronja a magyar beszéd alatt az eredeti hang 10–20%-át tartja meg. Azonos jelszintnél 15% a cél. A [dinamikus keverés](AUDIO_PRESERVATION.md) a narráció és a forráshang arányát követi. A védett bemutatókhoz továbbra is használható a `--protected-srt`. Az eredeti hangsáv külön is választható marad.
+
+```sh
+python -m source.pipeline input.mp4 assets mrx output.mp4
+python -m source.pipeline input.mp4 assets mrx separated.mp4 --separated-background
+```
+
+A második parancs a korábbi MRX-szétválasztást és −6 dB-es háttérbeállítást választja. Az első parancsnál az mrx útvonal a parancssor kompatibilitása miatt maradt meg, a keveréshez nem kell betölteni a súlyokat. A két mód külön ellenőrzőpontokat használ. A kézi export következő kapcsolója csak a rögzített szintű próbára vonatkozik.
+
 ### Interjú háttérhanggal (kísérleti, parancssori export)
 
 ```sh

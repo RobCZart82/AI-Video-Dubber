@@ -15,7 +15,7 @@ def _samples(data):
     return pcm
 
 
-def _activity(voice, ticks):
+def _activity(voice, ticks, power=None):
     """Imre renders digital silence between clips. Inspect both channels independently."""
     active = bytearray(ticks)
     with wave.open(str(voice), "rb") as src:
@@ -31,8 +31,11 @@ def _activity(voice, ticks):
             continuing = 0 < i <= ticks and active[i - 1]
             threshold = 45 if continuing else 90
             count = len(pcm) // channels
-            loud = any(sum(x * x for x in pcm[ch::channels]) > count * threshold**2
-                       for ch in range(channels))
+            energy = max(sum(x * x for x in pcm[ch::channels]) / count
+                         for ch in range(channels))
+            if power is not None and i < ticks:
+                power[i] = energy
+            loud = energy > threshold**2
             if loud and i >= ticks:
                 raise ValueError("Active narration beyond original audio")
             if loud and continuing:
@@ -116,9 +119,64 @@ def _envelope(active, windows, level):
     return gain
 
 
-def interview_bed(original, destination, voice, windows, level):
+def _rolling_power(values):
+    """Mean squared amplitude over 450 ms, edge windows use available ticks."""
+    sums = array("d", [0.0])
+    for value in values:
+        sums.append(sums[-1] + value)
+    for i in range(len(values)):
+        a, b = max(0, i - 22), min(len(values), i + 23)
+        yield (sums[b] - sums[a]) / (b - a)
+
+
+def _sidechain(src, voice, ticks, windows):
+    key = array("d", [0.0]) * ticks
+    active = _activity(voice, ticks, key)
+    original = array("d")
+    channels, rate = src.getnchannels(), src.getframerate()
+    for i in range(ticks):
+        count = min(src.getnframes(), (i + 1) * rate // 100) - src.tell()
+        raw = read_pcm16(src, count)
+        # Compare the same voiced instants. Otherwise silence at the edge of a
+        # sentence biases an equal-level pair toward unnecessary attenuation.
+        if active[i]:
+            pcm = _samples(raw)
+            original.append(sum(x * x for x in pcm) / (count * channels))
+        else:
+            original.append(0.0)
+            key[i] = 0.0
+    src.rewind()
+
+    # Equal RMS -> 15%. A 6 dB change in relative level shifts gain by 5 points.
+    target = array("d", [1.0]) * ticks
+    for i, (v, o) in enumerate(zip(_rolling_power(key), _rolling_power(original))):
+        if active[i]:
+            difference = 10 * math.log10((v + 1) / (o + 1))
+            target[i] = max(.10, min(.20, .15 + difference / 120))
+
+    # Look ahead 80 ms, hold 180 ms. Smooth the shared stereo control signal.
+    attack, release = math.exp(-10 / 28), math.exp(-10 / 320)
+    gain = array("d")
+    previous = 1.0
+    for i in range(ticks + 1):
+        wanted = min(target[max(0, i - 18):i + 9])
+        if wanted == 1 and previous > .995:
+            previous = 1.0
+        else:
+            previous = wanted + (previous - wanted) * (attack if wanted < previous else release)
+        if (i < ticks and active[i]) or (i and active[i - 1]):
+            previous = min(.20, previous)
+        gain.append(previous)
+    for start, end in windows:
+        a, b = (start + 9) // 10, end // 10
+        if a < b and not any(active[a:b]):
+            _restore_speech(gain, active, a, b)
+    return gain, active
+
+
+def interview_bed(original, destination, voice, windows, level, *, protected=()):
     """Render without loading full-length PCM into memory or changing its layout."""
-    if not .20 <= level <= .30:
+    if level is not None and not .20 <= level <= .30:
         raise ValueError("Interview level must be between 0.20 and 0.30")
     with wave.open(str(original), "rb") as src:
         rate, channels, frames = src.getframerate(), src.getnchannels(), src.getnframes()
@@ -130,7 +188,28 @@ def interview_bed(original, destination, voice, windows, level):
                 raise ValueError("Invalid interview speech interval")
             last = end
         ticks = (frames * 100 + rate - 1) // rate
-        gain = _envelope(_activity(voice, ticks), windows, level)
+        if level is None:
+            gain, active = _sidechain(src, voice, ticks, windows)
+        else:
+            active = _activity(voice, ticks)
+            gain = _envelope(active, windows, level)
+        for start, end, _ in protected:
+            if not 0 <= start < end or end * rate > frames * 1000:
+                raise ValueError("Protected demonstration outside original audio duration")
+            a, b = start // 10, (end + 9) // 10
+            # Smooth each edge in the available silence outside the protected clip.
+            for edge, step in ((a, -1), (b, 1)):
+                width = 0
+                for k in range(1, 9):
+                    j = edge + step * k
+                    if not 0 < j < ticks or active[j - 1] or active[j]:
+                        break
+                    width = k
+                for k in range(1, width):
+                    j = edge + step * k
+                    gain[j] += (1 - gain[j]) * (1 + math.cos(math.pi * k / width)) / 2
+            for j in range(a, b + 1):
+                gain[j] = 1.0
         with wave.open(str(destination), "wb") as out:
             out.setparams(src.getparams())
             for i in range(ticks):
