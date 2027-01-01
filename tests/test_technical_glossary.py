@@ -4,6 +4,54 @@ from source.technical_glossary import guitar_context, apply_technical_glossary a
 
 
 class GlossaryTests(unittest.TestCase):
+    def test_lesson_terms(self):
+        for en, hu, expected in (
+                ("Your pick gets stuck.", "A választásod elakad.", "A pengetőd elakad."),
+                ("Relax my pick.", "Ellazítom a választásom.", "Lazítok a pengető fogásán."),
+                ("Put your pick on the low E string.", "Tedd a csipeszt az alacsony E húrra.",
+                 "Tedd a pengetőt a mély E-húrra."),
+                ("The open strings.", "A nyitott húrok.", "Az üres húrok."),
+                ("My whammy bar.", "A whammy báromat.", "A tremolókaromat."),
+                ("Two whammy bars.", "Whammy bárok.", "Tremolókarok."),
+                ("Flip the face on the neck pickup.", "Megfordítja a fázist a nyak pickup.",
+                 "Megfordítja a nyaki hangszedő fázisát."),
+                ("Flip the face on the neck pickup.", "Megfordítja a fázist a nyak hangszedő.",
+                 "Megfordítja a nyaki hangszedő fázisát."),
+                ("Hold your pick lightly.", "Fogd a csákányt.", "Fogd a pengetőt."),
+                ("A metal plectrum.", "Fém csákány.", "Fém pengető."),
+                ("My pick gets stuck.", "A csákányom elakad.", "A pengetőm elakad."),
+                ("Mute the open string.", "Némítsd a nyitott karakterláncot.", "Némítsd az üres húrt."),
+                ("The fourth string.", "A negyedik karakterlánc.", "A negyedik húr."),
+                ("Bend the strings.", "Nyújtsd a karakterláncokat.", "Nyújtsd a húrokat.")):
+            with self.subTest(en=en):
+                self.assertEqual(apply(en, hu, True), expected)
+                self.assertEqual(apply(en, hu, False), hu)
+                self.assertEqual(apply(en, expected, True), expected)
+
+    def test_nonmusical_uses_inside_lesson(self):
+        for en, hu in (
+                ("My pick for the winner.", "A csákányom."),
+                ("Your pick for the winner.", "A választásod."),
+                ("Hold your pick while mining.", "Fogd a csákányt."),
+                ("Pick up the strings.", "Csákány és karakterláncok."),
+                ("Print the fourth string in Python.", "A negyedik karakterlánc."),
+                ("The plectrum was my choice.", "A pengető a választásom volt."),
+                ("Hold your pick. Your choice.", "Fogd a pengetőt. A te választásod."),
+                ("Open string settings.", "Nyitott karakterlánc."),
+                ("A string of pearls.", "Karakterlánc.")):
+            with self.subTest(en=en):
+                self.assertEqual(apply(en, hu, True), hu)
+
+    def test_pickup_phase_recognition(self):
+        from source.technical_glossary import clarify_guitar_terms as clarify
+        self.assertEqual(clarify("Flip the face on the bridge pickup."),
+                         "Flip the phase on the bridge pickup.")
+        self.assertEqual(clarify("Switches for flipping the face for each pickup."),
+                         "Switches for flipping the phase for each pickup.")
+        for text in ("Flip the face of the watch.", "Face the pickup.",
+                     "Flip the face on the pickup truck.", "Flip the phase on the neck pickup."):
+            self.assertEqual(clarify(text), text)
+
     def test_speaker_cabinet_in_signal_path(self):
         for en, hu, expected in (
                 ("Guitar cab with reverb", "Taxi zengetéssel", "Hangláda zengetéssel"),

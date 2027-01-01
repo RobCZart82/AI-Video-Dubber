@@ -35,9 +35,12 @@ def squier_brand(source):
 
 
 def clarify_guitar_terms(source):
-    """Correct a recognition error before the model loses the pickup noun."""
+    """Resolve locally supported pickup terms before translation."""
     if re.search(r"\bsingle[ -]coils?\b", source, re.I):
-        return re.sub(r"\bsnack pickup\b", "neck pickup", source, flags=re.I)
+        source = re.sub(r"\bsnack pickup\b", "neck pickup", source, flags=re.I)
+    if not re.search(r"\bpickup trucks?\b", source, re.I):
+        source = re.sub(r"\b(flip(?:ping|s)? the )face(?= (?:on|for|of) (?:the|each) "
+                        r"(?:(?:bridge|middle|neck) )?pickups?\b)", r"\1phase", source, flags=re.I)
     return source
 
 
@@ -45,6 +48,48 @@ def _guitar_parts(source, translation, replacements):
     """Limit ambiguous terms to locally supported guitar uses."""
     def has(pattern):
         return re.search(r"\b(?:" + pattern + r")\b", source, re.I)
+
+    if has(r"flip(?:ping|s)? the face on the neck pickup") and not has(r"pickup trucks?"):
+        replacements["a fázist a nyak hangszedő"] = "a nyaki hangszedő fázisát"
+        replacements["a fázist a nyak pickup"] = "a nyaki hangszedő fázisát"
+    if has(r"whammy bars?"):
+        replacements.update({"whammy bár": "tremolókar", "whammy bárok": "tremolókarok",
+                             "whammy báromat": "tremolókaromat", "whammy bárt": "tremolókart"})
+
+    # A pick can still be a choice, even during a guitar lesson.
+    if (has(r"plectrums?|(?:hold(?:ing)?|grip(?:ping)?|relax|scrap(?:e|ing)) (?:my|your|the) pick|"
+            r"(?:my|your) pick (?:just )?(?:gets?|will get) stuck|"
+            r"(?:my|your|that|the) pick (?:on|across|between|is going) (?:the |my )?"
+            r"(?:(?:low|high) [a-g] )?(?:strings?|like this)")
+            and not has(r"mining|mine|rock climbing|pick for|pick of|pick up|pick out")):
+        replacements.update({"csákány": "pengető", "csákányt": "pengetőt",
+                             "csákányom": "pengetőm", "csákányod": "pengetőd",
+                             "csákánnyal": "pengetővel"})
+        if has(r"(?:your|my) pick") and not has(r"choices?|decisions?|elections?"):
+            replacements.update({"választásod": "pengetőd", "választásom": "pengetőm",
+                                 "választásomat": "pengetőmet"})
+            if has(r"relax my pick"):
+                replacements["ellazítom a választásom"] = "lazítok a pengető fogásán"
+        if has(r"pick on the (?:low|high) [a-g] string"):
+            replacements["csipeszt"] = "pengetőt"
+            if has(r"low e string"):
+                replacements["az alacsony e húrra"] = "a mély E-húrra"
+
+    if (has(r"(?:first|second|third|fourth|fifth|sixth|guitar|low [a-g]|high [a-g]) strings?|"
+            r"(?:bend(?:ing)?|mut(?:e|ing)|pluck(?:ing)?|strum(?:ming)?|tun(?:e|ing)) "
+            r"(?:the |an |your )?(?:open )?strings?|"
+            r"open strings?")
+            and not has(r"python|code|variable|print|array|text|characters?|settings|literal|dialog|file|function|editor")):
+        replacements.update({"karakterlánc": "húr", "karakterláncot": "húrt",
+                             "karakterláncok": "húrok", "karakterláncokat": "húrokat"})
+        if has(r"open strings?"):
+            # Match the article together with the noun: "a" becomes "az".
+            for noun in ("húr", "húrt", "húrok", "húrokat", "húron", "húrokkal"):
+                for prefix, article in (("", ""), ("a ", "az ")):
+                    replacements[prefix + "nyitott " + noun] = article + "üres " + noun
+            for old in ("karakterlánc", "karakterláncot", "karakterláncok", "karakterláncokat"):
+                replacements["nyitott " + old] = "üres " + replacements[old]
+                replacements["a nyitott " + old] = "az üres " + replacements[old]
 
     # Match the routing locally. A guitar video can also discuss taxis,
     # hats, capacitors or the physical gaps between amplifiers.
@@ -193,6 +238,6 @@ def apply_technical_glossary(source, translation, guitar):
         before = translation[:match.start()].rstrip()
         if not before and match.group().casefold().startswith("dupla megállás"):
             return "A " + value
-        return value.capitalize() if not before or before[-1] in ".!?" else value
+        return value[:1].upper() + value[1:] if not before or before[-1] in ".!?" else value
     pattern = r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(replacements, key=len, reverse=True))) + r")(?!\w)"
     return re.sub(pattern, replace, translation, flags=re.IGNORECASE)

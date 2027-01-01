@@ -2,6 +2,16 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 2. – AVD-039, pengetés és fázisfordítás a gitárleckékben (PR #246)
+
+A Testing10 és Testing13 lektorálásakor a pengetőből csákány, a húrból karakterlánc lett. A saját helyi fordító a pengetőt választásnak vagy csipesznek is fordította. A hangszedő fázisának megfordítását az angol felismerő az arc megfordításaként adta tovább.
+
+A gitáros szótárban a pengetés mozdulata, a húr megnevezése és a tremolókar angol neve alapján javítjuk a magyar alakokat. A hangszedőre utaló fázisfordítást már fordítás előtt pontosítjuk. A kézi fordítás elsőbbsége és a tempókorlát változatlan. A vegyes témájú videók miatt a bányászatot, a választást, a programozást és a kisteherautót külön ellenpéldák védik.
+
+A javítás előtt hét hibát reprodukáltunk. A teljes helyi tesztsorban 436 siker, 63 kihagyás és nulla hiba volt. A négy videóból kulcsszó szerint kiválasztott 38 egység közül 14-ben változott a helyi OPUS-MT kimenete. Hét pengetős, három üres húros, két tremolókaros és két fázisfordításos részletben javult a célkifejezés. Ez célzott összehasonlítás, teljes mondatokra vagy új videókra nem ad minőségi arányt.
+
+A három félrehallott fázisfordításból kettőnél szerepelt hangszedő ugyanabban az egységben. A harmadikhoz a szomszédos mondat is kellene. Nyitott a félrehallott pengetőnév, a mondathatáron átívelő utalások, a felirat végének ellenőrzése és a rövid hangszeres példák automatikus védelme. A kézi referencia időzítése és keverése nem bizonyítja az önálló működést. Magánfelvétel, felirat és átirat nem került a tárolóba.
+
 ## 2027. január 1. – AVD-039, hangládák a gitáros jelútban (PR #245)
 
 A Testing11 lektorálásakor a hangláda helyére taxi, sapka vagy rés került. Az angol felismerő a láda rövid nevét is eltévesztheti. Csak helyi jelúti támponttal és gitáros szövegben javítjuk a magyar alakokat. A tempókorlát változatlan.
