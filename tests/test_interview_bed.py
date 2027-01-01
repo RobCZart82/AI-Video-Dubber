@@ -138,6 +138,34 @@ class Interview(unittest.TestCase):
             self.assertEqual(stream.readframes(252), struct.pack("<hh", 10000, -20000) * 252)
         self.assertEqual(self.render([(2000, 3400)], None)[2210], (10000, -20000))
 
+    def pause(self, windows, gap=1000, protected=()):
+        phrase = struct.pack("<h", 8000) * 500
+        write(self.voice, 1000, 1, phrase + bytes(2 * gap) + phrase)
+        interview_bed(self.src, self.out, self.voice, windows, None, protected=protected)
+        with wave.open(str(self.out), "rb") as stream:
+            return list(struct.iter_unpack("<hh", stream.readframes(stream.getnframes())))
+
+    def test_short_pause_inside_source_speech(self):
+        for gap in (1000, 2000):
+            with self.subTest(gap=gap):
+                data = self.pause([(0, 800), (800, 1000 + gap)], gap)
+                self.assertLessEqual(max(x for x, _ in data[500:500+gap]), 2800)
+                self.assertEqual(data[1200], (2800, -5600))
+                self.assertLessEqual(data[600+gap][0], 2000)
+                self.assertEqual(data[-1], (10000, -20000))
+
+    def test_pause_needs_continuous_translated_speech(self):
+        for windows in ([], [(0, 500), (1500, 2000)],
+                        [(0, 500), (500, 1500), (1500, 2000)]):
+            with self.subTest(windows=windows):
+                self.assertGreater(self.pause(windows)[1200][0], 6000)
+        self.assertGreater(self.pause([(0, 3500)], 2500)[2000][0], 9000)
+
+    def test_protection_overrides_pause_ceiling(self):
+        data = self.pause([(0, 2000)], protected=[(900, 1100, "demo")])
+        self.assertEqual(data[1000], (10000, -20000))
+        self.assertLessEqual(data[1250][0], 2800)
+
     def test_dynamic_silence_rejected(self):
         write(self.voice, 1000, 1, bytes(4000))
         with self.assertRaisesRegex(ValueError, "No active"):

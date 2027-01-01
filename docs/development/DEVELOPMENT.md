@@ -2,6 +2,14 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 1. – AVD-045/046, rövid szünetek a magyar beszédben (PR #243)
+
+A Testing9 három lektorált változatát a felhasználó meghallgatta és jóváhagyta. Ezekben az aktív narráció alatt az eredeti jel mért mediánja 12,1–12,7% volt. A kézi keverésben bevált 28%-os szüneti plafont a [dinamikus keverő](AUDIO_PRESERVATION.md) csak folyamatos eredeti beszéd és két aktív narrációs rész között alkalmazza. A két másodperces határ óvatos első beállítás. A hosszabb szünetekben önálló forráshang is lehet.
+
+Szintetikus sztereó próbában az egy és két másodperces szünetben 91,1%, illetve 100% volt a korábbi csúcs, most mindkettő 28%. A 26 célzott próba sikerült, beleértve a kézi védelmet, a lefordítatlan beszédet, a pengetést és az FFmpeg-exportot. A teljes helyi tesztsorban 427 siker, 63 kihagyás és nulla hiba volt.
+
+Nyitott az automatikus változat vakpróbája új anyagokon, különösen a két másodperc körüli szüneteknél. A referencia kézi szöveg- és időzítésjavítást is kapott. A névkiejtést és a túl korán végződő mondatokat külön kell értékelni. Privát média és átirat nem került a tárolóba.
+
 ## 2026. december 30. – AVD-044/045, tartós hangok gyors visszakeverése (PR #242)
 
 A beszéd után lassan visszatérő háttér a halk zajminták egymáshoz viszonyított szintjét is megváltoztathatta. A [keverő](AUDIO_PRESERVATION.md) ezért a két beszédidősor közös szünetében periodikus hangot keres. Találatkor a szünet elejétől gyorsabban visszaadja a sztereó eredetit. A beszéd alatti 10–20%-os szabály és a kézi védelem változatlan.

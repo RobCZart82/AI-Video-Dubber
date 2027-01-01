@@ -130,6 +130,25 @@ def _rolling_power(values):
         yield (sums[b] - sums[a]) / (b - a)
 
 
+def _limit_speech_pauses(gain, active, windows):
+    """Cap only gaps bracketed by narration within continuous translated speech."""
+    previous = None
+    last_end = None
+    for start, end in windows:
+        first, stop = (start + 9) // 10, end // 10
+        if start != last_end or not any(active[first:stop]):
+            previous = None
+        last_end = end
+        for i in range(first, stop):
+            if not active[i]:
+                continue
+            # 10 ms ticks. Both endpoints already have the stricter voice cap.
+            if previous is not None and 0 < i - previous - 1 <= 200:
+                for j in range(previous + 1, i):
+                    gain[j] = min(gain[j], .28)
+            previous = i
+
+
 def _sidechain(src, voice, ticks, windows):
     key = array("d", [0.0]) * ticks
     active = _activity(voice, ticks, key)
@@ -172,6 +191,7 @@ def _sidechain(src, voice, ticks, windows):
         a, b = (start + 9) // 10, end // 10
         if a < b and not any(active[a:b]):
             _restore_speech(gain, active, a, b)
+    _limit_speech_pauses(gain, active, windows)
     return gain, active
 
 
