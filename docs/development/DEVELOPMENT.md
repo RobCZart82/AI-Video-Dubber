@@ -2,6 +2,16 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 1. – AVD-039, gitáros szaknyelv a Testing12 után (PR #244)
+
+A négy lektorált videóban a felismerő összetévesztette a nyaki hangszedőt egy étellel. A fordító a potmétereket edényként, a hangkitartást létfenntartásként, a húrleszorítót húrfaként értelmezte. A kézi javítás célja az volt, hogy a hangszín, a hangerő és a lecsengés közötti különbség is megmaradjon.
+
+A gitáros szótár csak helyi angol támponttal javítja az alkatrészeket, a hangkitartást és a Player sorozat egyes alakjait. Egytekercses hangszedő említésekor már fordítás előtt javítjuk a „snack pickup” felismerési hibát. A kézi fordítás elsőbbsége és a tempókorlát változatlan.
+
+Nyolc hibás próbaesetet reprodukáltunk. A teljes helyi tesztsorban 431 siker, 63 kihagyás és nulla hiba volt. A [helyi összehasonlítás](TRANSLATION_EVAL.md) 30 kiválasztott részletből 20-ban mutatott eltérést. Ez nem minőségi százalék. A nyaki hangszedő egy hosszabb mondatban továbbra is tévesen többes számban szerepel. Privát hang, kép és átirat nem került a tárolóba.
+
+Nyitott a márkanevek és a típusnevek feloldása, a számok és a hozzájuk tartozó mennyiségek együttes ellenőrzése, valamint a zenei részekre nyúló átiratok újrafelismerése. Az önálló szinkron minőségét külön meghallgatással kell ellenőrizni.
+
 ## 2027. január 1. – AVD-045/046, rövid szünetek a magyar beszédben (PR #243)
 
 A Testing9 három lektorált változatát a felhasználó meghallgatta és jóváhagyta. Ezekben az aktív narráció alatt az eredeti jel mért mediánja 12,1–12,7% volt. A kézi keverésben bevált 28%-os szüneti plafont a [dinamikus keverő](AUDIO_PRESERVATION.md) csak folyamatos eredeti beszéd és két aktív narrációs rész között alkalmazza. A két másodperces határ óvatos első beállítás. A hosszabb szünetekben önálló forráshang is lehet.

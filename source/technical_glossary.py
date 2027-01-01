@@ -34,6 +34,57 @@ def squier_brand(source):
                           source, re.I))
 
 
+def clarify_guitar_terms(source):
+    """Correct a recognition error before the model loses the pickup noun."""
+    if re.search(r"\bsingle[ -]coils?\b", source, re.I):
+        return re.sub(r"\bsnack pickup\b", "neck pickup", source, flags=re.I)
+    return source
+
+
+def _guitar_parts(source, translation, replacements):
+    """Limit ambiguous terms to locally supported guitar uses."""
+    def has(pattern):
+        return re.search(r"\b(?:" + pattern + r")\b", source, re.I)
+
+    if (has(r"pots?") and has(r"switch(?:es)?|electronics|pickups?|volume|tone")
+            and not has(r"pot metal|kitchen|pans?|cooking|flowers?")):
+        # Keep the noun ending and adjust the article for the new consonant.
+        def pot(m):
+            article = m[1][0] + " " if m[1] else ""
+            noun = "Potméter" if m[2][0].isupper() else "potméter"
+            return article + noun + (m[3] or "")
+        translation = re.sub(r"\b(az )?(edény)(eknek|eket|ek|nek|t)?\b",
+                             pot, translation, flags=re.I)
+
+    if has(r"sustain") and not has(r"sustain (?:life|a living)|livelihood|survival"):
+        replacements.update({"létfenntartás": "hangkitartás", "létfenntartást": "hangkitartást"})
+        if has(r"overall sustain"):
+            for noun in ("tartás", "fenntartás"):
+                for suffix in ("", "t"):
+                    replacements["általános " + noun + suffix] = "általános hangkitartás" + suffix
+        if has(r"change the tone"):
+            replacements["hangnemet"] = "hangszínt"
+            if has(r"increase the sustain"):
+                replacements["növeli-e a tartást"] = "növeli-e a hangkitartást"
+
+    if has(r"string[ -]tree"):
+        if has(r"three[ -]string[ -]tree"):
+            replacements["három húrfa"] = "háromhúros húrleszorító"
+        replacements.update({"húrfa": "húrleszorító", "húrfához": "húrleszorítóhoz",
+                             "húrfája": "húrleszorítója"})
+    if has(r"staggered[ -]height tuners"):
+        replacements["stagnált magasság hangolókulcsok"] = "lépcsőzetes magasságú hangolókulcsok"
+    if has(r"snack pickup"):
+        replacements.update({"snack hangszedő": "nyaki hangszedő", "snack pickup": "nyaki hangszedő"})
+    if has(r"truss rod insert"):
+        replacements["trúzsrudas betét"] = "nyakpálca körüli betét"
+    if has(r"player series") and has(r"fender|truss rod|strats?|american or player series"):
+        translation = re.sub(r"\bjátékos(?:ok)? sorozat(?:á(ban|val)|(hoz))?\b",
+                             lambda m: "Player sorozat" + (m[1] or m[2] or ""),
+                             translation, flags=re.I)
+    return translation
+
+
 def apply_technical_glossary(source, translation, guitar):
     if not guitar:
         return translation
@@ -64,6 +115,7 @@ def apply_technical_glossary(source, translation, guitar):
                              lambda m: "Stratocasternek" if "-" in m[0] else "Stratocaster",
                              translation, flags=re.I)
     replacements = {}
+    translation = _guitar_parts(source, translation, replacements)
     if re.search(r"\b(?:a|an|the) pick\b(?!\s+(?:up|out)\b)", source, re.IGNORECASE):
         replacements.update({"csákány": "pengető", "csákányt": "pengetőt",
                              "csákánnyal": "pengetővel", "csákányok": "pengetők",

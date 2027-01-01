@@ -90,7 +90,7 @@ def main():
     torch, tokenizer, model = load_model(a.model)
     result = []
     items = cues(a.source.read_text(encoding="utf-8-sig"))
-    from .technical_glossary import guitar_context, apply_technical_glossary
+    from .technical_glossary import guitar_context, apply_technical_glossary, clarify_guitar_terms
     guitar = a.technical_glossary and guitar_context(items)
     if a.group_cues:
         grouped = group_cues(items)
@@ -106,6 +106,8 @@ def main():
         phrase = music_phrase(unit, music) or interview_phrase(unit, audience)
         if phrase:
             return phrase
+        if guitar:
+            unit = clarify_guitar_terms(unit)
         inputs = tokenizer(clarify_music_terms(unit) if music else unit, return_tensors="pt")
         if inputs["input_ids"].shape[1] > model.config.max_position_embeddings:
             raise ValueError("Translation input exceeds model capacity")
