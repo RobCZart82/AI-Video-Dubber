@@ -247,3 +247,9 @@ Az azonos helyi átirat 46 fordítási egységéből négy szövege változott.
 Az időbélyegek mind a 46 egységnél megegyeztek. A módosított részeket
 szövegesen átnéztük. A többi mondat jelentését és a hangot ez a próba
 nem igazolja.
+
+## Gitáros szaknyelv ellenőrzése · 2027-01-01 · PR #244
+
+A helyi összehasonlításban ugyanaz a 30 előre kiválasztott angol fordítási egység és egy külön, gitáros témát jelző kontrollmondat szerepelt. Azonos OPUS-MT modellel, bekapcsolt szakszótárral futott a főág és a javított változat. A kontroll változatlan maradt. A 20 módosult egységben külön vizsgáltuk a szakszót és a megmaradt mondathibákat. A hangkitartás pontosabb megnevezése mellett például a sárgaréz megmunkálásáról szóló mondat még lektorálást igényel.
+
+A következő vakpróba új mondatokon külön pontozza a tárgyat, a ragozást, a számok jelentését és a mondat természetességét. Ellenpéldaként szerepeljen konyhai edény, sportoló és ételátvétel is. A mostani részletek a szabályok kialakításához szolgáltak, ezért nem számítanak független mérésnek.

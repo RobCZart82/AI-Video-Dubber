@@ -102,3 +102,57 @@ class GlossaryTests(unittest.TestCase):
         target = "Nem készítettem 2 videót a pénz jobb oldali technikájáról a semmiért."
         self.assertEqual(apply(source, target, True),
                          "Nem készítettem 2 videót a Money for Nothing című dal jobbkéz-technikájáról.")
+
+    def test_guitar_parts_and_sustain(self):
+        for source, target, fixed in (
+            ("Check both volume pots.", "Nézd meg az edényeket.", "Nézd meg a potmétereket."),
+            ("Pots and switches.", "Az edények és kapcsolók.", "A potméterek és kapcsolók."),
+            ("No extra sustain.", "Nincs több létfenntartás.", "Nincs több hangkitartás."),
+            ("Compare the sustain.", "Hasonlítsd össze a létfenntartást.",
+             "Hasonlítsd össze a hangkitartást."),
+            ("The string tree.", "A húrfa.", "A húrleszorító."),
+            ("A three-string tree.", "Egy három húrfa.", "Egy háromhúros húrleszorító."),
+            ("Snack pickup.", "Snack hangszedő.", "Nyaki hangszedő."),
+            ("Staggered height tuners.", "Stagnált magasság hangolókulcsok.",
+             "Lépcsőzetes magasságú hangolókulcsok."),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(apply(source, target, True), fixed)
+                self.assertEqual(apply(source, fixed, True), fixed)
+                self.assertEqual(apply(source, target, False), target)
+
+    def test_no_guitar_terms_for_unrelated_objects(self):
+        for source, target in (
+            ("Kitchen pots and pans.", "Az edények és serpenyők."),
+            ("Sustain life.", "Létfenntartás."),
+            ("Snack pickup at noon.", "A rágcsálnivalók átvétele délben."),
+            ("A tree in the yard.", "Egy húrfa."),
+            ("Pot metal saddles.", "Az edények."),
+        ):
+            self.assertEqual(apply(source, target, True), target)
+
+    def test_components_preserve_context_and_grammar(self):
+        for source, target, fixed in (
+            ("Volume pots and switches.", "Az edényeknek.", "A potmétereknek."),
+            ("The tone pot.", "Ez az edény.", "Ez a potméter."),
+            ("Not 2 tone pots.", "Nem 2 edény.", "Nem 2 potméter."),
+            ("The string tree.", "A húrfához.", "A húrleszorítóhoz."),
+            ("Overall sustain.", "Az általános tartást.", "Az általános hangkitartást."),
+            ("Change the tone and sustain.", "A hangnemet.", "A hangszínt."),
+            ("The truss rod insert.", "A trúzsrudas betét.", "A nyakpálca körüli betét."),
+            ("Change the tone or increase the sustain?", "Növeli-e a tartást?",
+             "Növeli-e a hangkitartást?"),
+            ("Fender Player Series.", "A játékosok sorozatában.", "A Player sorozatban."),
+            ("Player Series Strat.", "A játékos sorozathoz.", "A Player sorozathoz."),
+            ("Player Series tournament.", "A játékos sorozat.", "A játékos sorozat."),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(apply(source, target, True), fixed)
+                self.assertEqual(apply(source, target, False), target)
+
+    def test_pickup_recognition_needs_local_evidence_before_translation(self):
+        from source.technical_glossary import clarify_guitar_terms
+        self.assertEqual(clarify_guitar_terms("Single-coil: snack pickup."),
+                         "Single-coil: neck pickup.")
+        self.assertEqual(clarify_guitar_terms("Snack pickup after class."),
+                         "Snack pickup after class.")
