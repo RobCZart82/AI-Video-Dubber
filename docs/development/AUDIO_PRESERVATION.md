@@ -59,7 +59,7 @@ A teljes folyamat alapértelmezésben a kiválasztott eredeti hangsávot keveri 
 
 - A vezérlés a narráció 10 ms-os aktivitásjelét használja. A két sáv teljesítményét ugyanazokon az aktív blokkokon hasonlítja össze, 450 ms-os középre igazított ablakban. A narráció hangosabbik csatornáját és az eredeti csatornák átlagos teljesítményét veszi alapul.
 - Azonos effektív szintnél 15% a cél. Ha az eredeti 6 dB-lel hangosabb, 10%, ha 6 dB-lel halkabb, 20%. Közöttük a dB-különbséggel arányosan változik. A két eredeti csatorna azonos szorzót kap.
-- Az előretekintés 80 ms, a tartás 180 ms. A felfutás időállandója 28 ms, a visszaengedésé 320 ms. Az aktív blokkoknál a szorzó 10–20% között marad. Szünetben fokozatosan visszatérhet 100%-ra. A magyar hang nélküli eredeti beszéd gyorsabb visszaengedést kap.
+- Az előretekintés 80 ms, a tartás 180 ms. A felfutás időállandója 28 ms, a visszaengedésé 320 ms. Az aktív blokkoknál a szorzó 10–20% között marad. Ha a magyar narráció legfeljebb két másodpercre szünetel, miközben az eredeti beszéd a maszk szerint folyamatos, a háttér legfeljebb 28%-ig erősödhet vissza. Ez lineáris jelszint. Az egymást érő beszédablakok összetartozhatnak, de a teljesen narráció nélkül maradt ablak megszakítja a folytonosságot. A többi szünetben a szint fokozatosan visszatérhet 100%-ra. A magyar hang nélküli eredeti beszéd gyorsabb visszaengedést kap.
 - A kézzel védett, narrációmentes szakaszokban az eredeti PCM változatlan. Az automatikus felismerés első változata tartós, periodikus jelre figyel. A bemutatott zajminták egymáshoz viszonyított szintjét is mérjük, mert az önálló normalizálás meghamisítaná az összehasonlítást.
 
 ## Automatikus visszakeverés pengetésnél és halk búgásnál
