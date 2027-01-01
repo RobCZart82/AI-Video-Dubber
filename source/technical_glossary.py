@@ -46,6 +46,23 @@ def _guitar_parts(source, translation, replacements):
     def has(pattern):
         return re.search(r"\b(?:" + pattern + r")\b", source, re.I)
 
+    # Match the routing locally. A guitar video can also discuss taxis,
+    # hats, capacitors or the physical gaps between amplifiers.
+    if (has(r"cabs?") and has(r"amps?|amplifiers?|guitar|marshall|reverb|delay")
+            and not has(r"taxi|ride|driver|fare|airport|truck|(?:take|call|catch|hail|book)"
+                        r"(?:s|ed|ing)? (?:a|the|my) cab|took a cab")):
+        replacements.update({"taxi": "hangláda", "taxit": "hangládát", "taxik": "hangládák",
+                             "taxink": "hangládánk", "taxija": "hangládája",
+                             "taxiba": "hangládába", "taxihoz": "hangládához"})
+    if (has(r"amps?") and has(r"(?:into|to|on) (?:that|this|the|a|the same) cap|"
+                              r"(?:same |a )?cap for (?:this|the|that|both) amps?|amp has no cap")
+            and not has(r"wear|wearing|hat|baseball|capacitors?|filter|voltage|circuit|solder|tone cap")):
+        replacements.update({"sapka": "hangláda", "sapkát": "hangládát", "sapkába": "hangládába",
+                             "sapkához": "hangládához", "sapkán": "hangládán",
+                             "sapkája": "hangládája", "sapkaja": "hangládája"})
+    if has(r"two amps,? (?:and )?two gaps") and not has(r"between|spacing|inches|centimeters"):
+        replacements.update({"két rés": "két hangláda", "két résünk": "két hangládánk"})
+
     if (has(r"pots?") and has(r"switch(?:es)?|electronics|pickups?|volume|tone")
             and not has(r"pot metal|kitchen|pans?|cooking|flowers?")):
         # Keep the noun ending and adjust the article for the new consonant.
