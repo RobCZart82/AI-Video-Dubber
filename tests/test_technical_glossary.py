@@ -4,6 +4,31 @@ from source.technical_glossary import guitar_context, apply_technical_glossary a
 
 
 class GlossaryTests(unittest.TestCase):
+    def test_speaker_cabinet_in_signal_path(self):
+        for en, hu, expected in (
+                ("Guitar cab with reverb", "Taxi zengetéssel", "Hangláda zengetéssel"),
+                ("An amp and a cab", "Egy erősítő és egy taxi", "Egy erősítő és egy hangláda"),
+                ("A cab by Marshall", "A Marshall taxija", "A Marshall hangládája"),
+                ("Route the amp into that cap", "Az erősítőt abba a sapkába", "Az erősítőt abba a hangládába"),
+                ("Same cap for both amps", "Ugyanahhoz a sapkához", "Ugyanahhoz a hangládához"),
+                ("Amp has no cap", "Nincs sapkaja", "Nincs hangládája"),
+                ("Two amps, two gaps", "Két erősítőnk, két résünk", "Két erősítőnk, két hangládánk")):
+            with self.subTest(en=en):
+                self.assertEqual(apply(en, hu, True), expected)
+                self.assertEqual(apply(en, hu, False), hu)
+                self.assertEqual(apply(en, expected, True), expected)
+
+    def test_cabinet_false_friends(self):
+        for en, hu in (
+                ("A cab", "Egy taxi"), ("Take a cab with the amp", "Taxi"),
+                ("Marshall called a cab", "Taxi"), ("Wear a cap by the amp", "Sapka"),
+                ("Replace the filter cap in an amp", "Sapka"),
+                ("The two gaps between amps", "Két rés"),
+                ("A cab and a cap", "Taxi és sapka"),
+                ("Amp and cab", "Taxióra és sapka")):
+            with self.subTest(en=en):
+                self.assertEqual(apply(en, hu, True), hu)
+
     def test_context(self):
         self.assertTrue(guitar_context([(0, 1000, "Two guitars")]))
         self.assertTrue(guitar_context([(0, 1000, "A chord"), (2000, 3000, "Down strokes")]))

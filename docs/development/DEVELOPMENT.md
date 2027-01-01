@@ -2,6 +2,16 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 1. – AVD-039, hangládák a gitáros jelútban (PR #245)
+
+A Testing11 lektorálásakor a hangláda helyére taxi, sapka vagy rés került. Az angol felismerő a láda rövid nevét is eltévesztheti. Csak helyi jelúti támponttal és gitáros szövegben javítjuk a magyar alakokat. A tempókorlát változatlan.
+
+A kézzel lektorált referencia 115 szakasza gyorsítás nélkül elfért. Az aktív beszéd alatti eredeti jelszint mediánja 12,5% volt. A kézi időzítés és a rövid szünetek külön kezelése miatt ez önmagában nem igazolja az automatikus változat minőségét.
+
+A hét új pozitív próba a javítás előtt hibázott. Utána mind a 17 szótárteszt sikerült, beleértve a hétköznapi ellenpéldákat. A teljes helyi tesztsorban 433 siker és 63 kihagyás volt. A 63 korábbi felirategységen újrafuttatott szótár hét érintett egységből hatban javította a láda nevét. Egy önálló ládacsere-mondatból hiányzott az erősítőre utaló támpont, így kézi javítás maradt szükséges. A mérés csak a szóhasználatra vonatkozik.
+
+Nyitott az effektmenük, a panoráma és a felhős keresés felismerése, valamint a zenei bemutatók határainak automatikus meghatározása és a meghallgatás. Privát média és átirat helyben maradt.
+
 ## 2027. január 1. – AVD-039, gitáros szaknyelv a Testing12 után (PR #244)
 
 A négy lektorált videóban a felismerő összetévesztette a nyaki hangszedőt egy étellel. A fordító a potmétereket edényként, a hangkitartást létfenntartásként, a húrleszorítót húrfaként értelmezte. A kézi javítás célja az volt, hogy a hangszín, a hangerő és a lecsengés közötti különbség is megmaradjon.
