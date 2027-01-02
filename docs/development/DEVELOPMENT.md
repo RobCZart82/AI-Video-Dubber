@@ -2036,3 +2036,10 @@ Az AUDIT-02 reprodukciója megmutatta, hogy amikor a magyar narráció egy rész
 **Regressziós próba:** a pipeline teszt most ellenőrzi, hogy a dinamikus keverő --speech-mask fájlja csak a magyarul lefedett (Újra.) cue-t tartalmazza, a fallbackolt (Szia.) cue-t nem. A teljes Actions ellenőrzés és a PR állapota függőben van.
 
 **Nyitott kérdés:** valódi Whisper–OPUS–Piper modellfutás és meghallgatás továbbra is külön, helyi médiaanyaggal szükséges.
+
+
+## 2027. január 2. – AUDIT-03: sorrendérzékeny szám- és mértékegység-ellenőrzés (PR #250)
+
+Az auditban a „Raise from 20 Hz to 40 Hz” → „Emeld 40 Hz-ről 20 Hz-re” fordítás azonos számkészlet miatt nem kapott figyelmeztetést. A fordításellenőrző most az azonos kifejezések sorrendjét is összeveti, és `order_mismatch` jelzést ad, ha a tartomány két végpontja felcserélődik. A javítás csak lektori figyelmeztetés, automatikusan nem írja át a fordítást, és a tempókorlátot nem módosítja.
+
+**Regressziós próba:** új teszt ellenőrzi a Hz-tartomány megfordítását; a célzott fordítási tesztek mellett a teljes Actions ellenőrzés szükséges. **Nyitott kérdés:** összetett mondatoknál a végleges jelentés továbbra is emberi lektorálást igényel.
