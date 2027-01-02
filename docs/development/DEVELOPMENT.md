@@ -2,6 +2,18 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 2. – AUDIT-03B · Felcserélt tartományhatárok ([#251](https://github.com/RobCZart82/AI-Video-Dubber/pull/251))
+
+A #250 utáni főági ellenőrzések sikerültek. Az integrációs próbában a „40 Hz-től 20 Hz-ig” és a „40-ről 20-ra” fordított tartomány jelzés nélkül maradt. Az állapotüzenet a korábban felismert esetben is elhagyta az eltérés okát. Most az angol from … to szerkezet számpárját hasonlítjuk össze a magyar ragokkal jelölt határokkal. A mondat más részén áthelyezett százalék önmagában nem vált ki sorrendhibát. A feldolgozás továbbítja az `order_mismatch` jelzést, a lektori ablak megnevezi a hibát. A szöveg és az 1,25× tempóhatár változatlan.
+
+Öt hiányos jelzés és egy téves riasztás után mind a 31 fordítási teszt sikerült. A helyi csomagban 451 sikeres próba mellett 63 kimaradt. A PySide6 hiánya miatt a kibővített ablaktesztet a CI-ben kell ellenőrizni. A számmal ki nem írt határok és a szabad szórend továbbra is lektori kérdések.
+
+Következő lépések a béta előtt
+
+1. A Testing14 helyi, 10–15%-os háttérszintjének mérése, a kimaradt narráció és a hangszeres szünetek hangerőpróbája.
+2. Típusnevek és kiejtés, szintetikus integrációs próbák, majd helyi Whisper–OPUS–Piper mérés kézi javítás nélkül.
+3. Fizikai Windows- és macOS-próba szóközös és ékezetes útvonalakon, majd a telepítők és a terjesztési feltételek ellenőrzése.
+
 ## 2027. január 2. – AUDIT-01, időbélyeghiány az MP4 hangjában (PR #248)
 
 Az ötmásodperces, szintetikus AAC-próbán egy másodpercnyi csomag eltávolítása után a metaadat 5 másodpercet mutatott. A régi 48 kHz-es dekódolás 4,011 másodpercre húzta össze az idősort. A felismert beszéd és a háttér így elcsúszhatott a képhez képest.

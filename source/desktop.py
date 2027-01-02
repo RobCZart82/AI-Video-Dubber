@@ -355,6 +355,11 @@ class Window(QWidget):
                          f"{term['term']} → {term['example']} ({term['windows']} windows)")
         for warning in report["numeric_token_warnings"]:
             start, end = warning["interval_ms"]
+            if warning.get("order_mismatch"):
+                lines.append(f"Number check {start / 1000:.3f}–{end / 1000:.3f} s: "
+                             "Check reversed range endpoints.")
+                if not warning["source_only"] and not warning["target_only"]:
+                    continue
             lines.append(f"Number check {start / 1000:.3f}–{end / 1000:.3f} s: "
                          f"source only {warning['source_only']}; "
                          f"translation only {warning['target_only']}")

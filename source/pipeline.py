@@ -52,7 +52,8 @@ def report_translation_checks(review, progress, *, short=False):
 
     checks = []
     for item in review["numeric_token_warnings"]:
-        detail = {key: item[key] for key in ("source_only", "target_only")}
+        detail = {key: item[key] for key in ("source_only", "target_only", "order_mismatch")
+                  if key in item}
         checks.append((*item["interval_ms"], "numeric", detail))
     for item in review["language_warnings"]:
         checks.append((*item["interval_ms"], "language", item["flags"]))

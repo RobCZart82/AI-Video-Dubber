@@ -50,6 +50,34 @@ class TranslationReviewTests(unittest.TestCase):
             "order_mismatch": True,
         }])
 
+    def test_range_endpoints_and_progress(self):
+        from source.pipeline import report_translation_checks
+
+        for left, right in (
+            ("Raise from 20 to 40.", "Emeld 40-ről 20-ra."),
+            ("From 20 Hz to 40 Hz", "40 Hz-től 20 Hz-ig"),
+            ("Lower from 80 to 30", "Csökkentsd 30-ról 80-ra"),
+            ("From −6 dB to +3 dB", "+3 dB-ről -6 dB-re"),
+            ("From 10% to 15%", "15%-ról 10%-ra"),
+        ):
+            with self.subTest(right=right):
+                result = review([(0, 100, left)], [(0, 100, right)])
+                messages = []
+                report_translation_checks(result, messages.append)
+                self.assertTrue(result["numeric_token_warnings"][0]["order_mismatch"])
+                self.assertTrue(json.loads(messages[0].split(" ", 5)[5])["order_mismatch"])
+
+    def test_range_order_local_to_endpoints(self):
+        for left, right in (
+            ("From 20 Hz to 40 Hz", "20 Hz-től 40 Hz-ig"),
+            ("From 80 to 30", "80-ról 30-ra"),
+            ("5%: from 20 Hz to 40 Hz", "20 Hz-ről 40 Hz-re, 5%"),
+            ("From 20 to 40", "40-re emeld 20-ról"),
+        ):
+            with self.subTest(right=right):
+                self.assertEqual(review([(0, 100, left)], [(0, 100, right)])
+                                 ["numeric_token_warnings"], [])
+
     def test_numeric_locale_is_advisory(self):
         report = review([(0, 100, "1.5 mm")], [(0, 100, "1,5 mm")])
         self.assertEqual(report["numeric_token_warnings"][0]["source_only"], {"1.5": 1})

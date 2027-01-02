@@ -23,11 +23,13 @@ def normalize_symbol(token):
     return normalize_token(token).replace("♯", "#").replace("–", "-")
 
 
+UNIT = r"(?:%|(?:dB|[kM]?Hz|[kM]?Ω|[pnuµμ]?F)\b)"
+
 # Compare related symbols as units even when their individual counts agree.
 _EXPRESSION = re.compile(
     r"(?<!\w)[A-Ga-g][#♯♭]|"
     r"(?<!\d)\d+\s*/\s*\d+(?!\d)|"
-    r"(?:(?<!\w)[+−-]\s*)?\d+(?:[.,]\d+)?\s*(?:%|(?:dB|[kM]?Hz|[kM]?Ω|[pnuµμ]?F)\b)"
+    r"(?:(?<!\w)[+−-]\s*)?\d+(?:[.,]\d+)?\s*" + UNIT
 )
 
 

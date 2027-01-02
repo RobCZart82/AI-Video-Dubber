@@ -140,6 +140,12 @@ class DesktopTests(unittest.TestCase):
             self.assertIn("250", w.log.toPlainText())
             self.assertIn("Missing timing", w.log.toPlainText())
             self.assertIn("Fender → Fender", w.log.toPlainText())
+            timing = "1\n00:00:00,000 --> 00:00:01,000\n"
+            source.write_text(timing + "From 20 Hz to 40 Hz", encoding="utf-8")
+            target.write_text(timing + "40 Hz-től 20 Hz-ig", encoding="utf-8")
+            w.check_translation.click()
+            self.assertIn("reversed range endpoints", w.log.toPlainText())
+            self.assertNotIn("source only {}", w.log.toPlainText())
             self.assertEqual(w.step.currentIndex(), 2)
             self.assertTrue(w.run.isEnabled())
             w.step.setCurrentIndex(3)
