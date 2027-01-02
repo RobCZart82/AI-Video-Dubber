@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from .dub import cues
-from .numeric_text import NUMBER, SYMBOL, expressions, normalize_symbol
+from .numeric_text import NUMBER, SYMBOL, UNIT, expressions, normalize_symbol
 from .term_candidates import candidates
 
 
@@ -54,18 +54,34 @@ def overlap_groups(source, target):
         yield start, end, " ".join(left), " ".join(right)
 
 
+_ENDPOINT = rf"(?<!\w)({NUMBER})(?:\s*{UNIT})?(?!\w)"
+_EN_RANGE = re.compile(rf"\bfrom\s+{_ENDPOINT}\s+to\s+{_ENDPOINT}", re.I)
+_HU_RANGE = re.compile(
+    rf"{_ENDPOINT}-(?:ról|ről|tól|től)\s+{_ENDPOINT}-(?:ra|re|ig)\b", re.I)
+
+
+def reversed_range(left, right):
+    """Compare explicit endpoint pairs independently of surrounding quantities."""
+    def pairs(pattern, text):
+        return Counter((normalize_symbol(a), normalize_symbol(b))
+                       for a, b in pattern.findall(text))
+
+    original = pairs(_EN_RANGE, left)
+    if not original:
+        return False
+    translated = pairs(_HU_RANGE, right)
+    added = translated - original
+    return any((b, a) in added for a, b in original - translated)
+
+
 def numeric_warnings(source, target):
     result = []
     for start, end, left, right in overlap_groups(source, target):
         a, b = number_tokens(left), number_tokens(right)
         order_mismatch = False
         if a == b:
-            expressions_a, expressions_b = list(expressions(left)), list(expressions(right))
-            if (Counter(expressions_a) == Counter(expressions_b)
-                    and re.search(r"\bfrom\b.*\bto\b", left, re.I)
-                    and re.search(r"\bről\b.*\bre\b", right, re.I)):
-                order_mismatch = expressions_a != expressions_b
-            a, b = Counter(expressions_a), Counter(expressions_b)
+            a, b = Counter(expressions(left)), Counter(expressions(right))
+            order_mismatch = reversed_range(left, right)
         if a != b or order_mismatch:
             warning = {
                 "interval_ms": [start, end],
