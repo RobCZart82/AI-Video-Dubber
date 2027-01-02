@@ -149,6 +149,16 @@ def _limit_speech_pauses(gain, active, windows):
             previous = i
 
 
+def _duck_speech_starts(gain, active, windows):
+    """Cover up to 200 ms of source speech before its first voiced tick."""
+    for start, end in windows:
+        a, b = start // 10, end // 10
+        first = active.find(b"\x01", (start + 9) // 10, min(b, a + 21))
+        if first > a:
+            # Follow the existing stereo gain. Leave the normal release alone.
+            _lower(gain, a, first, gain[first], 8, 0, 1)
+
+
 def _sidechain(src, voice, ticks, windows):
     key = array("d", [0.0]) * ticks
     active = _activity(voice, ticks, key)
@@ -212,6 +222,7 @@ def interview_bed(original, destination, voice, windows, level, *, protected=())
         if level is None:
             gain, active = _sidechain(src, voice, ticks, windows)
             recover_demos(src, gain, active, windows)
+            _duck_speech_starts(gain, active, windows)
         else:
             active = _activity(voice, ticks)
             gain = _envelope(active, windows, level)

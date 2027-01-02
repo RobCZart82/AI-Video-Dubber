@@ -122,6 +122,24 @@ class Interview(unittest.TestCase):
                                     for x, y in data[1000:2000]))
                 self.assertEqual(data[4900], data[500])
 
+    def test_dynamic_leading_speech_with_delayed_voice(self):
+        for rate in (16000, 48000):
+            with self.subTest(rate=rate):
+                ms = rate // 1000
+                write(self.src, rate, 2, struct.pack("<hh", 8000, -8000) * rate)
+                write(self.voice, rate, 1, bytes(2 * 660 * ms)
+                      + struct.pack("<h", 8000) * (340 * ms))
+                data = self.render([(500, 1000)], None)
+                self.assertEqual(data[410 * ms], (8000, -8000))
+                self.assertTrue(all(800 <= x <= 1200 and x == -y
+                                    for x, y in data[500 * ms:660 * ms]))
+                self.assertEqual(data[900 * ms], (1000, -1000))
+
+    def test_dynamic_lead_requires_nearby_voice_in_same_window(self):
+        for windows in ([], [(500, 1500)], [(800, 990), (1000, 1500)]):
+            with self.subTest(windows=windows):
+                self.assertEqual(self.render(windows, None)[850], (10000, -20000))
+
     def test_sidechain_lookahead_hold_recovery(self):
         data = self.render(level=None)
         self.assertEqual(data[900][0], 10000)
