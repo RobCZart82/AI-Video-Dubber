@@ -1,5 +1,7 @@
 # Az első nyilvános béta motorja
 
+[A béta aktuális ütemterve és elfogadási feltételei](BETA_ROADMAP_HU.md)
+
 A 0.1.0-beta.1 tervezett kiadási jelölt. A fejlesztői verzió és a címkék változatlanok. A cél helyi angol–magyar szinkron, az összetevők telepítése után hálózat és fizetős API nélkül. A privát felvételek, feliratok és hangminták helyben maradnak.
 
 ## Önálló szinkron új videókon

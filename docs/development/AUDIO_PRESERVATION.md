@@ -1,12 +1,13 @@
 # Eredeti hangok megőrzése szinkronizáláskor
 
-## Jelenlegi működés · 2026-12-17
+## Jelenlegi működés · 2027-01-02
 
-Az egyszerű mód a Silero beszédablakaiból készült átiratot használja maszkként.
-A cserélt szakaszokon az MRX által becsült háttér 6 dB-lel halkabb.
-A maszkon kívüli eredeti PCM háttér megőrzése és a kész magyar AAC-sáv
-hangzása külön vizsgálandó. Az egyszerű mód a beszédablakok közötti szüneteket
-szabadon hagyja. A beszédhatárok pontossága továbbra is az átirattól függ.
+Az egyszerű mód a teljes eredeti hangsávot halkítja a narráció alatt.
+A túl hosszú mondat helyét a dinamikus maszk megőrzi az `[original]` jelöléssel.
+A keverő a narrációmentes ablakban 100 ms-os átmenettel engedi vissza az eredeti beszédet.
+A külön választható `--separated-background` mód az MRX által becsült hátteret
+6 dB-lel halkítja a cserélt szakaszokon. Ennek exportmaszkja kihagyja az eredeti nyelven maradó mondatokat.
+
 A kézi felolvasás a `--fallback-report` kapcsolóval oldalanként legfeljebb
 300 ms szabad időt használhat, ha a `--protect-gaps` kapcsoló nincs megadva.
 
@@ -19,7 +20,7 @@ vagy a [parancssor](DEVELOPER_GUIDE.md) használható.
 
 Egy gitár-, erősítő- vagy szintetizátor-bemutatóban az eredeti hangszerhang, zaj, zene, zenei ének és hangeffektus a prezentáció része lehet. A magyar hangsávban csak a fordítandó magyarázó beszédet cseréljük le. A bemutatóhangok beszédmentes és beszéddel egyidejű szakaszokban is megmaradjanak. Az eredeti angol hangsáv továbbra is teljes egészében választható.
 
-## Célállapot és további kísérletek
+## Kísérleti szeparációs útvonal
 
 ```mermaid
 flowchart TD
@@ -53,13 +54,13 @@ flowchart TD
 - A fejlesztői útmutató `source.audio_quality` parancsa referencia-, kevert és becsült háttérből számol hibacsökkenést, jelszintváltozást, telített mintákat és PCM-egyezést; az új csatornánkénti eredmények segítenek észrevenni, ha a sztereó egyik oldala romlik. Kontrollált, igazított beszédsávval külön beszédmaradék-projekció, ellenőrzött SRT-ablakokkal pedig szakaszonkénti eredmény kérhető. Ez mérnöki mérőszám, nem hallásminőségi vagy beszédérthetőségi pontszám.
 - A későbbi idővonalon lehessen megjelölni a fordítandó beszédet, a védett eredeti hangot és a bizonytalan részeket.
 
-## Automatikus szinkron – 10–20% eredeti hang
+## Automatikus szinkron – 10–15% eredeti hang
 
 A teljes folyamat alapértelmezésben a kiválasztott eredeti hangsávot keveri Imre vagy más narrátor alá. A százalék a csúcshatároló előtti lineáris amplitúdó. Az angol szöveg és a háttér együtt halkul. A kézi, rögzített szintű interjúpróbát alább külön tárgyaljuk.
 
 - A vezérlés a narráció 10 ms-os aktivitásjelét használja. A két sáv teljesítményét ugyanazokon az aktív blokkokon hasonlítja össze, 450 ms-os középre igazított ablakban. A narráció hangosabbik csatornáját és az eredeti csatornák átlagos teljesítményét veszi alapul.
-- Azonos effektív szintnél 15% a cél. Ha az eredeti 6 dB-lel hangosabb, 10%, ha 6 dB-lel halkabb, 20%. Közöttük a dB-különbséggel arányosan változik. A két eredeti csatorna azonos szorzót kap.
-- Az előretekintés 80 ms, a tartás 180 ms. A felfutás időállandója 28 ms, a visszaengedésé 320 ms. Az aktív blokkoknál a szorzó 10–20% között marad. Ha a magyar narráció legfeljebb két másodpercre szünetel, miközben az eredeti beszéd a maszk szerint folyamatos, a háttér legfeljebb 28%-ig erősödhet vissza. Ez lineáris jelszint. Az egymást érő beszédablakok összetartozhatnak, de a teljesen narráció nélkül maradt ablak megszakítja a folytonosságot. A többi szünetben a szint fokozatosan visszatérhet 100%-ra. A magyar hang nélküli eredeti beszéd gyorsabb visszaengedést kap.
+- Azonos effektív szintnél 12,5% a cél. Ha az eredeti 3 dB-lel hangosabb, 10%, ha 3 dB-lel halkabb, 15%. Közöttük a dB-különbséggel arányosan változik. A két eredeti csatorna azonos szorzót kap.
+- Az előretekintés 80 ms, a tartás 180 ms. A felfutás időállandója 28 ms, a visszaengedésé 320 ms. Az aktív blokkoknál a szorzó 10–15% között marad. Ha a magyar narráció legfeljebb két másodpercre szünetel, miközben az eredeti beszéd a maszk szerint folyamatos, a háttér legfeljebb 28%-ig erősödhet vissza. Ez lineáris jelszint. Az egymást érő beszédablakok összetartozhatnak, de a teljesen narráció nélkül maradt ablak megszakítja a folytonosságot. A többi szünetben a szint fokozatosan visszatérhet 100%-ra. A magyar hang nélküli eredeti beszéd gyorsabb visszaengedést kap.
 - A kézzel védett, narrációmentes szakaszokban az eredeti PCM változatlan. Az automatikus felismerés első változata tartós, periodikus jelre figyel. A bemutatott zajminták egymáshoz viszonyított szintjét is mérjük, mert az önálló normalizálás meghamisítaná az összehasonlítást.
 
 ## Automatikus visszakeverés pengetésnél és halk búgásnál

@@ -560,7 +560,7 @@ def main():
     for name in ("video", "assets", "mrx", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--separated-background", action="store_true",
-                        help="Use legacy MRX separation instead of automatic 10–20%% ducking")
+                        help="Use legacy MRX separation instead of dynamic mixing (10–15%% original level, 12.5%% at equal RMS)")
     parser.add_argument("--cancel-file", type=Path, help="Stop before next stage if this file exists")
     parser.add_argument("--resume", action="store_true", help="Keep and reuse verified stage outputs")
     parser.add_argument("--audio-stream-index", type=int,

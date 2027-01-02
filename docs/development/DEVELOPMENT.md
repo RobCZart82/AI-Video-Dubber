@@ -1,6 +1,14 @@
 # AI Video Dubber — fejlesztési napló
 
+[A béta aktuális ütemterve és elfogadási feltételei](BETA_ROADMAP_HU.md)
+
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
+
+## 2027. január 2. – AVD-049 és AVD-054 · Bétaütemterv és dokumentáció (PR #255)
+
+A régi súgó és két útmutató eltért a #252 keverésétől. A dinamikus mód a teljes eredeti sáv 10–15%-át tartja meg, azonos effektív szintnél 12,5%-ot. A kézi interjúprofil, a motor és az 1,25× tempóhatár változatlan. Az [ütemterv](BETA_ROADMAP_HU.md) elkülöníti a beolvadt javításokat a még szükséges mérésektől. A #249 és #250 bejegyzése újra a januári sorrendben olvasható.
+
+A régi állapotban a két új próba jelezte a hiányzó tervet és az eltérő értékeket. Javítás után mindkét dokumentációs próba, három dinamikus keverési teszt és a közös szintetikus próba sikerült. Nyitott az AVD-050 szakaszonkénti jelentése, majd az okbesorolás, a helyi modellpróba, a vakpróba és a fizikai telepítések ellenőrzése.
 
 ## 2027. január 2. – Kihagyott narráció és dinamikus háttér (PR #254)
 
@@ -26,11 +34,21 @@ A #250 utáni főági ellenőrzések sikerültek. Az integrációs próbában a 
 
 Öt hiányos jelzés és egy téves riasztás után mind a 31 fordítási teszt sikerült. A helyi csomagban 451 sikeres próba mellett 63 kimaradt. A PySide6 hiánya miatt a kibővített ablaktesztet a CI-ben kell ellenőrizni. A számmal ki nem írt határok és a szabad szórend továbbra is lektori kérdések.
 
-Következő lépések a béta előtt
+A #252–254 megvalósította a Testing14 szintbeállítását, két típusnév kiejtését és a közös szintetikus próbát. A helyi modellmérés és a fizikai telepítési próba továbbra is nyitott.
 
-1. A Testing14 helyi, 10–15%-os háttérszintjének mérése, a kimaradt narráció és a hangszeres szünetek hangerőpróbája.
-2. Típusnevek és kiejtés, szintetikus integrációs próbák, majd helyi Whisper–OPUS–Piper mérés kézi javítás nélkül.
-3. Fizikai Windows- és macOS-próba szóközös és ékezetes útvonalakon, majd a telepítők és a terjesztési feltételek ellenőrzése.
+## 2027. január 2. – AUDIT-03: sorrendérzékeny szám- és mértékegység-ellenőrzés (PR #250)
+
+Az auditban a „Raise from 20 Hz to 40 Hz” → „Emeld 40 Hz-ről 20 Hz-re” fordítás azonos számkészlet miatt nem kapott figyelmeztetést. A fordításellenőrző most az azonos kifejezések sorrendjét is összeveti, és `order_mismatch` jelzést ad, ha a tartomány két végpontja felcserélődik. A javítás csak lektori figyelmeztetés, automatikusan nem írja át a fordítást, és a tempókorlátot nem módosítja.
+
+**Regressziós próba:** új teszt ellenőrzi a Hz-tartomány megfordítását; a célzott fordítási tesztek mellett a PR beolvadt, a főági ellenőrzések sikerültek. **Nyitott kérdés:** összetett mondatoknál a végleges jelentés továbbra is emberi lektorálást igényel.
+
+## 2027. január 2. – AUDIT-02: eredeti beszéd visszaállítása fallback-intervallumban (PR #249)
+
+Az AUDIT-02 reprodukciója megmutatta, hogy amikor a magyar narráció egy részére a tempókorlát miatt fallback történik, a dinamikus háttérkeverő ugyan megkapta a forrásfeliratot, de a kimaradt intervallumok maszkját csak a leválasztott háttér exportlépésénél használta. Emiatt az eredeti angol beszéd a fallback-szakaszban is duckolva maradhatott. A javítás a fallbackből előállított remaining.srt maszkot mind a dinamikus háttérkeverés, mind az export lépésének átadja; a tempókorlát nem változott, és az eredeti hangsáv továbbra is megmarad.
+
+**Regressziós próba:** a pipeline teszt most ellenőrzi, hogy a dinamikus keverő --speech-mask fájlja csak a magyarul lefedett (Újra.) cue-t tartalmazza, a fallbackolt (Szia.) cue-t nem. A #249 beolvadt. A #254 módosította ezt a megoldást. A dinamikus maszkban a kihagyott mondat időablaka megmarad `[original]` jelöléssel, a szeparált export maszkjából továbbra is kimarad. Mindkét #254 utáni főági ellenőrzés sikerült.
+
+**Nyitott kérdés:** valódi Whisper–OPUS–Piper modellfutás és meghallgatás továbbra is külön, helyi médiaanyaggal szükséges.
 
 ## 2027. január 2. – AUDIT-01, időbélyeghiány az MP4 hangjában (PR #248)
 
@@ -2057,19 +2075,3 @@ Ha az eredeti felolvasás már az engedélyezett tempóval is túl hosszú, a v�
 A 0.1.10-dev mentett változatában minden feliratnál újraindult a kihagyott időszakok keresése. A rendezett időablakokat most egyetlen előrehaladó mutató követi. Az átfedő, fordított vagy üres időablakoknál a program írás előtt leáll. Részleges fedésnél továbbra is megmarad a feliratsor a maszkban.
 
 74 célzott teszt sikerült. Linuxon, Python 3.12.16 alatt 6000 felirat és 2000 kihagyás mellett öt futás mediánja 476 ms-ról 35 ms-ra csökkent. A két SRT SHA-256 értéke egyezett. A mérés csak a maszk előállítására vonatkozik. A #221 beolvasztása után a 91f284b változattal 75 célzott teszt sikerült, a folytatás tesztjével együtt. Az ismételt mérés 51 ms volt, változatlan kimenettel.
-
-
-## 2027. január 2. – AUDIT-02: eredeti beszéd visszaállítása fallback-intervallumban (PR #249)
-
-Az AUDIT-02 reprodukciója megmutatta, hogy amikor a magyar narráció egy részére a tempókorlát miatt fallback történik, a dinamikus háttérkeverő ugyan megkapta a forrásfeliratot, de a kimaradt intervallumok maszkját csak a leválasztott háttér exportlépésénél használta. Emiatt az eredeti angol beszéd a fallback-szakaszban is duckolva maradhatott. A javítás a fallbackből előállított remaining.srt maszkot mind a dinamikus háttérkeverés, mind az export lépésének átadja; a tempókorlát nem változott, és az eredeti hangsáv továbbra is megmarad.
-
-**Regressziós próba:** a pipeline teszt most ellenőrzi, hogy a dinamikus keverő --speech-mask fájlja csak a magyarul lefedett (Újra.) cue-t tartalmazza, a fallbackolt (Szia.) cue-t nem. A teljes Actions ellenőrzés és a PR állapota függőben van.
-
-**Nyitott kérdés:** valódi Whisper–OPUS–Piper modellfutás és meghallgatás továbbra is külön, helyi médiaanyaggal szükséges.
-
-
-## 2027. január 2. – AUDIT-03: sorrendérzékeny szám- és mértékegység-ellenőrzés (PR #250)
-
-Az auditban a „Raise from 20 Hz to 40 Hz” → „Emeld 40 Hz-ről 20 Hz-re” fordítás azonos számkészlet miatt nem kapott figyelmeztetést. A fordításellenőrző most az azonos kifejezések sorrendjét is összeveti, és `order_mismatch` jelzést ad, ha a tartomány két végpontja felcserélődik. A javítás csak lektori figyelmeztetés, automatikusan nem írja át a fordítást, és a tempókorlátot nem módosítja.
-
-**Regressziós próba:** új teszt ellenőrzi a Hz-tartomány megfordítását; a célzott fordítási tesztek mellett a teljes Actions ellenőrzés szükséges. **Nyitott kérdés:** összetett mondatoknál a végleges jelentés továbbra is emberi lektorálást igényel.
