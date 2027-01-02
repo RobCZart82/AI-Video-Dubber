@@ -2027,3 +2027,12 @@ Ha az eredeti felolvasás már az engedélyezett tempóval is túl hosszú, a v�
 A 0.1.10-dev mentett változatában minden feliratnál újraindult a kihagyott időszakok keresése. A rendezett időablakokat most egyetlen előrehaladó mutató követi. Az átfedő, fordított vagy üres időablakoknál a program írás előtt leáll. Részleges fedésnél továbbra is megmarad a feliratsor a maszkban.
 
 74 célzott teszt sikerült. Linuxon, Python 3.12.16 alatt 6000 felirat és 2000 kihagyás mellett öt futás mediánja 476 ms-ról 35 ms-ra csökkent. A két SRT SHA-256 értéke egyezett. A mérés csak a maszk előállítására vonatkozik. A #221 beolvasztása után a 91f284b változattal 75 célzott teszt sikerült, a folytatás tesztjével együtt. Az ismételt mérés 51 ms volt, változatlan kimenettel.
+
+
+## 2027. január 2. – AUDIT-02: eredeti beszéd visszaállítása fallback-intervallumban (PR #249)
+
+Az AUDIT-02 reprodukciója megmutatta, hogy amikor a magyar narráció egy részére a tempókorlát miatt fallback történik, a dinamikus háttérkeverő ugyan megkapta a forrásfeliratot, de a kimaradt intervallumok maszkját csak a leválasztott háttér exportlépésénél használta. Emiatt az eredeti angol beszéd a fallback-szakaszban is duckolva maradhatott. A javítás a fallbackből előállított remaining.srt maszkot mind a dinamikus háttérkeverés, mind az export lépésének átadja; a tempókorlát nem változott, és az eredeti hangsáv továbbra is megmarad.
+
+**Regressziós próba:** a pipeline teszt most ellenőrzi, hogy a dinamikus keverő --speech-mask fájlja csak a magyarul lefedett (Újra.) cue-t tartalmazza, a fallbackolt (Szia.) cue-t nem. A teljes Actions ellenőrzés és a PR állapota függőben van.
+
+**Nyitott kérdés:** valódi Whisper–OPUS–Piper modellfutás és meghallgatás továbbra is külön, helyi médiaanyaggal szükséges.
