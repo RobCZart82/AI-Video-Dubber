@@ -4,6 +4,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 2. – AUDIT-04 · Korábban induló eredeti beszéd
+
+A Testing15 tapasztalatai alapján a dinamikus keverés a beszédablak kezdetéig előrehozza a halkítást, ha az első aktív magyar hang ugyanabban az ablakban, legfeljebb 200 ms késéssel indul. A hang nélküli és hosszú előszünetű ablakokra nem alkalmazza ezt a szabályt. A kézi védelem továbbra is elsőbbséget élvez.
+
+A 160 ms késésű szintetikus próbában az első 80 ms relatív effektív szintje 98,43%-ról 15%-ra csökkent 16 és 48 kHz-en. A stabil szakasz 12,5% maradt. Mind a 31 célzott próba sikerült. A hibásan beszédnek jelölt hangszeres kezdet vizsgálata külön feladat (AUDIT-05).
+
 ## 2027. január 2. – AVD-049 és AVD-054 · Bétaütemterv és dokumentáció (PR #255)
 
 A régi súgó és két útmutató eltért a #252 keverésétől. A dinamikus mód a teljes eredeti sáv 10–15%-át tartja meg, azonos effektív szintnél 12,5%-ot. A kézi interjúprofil, a motor és az 1,25× tempóhatár változatlan. Az [ütemterv](BETA_ROADMAP_HU.md) elkülöníti a beolvadt javításokat a még szükséges mérésektől. A #249 és #250 bejegyzése újra a januári sorrendben olvasható.
