@@ -67,7 +67,9 @@ A teljes folyamat alapértelmezésben a kiválasztott eredeti hangsávot keveri 
 
 Az automatikus keverő a forrásbeszéd maszkjában és a magyar narrációban egyszerre üres, legalább 300 ms hosszú szüneteket vizsgálja, ha a háttér még halkított. A forrásból legfeljebb az első 400 ms-ot olvassa vissza. Két egymást követő 100 ms-os blokkban közös ismétlődést keres normalizált autokorrelációval (kb. 45–900 Hz, 0,70 fölötti korreláció). A nagyobb váltakozó energiájú csatornát vizsgálja, így az ellenfázisú sztereó jel sem tűnik el. A mérés 8 kHz-es vagy nagyobb mintavételnél működik.
 
-Találatkor a szünet elejétől 60 ms alatt visszaállhat az eredeti szint. A következő beszéd előtt 80 ms marad a halkításra. A felismert rész közepén nincs külön normalizálás. A kézi védelem továbbra is elsőbbséget élvez. Üres maszk, túl rövid szünet vagy bizonytalan jel esetén megmarad a megszokott dinamikus keverés.
+A szünet előtti 100 ms-ot is megvizsgáljuk, ha az előző beszédablakban volt magyar narráció, de az utolsó 100 ms-ban már nem szólt. Ha ez a blokk és a szünet első két blokkja közös periódust mutat, a visszaengedés 100 ms-mal korábban indul.
+
+Egyéb találatkor a szünet elejétől 60 ms alatt visszaállhat az eredeti szint. A következő beszéd előtt 80 ms marad a halkításra. A felismert rész közepén nincs külön normalizálás. A kézi védelem továbbra is elsőbbséget élvez. Üres maszk, túl rövid szünet vagy bizonytalan jel esetén megmarad a megszokott dinamikus keverés.
 
 A módszer nem azonosít hangszert. A tartott hangot vagy az ismétlődő búgást felismerheti, de a zajos akkord és a rövid ütés kimaradhat. Hibás beszédmaszk esetén egy kitartott magánhangzó is okozhat téves találatot. Ha a pengetés közvetlenül a beszéd végére esik, a 60 ms-os átmenet érintheti a kezdetét. Pontos mérési bemutatónál továbbra is ajánlott a védett időablak.
 

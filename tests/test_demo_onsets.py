@@ -22,7 +22,7 @@ def write(path, rate, channels, values):
 
 
 class DemoOnsets(unittest.TestCase):
-    def render(self, signal, *, rate=16000, gap=900, masked=False, voice=False, level=None):
+    def render(self, signal, *, rate=16000, gap=900, masked=False, voice=False, level=None, tail=0):
         with tempfile.TemporaryDirectory() as folder:
             original, narration, output = [Path(folder) / name for name in ("in.wav", "voice.wav", "out.wav")]
             stop = 500 + gap
@@ -37,7 +37,7 @@ class DemoOnsets(unittest.TestCase):
             write(original, rate, 2, samples())
             write(narration, 1000, 1, (1000 if j < 500 or j >= stop or voice else 0
                                        for j in range(2000)))
-            windows = [(0, 2000)] if masked else [(0, 500), (stop, 2000)]
+            windows = [(0, 2000)] if masked else [(0, 500 + tail), (stop, 2000)]
             interview_bed(original, output, narration, windows, level)
             with wave.open(str(original), "rb") as a, wave.open(str(output), "rb") as b:
                 self.assertEqual(a.getparams(), b.getparams())
@@ -47,6 +47,19 @@ class DemoOnsets(unittest.TestCase):
                 self.assertNotEqual(section(a, 300, 490), section(b, 300, 490))
                 self.assertNotEqual(section(a, stop, stop+50), section(b, stop, stop+50))
                 return (section(a, 580, stop-90), section(b, 580, stop-90))
+
+    def test_tonal_attack_inside_overrunning_speech_mask(self):
+        for rate in (16000, 48000):
+            with self.subTest(rate=rate):
+                a, b = self.render(lambda t: 6000 * math.exp(-3*t) * math.cos(math.tau*110*t),
+                                   rate=rate, tail=100)
+                self.assertTrue(a == b)
+
+    def test_noise_before_tone_stays_ducked(self):
+        rng = random.Random(257)
+        a, b = self.render(lambda t: rng.randrange(-4000, 4000) if t < .1 else
+                           5000 * math.cos(math.tau*110*t), tail=100)
+        self.assertNotEqual(a[:320], b[:320])
 
     def test_quiet_hum_keeps_relative_levels(self):
         for peak in (1300, 206, 82):
