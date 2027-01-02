@@ -449,9 +449,13 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                     retained_ms = sum(b - a for a, b in missed)
                     subtitle_ms = sum(b - a for a, b, _ in cues(target.read_text(encoding="utf-8-sig")))
                     progress(f"AVD_RETAINED_MS {retained_ms}/{subtitle_ms}")
-                    # The sidechain needs the original unvoiced cues for fast recovery.
-                    if separated_background:
-                        steps[-1] = tuple(mask if arg == source else arg for arg in steps[-1])
+                    # The sidechain must also restore the original speech in fallback
+                    # intervals. Apply the remaining-cues mask to both background
+                    # mixing and export; otherwise an omitted Hungarian cue would
+                    # incorrectly keep the original English speech ducked.
+                    for step_index in (-2, -1):
+                        steps[step_index] = tuple(mask if arg == source else arg
+                                                  for arg in steps[step_index])
                 if saved_review is not None:
                     save_review_drafts(saved_review, source, target, transcription_audit,
                                        fallback_intervals=missed, fallback_details=details,

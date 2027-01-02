@@ -155,6 +155,7 @@ class PipelineTests(unittest.TestCase):
               "2\n00:00:02,000 --> 00:00:03,000\nAgain.\n")
         hu = en.replace("Hello.", "Szia.").replace("Again.", "Újra.")
         messages = []
+        dynamic_masks = []
 
         def run(command, **kwargs):
             stage = command[3] if command[2] == "source.dub" else command[2]
@@ -167,6 +168,8 @@ class PipelineTests(unittest.TestCase):
                 Path(command[5]).write_text(hu, encoding="utf-8")
             elif stage in ("speak", "dynamic-background", "export"):
                 Path(command[6]).write_bytes(stage.encode())
+                if stage == "dynamic-background":
+                    dynamic_masks.append(Path(command[command.index("--speech-mask") + 1]).read_text())
                 if stage == "speak":
                     self.assertIn("--explain-fallbacks", command)
                     Path(command[command.index("--fallback-report") + 1]).write_text(json.dumps({
@@ -184,6 +187,9 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("narration_fallbacks", saved)
         self.assertEqual(saved["narration_adjustments"], [{"tempo": 1.1}])
         self.assertEqual(saved["narration_fallback_details"], [{"reason": "tempo_limit"}])
+        self.assertEqual(len(dynamic_masks), 1)
+        self.assertIn("Újra.", dynamic_masks[0])
+        self.assertNotIn("Szia.", dynamic_masks[0])
         from source.translation_review import review_files
         report = review_files(folder / "source-en-grouped.srt", folder / "target-hu.srt",
                               narration_fallbacks=json.loads((folder / "narration-fallback.json").read_text()))
