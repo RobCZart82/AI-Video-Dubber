@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from .dub import audio_track, cues, probe
+from .dub import audio_track, cues, decode_pcm, probe
 
 SAMPLE_RATE = 16000
 
@@ -119,9 +119,7 @@ def analyze(media, segmentation, embedding, *, subtitles=None, audio_stream_inde
         raise ValueError("The selected models must accept 16 kHz audio")
     with tempfile.TemporaryDirectory() as folder:
         pcm = Path(folder) / "audio.f32"
-        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(Path(media).resolve()),
-                        "-map", f"0:{track['index']}", "-ac", "1", "-ar", str(SAMPLE_RATE),
-                        "-f", "f32le", str(pcm)], check=True)
+        decode_pcm(media, track, pcm, rate=SAMPLE_RATE, channels=1, raw_float=True)
         size = pcm.stat().st_size
         if not size or size % 4:
             raise ValueError("Invalid decoded audio")

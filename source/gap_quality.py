@@ -10,7 +10,7 @@ import sys
 import tempfile
 import wave
 
-from .dub import audio_track, cues, probe
+from .dub import audio_track, cues, decode_pcm, probe
 
 
 def gap_windows(intervals, frames, rate, *, guard_ms=250, minimum_ms=1500, maximum_ms=5000):
@@ -123,9 +123,7 @@ def evaluate_media(original, dubbed, mask, *, source_stream=None, dub_stream=Non
     with tempfile.TemporaryDirectory() as folder:
         paths = [Path(folder) / "original.wav", Path(folder) / "dubbed.wav"]
         for video, track, output in ((original, source, paths[0]), (dubbed, target, paths[1])):
-            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(Path(video).resolve()),
-                            "-map", f"0:{track['index']}", "-c:a", "pcm_s16le", "-ar", str(rate),
-                            str(output)], check=True)
+            decode_pcm(video, track, output, rate=rate)
         result = evaluate_pcm(*paths, intervals, guard_ms=guard_ms, minimum_ms=minimum_ms,
                               maximum_ms=maximum_ms)
     result["source_stream"] = int(source["index"])

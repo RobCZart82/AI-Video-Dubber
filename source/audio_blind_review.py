@@ -11,7 +11,7 @@ import random
 import subprocess
 import wave
 
-from .dub import cues
+from .dub import PCM_TIMELINE, cues
 
 
 def digest(path):
@@ -54,7 +54,7 @@ def extract(path, index, start, end, output):
     subprocess.run(
         ["ffmpeg", "-nostdin", "-v", "error", "-n", "-ss", seconds(start), "-i", str(path),
          "-t", seconds(end - start), "-map", f"0:{index}",
-         "-map_metadata", "-1", "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", str(output)],
+         "-map_metadata", "-1", "-af", PCM_TIMELINE, "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", str(output)],
         check=True, capture_output=True, timeout=60 + (end - start) / 1000,
     )
     with wave.open(str(output), "rb") as clip:

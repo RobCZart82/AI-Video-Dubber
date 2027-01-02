@@ -115,6 +115,44 @@ def ff(*args):
     sp.run(["ffmpeg", "-nostdin", "-v", "error", "-n", *map(str, args)], check=True)
 
 
+# Keep the presentation clock across packet gaps. Do not time-stretch adjacent speech.
+PCM_TIMELINE = "aresample=async=1:first_pts=0:min_hard_comp=0.005"
+
+
+def decode_pcm(video, track, output, *, rate=None, channels=None, end_ms=None, raw_float=False):
+    """Decode a selected stream on its presentation timeline, then verify its length."""
+    from .media_preflight import _duration
+
+    if track is None:
+        raise ValueError("No matching audio stream")
+    rate = rate or int(track["sample_rate"])
+    channels = channels or int(track["channels"])
+    expected = _duration(track.get("duration"))
+    limit = []
+    if end_ms is not None:
+        if end_ms <= 0:
+            raise ValueError("Expected a positive media endpoint")
+        expected = min(expected, end_ms / 1000) if expected else end_ms / 1000
+        limit = ["-t", f"{end_ms / 1000:.3f}"]
+    codec = ["-f", "f32le"] if raw_float else ["-c:a", "pcm_s16le"]
+    ff("-i", Path(video).resolve(), "-map", f"0:{track['index']}", "-af", PCM_TIMELINE,
+       *limit, "-ar", rate, "-ac", channels, *codec, output)
+    if raw_float:
+        frames, remainder = divmod(output.stat().st_size, 4 * channels)
+        if remainder:
+            raise ValueError("Incomplete decoded PCM frame")
+    else:
+        with wave.open(str(output), "rb") as audio:
+            if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (rate, channels, 2):
+                raise ValueError("Unexpected decoded PCM format")
+            frames = audio.getnframes()
+    # Allow encoder padding at the tail, but never hide a missing span with end padding.
+    tolerance = max(0.05, 1024 / int(track["sample_rate"]))
+    if not frames or (expected and abs(frames / rate - expected) > tolerance):
+        raise ValueError(f"Decoded audio duration mismatch: {frames / rate:.3f} s "
+                         f"(expected {expected} s)")
+
+
 def validate_protected(items, protected):
     """Reject narration cues intersecting manually marked, half-open demo windows."""
     j = 0
@@ -471,8 +509,7 @@ def preserved_bed(video, speech, destination, tmp, separated=None, *, bed_gain_d
         raise ValueError("Preservation requires zero-start source audio")
     rate, channels = int(track["sample_rate"]), int(track["channels"])
     original = tmp / "original.wav"
-    ff("-i", video.resolve(), "-map", f"0:{track['index']}", "-ar", rate, "-ac", channels,
-       "-c:a", "pcm_s16le", original)
+    decode_pcm(video, track, original)
     replacement = None
     if separated:
         replacement = tmp / "separated.wav"
@@ -705,7 +742,7 @@ def main():
                 if abs(float(track.get("start_time", 0))) > 0.001:
                     raise ValueError("Dynamic mixing requires zero-start source audio")
                 original = tmp / "original.wav"
-                ff("-i", a.video.resolve(), "-map", f"0:{track['index']}", "-c:a", "pcm_s16le", original)
+                decode_pcm(a.video, track, original)
                 windows = [(a, b) for a, b, _ in read_intervals(a.speech_mask)]
                 interview_bed(original, out, a.voice, windows, None, protected=protected)
             elif a.action == "separate-background":
@@ -717,8 +754,7 @@ def main():
                     raise ValueError("Separation requires zero-start source audio")
                 rate, channels = int(track["sample_rate"]), int(track["channels"])
                 original = tmp / "original.wav"
-                ff("-i", a.video.resolve(), "-map", f"0:{track['index']}", "-ar", rate, "-ac", channels,
-                   "-c:a", "pcm_s16le", original)
+                decode_pcm(a.video, track, original)
                 with wave.open(str(original), "rb") as source:
                     frames = source.getnframes()
                 model_input = original
@@ -733,29 +769,12 @@ def main():
             elif a.action == "speak":
                 narrate(a.srt, a.model, out, tmp, protected_srt=a.protected_srt, speaker_manifest=a.speaker_manifest, max_tempo=a.max_tempo, compact_hu=a.compact_hu, share_time=a.share_time, reuse_voice=a.reuse_voice, fallback_report=a.fallback_report, protect_gaps=a.protect_gaps, explain_fallbacks=a.explain_fallbacks, retry_quiet_tail=a.retry_quiet_tail, gap_audio=a.gap_audio, gap_labels=a.gap_labels, reviewed_short=a.reviewed_short, include_script=a.include_script)
             else:
+                track = audio_track(probe(a.video), a.audio_stream_index)
                 if a.action == "detect-speech" or (a.action == "transcribe" and a.vad_model):
-                    track = audio_track(probe(a.video), a.audio_stream_index)
                     if not track or abs(float(track.get("start_time", 0))) > 0.001:
                         raise ValueError("Detection requires zero-start source audio")
-                limit = []
-                if a.action == "transcribe" and a.media_end_ms is not None:
-                    if a.media_end_ms <= 0:
-                        raise ValueError("Expected a positive media endpoint")
-                    limit = ["-t", f"{a.media_end_ms / 1000:.3f}"]
-                ff(
-                    "-i",
-                    a.video.resolve(),
-                    *limit,
-                    "-map",
-                    f"0:{a.audio_stream_index if a.audio_stream_index is not None else audio_track(probe(a.video))['index']}",
-                    "-ar",
-                    "16000",
-                    "-ac",
-                    "1",
-                    "-c:a",
-                    "pcm_s16le",
-                    tmp / "input.wav",
-                )
+                decode_pcm(a.video, track, tmp / "input.wav", rate=16000, channels=1,
+                           end_ms=getattr(a, "media_end_ms", None))
                 if a.action == "detect-speech":
                     detect(tmp / "input.wav", a.model, out)
                 elif a.vad_model:
