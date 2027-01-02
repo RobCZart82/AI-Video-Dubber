@@ -110,15 +110,15 @@ class Interview(unittest.TestCase):
         self.assertEqual(data[6950], (10000, -20000))
 
     def test_sidechain_relative_levels_and_stereo(self):
-        for source, key, expected in [(16000, 4000, .10), (8000, 8000, .15),
-                                      (4000, 16000, .20)]:
+        for source, key, expected in [(16000, 4000, .10), (8000, 8000, .125),
+                                      (4000, 16000, .15)]:
             with self.subTest(source=source, key=key):
                 write(self.src, 1000, 2, struct.pack("<hh", source, -source) * 5000)
                 write(self.voice, 2000, 2, bytes(8000) + struct.pack("<hh", 0, key) * 2000)
                 data = self.render(level=None)
                 self.assertEqual(data[500], (source, -source))
                 self.assertEqual(data[1600], (round(source * expected), -round(source * expected)))
-                self.assertTrue(all(.10 <= x / source <= .20 and x == -y
+                self.assertTrue(all(.10 <= x / source <= .15 and x == -y
                                     for x, y in data[1000:2000]))
                 self.assertEqual(data[4900], data[500])
 
@@ -243,4 +243,4 @@ class Interview(unittest.TestCase):
                                        "-ar", "8000", "-ac", "1", "-f", "s16le", "-"])
         signal = struct.unpack("<8000h", pcm)
         self.assertGreater(amplitude(880), 2000)
-        self.assertAlmostEqual(amplitude(440) / amplitude(880), .15, delta=.025)
+        self.assertAlmostEqual(amplitude(440) / amplitude(880), .125, delta=.025)

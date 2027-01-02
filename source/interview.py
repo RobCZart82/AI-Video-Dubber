@@ -167,12 +167,12 @@ def _sidechain(src, voice, ticks, windows):
             key[i] = 0.0
     src.rewind()
 
-    # Equal RMS -> 15%. A 6 dB change in relative level shifts gain by 5 points.
+    # Equal RMS -> 12.5%. Keep the original bed between 10% and 15%.
     target = array("d", [1.0]) * ticks
     for i, (v, o) in enumerate(zip(_rolling_power(key), _rolling_power(original))):
         if active[i]:
             difference = 10 * math.log10((v + 1) / (o + 1))
-            target[i] = max(.10, min(.20, .15 + difference / 120))
+            target[i] = max(.10, min(.15, .125 + difference / 120))
 
     # Look ahead 80 ms, hold 180 ms. Smooth the shared stereo control signal.
     attack, release = math.exp(-10 / 28), math.exp(-10 / 320)
@@ -185,7 +185,7 @@ def _sidechain(src, voice, ticks, windows):
         else:
             previous = wanted + (previous - wanted) * (attack if wanted < previous else release)
         if (i < ticks and active[i]) or (i and active[i - 1]):
-            previous = min(.20, previous)
+            previous = min(.15, previous)
         gain.append(previous)
     for start, end in windows:
         a, b = (start + 9) // 10, end // 10
