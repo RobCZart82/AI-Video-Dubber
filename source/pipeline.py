@@ -118,7 +118,8 @@ def reviewed_subtitles(source_path, target_path, audio_seconds):
     target_text = Path(target_path).read_text(encoding="utf-8-sig")
     source, target = cues(source_text), cues(target_text)
     if audio_seconds is not None and source[-1][1] > round(audio_seconds * 1000):
-        raise ValueError("Reviewed subtitles extend beyond the selected audio")
+        raise ValueError("Reviewed subtitles extend beyond the selected audio or picture. "
+                         "Review both tracks with fit-subtitles.")
     timing = review(source, target)
     if timing["uncovered_source_ms"] or timing["target_outside_source_ms"]:
         raise ValueError("Reviewed translation must cover exactly the reviewed speech intervals")
@@ -279,12 +280,10 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
         if (saved_review.exists() or saved_review.is_symlink() or not saved_review.parent.is_dir()
                 or saved_review.resolve() == output):
             raise ValueError("Choose a new review directory in an existing folder")
-    from .media_preflight import inspect_media, source_language
+    from .media_preflight import inspect_media, source_language, subtitle_end_ms
     media = (inspect_media(video, output.parent, audio_stream_index, drafts_only=True)
              if review_dir is not None else inspect_media(video, output.parent, audio_stream_index))
-    reviewed = reviewed_subtitles(reviewed_source, reviewed_target,
-                                  media["audio_duration_seconds"] if reviewed_source is not None
-                                  else media["duration_seconds"])
+    reviewed = reviewed_subtitles(reviewed_source, reviewed_target, subtitle_end_ms(media) / 1000)
     short_text = short_subtitles(reviewed_short, reviewed, (reviewed_source, reviewed_target))
     protection = protected_demonstrations(protected_srt, media["audio_duration_seconds"])
     audio_stream_index = media["audio_stream_index"]
@@ -348,10 +347,11 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
             if reviewed or protection:
                 from .dub import cues
                 end_ms = round(checked["audio_duration_seconds"] * 1000)
-                if reviewed and cues(reviewed[0])[-1][1] > end_ms:
-                    raise ValueError("Reviewed subtitles extend beyond the aligned audio")
+                if reviewed and cues(reviewed[0])[-1][1] > subtitle_end_ms(checked):
+                    raise ValueError("Reviewed subtitles extend beyond the aligned audio or picture")
                 if protection and protection[1] and protection[1][-1][1] > end_ms:
                     raise ValueError("Protected demonstrations extend beyond the aligned audio")
+            media = checked
             video = aligned
             audio_stream_index = checked["audio_stream_index"]
         source, target = tmp / "source.srt", tmp / "target.srt"
@@ -408,6 +408,7 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                                  "--reuse-voice", "--max-tempo", "1.25", "--compact-hu")
         steps = [
             ("Transcribing speech", "source.dub", "transcribe", video, whisper, source,
+             "--media-end-ms", str(subtitle_end_ms(media)),
              "--audio-stream-index", str(audio_stream_index), "--vad-model", vad,
              "--audit-report", transcription_audit),
             ("Translating speech", "source.translate", source, opus, target, "--group-cues", "--technical-glossary"),

@@ -31,6 +31,13 @@ def _duration(value):
     return duration if math.isfinite(duration) and duration > 0 else None
 
 
+def subtitle_end_ms(media):
+    """Last whole millisecond shared by the picture and selected audio."""
+    from decimal import Decimal
+    seconds = min(media["duration_seconds"], media["audio_duration_seconds"])
+    return int(Decimal(str(seconds)) * 1000)
+
+
 def stream_durations(metadata, picture, audio, *, shift=0.0):
     """Resolve the picture endpoint and selected audio length on the working timeline."""
     start = float(picture.get("start_time", 0) or 0) - shift

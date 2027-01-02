@@ -283,6 +283,29 @@ python -m source.translation_review review-files/source-en-grouped.srt \
   review-files/target-hu.srt --narration-fallbacks review-files/narration-fallback.json
 ```
 
+### Külső SRT javítása a videó végén
+
+A forrásból futtatható segédparancs új fájlt készít. A példában az 1 a
+kiválasztott hangsáv abszolút ffprobe-indexe. A saját fájlodhoz tartozó
+indexet használd.
+
+```sh
+python -m source.dub fit-subtitles video.mp4 eredeti.srt javitott.srt --audio-stream-index 1
+```
+
+A határ a kép és a kiválasztott hang közös időtartamának vége, egész
+ezredmásodpercre lefelé kerekítve. Csak az üres időblokkok maradnak ki.
+A program újraszámozza a blokkokat és rövidíti az utolsó szöveg megjelenési
+idejét, ha szükséges. A kezdet és a sorok változatlanok. A kihagyott
+blokkok számát és a rövidítést kiírja. Ha egy szöveges rész teljesen
+kívülre esne, vagy az időzítés hibás, a mentés leáll.
+
+Lektorált anyagnál külön készíts javított másolatot mindkét nyelvhez.
+Ellenőrizd az utolsó mondatot és az üresen maradt szüneteket. Ha a
+beszédidő rövid, tömörítsd a mondatot. A lektorált pár időbeli egyezését
+a program továbbra is ellenőrzi. Az automatikus munkafolyamat a felismerést
+már a közös végpontra korlátozza. Az eredeti hangsávot ez nem rövidíti meg.
+
 ### Fordítási jelzések az egyszerű módban
 
 A feldolgozás után a felület megmutatja a lehetséges szám-, nyelvi és

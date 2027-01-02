@@ -2,6 +2,16 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 2. – A feliratok vége és az üres időblokkok (PR #247)
+
+A Testing10 mindkét külső feliratában voltak üres időblokkok. Az egyik fájlban csak üres blokk nyúlt túl a képen, a másikban az utolsó mondat is. A [fit-subtitles parancs](GUIDE_HU.md#külső-srt-javítása-a-videó-végén) új másolatot ír. A teljesen kívülre eső szöveget és a hibás idősort elutasítja. A lektorált bemenetek nem változnak automatikusan.
+
+A közös végpontot az időben igazított kép és a kiválasztott hangsáv közül a korábbi adja. Az automatikus felismeréshez csak eddig készül hangminta, így a dekóder végkitöltése sem hosszabbítja meg a feliratot. A kép, az eredeti hangsáv, a keverés és az 1,25-szörös tempókorlát változatlan.
+
+Helyben mind a 465 szöveges blokk tartalma és kezdete megmaradt. A két fájlból 13 és 26 üres blokk maradt ki. Egyetlen szöveges záróidő változott, 1760 ms-mal. Hét új regressziós próba védi a javítást. A teljes helyi futásban 443 siker, 63 kihagyás és nulla hiba volt. Privát média és átirat nem került a tárolóba.
+
+Nyitott a javított másolat grafikus előnézete, a rövidített utolsó mondat meghallgatása és a hangszeres szünetek automatikus védelme. Az üres feliratblokk önmagában nem bizonyítja, hogy a szünetben nincs beszéd.
+
 ## 2027. január 2. – AVD-039, pengetés és fázisfordítás a gitárleckékben (PR #246)
 
 A Testing10 és Testing13 lektorálásakor a pengetőből csákány, a húrból karakterlánc lett. A saját helyi fordító a pengetőt választásnak vagy csipesznek is fordította. A hangszedő fázisának megfordítását az angol felismerő az arc megfordításaként adta tovább.
