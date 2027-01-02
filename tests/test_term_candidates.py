@@ -21,9 +21,13 @@ class TermCandidates(unittest.TestCase):
         self.assertEqual(scan([(0, 50, "Fender")], [(50, 100, "Fender")]), [])
 
     def test_merged_and_model_number(self):
-        result = scan([(0, 50, "Use"), (50, 100, "DX7")], [(0, 100, "DX7-et")])
+        result = scan([(0, 50, "Use"), (50, 100, "DX9")], [(0, 100, "DX9-et")])
         self.assertEqual(result[0]["interval_ms"], [0, 100])
-        self.assertEqual(result[0]["term"], "DX7")
+        self.assertEqual(result[0]["term"], "DX9")
+
+    def test_known_synth_readings_are_not_candidates(self):
+        self.assertEqual(scan([(0, 100, "DX7 Volca FM2")],
+                              [(0, 100, "DX7-et Volca FM2-re")]), [])
 
     def test_ignore_known_readings_and_noise(self):
         text = "Les Paul Gibson Stratocaster 5150 BPM Van single-coil"

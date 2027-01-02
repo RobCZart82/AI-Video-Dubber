@@ -26,6 +26,23 @@ _LEFT = r"(?<![\w/@.\\-])"
 _RIGHT = r"(?![\w/@\\-]|\.\w)"
 
 
+# FM2 alone can also denote a camera. Keep the product family mandatory.
+_DX7 = re.compile(
+    r"(?<![‐‑])" + _LEFT + r"DX7(?:[-‐‑](es|et|en|re|ről|nek|hez|ben|ből))?"
+    + _RIGHT + r"(?![‐‑])"
+)
+_VOLCA_FM2 = re.compile(
+    r"(?<![‐‑])" + _LEFT + r"(?i:volca)[ \t]+FM2(?:[-‐‑](n|re|ről|nek|höz|ben|ből|t))?"
+    + _RIGHT + r"(?![‐‑])"
+)
+
+
+def _dx7_speech(match):
+    suffix = match[1] or ""
+    stem = "het" if suffix in ("es", "et") else "hét"
+    return "dé iksz " + stem + suffix
+
+
 # Only known connector types, Hungarian suffixes and hardware compounds.
 _USB = re.compile(
     r"(?<![‐‑])" + _LEFT + r"USB(?:[-‐‑]([ABC]))?"
@@ -66,6 +83,8 @@ def hungarian_pronunciation(text, *, compact_usb=False):
     def spoken(match):
         return GUITAR_TERMS[match[1].casefold()] + (match[2] or "").lower()
 
+    text = _DX7.sub(_dx7_speech, text)
+    text = _VOLCA_FM2.sub(lambda m: "Volka ef em kettő" + (m[1] or ""), text)
     text = _USB.sub(lambda m: _usb_speech(m, compact_usb), text)
     # Restrict the provisional reading to an explicit Hungarian guitar phrase.
     text = re.sub(r"(?<![\w/])single[ -]coil(?=\s+hangszedő\b|\s+hangszedő\w+)",

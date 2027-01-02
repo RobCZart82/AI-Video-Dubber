@@ -1,12 +1,18 @@
+# AI Video Dubber — fejlesztési napló
+
+Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
+
+## 2027. január 2. – Szintetizátorok magyar kiejtése (PR #253)
+
+A DX7 és a Volca FM2 ismert toldalékos alakjai csak a narrációban kapnak magyar olvasatot. Az önálló FM2 többértelmű, ezért változatlan marad. A feliratok, fájlnevek és azonosítók megőrzését szintetikus példák ellenőrzik.
+
+A javítás előtt hét kiejtési példa hibázott. A már kezelt neveket a lektorálási lista kihagyja, az ismeretlen típusok felismerését ezentúl a DX9 ellenőrzi. A teljes helyi futásban 518 próbából 465 sikerült, 53 kimaradt, 0 hibázott. Nyitott kérdés a valódi Piper-hang természetessége és a rövid időablakok lefedettsége az 1,25× korlát mellett.
+
 ## 2027. január 2. – Testing14 háttérkeverési célértékek (PR #252)
 
 A Testing14 meghallgatási tapasztalata alapján a dinamikus eredeti hangsáv 10–15% között maradjon a magyar narráció alatt. A vezérlés középértéke 12,5%, és a sztereó csatornák közös gainje továbbra is megőrzi az eredeti teljes sávot a narrációs ablakokon kívül. A kimaradt narráció és a védett hangszeres szünetek logikája nem változott.
 
-A regressziós próbák a 10%, 12,5% és 15% arányt, a sztereó ellenfázisú csatornákat, az átmeneteket és az exportált hangsávot ellenőrzik. A teljes helyi csomag 514 tesztből 514 sikeres, 53 opcionális teszt kihagyva. A CI-ben még ellenőrizendő a macOS és Windows natív futtatás. A valódi videós meghallgatás továbbra is helyi, privát munkafolyamat.
-
-# AI Video Dubber — fejlesztési napló
-
-Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
+A regressziós próbák a 10%, 12,5% és 15% arányt, a sztereó ellenfázisú csatornákat, az átmeneteket és az exportált hangsávot ellenőrzik. A teljes helyi csomag 514 tesztjéből 461 sikerült, 53 kimaradt. A beolvasztás után a Core tests és a Native preview is sikerült. A valódi videós meghallgatás továbbra is helyi, privát munkafolyamat.
 
 ## 2027. január 2. – AUDIT-03B · Felcserélt tartományhatárok ([#251](https://github.com/RobCZart82/AI-Video-Dubber/pull/251))
 
