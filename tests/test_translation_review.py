@@ -40,6 +40,16 @@ class TranslationReviewTests(unittest.TestCase):
                         [(0, 100, "24"), (100, 200, "12")])
         self.assertEqual(len(report["numeric_token_warnings"]), 2)
 
+    def test_reversed_numeric_range_order_is_reported(self):
+        report = review([(0, 100, "Raise from 20 Hz to 40 Hz.")],
+                        [(0, 100, "Emeld 40 Hz-ről 20 Hz-re.")])
+        self.assertEqual(report["numeric_token_warnings"], [{
+            "interval_ms": [0, 100],
+            "source_only": {},
+            "target_only": {},
+            "order_mismatch": True,
+        }])
+
     def test_numeric_locale_is_advisory(self):
         report = review([(0, 100, "1.5 mm")], [(0, 100, "1,5 mm")])
         self.assertEqual(report["numeric_token_warnings"][0]["source_only"], {"1.5": 1})
