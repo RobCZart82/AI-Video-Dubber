@@ -62,8 +62,8 @@ def numeric_warnings(source, target):
         if a == b:
             expressions_a, expressions_b = list(expressions(left)), list(expressions(right))
             if (Counter(expressions_a) == Counter(expressions_b)
-                    and re.search(r"\\bfrom\\b.*\\bto\\b", left, re.I)
-                    and re.search(r"\\bről\\b.*\\bre\\b", right, re.I)):
+                    and re.search(r"\bfrom\b.*\bto\b", left, re.I)
+                    and re.search(r"\bről\b.*\bre\b", right, re.I)):
                 order_mismatch = expressions_a != expressions_b
             a, b = Counter(expressions_a), Counter(expressions_b)
         if a != b or order_mismatch:
