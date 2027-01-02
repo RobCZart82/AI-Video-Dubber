@@ -190,6 +190,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(dynamic_masks), 1)
         self.assertIn("Újra.", dynamic_masks[0])
         self.assertNotIn("Szia.", dynamic_masks[0])
+        self.assertIn("00:00:00,100 --> 00:00:01,000\n[original]", dynamic_masks[0])
         from source.translation_review import review_files
         report = review_files(folder / "source-en-grouped.srt", folder / "target-hu.srt",
                               narration_fallbacks=json.loads((folder / "narration-fallback.json").read_text()))

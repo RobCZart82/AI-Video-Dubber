@@ -2,6 +2,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 2. – Kihagyott narráció és dinamikus háttér (PR #254)
+
+A szintetikus DX7 és Volca FM2 próbában az egy másodperces középső mondathoz 1,40× tempó kellett volna. Az 1,25× korlát helyesen megakadályozta a narrációt, de a keverő maszkjából eltűnt az időablak. A mondat közepén a jel 8000 helyett csak 5504 volt (68,8%). A dinamikus keverő most megkapja a kihagyott ablakot is, így a meglévő 100 ms-os visszaállítást használja. A különválasztott háttér exportmaszkja továbbra is kihagyja ezt az ablakot.
+
+A próba a beszédmotort helyettesítő PCM-mintákkal ellenőrzi a kiejtést, a felirat megőrzését és a keverést. Azonos jelszinteknél a narráció alatt 12,5%, a kihagyás közepén és a védett hangszeres szakaszon 100% maradt mindkét csatornán. Helyben 519 próbából 466 sikerült, 53 kimaradt, 0 hibázott. A valódi Whisper–OPUS–Piper lánc önálló eredménye és az átmenetek meghallgatása még nyitott.
+
 ## 2027. január 2. – Szintetizátorok magyar kiejtése (PR #253)
 
 A DX7 és a Volca FM2 ismert toldalékos alakjai csak a narrációban kapnak magyar olvasatot. Az önálló FM2 többértelmű, ezért változatlan marad. A feliratok, fájlnevek és azonosítók megőrzését szintetikus példák ellenőrzik.

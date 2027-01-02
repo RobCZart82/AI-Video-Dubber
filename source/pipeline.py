@@ -23,7 +23,7 @@ def check_translation_runtime(model, run):
     run([sys.executable, "-m", "source.translation_check", str(model)], check=True, cwd=ROOT)
 
 
-def fallback_mask(target, missed, mask, progress):
+def fallback_mask(target, missed, mask, progress, *, dynamic=False):
     """Leave original audio untouched for whole turns that could not fit."""
     from .dub import cues
     from .speech_mask import stamp
@@ -39,8 +39,12 @@ def fallback_mask(target, missed, mask, progress):
     for a, b, text in cues(target.read_text(encoding="utf-8-sig")):
         while cursor < len(missed) and missed[cursor][1] <= a:
             cursor += 1
-        if cursor == len(missed) or missed[cursor][0] > a or missed[cursor][1] < b:
-            kept.append(f"{len(kept)+1}\n{stamp(a)} --> {stamp(b)}\n{text}\n")
+        if cursor < len(missed) and missed[cursor][0] <= a and b <= missed[cursor][1]:
+            if not dynamic:
+                continue
+            # A silent window triggers the sidechain's explicit 100 ms recovery.
+            text = "[original]"
+        kept.append(f"{len(kept)+1}\n{stamp(a)} --> {stamp(b)}\n{text}\n")
     mask.write_text("\n".join(kept), encoding="utf-8")
     for start, end in missed:
         progress(f"AVD_ORIGINAL {stamp(start)} - {stamp(end)}")
@@ -445,15 +449,13 @@ def run_pipeline(video, assets, mrx, output, *, progress=print, run=subprocess.r
                 details = fallback["details"] if isinstance(fallback, dict) else None
                 if missed:
                     mask = tmp / "remaining.srt"
-                    fallback_mask(target, missed, mask, progress)
+                    fallback_mask(target, missed, mask, progress, dynamic=not separated_background)
                     from .dub import cues
                     retained_ms = sum(b - a for a, b in missed)
                     subtitle_ms = sum(b - a for a, b, _ in cues(target.read_text(encoding="utf-8-sig")))
                     progress(f"AVD_RETAINED_MS {retained_ms}/{subtitle_ms}")
-                    # The sidechain must also restore the original speech in fallback
-                    # intervals. Apply the remaining-cues mask to both background
-                    # mixing and export; otherwise an omitted Hungarian cue would
-                    # incorrectly keep the original English speech ducked.
+                    # Dynamic mixing needs silent turns. Separated export
+                    # needs only the turns with replacement narration.
                     for step_index in (-2, -1):
                         steps[step_index] = tuple(mask if arg == source else arg
                                                   for arg in steps[step_index])
