@@ -11,6 +11,29 @@ from source.pipeline import (Cancelled, check_demonstration_overlap,
 
 
 class PipelineTests(unittest.TestCase):
+    def test_automatic_recognition_uses_realigned_picture_end(self):
+        from source.media_preflight import inspect_media
+        initial = dict(inspect_media(self.video, self.root), common_start=0.041, picture_index=0)
+        aligned = dict(initial, common_start=0, video_start_seconds=0, duration_seconds=2.9979)
+        runner = Mock()
+        with patch("source.dub.ff"), patch("source.media_preflight.inspect_media",
+                                           side_effect=[initial, aligned]):
+            self.invoke(runner)
+        command = runner.call_args_list[0].args[0]
+        self.assertEqual(command[command.index("--media-end-ms") + 1], "2997")
+
+    def test_reviewed_pair_cannot_run_past_picture(self):
+        from source.media_preflight import inspect_media
+        media = dict(inspect_media(self.video, self.root), duration_seconds=0.9999,
+                     audio_duration_seconds=1.2)
+        source, target = self.reviewed_pair()
+        runner = Mock()
+        with patch("source.media_preflight.inspect_media", return_value=media), \
+                self.assertRaisesRegex(ValueError, "fit-subtitles"):
+            run_pipeline(self.video, self.assets, self.mrx, self.output, run=runner,
+                         reviewed_source=source, reviewed_target=target)
+        runner.assert_not_called()
+
     def test_alignment_rechecks_reviewed_and_protected_endpoints(self):
         from source.media_preflight import inspect_media
         initial = dict(inspect_media(self.video, self.root), common_start=0.041, picture_index=0)

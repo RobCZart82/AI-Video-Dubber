@@ -77,6 +77,40 @@ def cues(text):
     return items
 
 
+def fit_subtitles(text, end_ms):
+    """Make an explicit repair copy. Never discard a nonempty cue."""
+    from .speech_mask import stamp
+
+    blocks = []
+    previous = skipped = trimmed = 0
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    for number, block in enumerate(re.split(r"\n(?:[ \t]*\n)+", normalized.strip()), 1):
+        lines = block.splitlines()
+        if lines and lines[0].isdigit():
+            lines.pop(0)
+        if not lines:
+            raise ValueError(f"Missing timing in subtitle {number}")
+        # Validate even empty placeholders against the original timeline.
+        empty = len(lines) == 1
+        check = "\n".join(lines) + ("\nplaceholder" if empty else "")
+        (start, stop, _), = cues(check)
+        if start < previous:
+            raise ValueError(f"Overlapping subtitle {number}")
+        previous = stop
+        if empty:
+            skipped += 1
+            continue
+        if start >= end_ms:
+            raise ValueError(f"Subtitle {number} starts outside media; review its timing")
+        if stop > end_ms:
+            trimmed = stop - end_ms
+            lines[0] = f"{stamp(start)} --> {stamp(end_ms)}"
+        blocks.append("\n".join([str(len(blocks) + 1), *lines]))
+    if not blocks:
+        raise ValueError("No subtitle text remains")
+    return "\n\n".join(blocks) + "\n", skipped, trimmed
+
+
 def ff(*args):
     sp.run(["ffmpeg", "-nostdin", "-v", "error", "-n", *map(str, args)], check=True)
 
@@ -556,6 +590,7 @@ def main():
     for name, args in [
         ("export", ["video", "voice"]),
         ("speak", ["srt", "model"]),
+        ("fit-subtitles", ["video", "srt"]),
         ("transcribe", ["video", "model"]),
         ("detect-speech", ["video", "model"]),
         ("separate-background", ["video", "model"]),
@@ -565,11 +600,13 @@ def main():
         for arg in args + ["output"]:
             p.add_argument(arg, type=Path)
         if name == "transcribe":
+            p.add_argument("--media-end-ms", type=int,
+                           help="Bound the recognition audio to this media endpoint")
             p.add_argument("--vad-model", type=Path,
                            help="Experimental: transcribe detected speech windows separately")
             p.add_argument("--audit-report", type=Path,
                            help="Write VAD and recognition coverage as JSON")
-        if name in ("export", "transcribe", "detect-speech", "separate-background", "dynamic-background"):
+        if name in ("export", "fit-subtitles", "transcribe", "detect-speech", "separate-background", "dynamic-background"):
             p.add_argument("--audio-stream-index", type=int,
                            help="Absolute ffprobe stream index for the selected source audio")
         if name == "dynamic-background":
@@ -617,14 +654,21 @@ def main():
             p.add_argument("--speech-mask", type=Path,
                            help="Reviewed source speech SRT; preserve original outside these intervals")
     a = parser.parse_args()
-    suffix = {"export": ".mp4", "speak": ".wav", "transcribe": ".srt", "detect-speech": ".srt", "separate-background": ".wav", "dynamic-background": ".wav"}[a.action]
+    suffix = {"fit-subtitles": ".srt", "export": ".mp4", "speak": ".wav", "transcribe": ".srt", "detect-speech": ".srt", "separate-background": ".wav", "dynamic-background": ".wav"}[a.action]
     if a.output.exists() or a.output.suffix.lower() != suffix:
         parser.error("Choose an unused " + suffix + " filename")
     try:
         with tempfile.TemporaryDirectory(dir=a.output.resolve().parent) as folder:
             tmp = Path(folder)
             out = tmp / ("result" + suffix)
-            if a.action == "export":
+            if a.action == "fit-subtitles":
+                from .media_preflight import inspect_media, subtitle_end_ms
+                media = inspect_media(a.video.resolve(), tmp, a.audio_stream_index, drafts_only=True)
+                text, skipped, trimmed = fit_subtitles(
+                    a.srt.read_text(encoding="utf-8-sig"), subtitle_end_ms(media))
+                out.write_text(text, encoding="utf-8")
+                print(f"Empty cues removed: {skipped}; last cue shortened by {trimmed} ms")
+            elif a.action == "export":
                 if not math.isfinite(a.bed_gain_db) or not -60 <= a.bed_gain_db <= 0:
                     raise ValueError("Background gain must be between -60 and 0 dB")
                 if a.bed_gain_db != 0 and (a.bed is None or a.speech_mask is None):
@@ -693,9 +737,15 @@ def main():
                     track = audio_track(probe(a.video), a.audio_stream_index)
                     if not track or abs(float(track.get("start_time", 0))) > 0.001:
                         raise ValueError("Detection requires zero-start source audio")
+                limit = []
+                if a.action == "transcribe" and a.media_end_ms is not None:
+                    if a.media_end_ms <= 0:
+                        raise ValueError("Expected a positive media endpoint")
+                    limit = ["-t", f"{a.media_end_ms / 1000:.3f}"]
                 ff(
                     "-i",
                     a.video.resolve(),
+                    *limit,
                     "-map",
                     f"0:{a.audio_stream_index if a.audio_stream_index is not None else audio_track(probe(a.video))['index']}",
                     "-ar",
@@ -729,7 +779,11 @@ def main():
                         ],
                         check=True,
                     )
-                    cues(out.read_text(encoding="utf-8-sig"))
+                    text = out.read_text(encoding="utf-8-sig")
+                    with wave.open(str(tmp / "input.wav"), "rb") as wav:
+                        end_ms = wav.getnframes() * 1000 // wav.getframerate()
+                    fitted, _, _ = fit_subtitles(text, end_ms)
+                    out.write_text(fitted, encoding="utf-8")
             publish_output(out, a.output)
     except (OSError, ValueError, KeyError, ImportError, RuntimeError, wave.Error, EOFError, sp.CalledProcessError) as exc:
         parser.exit(1, f"Error: {exc}\n")
