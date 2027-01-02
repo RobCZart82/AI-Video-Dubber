@@ -58,14 +58,23 @@ def numeric_warnings(source, target):
     result = []
     for start, end, left, right in overlap_groups(source, target):
         a, b = number_tokens(left), number_tokens(right)
+        order_mismatch = False
         if a == b:
-            a, b = Counter(expressions(left)), Counter(expressions(right))
-        if a != b:
-            result.append({
+            expressions_a, expressions_b = list(expressions(left)), list(expressions(right))
+            if (Counter(expressions_a) == Counter(expressions_b)
+                    and re.search(r"\bfrom\b.*\bto\b", left, re.I)
+                    and re.search(r"\bről\b.*\bre\b", right, re.I)):
+                order_mismatch = expressions_a != expressions_b
+            a, b = Counter(expressions_a), Counter(expressions_b)
+        if a != b or order_mismatch:
+            warning = {
                 "interval_ms": [start, end],
                 "source_only": dict(a - b),
                 "target_only": dict(b - a),
-            })
+            }
+            if order_mismatch:
+                warning["order_mismatch"] = True
+            result.append(warning)
     return result
 
 
