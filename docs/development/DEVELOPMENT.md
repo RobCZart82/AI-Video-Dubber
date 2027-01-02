@@ -10,6 +10,8 @@ A dekódolás az időbélyegek szerint tesz csendet a hiány helyére. A felisme
 
 A 16 és 48 kHz-es dekódolás egyaránt 5,013 másodpercet adott a végkitöltéssel. A rés közepén csend, utána a megfelelő időpontban jel volt. A rövidebb képhatár, a késői narráció, a hibás hossz és a résből induló vakpróba külön tesztet kapott. A teljes helyi sorban 448 siker, 63 kihagyás és nulla hiba volt.
 
+A #248 Linux-próbáján FFmpeg 8.0.1 mellett négy ellenőrzés jelzett hangot a várt csendben. A teszt most a kódolás után dobja el az AAC-csomagokat, és ffprobe segítségével a dekódolás előtt igazolja a rés helyét. A csend, a visszatérő hang és az időtartam követelménye változatlan. Helyben FFmpeg 7.1 mellett mind az öt célzott próba sikerült, a teljes sorban ismét 448 siker és 63 kihagyás volt.
+
 Nyitott a többféle rögzítővel készült MP4-ek próbája. A hiányzó beszédet a javítás nem tudja visszaállítani. Az időtartam ellenőrzése a dekódolás után történik, a metaadat önmagában erre nem elég.
 
 ## 2027. január 2. – Béta előtti kódaudit és javítási sorrend

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import json
 import shutil
 import subprocess
 import tempfile
@@ -18,10 +19,20 @@ class TimelineTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.video = self.root / "gap.mp4"
+        # Drop encoded packets, so encoder timestamp handling cannot fill the gap.
         dub.ff("-f", "lavfi", "-i", "color=s=128x72:d=5",
                "-f", "lavfi", "-i", "sine=sample_rate=48000:duration=5",
-               "-af", "aselect='not(between(t,1,2))'", "-c:v", "mpeg4", "-c:a", "aac",
+               "-bsf:a", "noise=drop='between(pts*tb,1,2)'", "-c:v", "mpeg4", "-c:a", "aac",
                "-metadata:s:a:0", "language=eng", self.video)
+
+        packets = json.loads(subprocess.check_output([
+            "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+            "packet=pts_time", "-of", "json", str(self.video)]))["packets"]
+        times = [float(packet["pts_time"]) for packet in packets]
+        gaps = [(a, b) for a, b in zip(times, times[1:]) if b - a > .5]
+        self.assertEqual(len(gaps), 1, "Fixture must have exactly one timestamp gap")
+        self.assertAlmostEqual(gaps[0][0], 1, delta=.04)
+        self.assertAlmostEqual(gaps[0][1], 2, delta=.04)
 
     def check_gap(self, path, rate, duration=5):
         with wave.open(str(path)) as audio:
