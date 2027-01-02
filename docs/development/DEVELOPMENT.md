@@ -2,6 +2,20 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 2. – AUDIT-01, időbélyeghiány az MP4 hangjában (PR #248)
+
+Az ötmásodperces, szintetikus AAC-próbán egy másodpercnyi csomag eltávolítása után a metaadat 5 másodpercet mutatott. A régi 48 kHz-es dekódolás 4,011 másodpercre húzta össze az idősort. A felismert beszéd és a háttér így elcsúszhatott a képhez képest.
+
+A dekódolás az időbélyegek szerint tesz csendet a hiány helyére. A felismerés, a dinamikus és a hagyományos háttér, a szeparáció bemenete, a beszélőazonosítás és a szünetek mérése közös dekódolót használ. A vakpróba kivágásai ugyanazt a szűrőt kapják. Ismert időtartamnál 50 ms vagy egy 1024 mintás keret közül a nagyobb eltérésig engedünk végkitöltést. Nagyobb eltérésnél a feldolgozás leáll. Az eredeti hangsáv másolása változatlan.
+
+A 16 és 48 kHz-es dekódolás egyaránt 5,013 másodpercet adott a végkitöltéssel. A rés közepén csend, utána a megfelelő időpontban jel volt. A rövidebb képhatár, a késői narráció, a hibás hossz és a résből induló vakpróba külön tesztet kapott. A teljes helyi sorban 448 siker, 63 kihagyás és nulla hiba volt.
+
+Nyitott a többféle rögzítővel készült MP4-ek próbája. A hiányzó beszédet a javítás nem tudja visszaállítani. Az időtartam ellenőrzése a dekódolás után történik, a metaadat önmagában erre nem elég.
+
+## 2027. január 2. – Béta előtti kódaudit és javítási sorrend
+
+A #247 utáni audit három reprodukálható hibát jelzett. Elsőként a kihagyó MP4-időbélyegek miatt összecsúszó hangot javítjuk (AUDIT-01). Utána az eltérően tagolt feliratok között eredeti nyelven maradó beszéd visszaállítása következik (AUDIT-02), majd a felcserélt számértékek jelzése (AUDIT-03). Minden javításhoz külön regressziós próba tartozik. A végén közös integrációs ellenőrzés és helyi Whisper–OPUS–Piper próba szükséges. A telepítőpróba és a meghallgatás külön kiadási feltétel.
+
 ## 2027. január 2. – A feliratok vége és az üres időblokkok (PR #247)
 
 A Testing10 mindkét külső feliratában voltak üres időblokkok. Az egyik fájlban csak üres blokk nyúlt túl a képen, a másikban az utolsó mondat is. A [fit-subtitles parancs](GUIDE_HU.md#külső-srt-javítása-a-videó-végén) új másolatot ír. A teljesen kívülre eső szöveget és a hibás idősort elutasítja. A lektorált bemenetek nem változnak automatikusan.
