@@ -4,6 +4,12 @@
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
 
+## 2027. január 2. – AUDIT-05 · Pengetés a beszédmaszk végén (PR #257)
+
+A #256 után a beszédjelölés 100 ms-os túlnyúlását vizsgáltuk. A szintetikus pengetés 16 és 48 kHz-en is halk maradt a 80. ms-nál. A dinamikus keverő most 100 ms-mal előbb kezdi a 60 ms-os visszaengedést, ha a narráció már elhallgatott és három egymást követő blokkban közös periódust talál. A tempókorlát és a kézi védelem változatlan.
+
+A javítás után mindkét frekvencián az eredetivel egyezett az ellenfázisú sztereó PCM a 80. ms-tól a következő beszéd előtti 90. ms-ig. A hang előtti zaj halk maradt. Helyben 525 próbából 472 sikerült, 53 kimaradt. Nyitott a kitartott magánhangzók és a zajos akkordok meghallgatása, valamint az első 60 ms megítélése.
+
 ## 2027. január 2. – AUDIT-04 · Korábban induló eredeti beszéd
 
 A Testing15 tapasztalatai alapján a dinamikus keverés a beszédablak kezdetéig előrehozza a halkítást, ha az első aktív magyar hang ugyanabban az ablakban, legfeljebb 200 ms késéssel indul. A hang nélküli és hosszú előszünetű ablakokra nem alkalmazza ezt a szabályt. A kézi védelem továbbra is elsőbbséget élvez.

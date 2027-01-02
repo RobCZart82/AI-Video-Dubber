@@ -38,30 +38,41 @@ def _periods(pcm, rate, channels):
     return periods
 
 
-def _tonal_start(src, first, last):
-    """Require a shared period in two adjacent blocks within the first 400 ms."""
+def _tonal_start(src, first, last, *, check_tail=False):
+    """Return the fade start for a sustained tone, or None."""
     rate, channels = src.getframerate(), src.getnchannels()
     previous = set()
-    src.setpos(first * rate // 100)
-    for tick in range(first, min(last, first + 40) - 9, 10):
+    tail = set()
+    begin = first - 10 if check_tail else first
+    src.setpos(begin * rate // 100)
+    for tick in range(begin, min(last, first + 40) - 9, 10):
         count = min(src.getnframes(), (tick + 10) * rate // 100) - src.tell()
         pcm = array("h", read_pcm16(src, count))
         if sys.byteorder != "little":
             pcm.byteswap()
         current = _periods(pcm, rate, channels)
+        if tick < first:
+            tail = current
+            continue
         if current & previous:
-            return True
+            if tick == first + 10 and current & previous & tail:
+                return first - 10
+            return first
         previous = current
-    return False
+    return None
 
 
 def recover_demos(src, gain, active, windows):
-    """Lift only inside gaps in both speech timelines. Always rewind for rendering."""
+    """Recover tonal gaps and confirmed mask overruns. Always rewind for rendering."""
     if src.getframerate() < 8000 or not windows:
         return
     blocked = bytearray(active)
+    tails = set()
     for start, end in windows:
         a, b = start // 10, (end + 9) // 10
+        # Only the trailing 100 ms of a narrated cue can be reclaimed.
+        if b - a > 10 and not any(active[b-10:b]) and any(active[a:b-10]):
+            tails.add(b)
         blocked[a:b] = b"\1" * (b-a)
     try:
         pos = 0
@@ -75,11 +86,12 @@ def recover_demos(src, gain, active, windows):
             pos = last
             if last - first < 30 or gain[first] >= 1:
                 continue
-            if not _tonal_start(src, first, last):
+            fade_start = _tonal_start(src, first, last, check_tail=first in tails)
+            if fade_start is None:
                 continue
             # 60 ms raised cosine; leave the last 80 ms for the next lookahead.
-            for j in range(first + 1, last + 1):
-                fade = min(1, (j - first) / 6)
+            for j in range(fade_start + 1, last + 1):
+                fade = min(1, (j - fade_start) / 6)
                 if last < len(active):
                     fade = min(fade, (last - j) / 8)
                 weight = (1 - math.cos(math.pi * fade)) / 2
