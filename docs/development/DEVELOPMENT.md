@@ -1,3 +1,9 @@
+## 2027. január 2. – Testing14 háttérkeverési célértékek (PR #252)
+
+A Testing14 meghallgatási tapasztalata alapján a dinamikus eredeti hangsáv 10–15% között maradjon a magyar narráció alatt. A vezérlés középértéke 12,5%, és a sztereó csatornák közös gainje továbbra is megőrzi az eredeti teljes sávot a narrációs ablakokon kívül. A kimaradt narráció és a védett hangszeres szünetek logikája nem változott.
+
+A regressziós próbák a 10%, 12,5% és 15% arányt, a sztereó ellenfázisú csatornákat, az átmeneteket és az exportált hangsávot ellenőrzik. A teljes helyi csomag 514 tesztből 514 sikeres, 53 opcionális teszt kihagyva. A CI-ben még ellenőrizendő a macOS és Windows natív futtatás. A valódi videós meghallgatás továbbra is helyi, privát munkafolyamat.
+
 # AI Video Dubber — fejlesztési napló
 
 Élő dokumentum. A fejlesztés során minden érdemi változtatásnál rögzítsük a dátumot, a célt, a műszaki döntést és indokát, a javításokat, a teszteredményeket, a nyitott kérdéseket és a kapcsolódó PR-t. A tervezett funkciókat ne jelöljük késznek az ellenőrzés előtt.
